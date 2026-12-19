@@ -1,0 +1,417 @@
+import {
+  group,
+  bake,
+  box,
+  ball,
+  cyl,
+  pole,
+  hoop,
+  sign,
+  shadow,
+  wood,
+  dark,
+  light,
+  white,
+  red,
+  yellow,
+  blue,
+  teal,
+  ink,
+  pi,
+  pick,
+  rnd,
+} from './art.js'
+import { plant } from './land.js'
+import { games, zones } from './registry.js'
+const colors = [red, teal, yellow, blue, 0xf98746]
+function roof(p, w, d, h, tint = 0) {
+  const tiles = [
+    [0xac3b28, 0xd75530, 0xd8693d],
+    [0x1b6877, 0x307c81, 0x459294],
+    [0x873a2c, 0xab4938, 0xc15733],
+  ][tint]
+  for (const side of [-1, 1]) {
+    const angle = 0.46
+    const g = group(p, 0, h, 0)
+    g.rotation.x = side * angle
+    const length = d * 0.56
+    box(g, tiles[0], 0, 0, side * length * 0.5, w, 0.16, length)
+    for (let j = 0; j < length / 0.36; j++) {
+      box(g, pick(tiles.slice(1)), 0, 0.076, side * (j + 0.5) * 0.36, w, 0.122, 0.35).rotation.x =
+        -side * 0.11
+    }
+    for (let i = 0; i <= w / 0.26; i++)
+      pole(
+        g,
+        pick(tiles.slice(1)),
+        [i * 0.26 - w / 2, 0.154, 0],
+        [i * 0.26 - w / 2, 0.154, side * length],
+        0.123,
+        1,
+        6,
+      )
+    box(g, dark, 0, -0.12, side * length, w + 0.1, 0.196, 0.17)
+    box(g, light, 0, -0.092, side * (length + 0.088), w + 0.15, 0.066, 0.065)
+  }
+  pole(p, tiles[0], [-w * 0.52, h + 0.2, 0], [w * 0.52, h + 0.2, 0], 0.366)
+}
+function windowAt(g, x, y, z) {
+  box(g, dark, x, y, z, 1.61, 1.35, 0.13)
+  for (let i = -1; i < 2; i++)
+    for (const k of [-1, 1])
+      box(g, k > 0 ? 0x72b9cd : 0x487382, x + 0.495 * i, y + k * 0.3, z + 0.079, 0.43, 0.51, 0.06)
+  box(g, wood, x, y - 0.689, z + 0.04, 1.79, 0.104, 0.26)
+  for (const s of [-1, 1]) {
+    box(g, teal, x + s * 0.994, y, z, 0.34, 1.41, 0.135)
+    for (let i = 0; i < 6; i++)
+      box(g, 0x63af8a, x + s * 0.994, y - 0.493 + i * 0.19, z + 0.079, 0.29, 0.09, 0.056)
+  }
+}
+function bike(g, x, z) {
+  const b = group(g, x, 0, z)
+  b.rotation.y = -0.24
+  for (const s of [-1, 1]) {
+    hoop(b, ink, 0.58 * s, 0.39, 0, 0.358, 0.046, true)
+    for (let i = 0; i < 5; i++)
+      box(b, white, 0.58 * s, 0.39, 0, 0.72, 0.016, 0.016).rotation.z = (i * pi) / 5
+  }
+  const p = [
+    [-0.58, 0.39, 0],
+    [-0.27, 0.97, 0],
+    [0, 0.4, 0],
+    [0.43, 0.91, 0],
+    [0.58, 0.39, 0],
+    [0.35, 1.159, 0],
+  ]
+  for (const [a, k] of [
+    [0, 1],
+    [1, 2],
+    [2, 0],
+    [1, 3],
+    [2, 3],
+    [4, 5],
+  ])
+    pole(b, red, p[a], p[k], 0.05)
+  box(b, dark, -0.27, 1, 0, 0.342, 0.089, 0.196, 0.22)
+  box(b, ink, 0.35, 1.159, 0, 0.114, 0.068, 0.61)
+}
+function stand(g, x, y, z, w, d) {
+  box(g, wood, x, y, z, w, 0.114, d, 0.05)
+  for (const i of [-1, 1])
+    for (const j of [-1, 1])
+      box(g, dark, x + i * (w * 0.5 - 0.128), y * 0.5, z + j * (d * 0.5 - 0.128), 0.109, y, 0.109)
+}
+function stock(g, z, toys) {
+  for (let i = -5; i <= 5; i++)
+    for (let j = 0; j < 3; j++) {
+      const x = i * 0.54,
+        y = 0.89 + j * 0.53
+      box(g, wood, x, y, z, 0.54, 0.085, 0.59)
+      box(g, pick(colors), x, y + 0.215, z, 0.41, 0.36, 0.29, 0.063)
+      if (toys) ball(g, pick(colors), x, y + 0.215, z + 0.15, 0.209)
+      else box(g, white, x, y + 0.23, z + 0.157, 0.33, 0.103, 0.027)
+    }
+}
+function building(scene, v, block, hide) {
+  const { x, z, id } = v
+  const g = group(scene, x, 0, z - 4.17),
+    w = id === 'school' ? 9.92 : id === 'home' ? 7.85 : 9.18
+  const col =
+    { home: 0xffe1a1, school: white, post: 0xffd78e, club: 0x86c9ba, toys: 0xffbf64, shop: 0xe7aa74 }[
+      id
+    ] || white
+  box(g, col, 0, 1.55, 0, w, 3.1, 3.76)
+  box(g, id === 'school' ? red : 0xb77041, 0, 0.38, 0, w + 0.04, 0.76, 3.81)
+  box(g, 0xe5ba85, 0, 0.14, 0, w + 0.2, 0.28, 4)
+  for (const s of [-1, 1]) {
+    box(g, wood, s * (w / 2 - 0.1), 1.6, 1.9, 0.2, 3.2, 0.21)
+    box(g, wood, s * (w / 2 - 0.1), 1.6, 3.74, 0.18, 3.2, 0.18)
+    block(x + s * (w / 2 - 0.1), z - 0.43, 0.19, 0.19)
+    plant(g, s * (w / 2 - 0.52), 3.64, true, 0.09)
+  }
+  block(x, z - 4.17, w + 0.18, 3.97)
+  box(g, 0xeac18f, 0, 0.021, 2.99, w + 0.23, 0.079, 2.42)
+  for (let i = 0; i < w; i++) box(g, 0xc08d68, i - w / 2, 0.063, 3, 0.023, 0.008, 2.38)
+  roof(g, w + 0.84, 4.6, 4.2, id === 'club' ? 1 : id === 'post' ? 2 : 0)
+  const porch = group(g, 0, 3.055, 2.671)
+  porch.rotation.x = 0.18
+  for (let i = 0; i < 18; i++) {
+    const color = ['shop', 'toys'].includes(id)
+      ? i % 2
+        ? white
+        : id === 'shop'
+          ? red
+          : blue
+      : id === 'home'
+        ? teal
+        : 0x973a2d
+    box(porch, color, ((i - 8.5) * (w + 0.44)) / 18, 0, 0, (w + 0.44) / 18, 0.124, 1.829)
+    box(porch, color, ((i - 8.5) * (w + 0.44)) / 18, -0.083, 0.914, (w + 0.44) / 18, 0.195, 0.063, 0.113)
+  }
+  if (id === 'home' || id === 'school') {
+    for (const i of [-1, 1]) windowAt(g, i * w * 0.289, 1.67, 1.936)
+    box(g, dark, 0, 1.256, 1.93, 1.478, 2.512, 0.153)
+    for (let i = -2; i <= 2; i++) box(g, wood, i * 0.248, 1.24, 2.037, 0.232, 2.306, 0.076)
+    ball(g, yellow, 0.43, 1.14, 2.127, 0.127)
+    for (let i = -2; i <= 2; i++) box(g, ink, 0.22 * i, 2.66, 1.96, 0.16, 0.16, 0.121)
+    if (id === 'home') {
+      bike(g, 3.51, 4.98)
+      block(x + 3.51, z + 0.81, 1.9, 0.51)
+      box(g, wood, -3, 0.374, 2.61, 1.14, 0.625, 1.37)
+      box(g, blue, -3, 0.71, 2.61, 1.15, 0.19, 1.37, 0.16)
+      box(g, white, -3, 0.827, 2.18, 0.83, 0.21, 0.44, 0.28)
+      box(g, ink, 3, 1.12, 2.56, 0.92, 0.764, 0.72, 0.12)
+      box(g, 0x759c9d, 3, 1.12, 2.926, 0.71, 0.59, 0.128, 0.24)
+      box(g, wood, 3, 0.461, 2.56, 1.13, 0.751, 0.82)
+      for (const s of [-1, 1]) block(x + s * 3, z - 1.56, 1.16, 1.31)
+    }
+  } else {
+    box(g, dark, 0, 1.62, 1.958, 6.58, 2.28, 0.12)
+    if (['shop', 'toys'].includes(id)) stock(g, 2.223, id === 'toys')
+    if (id === 'shop') {
+      box(g, teal, 1, 0.487, 2.872, 4, 0.82, 0.84)
+      box(g, 0x7ec8c9, 1, 0.692, 3.29, 3.8, 0.352, 0.068)
+      box(g, wood, 1, 0.923, 2.872, 4.16, 0.142, 0.97)
+      block(x + 1, z - 1.29, 4, 0.9)
+      for (let i = 0; i < 9; i++) {
+        cyl(g, i < 4 ? 0xf3ac53 : pick(colors), i * 0.357 - 0.54, 1.229, 3, 0.249, 0.47)
+        cyl(g, red, i * 0.357 - 0.54, 1.479, 3, 0.262, 0.068)
+      }
+      for (const i of [-3, -2.48, 2.55, 3, 3.43])
+        for (let j = 0; j < 5; j++) {
+          box(g, pick(colors), i, 2.547 - j * 0.32, 3.39, 0.344, 0.367, 0.094, 0.12).rotation.z =
+            rnd() * 0.22
+          ball(g, yellow, i, 2.559 - j * 0.32, 3.443, 0.211, 0.131, 0.04)
+        }
+    }
+    if (id === 'post') {
+      stand(g, 0, 0.49, 2.48, 6.5, 0.76)
+      block(x, z - 1.7, 6.5, 0.8)
+      cyl(g, light, 3.81, 1.92, 3.735, 0.33, 1.27)
+      box(g, dark, 3.81, 1.91, 3.9, 0.07, 0.87, 0.032)
+      sign(g, 'JADWAL  •  RT 03', 0, 1.86, 2.066, 1.7, 0.74, white, dark)
+    }
+  }
+  const names = {
+    home: 'No. 05',
+    shop: 'WARUNG BU SARI',
+    post: 'POS RONDA',
+    toys: 'TOKO MAINAN',
+    club: 'ARENA CERIA',
+    school: 'SD TUNAS JAYA',
+  }
+  if (id !== 'home')
+    sign(
+      g,
+      names[id],
+      0,
+      3.26,
+      3.75,
+      4.96,
+      0.812,
+      id === 'school' ? white : id === 'shop' ? red : teal,
+      id === 'school' ? red : white,
+    )
+  else sign(g, names[id], 0.96, 1.5, 2.1, 0.532, 0.348)
+  bake(g)
+  hide(g, w / 2 + 0.45, 4.6)
+}
+function spot(scene, { id, x, z }, block) {
+  const g = group(scene, x, 0, z)
+  const field = ['kelereng', 'gasing', 'layangan', 'karung'].includes(id),
+    fair = ['botol', 'gelang', 'kaleng', 'wadah'].indexOf(id)
+  const w = id === 'congklak' || id === 'billiard' || id === 'hockey' ? 2.11 : 1.64
+  if (!field) {
+    stand(g, 0, 0.66, 0, w, 1.16)
+    shadow(g, 0, 0, w * 1.55, 1.97, 0.079)
+    block(x, z, w, 1.16)
+  }
+  if (fair !== -1) {
+    for (const s of [-1, 1]) box(g, dark, 1.313 * s, 1.31, -0.47, 0.119, 2.62, 0.13)
+    box(g, colors[fair], 0, 0.378, 0, 2.58, 0.676, 1.148)
+    box(g, light, 0, 0.716, 0, 2.67, 0.145, 1.178)
+    block(x, z, 2.72, 1.15)
+    for (let i = 0; i < 8; i++)
+      box(g, i % 2 ? white : colors[fair], (i - 3.5) * 0.36, 2.622, -0.26, 0.36, 0.153, 1.91).rotation.x =
+        0.25
+    sign(g, ['PANCING', 'GELANG', 'KALENG', 'PING PONG'][fair], 0, 2.389, 0.71, 2.12, 0.484, colors[fair])
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j <= (fair === 2 ? i : 0); j++) {
+        const a = fair === 2 ? (j - i * 0.5) * 0.37 : (i - 1) * 0.615,
+          h = 0.793 + (fair === 2 ? 2 - i : 0) * 0.33
+        cyl(g, pick(colors), a, h + 0.16, 0, 0.31, 0.32, fair === 3 ? 1.27 : 1)
+        if (fair < 2) cyl(g, teal, a, h + 0.443, 0, 0.143, 0.294)
+        hoop(g, white, a, h + 0.323, 0, fair === 3 ? 0.2 : 0.155)
+      }
+    if (id === 'gelang' || id === 'botol') hoop(g, yellow, -0.73, 1.37, 0.19, 0.29, 0.046, true)
+    if (id === 'wadah') ball(g, white, 0.54, 0.912, 0.33, 0.239)
+  } else if (field) {
+    if (id === 'karung') {
+      for (let i = -1; i <= 1; i++) box(g, white, i * 0.99, 0.015, -1.4, 0.045, 0.019, 4.32)
+      for (let i = 0; i < 8; i++)
+        box(g, i % 2 ? red : white, (i - 3.5) * 0.25, 0.027, 0.7, 0.25, 0.021, 0.24)
+      for (const s of [-1, 1]) {
+        cyl(g, light, s * 0.5, 0.376, 0, 0.634, 0.75, 0.9)
+        hoop(g, wood, s * 0.5, 0.75, 0, 0.294, 0.055)
+        cyl(g, dark, s * 0.5, 0.754, 0, 0.531, 0.022)
+      }
+    } else if (id === 'layangan') {
+      pole(g, white, [0, 0, 0], [1, 3.12, -1], 0.018)
+      const k = group(g, 1, 3.12, -1)
+      k.rotation.z = 0.39
+      k.rotation.x = -0.26
+      for (let i = 0; i < 4; i++)
+        box(k, colors[i], i % 2 ? 0.231 : -0.231, i > 1 ? 0.231 : -0.231, 0, 0.461, 0.461, 0.068)
+      for (let i = 0; i < 7; i++)
+        ball(k, i % 2 ? red : white, -0.46 - i * 0.114, -0.42 - i * 0.116, 0, 0.16, 0.16, 0.06)
+      cyl(g, wood, 0, 0.25, 0, 0.328, 0.492)
+    } else {
+      hoop(g, white, 0, 0.023, 0, 1.198, 0.038)
+      for (let i = 0; i < 8; i++) {
+        const a = rnd() * 1.3 - 0.65,
+          b = rnd() * 1.16 - 0.58
+        if (id === 'kelereng') {
+          ball(g, pick(colors), a, 0.096, b, 0.196)
+          ball(g, white, a - 0.033, 0.168, b + 0.033, 0.055)
+        } else if (i < 3) {
+          cyl(g, colors[i], i * 0.54 - 0.54, 0.212, b, 0.09, 0.4, 5)
+          cyl(g, wood, i * 0.54 - 0.54, 0.46, b, 0.13, 0.136)
+        }
+      }
+    }
+  } else if (['air', 'gimbot'].includes(id)) {
+    const c = id === 'air' ? blue : red
+    box(g, c, 0, 1.047, 0, 0.797, 0.66, 0.202, 0.137)
+    box(g, id === 'air' ? 0xb1f4ff : 0x94ab78, 0, 1.12, 0.103, 0.655, 0.408, 0.076)
+    for (const s of [-1, 1]) ball(g, yellow, s * 0.237, 0.829, 0.113, 0.148, 0.148, 0.087)
+    if (id === 'air')
+      for (let i = 0; i < 5; i++)
+        hoop(g, colors[i], i * 0.122 - 0.24, 1 + rnd() * 0.255, 0.156, 0.052, 0.017, true)
+    else for (let i = 0; i < 4; i++) box(g, ink, 0, 0.96 + 0.076 * i, 0.15, 0.073, 0.069, 0.02)
+  } else if (['bebek', 'buaya'].includes(id)) {
+    box(g, id === 'bebek' ? blue : red, 0, 1.221, -0.16, 1.38, 1.121, 0.65, 0.093)
+    box(g, ink, 0, 1.227, 0.191, 1.197, 0.861, 0.11)
+    for (let i = -1; i <= 1; i++) {
+      ball(g, id === 'bebek' ? yellow : teal, i * 0.362, 1.207, 0.271, 0.281, 0.336, 0.286)
+      ball(g, red, i * 0.362, 1.162, 0.39, 0.183, 0.076, 0.134)
+      ball(g, white, i * 0.362, 0.809, 0.42, 0.11)
+    }
+  } else if (['beyblade', 'gearclash'].includes(id)) {
+    cyl(g, ink, 0, 0.776, 0, 1.292, 0.119)
+    hoop(g, blue, 0, 0.855, 0, 0.637, 0.079)
+    for (const s of [-1, 1]) {
+      if (id === 'beyblade') cyl(g, s === 1 ? red : yellow, s * 0.269, 0.92, 0, 0.096, 0.175, 4, 7)
+      else {
+        box(g, s === 1 ? red : teal, s * 0.272, 0.956, 0, 0.375, 0.186, 0.32)
+        for (const i of [-1, 1]) ball(g, ink, s * 0.272, 0.923, i * 0.184, 0.16)
+      }
+    }
+  } else if (id === 'congklak') {
+    box(g, 0xde852e, 0, 0.819, 0, 1.943, 0.196, 0.684, 0.286)
+    for (let i = -3; i <= 3; i++)
+      for (const s of [-1, 1]) {
+        cyl(g, dark, i * 0.221, 0.92, s * 0.142, 0.178, 0.011)
+        ball(g, white, i * 0.221, 0.953, s * 0.142, 0.084)
+      }
+  } else if (id === 'sos' || id === 'tutup') {
+    box(g, white, 0, 0.756, 0, 1.144, 0.083, 0.862)
+    if (id === 'tutup') {
+      hoop(g, ink, 0, 0.81, 0, 0.327)
+      cyl(g, red, 0, 0.813, 0, 0.339, 0.02)
+    } else for (let i = 0; i < 5; i++) box(g, blue, 0, 0.803, i * 0.139 - 0.29, 1, 0.01, 0.016)
+    box(g, yellow, 0.613, 0.794, 0, 0.047, 0.041, 0.795).rotation.y = -0.16
+  } else if (id === 'domino' || id === 'remi') {
+    for (let i = 0; i < 4; i++) {
+      const a = group(g, i * 0.329 - 0.49, 0.766, Math.sin(i * 4) * 0.133)
+      a.rotation.y = i * 0.298
+      box(a, white, 0, 0, 0, 0.269, 0.072, 0.417, 0.084)
+      for (let j = 0; j < 3; j++)
+        ball(a, id === 'remi' ? red : ink, 0, 0.041, j * 0.12 - 0.12, 0.071, 0.013, 0.071)
+    }
+  } else if (id === 'catur' || id === 'ulartangga') {
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 8; j++) {
+        const a = (i - 3.5) * 0.137,
+          b = (j - 3.5) * 0.137
+        box(
+          g,
+          id === 'catur' ? ((i + j) % 2 ? dark : white) : pick(colors),
+          a,
+          0.743,
+          b,
+          0.137,
+          0.065,
+          0.137,
+        )
+        if (j === 0 || j === 7) cyl(g, j === 0 ? ink : white, a, 0.861, b, 0.109, 0.171, 0.58)
+      }
+  } else {
+    box(g, id === 'hockey' ? blue : id === 'billiard' ? teal : light, 0, 0.766, 0, w - 0.158, 0.088, 1.02)
+    for (let j = 0; j < 7; j++)
+      ball(
+        g,
+        pick(colors),
+        rnd() * 1.24 - 0.62,
+        0.872,
+        rnd() * 0.63 - 0.315,
+        0.158,
+        id === 'billiard' ? 0.158 : 0.081,
+        0.158,
+      )
+    for (const s of [-1, 1]) box(g, dark, 0, 0.836, 0.53 * s, w, 0.141, 0.09)
+    if (id === 'hockey') hoop(g, white, 0, 0.82, 0, 0.32)
+  }
+  bake(g)
+}
+export function places(scene, block, hide) {
+  for (const zone of zones) if (!['fair', 'field'].includes(zone.id)) building(scene, zone, block, hide)
+  for (const g of games) spot(scene, g, block)
+  const p = group(scene)
+  for (const [x, z] of [
+    [-18, 14.82],
+    [4.86, 1.62],
+    [-4.46, 10.3],
+    [4.46, 10.3],
+  ]) {
+    cyl(p, white, x, 1.73, z, 0.074, 3.46)
+    for (let i = 0; i < 6; i++)
+      for (const s of [-1, 1])
+        box(
+          p,
+          s === 1 ? red : white,
+          x + 0.109 + i * 0.186,
+          3.14 + s * 0.144,
+          z + 0.11 * Math.sin(i),
+          0.194,
+          0.292,
+          0.046,
+        ).rotation.y = -0.46 * Math.cos(i)
+    block(x, z, 0.09, 0.09)
+  }
+  for (let i = 0; i < 27; i++) {
+    const a = (i) => [-6 + i * 0.46, 3.47 - 0.79 * Math.abs(Math.sin((i * pi) / 13)), 26.91]
+    pole(p, ink, a(i), a(i + 1), 0.026)
+    ball(p, i % 2 ? 0xffed83 : 0xff9636, ...a(i), 0.156, 0.207, 0.156)
+  }
+  for (const u of [-1, 1]) cyl(p, wood, u * 6, 1.73, 26.91, 0.074, 3.46)
+  // laundry and a small bakso cart
+  pole(p, dark, [-3, 2, 8], [-0.2, 2, 8], 0.027)
+  for (const x of [-3, -0.2]) cyl(p, wood, x, 1, 8, 0.078, 2.06)
+  for (let i = 0; i < 4; i++) {
+    const c = colors[i],
+      x = -2.62 + i * 0.677
+    box(p, c, x, 1.68, 8, 0.452, 0.66, 0.052)
+    box(p, c, x, 1.886, 8, 0.63, 0.234, 0.069)
+  }
+  const cart = group(p, -14, 0, 25)
+  box(cart, teal, 0, 0.72, 0, 2, 0.66, 1)
+  box(cart, 0xb1e0d9, 0, 1.47, 0, 1.9, 0.88, 0.91)
+  for (const s of [-1, 1]) {
+    hoop(cart, ink, s * 0.72, 0.414, 0.537, 0.381, 0.048, true)
+    box(cart, dark, s * 0.92, 1.47, 0.441, 0.09, 0.9, 0.09)
+  }
+  sign(cart, 'BAKSO', 0, 1.52, 0.49, 1.5, 0.41, red)
+  box(cart, yellow, 0, 1.959, 0, 2.23, 0.136, 1.32)
+  block(-14, 25, 2.22, 1.34)
+  bake(p)
+}

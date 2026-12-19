@@ -1,0 +1,18 @@
+
+> world@1.0.0 build
+> node tools/check.mjs && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2232 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                          0.55 kB │ gzip:   0.33 kB
+dist/assets/titan-one-latin-400-normal-DwVbh4mi.woff2   10.75 kB
+dist/assets/titan-one-latin-400-normal-VZVzRR2h.woff    13.72 kB
+dist/assets/nunito-latin-900-normal-BVB1fGs6.woff2      16.68 kB
+dist/assets/nunito-latin-900-normal-CVn49sIn.woff       20.47 kB
+dist/assets/index-DKs7azeb.css                           8.99 kB │ gzip:   3.00 kB
+dist/assets/index-CGGJtdgM.js                           27.65 kB │ gzip:  11.98 kB
+dist/assets/world-R4JKnioY.js                          509.51 kB │ gzip: 134.60 kB
+✓ built in 3.51s

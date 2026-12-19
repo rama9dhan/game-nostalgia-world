@@ -1,0 +1,18 @@
+# Credits and visual target
+
+The user supplied Game Nostalgia v242. The playable runtime, original art, sprite sheets, thumbnails, typefaces, themes, mechanics and sound code under public/legacy come from that package. No independent chain of title was supplied for those assets. This private experiment assumes permission for use by the source owner. Confirm redistribution rights and any missing upstream notices before public release. The legacy package includes notices in vendor/three-LICENSE.txt and vendor/sakuga-vfx/LICENSE. It also contains the Bangers, Press Start 2P and Zen Maru Gothic font files. Their OFL notices from the google/fonts upstream repository are included in public/licenses.
+
+Created for this project
+
+- Models, character rig, procedural geometry, vertex colors, landscaping canvas, signs, effects and shadow decals are generated from the code in src. No commercial game models or extracted game music. The living-area details are simplified prototype assets. There are no placeholder game engines.
+- public/sore.png was generated with OpenAI ImageGen for the title screen. It depicts an original child, village and kitten. The logo is a separate SVG typeset in Titan One. Game screenshots in evidence are Chromium captures. No source reference footage or photos are included.
+- The shell generates audio with Web Audio. The plucked melody, bird calls, footsteps, bell, breeze and fair chimes are synthesized. There are no sampled voices, recordings of residents or Freesound files.
+- Three.js (MIT), Lucide icons (ISC and MIT notices), Nunito and Titan One (SIL Open Font License) are local npm dependencies. Bundled notices are in public/licenses. Vite and Playwright Core are development tools.
+
+## Reference study
+
+The supplied Master Prompt v02 takes precedence over the older pack. Visual inspection included the reference pack images A08, A09 and A11. A08 shows a short figure with an oversized head beside a roof edge and an open approach. A09 shows angled boundaries and changes in ground color guiding the eye. A11 shows room-scale furnishings and a text panel leaving the character visible. Here the target is a roughly two-unit child standing at about one sixth of a desktop viewport, a compact facade and a walkable foreground. Rounded eyes, black hair, red cap, gold shirt, teal shorts and satchel echo the original title art for this project. The rendering uses smooth filtered textures, no pixelation, jitter, scanlines or simulated console artifacts.
+
+Inspected C03, C08, D02, D05 and D08 for hanging goods, red and white uniforms, an open neighborhood watch post, marbles played on bare earth, and stall lighting. The uploaded portrait MP4 was sampled around 0, 3, 6 and 9 seconds. It informed the thumb zones and proximity affordance. The world retains its own high fixed camera. These references are studies only. A02 did not yield a usable screenshot in this inspection. Additional external pages and full linked video playthroughs were not relied upon or exhaustively reviewed.
+
+Visual review led to a shorter porch canopy, moving the trees by the fair, smaller vegetation clusters, angled power lines, a ginger kitten, painted ground, sidewalk drains, period furniture and an old motorbike. Limits include repeated building structure, blocky palm fronds, simple facial animation and occasional intersecting canopies. The title illustration has more detail than the in-engine world.

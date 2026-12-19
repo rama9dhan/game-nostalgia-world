@@ -1,0 +1,44 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "count": 24,
+    "bad": []
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "count": 24,
+    "bad": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "count": 24,
+    "bad": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "count": 24,
+    "bad": []
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "count": 24,
+    "bad": []
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "count": 24,
+    "bad": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "count": 24,
+    "bad": []
+  }
+]

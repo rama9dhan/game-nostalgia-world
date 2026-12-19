@@ -1,0 +1,67 @@
+
+> test
+> node --test tools/stats.test.js tools/release-integrity.test.js
+
+✔ A. Game registry consistency (HUB_GAMES, modules, covers, uniqueness) (13.076515ms)
+✔ B. API VALID_GAMES and PVP_GAME_IDS match HUB_GAMES (13.377742ms)
+✔ C. Service Worker CORE/WARM paths, game modules, uniqueness, and version sync (18.560397ms)
+✔ D. HTML static ID uniqueness, game canvases, core controls, and zoom/touch policy (7.675485ms)
+✔ E. Production build (npm run build) produces valid, consistently stamped dist/ (594.964808ms)
+✔ F. gnEnsureGame removes stale <script> from DOM before retrying when onload fires without ready signal (3.788636ms)
+✔ G. Gear Crash built-in block in js/core.js stays in sync with js/games/gearclash.js (4.684632ms)
+✔ H. All shop items across all games cost <= 9 stars and Balap Karung locks match rules (11.497295ms)
+✔ v233: all 5 gasing skins have 21-frame cycle sheets, no static sticker fallback, and cleaned karung/kelereng/botol fixes (8.333784ms)
+▶ api/stats.js hardening and fallback suite
+  ▶ In-memory path (no Redis configured)
+    ✔ 1. First valid game session increments counters (4.917827ms)
+    ✔ 2. Duplicate same-game session inside 10 seconds is ignored (0.676506ms)
+    ✔ 3. A session after the 10-second cooldown is accepted (0.995845ms)
+    ✔ 4. The 13th new PID from the same IP within the quota window is rejected (1.600467ms)
+    ✔ 5. The 46th POST request in the same IP window receives HTTP 429 (2.611532ms)
+  ✔ In-memory path (no Redis configured) (11.947888ms)
+  ▶ Persistent Redis path (mocked Upstash REST pipeline)
+    ✔ 1-3. First valid session, cooldown suppression, and post-cooldown acceptance in Redis (2.235883ms)
+    ✔ 4. 13th new PID from same IP is rejected in Redis while existing PIDs still work (5.458363ms)
+    ✔ 5. 46th POST in the same IP window returns HTTP 429 in Redis (9.534106ms)
+    ✔ 6. Redis being unavailable still records a valid request in memory (2.003901ms)
+    ✔ 7a. Redis recovery does not double-count a retried request from outage cooldown (1.289268ms)
+    ✔ 7b. Partial Redis failure after write pipeline dispatch does not double-count into memStore (0.90203ms)
+  ✔ Persistent Redis path (mocked Upstash REST pipeline) (21.940325ms)
+  ▶ IP hash salt fallback and credential redaction
+    ✔ 8. Configured UPSTASH_REDIS_URL is used as salt fallback (and STATS_RATE_LIMIT_SALT takes precedence) (1.020658ms)
+    ✔ 9. Redis credentials and salt never appear in logs or API responses (0.747957ms)
+    ✔ 10. Rejects oversized parsed object POST body with HTTP 413 and GET performs zero Redis ZREMRANGEBYSCORE writes (0.718635ms)
+  ✔ IP hash salt fallback and credential redaction (2.985295ms)
+✔ api/stats.js hardening and fallback suite (38.154765ms)
+ℹ tests 23
+ℹ suites 4
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 873.246901
+
+> test:browser
+> node --test tools/browser-smoke.test.mjs
+
+✔ 1. Home screen loads cleanly, renders all 24 game cards, preserves zoom/touch/select policies, and records startup metrics (4618.19282ms)
+✔ 2. All 24 games open their lobby, lazy-load their JS module, and have a valid canvas element (17210.034378ms)
+✔ 3. Start, pause, resume, exit, and mouse/touch canvas input flows work cleanly (7646.15217ms)
+✔ 4. All 13 local multiplayer games appear under 2P filter and open without errors (9381.022169ms)
+✔ 5. Save/Load Progress round-trip, malformed payload rejection, and atomic rollback on storage error (2036.782945ms)
+✔ 6. Mobile portrait, tablet landscape, and desktop layouts render without horizontal overflow (36530.211177ms)
+✔ 7. Service Worker script & Cache Storage APIs work cleanly in browser context (2038.546796ms)
+✔ 8. Shop preview modal renders non-blank sprites on repeated clicks (Adu Layangan, Gimbot, Gelang, Gasing) (2729.565427ms)
+✔ 9. Gear Crash LVL 19 runs physics motion with zero update/render errors (3082.187621ms)
+✔ 10. v207 lazy-loading, Hub interactive walkthrough, Gimbot zero-404, and unified 7-game coachmarks (17025.015162ms)
+✔ 11. v232 Hub tutorial aligns after scroll from Settings, Balap Karung locks work, and dev unlockAll unlocks shops (5353.142013ms)
+
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108254.292748

@@ -1,0 +1,21 @@
+{
+  "results": [
+    "Malformed save ignored",
+    "1920x1080 title bounds, catalog, duo and search",
+    "1280x800 title bounds, catalog, duo and search",
+    "1024x768 title bounds, catalog, duo and search",
+    "768x1024 title bounds, catalog, duo and search",
+    "844x390 title bounds, catalog, duo and search",
+    "360x800 title bounds, catalog, duo and search",
+    "390x844 title bounds, catalog, duo and search",
+    "Switch to English",
+    "Timeout, retry and English lobby",
+    "Browser Back removes runtime",
+    "Double launch guard, phone round, Escape pause and resume",
+    "Joystick movement, multitouch and touchCancel",
+    "Landscape, Shift+Arrow, blur, pause and saved position after reload",
+    "Walk to Gelang Air via map",
+    "World Quick Play, reset cancel and confirm, existing production key preserved"
+  ],
+  "errors": []
+}
