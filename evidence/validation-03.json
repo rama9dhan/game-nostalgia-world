@@ -1,0 +1,831 @@
+{
+  "build": "Kampung Melati 0.3",
+  "environment": "Playwright Chromium, Linux SwiftShader. World frame scheduling paused between jumps in the route suite (STILL=1).",
+  "method": "Latest observation per entry across runs. Open lobby, enter game, skip coach when present, try one action, leave and check return. World uses fast travel to physical location and E. Tests do not complete all levels or variants.",
+  "test_notes": [
+    "Early attempts for chess and water jets hit the tutorial before it was dismissed. Both actions were repeated successfully after updating the wait logic.",
+    "One combined rerun timed out during software WebGL startup after the quick suite. World cases reran separately with 90 s startup allowance."
+  ],
+  "input_checks": {
+    "results": [
+      "Malformed save ignored",
+      "1920x1080 title bounds, catalog, duo and search",
+      "1280x800 title bounds, catalog, duo and search",
+      "1024x768 title bounds, catalog, duo and search",
+      "768x1024 title bounds, catalog, duo and search",
+      "844x390 title bounds, catalog, duo and search",
+      "360x800 title bounds, catalog, duo and search",
+      "390x844 title bounds, catalog, duo and search",
+      "Switch to English",
+      "Timeout, retry and English lobby",
+      "Browser Back removes runtime",
+      "Double launch guard, phone round, Escape pause and resume",
+      "Joystick movement, multitouch and touchCancel",
+      "Landscape, Shift+Arrow, blur, pause and saved position after reload",
+      "Walk to Gelang Air via map",
+      "World Quick Play, reset cancel and confirm, existing production key preserved"
+    ],
+    "errors": []
+  },
+  "objects": [
+    "bunny",
+    "stoolL",
+    "stoolR",
+    "bench",
+    "beep",
+    "beepFair",
+    "football",
+    "wind",
+    "chime",
+    "kite",
+    "lamp",
+    "shutter"
+  ],
+  "contact": "Max anchor distances, metres { wrist: 0.00013808334051682665, ankle: 9.53710210117531e-7 }",
+  "camera": "Orbit, pitch, pinch, wheel, collision, reset, film, skip, night, restoration OK",
+  "catalog_viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "count": 24,
+      "bad": []
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "count": 24,
+      "bad": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "count": 24,
+      "bad": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "count": 24,
+      "bad": []
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "count": 24,
+      "bad": []
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "count": 24,
+      "bad": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "count": 24,
+      "bad": []
+    }
+  ],
+  "passed": 48,
+  "routes": [
+    {
+      "id": "karung",
+      "path": "quick",
+      "menu": "karungMenu",
+      "view": "karung",
+      "engines": [
+        "karung"
+      ],
+      "tutorial": true,
+      "action": "charge and release hop",
+      "returned": true
+    },
+    {
+      "id": "kelereng",
+      "path": "quick",
+      "menu": "levels",
+      "view": "game",
+      "engines": [
+        "kelereng"
+      ],
+      "tutorial": true,
+      "action": "pull and release marble",
+      "returned": true
+    },
+    {
+      "id": "gimbot",
+      "path": "quick",
+      "menu": "gimbotMenu",
+      "view": "gimbot",
+      "engines": [
+        "gimbot"
+      ],
+      "tutorial": true,
+      "action": "move block left",
+      "returned": true
+    },
+    {
+      "id": "domino",
+      "path": "quick",
+      "menu": "dominoMenu",
+      "view": "domino",
+      "engines": [
+        "remi",
+        "domino"
+      ],
+      "tutorial": true,
+      "action": "select legal tile and tap again",
+      "returned": true
+    },
+    {
+      "id": "ulartangga",
+      "path": "quick",
+      "menu": "ulartanggaMenu",
+      "view": "ulartangga",
+      "engines": [
+        "sos",
+        "ulartangga"
+      ],
+      "tutorial": true,
+      "action": "roll die",
+      "returned": true
+    },
+    {
+      "id": "buaya",
+      "path": "quick",
+      "menu": "buayaMenu",
+      "view": "buaya",
+      "engines": [
+        "buaya"
+      ],
+      "tutorial": true,
+      "action": "swing mallet",
+      "returned": true
+    },
+    {
+      "id": "botol",
+      "path": "quick",
+      "menu": "botolMenu",
+      "view": "botol",
+      "engines": [
+        "kaleng",
+        "air",
+        "botol"
+      ],
+      "tutorial": true,
+      "action": "move fishing line",
+      "returned": true
+    },
+    {
+      "id": "layangan",
+      "path": "quick",
+      "menu": "layanganMenu",
+      "view": "layangan",
+      "engines": [
+        "layangan"
+      ],
+      "tutorial": true,
+      "action": "steer kite",
+      "returned": true
+    },
+    {
+      "id": "sos",
+      "path": "quick",
+      "menu": "sosMenu",
+      "view": "sos",
+      "engines": [
+        "sos"
+      ],
+      "tutorial": true,
+      "action": "write first cell",
+      "returned": true
+    },
+    {
+      "id": "billiard",
+      "path": "quick",
+      "menu": "billiardMenu",
+      "view": "billiard",
+      "engines": [
+        "karambol",
+        "billiard"
+      ],
+      "tutorial": true,
+      "action": "aim and shoot cue",
+      "returned": true
+    },
+    {
+      "id": "bebek",
+      "path": "quick",
+      "menu": "bebekMenu",
+      "view": "bebek",
+      "engines": [
+        "bebek"
+      ],
+      "tutorial": true,
+      "action": "shoot and aim",
+      "returned": true
+    },
+    {
+      "id": "gearclash",
+      "path": "quick",
+      "menu": "gearclashMenu",
+      "view": "gearclash",
+      "engines": [
+        "gearclash"
+      ],
+      "tutorial": true,
+      "action": "steer vehicle",
+      "returned": true
+    },
+    {
+      "id": "wadah",
+      "path": "quick",
+      "menu": "wadahMenu",
+      "view": "wadah",
+      "engines": [
+        "kaleng",
+        "wadah"
+      ],
+      "tutorial": true,
+      "action": "swipe ping pong ball",
+      "returned": true
+    },
+    {
+      "id": "beyblade",
+      "path": "quick",
+      "menu": "beybladeMenu",
+      "view": "beyblade",
+      "engines": [
+        "beyblade"
+      ],
+      "tutorial": true,
+      "action": "drag top",
+      "returned": true
+    },
+    {
+      "id": "air",
+      "path": "quick",
+      "menu": "airMenu",
+      "view": "air",
+      "engines": [
+        "air"
+      ],
+      "tutorial": true,
+      "action": "left water jet",
+      "returned": true
+    },
+    {
+      "id": "catur",
+      "path": "quick",
+      "menu": "caturMenu",
+      "view": "catur",
+      "engines": [
+        "catur"
+      ],
+      "tutorial": true,
+      "action": "select white piece with legal moves",
+      "returned": true
+    },
+    {
+      "id": "karambol",
+      "path": "quick",
+      "menu": "karambolMenu",
+      "view": "karambol",
+      "engines": [
+        "karambol"
+      ],
+      "tutorial": true,
+      "action": "aim and release striker",
+      "returned": true
+    },
+    {
+      "id": "gasing",
+      "path": "quick",
+      "menu": "gasingMenu",
+      "view": "gasing",
+      "engines": [
+        "kelereng",
+        "gasing"
+      ],
+      "tutorial": true,
+      "action": "drag and release top",
+      "returned": true
+    },
+    {
+      "id": "kaleng",
+      "path": "quick",
+      "menu": "kalengMenu",
+      "view": "kaleng",
+      "engines": [
+        "kaleng"
+      ],
+      "tutorial": true,
+      "action": "swipe ball",
+      "returned": true
+    },
+    {
+      "id": "tutup",
+      "path": "quick",
+      "menu": "tutupMenu",
+      "view": "tutup",
+      "engines": [
+        "tutup"
+      ],
+      "tutorial": true,
+      "action": "aim disc",
+      "returned": true
+    },
+    {
+      "id": "gelang",
+      "path": "quick",
+      "menu": "gelangMenu",
+      "view": "gelang",
+      "engines": [
+        "kaleng",
+        "air",
+        "gelang"
+      ],
+      "tutorial": true,
+      "action": "swipe ring",
+      "returned": true
+    },
+    {
+      "id": "remi",
+      "path": "quick",
+      "menu": "remiMenu",
+      "view": "remi",
+      "engines": [
+        "remi"
+      ],
+      "tutorial": true,
+      "action": "draw card",
+      "returned": true
+    },
+    {
+      "id": "congklak",
+      "path": "quick",
+      "menu": "congklakMenu",
+      "view": "congklak",
+      "engines": [
+        "congklak"
+      ],
+      "tutorial": true,
+      "action": "sow seeds",
+      "returned": true
+    },
+    {
+      "id": "hockey",
+      "path": "quick",
+      "menu": "hockeyMenu",
+      "view": "hockey",
+      "engines": [
+        "hockey"
+      ],
+      "tutorial": true,
+      "action": "move striker",
+      "returned": true
+    },
+    {
+      "id": "karung",
+      "path": "world",
+      "at": {
+        "x": 4.25,
+        "z": 16.75,
+        "yaw": 3.141592653589793,
+        "zone": "field"
+      },
+      "menu": "karungMenu",
+      "view": "karung",
+      "engines": [
+        "karung"
+      ],
+      "tutorial": true,
+      "action": "charge and release hop",
+      "returned": true
+    },
+    {
+      "id": "kelereng",
+      "path": "world",
+      "at": {
+        "x": -2.75,
+        "z": 14.5,
+        "yaw": 3.141592653589793,
+        "zone": "field"
+      },
+      "menu": "levels",
+      "view": "game",
+      "engines": [
+        "kelereng"
+      ],
+      "tutorial": true,
+      "action": "pull and release marble",
+      "returned": true
+    },
+    {
+      "id": "gimbot",
+      "path": "world",
+      "at": {
+        "x": 1.75,
+        "z": 0.5,
+        "yaw": 3.141592653589793,
+        "zone": "home"
+      },
+      "menu": "gimbotMenu",
+      "view": "gimbot",
+      "engines": [
+        "gimbot"
+      ],
+      "tutorial": true,
+      "action": "move block left",
+      "returned": true
+    },
+    {
+      "id": "domino",
+      "path": "world",
+      "at": {
+        "x": -15.25,
+        "z": 1.5,
+        "yaw": 3.141592653589793,
+        "zone": "post"
+      },
+      "menu": "dominoMenu",
+      "view": "domino",
+      "engines": [
+        "remi",
+        "domino"
+      ],
+      "tutorial": true,
+      "action": "pass",
+      "returned": true
+    },
+    {
+      "id": "ulartangga",
+      "path": "world",
+      "at": {
+        "x": -10.75,
+        "z": 14.25,
+        "yaw": 3.141592653589793,
+        "zone": "school"
+      },
+      "menu": "ulartanggaMenu",
+      "view": "ulartangga",
+      "engines": [
+        "sos",
+        "ulartangga"
+      ],
+      "tutorial": true,
+      "action": "roll die",
+      "returned": true
+    },
+    {
+      "id": "buaya",
+      "path": "world",
+      "at": {
+        "x": 12.25,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "club"
+      },
+      "menu": "buayaMenu",
+      "view": "buaya",
+      "engines": [
+        "buaya"
+      ],
+      "tutorial": true,
+      "action": "swing mallet",
+      "returned": true
+    },
+    {
+      "id": "botol",
+      "path": "world",
+      "at": {
+        "x": -4.25,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "fair"
+      },
+      "menu": "botolMenu",
+      "view": "botol",
+      "engines": [
+        "kaleng",
+        "air",
+        "botol"
+      ],
+      "tutorial": true,
+      "action": "move fishing line",
+      "returned": true
+    },
+    {
+      "id": "layangan",
+      "path": "world",
+      "at": {
+        "x": 2.75,
+        "z": 12.5,
+        "yaw": 3.141592653589793,
+        "zone": "field"
+      },
+      "menu": "layanganMenu",
+      "view": "layangan",
+      "engines": [
+        "layangan"
+      ],
+      "tutorial": true,
+      "action": "steer kite",
+      "returned": true
+    },
+    {
+      "id": "sos",
+      "path": "world",
+      "at": {
+        "x": -16.75,
+        "z": 14.25,
+        "yaw": 3.141592653589793,
+        "zone": "school"
+      },
+      "menu": "sosMenu",
+      "view": "sos",
+      "engines": [
+        "sos"
+      ],
+      "tutorial": true,
+      "action": "write first cell",
+      "returned": true
+    },
+    {
+      "id": "billiard",
+      "path": "world",
+      "at": {
+        "x": 17.75,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "club"
+      },
+      "menu": "billiardMenu",
+      "view": "billiard",
+      "engines": [
+        "karambol",
+        "billiard"
+      ],
+      "tutorial": true,
+      "action": "aim and shoot cue",
+      "returned": true
+    },
+    {
+      "id": "bebek",
+      "path": "world",
+      "at": {
+        "x": 10.25,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "club"
+      },
+      "menu": "bebekMenu",
+      "view": "bebek",
+      "engines": [
+        "bebek"
+      ],
+      "tutorial": true,
+      "action": "shoot and aim",
+      "returned": true
+    },
+    {
+      "id": "gearclash",
+      "path": "world",
+      "at": {
+        "x": 15.75,
+        "z": 14.5,
+        "yaw": 3.141592653589793,
+        "zone": "toys"
+      },
+      "menu": "gearclashMenu",
+      "view": "gearclash",
+      "engines": [
+        "gearclash"
+      ],
+      "tutorial": true,
+      "action": "steer vehicle",
+      "returned": true
+    },
+    {
+      "id": "wadah",
+      "path": "world",
+      "at": {
+        "x": 4.75,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "fair"
+      },
+      "menu": "wadahMenu",
+      "view": "wadah",
+      "engines": [
+        "kaleng",
+        "wadah"
+      ],
+      "tutorial": true,
+      "action": "swipe ping pong ball",
+      "returned": true
+    },
+    {
+      "id": "beyblade",
+      "path": "world",
+      "at": {
+        "x": 11.75,
+        "z": 14.5,
+        "yaw": 3.141592653589793,
+        "zone": "toys"
+      },
+      "menu": "beybladeMenu",
+      "view": "beyblade",
+      "engines": [
+        "beyblade"
+      ],
+      "tutorial": true,
+      "action": "drag top",
+      "returned": true
+    },
+    {
+      "id": "air",
+      "path": "world",
+      "at": {
+        "x": -1.75,
+        "z": 0.5,
+        "yaw": 3.141592653589793,
+        "zone": "home"
+      },
+      "menu": "airMenu",
+      "view": "air",
+      "engines": [
+        "air"
+      ],
+      "tutorial": true,
+      "action": "left water jet",
+      "returned": true
+    },
+    {
+      "id": "catur",
+      "path": "world",
+      "at": {
+        "x": -17.75,
+        "z": 1.5,
+        "yaw": 3.141592653589793,
+        "zone": "post"
+      },
+      "menu": "caturMenu",
+      "view": "catur",
+      "engines": [
+        "catur"
+      ],
+      "tutorial": true,
+      "action": "select white piece with legal moves",
+      "returned": true
+    },
+    {
+      "id": "karambol",
+      "path": "world",
+      "at": {
+        "x": -10.25,
+        "z": 1.5,
+        "yaw": 3.141592653589793,
+        "zone": "post"
+      },
+      "menu": "karambolMenu",
+      "view": "karambol",
+      "engines": [
+        "karambol"
+      ],
+      "tutorial": true,
+      "action": "aim and release striker",
+      "returned": true
+    },
+    {
+      "id": "gasing",
+      "path": "world",
+      "at": {
+        "x": 0.25,
+        "z": 15.25,
+        "yaw": 3.141592653589793,
+        "zone": "field"
+      },
+      "menu": "gasingMenu",
+      "view": "gasing",
+      "engines": [
+        "kelereng",
+        "gasing"
+      ],
+      "tutorial": true,
+      "action": "drag and release top",
+      "returned": true
+    },
+    {
+      "id": "kaleng",
+      "path": "world",
+      "at": {
+        "x": 1.75,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "fair"
+      },
+      "menu": "kalengMenu",
+      "view": "kaleng",
+      "engines": [
+        "kaleng"
+      ],
+      "tutorial": true,
+      "action": "swipe ball",
+      "returned": true
+    },
+    {
+      "id": "tutup",
+      "path": "world",
+      "at": {
+        "x": -13.75,
+        "z": 14.5,
+        "yaw": 3.141592653589793,
+        "zone": "school"
+      },
+      "menu": "tutupMenu",
+      "view": "tutup",
+      "engines": [
+        "tutup"
+      ],
+      "tutorial": true,
+      "action": "aim disc",
+      "returned": true
+    },
+    {
+      "id": "gelang",
+      "path": "world",
+      "at": {
+        "x": -1.75,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "fair"
+      },
+      "menu": "gelangMenu",
+      "view": "gelang",
+      "engines": [
+        "kaleng",
+        "air",
+        "gelang"
+      ],
+      "tutorial": true,
+      "action": "swipe ring",
+      "returned": true
+    },
+    {
+      "id": "remi",
+      "path": "world",
+      "at": {
+        "x": -12.5,
+        "z": 1.5,
+        "yaw": 3.141592653589793,
+        "zone": "post"
+      },
+      "menu": "remiMenu",
+      "view": "remi",
+      "engines": [
+        "remi"
+      ],
+      "tutorial": true,
+      "action": "draw card",
+      "returned": true
+    },
+    {
+      "id": "congklak",
+      "path": "world",
+      "at": {
+        "x": 11.75,
+        "z": 1.5,
+        "yaw": 3.141592653589793,
+        "zone": "shop"
+      },
+      "menu": "congklakMenu",
+      "view": "congklak",
+      "engines": [
+        "congklak"
+      ],
+      "tutorial": true,
+      "action": "sow seeds",
+      "returned": true
+    },
+    {
+      "id": "hockey",
+      "path": "world",
+      "at": {
+        "x": 14.75,
+        "z": 27.25,
+        "yaw": 3.141592653589793,
+        "zone": "club"
+      },
+      "menu": "hockeyMenu",
+      "view": "hockey",
+      "engines": [
+        "hockey"
+      ],
+      "tutorial": true,
+      "action": "move striker",
+      "returned": true
+    }
+  ]
+}

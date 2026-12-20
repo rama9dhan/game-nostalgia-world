@@ -78,6 +78,10 @@ Kios, 24 meja atau titik aktivitas dan NPC tetap memulai gim atau dialog. Kaca, 
 
 ### Pemeriksaan dan batasan
 
+[Log uji tiap gim dan input](evidence/validation-03.json) mencatat 24 gim × dua jalur. Semua 48 alur masuk, satu aksi dan kembali berhasil setelah uji ulang. Satu pengulangan gabungan melewati batas waktu 25 detik saat memulai dunia WebGL pada CPU. Pengujian jalur dunia kemudian dijalankan terpisah dengan batas 90 detik khusus pengujian perangkat lunak. Batas waktu pemuatan untuk pemain tetap sama.
+
+Uji kontrol mencakup sentuhan multitouch, pembatalan sentuhan, joystick, gerakan keyboard di landscape, jeda, posisi setelah reload, pencarian, pergantian bahasa, percobaan ulang ketika shell gagal dimuat, dan reset penyimpanan dunia. Tes memakai profil browser sementara. Data asli di luar namespace gim tetap utuh.
+
 Pengujian browser memakai Chromium headless dan SwiftShader di CPU Linux. Ukuran layar diuji lewat viewport. Belum ada pengukuran di Safari, iPhone fisik atau GPU Android kelas menengah.
 
 - Build produksi lolos pemeriksaan Vite. Modul dunia dimuat saat dibutuhkan, sekitar 579 kB atau 162 kB gzip. Vite memberi peringatan chunk di atas 500 kB. Empat gambar utama sekitar 1,6 MiB sebelum cache. Video dan bukti uji berada di luar dist.
