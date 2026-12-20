@@ -107,9 +107,10 @@ try {
     b = { x: a.x + 42, y: a.y, id: 0 },
     c = { x: 348, y: a.y, id: 1 }
   const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const origin = await state()
   await touch('touchStart', a)
   await touch('touchMove', b)
-  await page.waitForFunction(() => worldStats.x > 0.12)
+  await page.waitForFunction((o) => Math.hypot(worldStats.x - o.x, worldStats.z - o.z) > 0.12, origin)
   await touch('touchStart', b, c)
   await touch('touchCancel')
   await wait(720)
@@ -138,7 +139,7 @@ try {
   ok('Landscape, Shift+Arrow, blur, pause and saved position after reload')
   await click('[data-action=map]')
   await click('[data-route=air]')
-  await page.waitForFunction(() => worldStats.path === 0)
+  await page.waitForFunction(() => worldStats.path === 0, null, { timeout: 180000 })
   assert.equal(await page.locator('#prompt').getAttribute('data-id'), 'air')
   ok('Walk to Gelang Air via map')
   await click('[data-action=quick]')

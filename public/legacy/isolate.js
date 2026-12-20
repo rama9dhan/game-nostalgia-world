@@ -1,4 +1,12 @@
 'use strict'
+var worldEntry = window.frameElement?.dataset.id
+if (worldEntry && /^[a-z]+$/.test(worldEntry)) {
+  const pre = document.createElement('link')
+  pre.rel = 'preload'
+  pre.as = 'script'
+  pre.href = 'js/games/' + worldEntry + '.js?v=242'
+  document.head.append(pre)
+}
 function scopedStorage(name) {
   const prefix = 'gnw:242:',
     memory = new Map()

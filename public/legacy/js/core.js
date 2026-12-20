@@ -7777,6 +7777,7 @@ function gnEnsureGame(gid, cb) {
       function _gnPreloadHubImages() {
         if (typeof HUB_GAMES === 'undefined') return;
         for (let i = 0; i < HUB_GAMES.length; i++) {
+          if (worldEntry && HUB_GAMES[i].id !== worldEntry) continue;
           const src = HUB_GAMES[i].img;
           if (!src || _gnHubImgCache.has(src)) continue;
           _gnHubImgsTotal++;
@@ -8173,8 +8174,9 @@ function gnEnsureGame(gid, cb) {
         document.getElementById('hub-total-stars').textContent = String(getAvailableStars());
         if (typeof gnRenderCommunityStatsUI === 'function') gnRenderCommunityStatsUI();
         if (typeof updateStarQuestBadges === 'function') updateStarQuestBadges();
-        const soloGames = HUB_GAMES;
-        const duoGames = HUB_GAMES.filter(g => PVP_GAME_IDS.has(g.id));
+        // World opens one lobby per frame. The parent owns the full catalogue.
+        const soloGames = worldEntry ? HUB_GAMES.filter(g => g.id === worldEntry) : HUB_GAMES;
+        const duoGames = worldEntry ? [] : HUB_GAMES.filter(g => PVP_GAME_IDS.has(g.id));
         hubPlayerFilter = 'solo';
         const activeCount = soloGames.length;
         const countLabel = settings.lang === 'en' ? `${activeCount} Games` : `${activeCount} Game`;
@@ -13321,7 +13323,7 @@ function gnEnsureGame(gid, cb) {
         return promise;
       }
       function gnCapPreloadCovers() {
-        try { HUB_GAMES.forEach(g => { if (g && g.img) gnCapEnsureCoverReady(g.img); }); } catch (_) {}
+        try { HUB_GAMES.forEach(g => { if (g && g.img && (!worldEntry || g.id === worldEntry)) gnCapEnsureCoverReady(g.img); }); } catch (_) {}
       }
 
       function gnCapMount(keepMachine, slide, dir = -1) {

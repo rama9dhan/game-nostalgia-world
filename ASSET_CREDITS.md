@@ -5,11 +5,13 @@ The user supplied Game Nostalgia v242. The playable runtime, original art, sprit
 Created for this project
 
 - Models, character rig, procedural geometry, vertex colors, landscaping canvas, signs, effects and shadow decals are generated from the code in src. No commercial game models or extracted game music. The living-area details are simplified prototype assets. There are no placeholder game engines.
-- public/sore.png was generated with OpenAI ImageGen for the title screen. It depicts an original child, village and kitten. The logo is a separate SVG typeset in Titan One. Game screenshots in evidence are Chromium captures. No source reference footage or photos are included.
+- The v0.2 title illustration (public/melati.webp) was created with OpenAI ImageGen using the new teal hoodie and yellow hood as the wardrobe reference. The original environment atlas, transparent foliage texture and panoramic sky (surfaces.webp, leaf.webp and hills.webp) were created with OpenAI ImageGen. Typography is a separate HTML layer. The earlier title illustration sore.png is retained for the project archive. Screenshots in evidence come from Chromium. No reference videos are shipped.
 - The shell generates audio with Web Audio. The plucked melody, bird calls, footsteps, bell, breeze and fair chimes are synthesized. There are no sampled voices, recordings of residents or Freesound files.
 - Three.js (MIT), Lucide icons (ISC and MIT notices), Nunito and Titan One (SIL Open Font License) are local npm dependencies. Bundled notices are in public/licenses. Vite and Playwright Core are development tools.
 
-## Reference study
+The v0.2 player wears a teal short-sleeved hoodie with a mango-yellow hood, a sun emblem, denim shorts and matching sneakers. The game uses a perspective camera with four presets.
+
+## Reference study for the original v0.1 prototype
 
 The supplied Master Prompt v02 takes precedence over the older pack. Visual inspection included the reference pack images A08, A09 and A11. A08 shows a short figure with an oversized head beside a roof edge and an open approach. A09 shows angled boundaries and changes in ground color guiding the eye. A11 shows room-scale furnishings and a text panel leaving the character visible. Here the target is a roughly two-unit child standing at about one sixth of a desktop viewport, a compact facade and a walkable foreground. Rounded eyes, black hair, red cap, gold shirt, teal shorts and satchel echo the original title art for this project. The rendering uses smooth filtered textures, no pixelation, jitter, scanlines or simulated console artifacts.
 

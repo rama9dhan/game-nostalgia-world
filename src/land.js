@@ -1,8 +1,12 @@
 import * as T from 'three'
 import {
   paint,
+  tile,
+  atlas,
+  foliage,
   group,
   bake,
+  bakeCells,
   ball,
   cyl,
   pole,
@@ -18,12 +22,43 @@ import {
   rnd,
   pick,
 } from './art.js'
+
+const windUniforms = { uTime: { value: 0 }, uWind: { value: 1 } }
+export function updateFoliage(t, low) {
+  windUniforms.uTime.value = t
+  windUniforms.uWind.value = low ? 0 : 1
+}
+
+function addWindSway(mat, amp = 0.09, freq = 1.35) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = windUniforms.uTime
+    shader.uniforms.uWind = windUniforms.uWind
+    shader.vertexShader =
+      'uniform float uTime, uWind;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        if (uWind > 0.01) {
+          #ifdef USE_INSTANCING
+            float phase = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.53;
+          #else
+            float phase = position.x * 0.41 + position.z * 0.49;
+          #endif
+          float h = clamp(position.y * 0.35 + 0.35, 0.0, 1.2);
+          float sway = sin(uTime * ${freq.toFixed(2)} + phase) * ${amp.toFixed(3)} * h * uWind;
+          transformed.x += sway;
+          transformed.z += cos(uTime * ${(freq * 0.78).toFixed(2)} + phase * 1.3) * ${(amp * 0.55).toFixed(3)} * h * uWind;
+        }`,
+      )
+  }
+}
+
 export function terrain(scene) {
   const tex = paint(2048, 2048, (c, W) => {
-    c.scale(W / 64, W / 64)
-    c.translate(32, 19)
-    c.fillStyle = '#9fcb56'
-    c.fillRect(-32, -19, 64, 64)
+    c.scale(W / 96, W / 96)
+    c.translate(42, 35)
+    c.fillStyle = '#849250'
+    c.fillRect(-42, -35, 96, 96)
     const dot = (x, z, r, h, color) => {
       c.beginPath()
       c.ellipse(x, z, r, h, 0, 0, pi * 2)
@@ -32,7 +67,7 @@ export function terrain(scene) {
     }
     for (let i = 0; i < 3600; i++)
       dot(
-        rnd() * 60 - 30,
+        rnd() * 85 - 32,
         rnd() * 59 - 16,
         0.25 + rnd() * 1.8,
         0.23 + rnd(),
@@ -42,7 +77,7 @@ export function terrain(scene) {
       for (let n = 4; n >= 0; n--) {
         c.beginPath()
         c.roundRect(x - 0.11 * n, z - 0.11 * n, w + 0.22 * n, h + 0.22 * n, 0.84)
-        c.fillStyle = ['#e9be7b', '#e3b56b', '#ceb562', '#b8b554', '#aaba4f'][n]
+        c.fillStyle = ['#d1b799', '#bea787', '#a89867', '#93934f', '#878846'][n]
         c.fill()
       }
       for (let i = 0; i < 55 * (w + h); i++) {
@@ -54,14 +89,39 @@ export function terrain(scene) {
           z + (s ? Math.round(b) : b) * h,
           0.1 + rnd() * 0.36,
           0.07 + rnd() * 0.29,
-          pick(['#e9bf77aa', '#dcc16f7a', '#aaba4670']),
+          pick(['#caba9aaa', '#ab93507a', '#878c4670']),
         )
       }
     }
     for (const z of [0, 13, 26]) for (const x of [-14, 0, 14]) road(x - 4.68, z - 2.55, 9.36, 7.6)
     road(-5.8, 8.9, 11.5, 8.35)
     for (const x of [-7, 7]) road(x - 1.42, -7, 2.84, 45)
-    for (const z of [4.75, 17.75, 30.75]) road(-28, z - 1.47, 56, 2.94)
+    for (const z of [4.75, 17.75, 30.75]) road(-28, z - 1.47, 68, 2.94)
+    road(21, -2, 17, 7)
+    road(24, 6, 2, 20)
+    road(20, 16, 17, 3)
+    road(34, 6, 2, 13)
+    road(19, 7, 2, 12)
+    for (const z of [4.75, 17.75, 30.75]) {
+      c.fillStyle = z > 28 ? '#867467' : '#b7aba0'
+      c.fillRect(-22, z - 1.24, 60, 2.48)
+      for (let j = 0; j < 240; j++)
+        dot(
+          rnd() * 58 - 22,
+          z + (rnd() - 0.5) * 2.5,
+          rnd() * 0.72,
+          0.03 + rnd() * 0.16,
+          pick(['#76645527', '#e9c28d39', '#6c604920']),
+        )
+    }
+    for (const z of [0, 13, 26])
+      for (const x of [-14, 0, 14, 24, 34]) {
+        if ((z === 13 && x === 0) || (x > 20 && z > 0)) continue
+        for (let i = 0; i < 12; i++) {
+          c.fillStyle = '#3827130e'
+          c.fillRect(x - 4.8 + i * 0.05, z - 5.8, 9.6 - i * 0.1, 6.65 - i * 0.14)
+        }
+      }
     for (let i = 0; i < 22000; i++)
       dot(
         rnd() * 54 - 27,
@@ -73,9 +133,25 @@ export function terrain(scene) {
     for (let i = 0; i < 14000; i++)
       dot(rnd() * 50 - 25, rnd() * 43 - 8, rnd() * 0.077 + 0.02, 0.036, pick(['#fff3aa66', '#763b2133']))
   })
-  const m = new T.Mesh(new T.PlaneGeometry(64, 64), new T.MeshLambertMaterial({ map: tex }))
+  const material = new T.MeshLambertMaterial({ map: tex })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.grit = { value: atlas }
+    shader.fragmentShader =
+      'uniform sampler2D grit;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      vec2 uv=vMapUv*27.;
+      vec3 fine=textureGrad(grit,vec2(.006,.506)+fract(uv)*.488,dFdx(uv)*.488,dFdy(uv)*.488).rgb;
+      vec3 patches=texture2D(grit,vec2(.006,.506)+abs(fract(uv*.19)-.5)*.966).rgb;
+      diffuseColor.rgb *= (.32 + fine.rrr*1.44)*(.63+patches.rrr*.8);
+    `,
+      )
+  }
+  const m = new T.Mesh(new T.PlaneGeometry(96, 96), material)
   m.rotation.x = -pi / 2
-  m.position.z = 13
+  m.position.set(6, 0, 13)
   scene.add(m)
   m.receiveShadow = true
 }
@@ -90,14 +166,14 @@ export function plant(p, x, z, pot = false, y = 0) {
       r = 0.13 + rnd() * 0.21
     const l = ball(
       p,
-      pick([0x33884b, 0x74b635, 0xa7ce39, 0x41964a]),
+      pick([0x386336, 0x7b9936, 0x9aa63d, 0x457337]),
       x + Math.sin(a) * r * 0.59,
       y + r * 0.51,
       z + Math.cos(a) * r * 0.59,
-      0.155,
-      r * 1.65,
-      0.111,
-      6,
+      0.115,
+      r * 1.9,
+      0.029,
+      4,
     )
     l.rotation.set(i * 0.17, a, 0, 'YXZ')
   }
@@ -105,124 +181,316 @@ export function plant(p, x, z, pot = false, y = 0) {
     for (let i = 0; i < 3; i++) {
       const a = x + rnd() * 0.34 - 0.17,
         b = z + rnd() * 0.31 - 0.155
-      ball(p, pick([white, red, yellow, 0xfd6991]), a, y + 0.337, b, 0.139, 0.122, 0.148, 6)
+      const color = pick([white, red, yellow, 0xfd6991])
+      if (pot || i === 0) {
+        pole(p, 0x597b37, [x, y, z], [a, y + 0.36, b], 0.014)
+        for (let j = 0; j < 5; j++) {
+          const angle = j * 1.257
+          ball(
+            p,
+            color,
+            a + 0.056 * Math.sin(angle),
+            y + 0.377,
+            b + 0.056 * Math.cos(angle),
+            0.083,
+            0.061,
+            0.102,
+            5,
+          ).rotation.y = angle
+        }
+      } else ball(p, color, a, y + 0.337, b, 0.139, 0.122, 0.148, 6)
       ball(p, yellow, a, y + 0.393, b, 0.062, 0.041, 0.06, 5)
     }
 }
-export function palm(p, x, z, s) {
-  const g = group(p, x, 0, z)
-  g.scale.setScalar(s)
-  for (let i = 0; i < 13; i++)
-    cyl(g, i % 2 ? wood : 0xb77545, i * 0.033, 0.152 + i * 0.301, 0, 0.312, 0.34, 0.85, 8).rotation.z =
-      -0.11
-  for (let i = 0; i < 11; i++) {
-    const a = group(g, 0.42, 3.94, 0)
-    a.rotation.y = i * 2.4
-    a.rotation.x = (i % 3) * 0.34 - 0.33
-    for (let j = 0; j < 6; j++) {
-      const b = box(
-        a,
-        j % 2 ? 0x449947 : 0x65ac3d,
-        0,
-        j * 0.39 - j * j * 0.081,
-        j * 0.366,
-        0.62 * Math.sin(0.31 + j * 0.488),
-        0.089,
-        0.58,
-      )
-      b.rotation.x = Math.atan((j * 0.162 - 0.39) / 0.366)
-    }
-    ball(a, 0xb18c38, 0, -0.23, 0.26, 0.29, 0.43, 0.29, 7)
+
+function canopy(scene) {
+  const cards = []
+  const mat = new T.MeshLambertMaterial({ map: foliage, side: T.DoubleSide, alphaTest: 0.42 })
+  addWindSway(mat, 0.055, 1.25)
+  return {
+    add(x, y, z, w, h, angle, tilt) {
+      const obj = new T.Object3D()
+      obj.position.set(x, y, z)
+      obj.rotation.set(tilt, angle, rnd() * 0.6 - 0.3, 'YXZ')
+      obj.scale.set(w, h, 1)
+      obj.updateMatrix()
+      cards.push(obj.matrix)
+    },
+    finish() {
+      const trees = new T.InstancedMesh(new T.PlaneGeometry(), mat, cards.length)
+      cards.forEach((m, i) => {
+        trees.setMatrixAt(i, m)
+        trees.setColorAt(i, new T.Color().setScalar(0.67 + rnd() * 0.65))
+      })
+      trees.castShadow = trees.receiveShadow = true
+      scene.add(trees)
+    },
   }
 }
-export function tree(scene, x, z, s, block, hide) {
+// Curved coconut fronds, with separate tapered leaflets and drooping tips.
+function palm(scene, x, z, s) {
   const g = group(scene, x, 0, z)
   g.scale.setScalar(s)
-  shadow(g, 0, 0, 3.9, 3.4)
-  cyl(g, wood, 0, 1.2, 0, 0.62, 2.4, 0.51, 9)
-  for (let i = 0; i < 5; i++) {
-    const a = i * 2.4
-    pole(g, wood, [0, 1, 0], [Math.sin(a) * 1.1, 2.74, Math.cos(a) * 1.1], 0.29, 0.41)
-    pole(g, dark, [0, 0.56, 0], [Math.sin(a) * 0.6, 0.04, Math.cos(a) * 0.6], 0.22, 0.62)
+  const a = rnd() * 6.28
+  g.rotation.y = a
+  const point = (t) => [0.73 * t * t, 5.65 * t, 0]
+  for (let i = 0; i < 14; i++) {
+    pole(g, i % 2 ? 0x795942 : 0x87694e, point(i / 14), point((i + 1) / 14), 0.29 - i * 0.008, 0.94, 8)
+    cyl(g, 0x604730, ...point(i / 14), 0.303 - i * 0.008, 0.035, 1, 8)
   }
-  const leaves = [0x328448, 0x509e32, 0x86b83a, 0xb3ce44]
-  for (let i = 0; i < 21; i++) {
-    const a = i * 2.4,
-      k = Math.floor(i / 7),
-      r = 1.47 - k * 0.57,
-      l = 0.99 + rnd() * 0.35
-    const X = Math.sin(a) * r,
-      Y = 2.5 + 0.67 * k + rnd() * 0.52,
-      Z = Math.cos(a) * r
-    ball(g, leaves[k + (rnd() > 0.5 ? 1 : 0)], X, Y, Z, l * 1.33, l, l * 1.36, 7)
-    for (let j = 0; j < 2; j++)
-      ball(g, leaves[k + 1], X + rnd() - 0.5, Y + 0.44, Z + rnd() - 0.5, 0.36, 0.21, 0.31, 5)
+  const verts = [],
+    colors = []
+  for (let i = 0; i < 14; i++) {
+    const angle = i * 2.4,
+      slope = (i % 5) * 0.55 - 0.76,
+      len = 2.4 + rnd() * 0.74
+    const tip = (u, w = 0, drop = 0) => [
+      0.73 + Math.cos(angle) * u * len - Math.sin(angle) * w,
+      5.65 + u * slope + u * (1 - u) * 3.4 - drop,
+      Math.sin(angle) * u * len + Math.cos(angle) * w,
+    ]
+    for (let k = 0; k < 5; k++) pole(g, 0x727834, tip(k / 5), tip((k + 1) / 5), 0.053 - 0.009 * k, 0.7, 4)
+    for (let j = 0; j < 24; j++) {
+      const t = j / 24
+      const w = 0.13 + 0.43 * Math.sin(t * pi) ** 0.66
+      for (const side of [-1, 1]) {
+        const color = new T.Color(pick([0x485e27, 0x658233, 0x789236, 0x355925, 0x547936])).multiplyScalar(
+          0.78 + 0.15 * (i % 5),
+        )
+        verts.push(...tip(t), ...tip(t + 0.055), ...tip(t + 0.09, side * w, w * (0.45 + rnd() * 0.68)))
+        for (let k = 0; k < 3; k++) colors.push(...color.toArray())
+      }
+    }
+    if (i < 7)
+      ball(
+        g,
+        0x83742d,
+        0.73 + Math.sin(i) * 0.21,
+        5.39 + rnd() * 0.22,
+        Math.cos(i) * 0.2,
+        0.22,
+        0.33,
+        0.22,
+        7,
+      )
   }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geo.computeVertexNormals()
+  const mesh = new T.Mesh(geo, leafMat)
+  mesh.castShadow = true
+  g.add(mesh)
   bake(g)
-  hide(g, 2 * s, 5 * s)
-  block(x, z, 0.7 * s, 0.72 * s)
 }
-export function fence(p, x, z, len, block) {
-  for (const h of [0.29, 0.63]) box(p, 0xbb773f, x, h, z, len, 0.139, 0.105)
-  for (let i = 0; i <= Math.round(len / 0.42); i++) {
-    const a = x - len / 2 + (len * i) / Math.round(len / 0.42)
-    cyl(p, light, a, 0.425, z, 0.159, 0.85 + rnd() * 0.13, 1, 7)
-    cyl(p, wood, a, 0.644, z, 0.178, 0.046, 1, 7)
-  }
-  block(x, z, len + 0.12, 0.17)
-}
-export function garden(scene, block, hide, detail) {
-  for (const z of [-4, 9, 22, 35]) {
-    for (const x of [-14, 0, 14]) {
-      const g = group(scene, 0, 0, z)
-      for (const s of [-1, 1]) {
-        const X = x + 5.25 * s
-        if (z !== 9 || x !== 0) palm(g, X, -0.5, 0.8 + rnd() * 0.52)
-        if (z !== 9 || x !== 0) block(X, z - 0.5, 0.45, 0.45)
-        tree(scene, X, z + (z === 22 || x === -14 ? 2.6 : 4.4), 0.65 + rnd() * 0.24, block, hide)
-        for (let i = 0; i < 7; i++) plant(g, X + rnd() * 0.81 - 0.43, 1 + rnd() * 6)
-        if (z < 35) fence(g, x + s * 3.97, z + 6.59, 2.24, block)
-        if (z < 35) for (let i = 0; i < 7; i++) plant(g, x + s * (2.8 + i * 0.36), 6.93)
-      }
-      if (z < 35) {
-        const a = x - 5.52
-        cyl(g, 0x66554b, a, 2.68, 6, 0.157, 5.36, 0.69)
-        block(a, z + 6, 0.17, 0.17)
-        box(g, dark, a, 5, 6, 0.152, 0.103, 1.09)
-        for (const d of [-0.43, 0.42]) {
-          cyl(g, inkColor, a, 5.16, 6 + d, 0.132, 0.25)
-          for (let j = 0; j < 8; j++) {
-            const pt = (u) => [a + u * 14, 5.26 - Math.sin(u * pi) * 0.91, 6 + d]
-            pole(g, inkColor, pt(j / 8), pt((j + 1) / 8), 0.026)
-          }
-        }
-      }
-      bake(g)
+const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
+addWindSway(leafMat, 0.075, 1.1)
+function mango(scene, leaves, x, z, s) {
+  const g = group(scene, x, 0, z)
+  g.scale.setScalar(s)
+  shadow(g, 0, 0, 4.6, 3.6)
+  pole(g, dark, [0, 0, 0], [0.14, 2.58, 0], 0.5, 0.49, 10)
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4,
+      dx = Math.cos(a),
+      dz = Math.sin(a),
+      h = 3.2 + rnd() * 1.64
+    const branch = [dx * 1.27, h - 0.68, dz * 1.27]
+    pole(g, wood, [0.11, 1.44 + rnd() * 0.85, 0], branch, 0.168, 0.48)
+    pole(g, dark, [0.02, 0.47, 0], [dx * 0.53, 0.02, dz * 0.53], 0.18, 0.31)
+    for (let j = -1; j <= 1; j++) {
+      const b = a + j * 0.32
+      pole(g, dark, branch, [1.91 * Math.cos(b), h, 1.91 * Math.sin(b)], 0.062, 0.27, 5)
+      const r = j === 0 ? 1 : 1.97
+      leaves.add(
+        x + Math.cos(b) * s * r,
+        (h + 0.44 + (j === 0 ? 0.66 : 0)) * s,
+        z + Math.sin(b) * s * r,
+        2.44 * s,
+        2.36 * s,
+        -b + j * 0.81,
+        0.45 + rnd() * 0.82,
+      )
     }
   }
-  for (let x = -24; x <= 24; x += 3.7) for (const z of [-9, 37]) tree(scene, x, z, 1.3, block, hide)
-  for (let z = -6; z <= 34; z += 4) for (const x of [-23, 23]) tree(scene, x, z, 1.2, block, hide)
-  const extra = group(scene)
-  for (let i = 0; i < 1900; i++) {
-    const x = rnd() * 43 - 21,
-      z = rnd() * 38 - 5
-    if (Math.abs(Math.abs(x) - 7) < 1.6 || (Math.abs(x) < 5 && z > 9 && z < 16)) continue
-    if (Math.abs(((z + 13) % 13) - 4.75) < 1.52) continue
-    if (Math.abs(((x + 35) % 14) - 7) < 4.68) continue
-    for (let j = -1; j <= 1; j++)
-      cyl(
-        extra,
-        pick([0x80b330, 0x81b843, 0xc4d842]),
-        x + j * 0.081,
-        0.069,
-        z,
-        0.089,
-        0.15 + rnd() * 0.17,
-        0,
-        4,
-      ).rotation.z = j * 0.56
-  }
-  bake(extra, false)
-  detail.push(extra)
+  bake(g)
 }
-const inkColor = 0x3a3541
+export function garden(scene, block, hide, detail) {
+  const leaves = canopy(scene)
+  const trees = [
+    [-19, 1, 1],
+    [-9, -0.2, 0.88],
+    [-5, 0.8, 1.02],
+    [5.2, 0.33, 1.13],
+    [9.2, 1.3, 1.05],
+    [19.5, 1.38, 1.33],
+    [30, 0.4, 0.86],
+    [-19, 13, 0.91],
+    [-8.9, 13, 1],
+    [5.1, 11, 1.06],
+    [19.4, 12.3, 1.23],
+    [-19, 23, 1.17],
+    [-10.4, 22, 1],
+    [-4.45, 21, 0.93],
+    [9, 24, 1.2],
+    [19, 23, 1.12],
+    [30, 25, 0.9],
+    [24.2, 32, 1.2],
+  ]
+  for (let x = -26; x < 47; x += 4 + rnd() * 4) {
+    trees.push([x, -10 - rnd() * 4, 1.23 + rnd() * 0.6], [x, 36 + rnd() * 3, 1.21 + rnd() * 0.45])
+  }
+  for (let z = -7; z < 36; z += 4.5) trees.push([-24 - rnd() * 3, z, 1.23])
+  for (const [x, z, s] of trees) {
+    mango(scene, leaves, x, z, s)
+    block(x, z, 0.48 * s, 0.48 * s)
+    hide({ position: { x, z } }, 0.29 * s, 2.85 * s)
+  }
+  for (const [x, z, s] of [
+    [-18.9, -4, 1.32],
+    [-4.7, -4, 1.2],
+    [5.4, -3, 1.37],
+    [9, -3, 1.42],
+    [18.9, -4, 1.3],
+    [28.4, -4, 1.6],
+    [34, 2.4, 1.12],
+    [37, 9, 1.8],
+    [21, 8.85, 1.36],
+    [32, 16, 1.06],
+    [-9.4, 9, 1.6],
+    [5.3, 15, 0.95],
+    [-5.1, 15, 1.22],
+    [9, 10, 1.42],
+    [-19, 22, 1.33],
+    [6, 23, 1.35],
+    [20, 25, 1.4],
+    [23, 19.7, 1.5],
+    [35, 29, 1.36],
+    [-13, 31, 1.1],
+  ]) {
+    palm(scene, x, z, s)
+    block(x, z, 0.38, 0.38)
+    hide({ position: { x, z } }, 0.23, 5)
+  }
+  const g = group(scene)
+  for (const z of [0, 13, 26]) {
+    for (const x of [-14, 0, 14]) {
+      if ((z === 13 || z === 26) && x === 0) continue
+      for (const side of [-1, 1]) {
+        const X = x + side * 3.97
+        for (const h of [0.33, 0.65]) pole(g, wood, [X - 1.18, h, z + 2.56], [X + 1.18, h, z + 2.56], 0.064)
+        for (let i = -4; i <= 4; i++) {
+          const a = X + i * 0.27
+          cyl(
+            g,
+            pick([0xa5804a, 0xc1995f, 0x88613c]),
+            a,
+            0.435,
+            z + 2.57,
+            0.087,
+            0.83 + rnd() * 0.16,
+            1,
+            6,
+          ).rotation.z = rnd() * 0.1 - 0.05
+          cyl(g, dark, a, 0.655, z + 2.57, 0.097, 0.034)
+          leaves.add(a, 0.28, z + 2.34, 0.84, 0.73, rnd() * 3, 0.22)
+          if (i % 2 === 0) plant(g, a, z + 2.84)
+        }
+        block(X, z + 2.56, 2.33, 0.11)
+      }
+    }
+    for (let x = -19.6; x < 35; x += 14) {
+      const b = z + 2.12
+      cyl(g, 0x544b43, x, 3, b, 0.147, 6, 0.76)
+      box(g, dark, x, 5.64, b, 0.093, 0.097, 1.22)
+      block(x, b, 0.17, 0.17)
+      for (const d of [-0.47, 0.02, 0.47]) {
+        cyl(g, inkColor, x, 5.8, b + d, 0.089, 0.23)
+        const pt = (u) => [x + 14 * u, 5.9 - Math.sin(u * pi) * (0.8 + 0.39 * d), b + d]
+        for (let j = 0; j < 10; j++) pole(g, inkColor, pt(j / 10), pt((j + 1) / 10), 0.017, 1, 4)
+      }
+    }
+  }
+  bakeCells(g)
+  for (let i = 0; i < 220; i++) {
+    const x = rnd() * 61 - 24,
+      z = rnd() * 42 - 7
+    if (x > 20 && z > 5 && z < 19) continue
+    if (
+      Math.abs(Math.abs(x) - 7) < 1.55 ||
+      Math.abs(((z + 13) % 13) - 4.7) < 1.66 ||
+      Math.abs(x - Math.round(x / 14) * 14) < 4.89
+    )
+      continue
+    leaves.add(x, 0.24, z, 0.82, 0.82, rnd() * 6, 0.26)
+  }
+  leaves.finish()
+  bananaGroves(scene)
+}
+const inkColor = 0x302b29
+
+// Curved banana leaves sharing a common mesh. The midrib arches above the
+// edges, the ends droop, and some lobes separate towards the tip.
+function bananaGroves(scene) {
+  const verts = [],
+    colors = [],
+    index = []
+  for (let n = 0; n < 11; n++) {
+    const a = 2.4 * n,
+      dx = Math.cos(a),
+      dz = Math.sin(a),
+      upright = n % 4 === 0
+    const radius = upright ? 0.72 : 1.4 + 0.28 * Math.sin(n * 4.31)
+    for (let j = 0; j <= 15; j++) {
+      const u = j / 15,
+        h = 2.03 + Math.sin(n * 3.3) * 0.18 + (upright ? 1.59 * u : 2.73 * u - 2.83 * u * u)
+      const r = radius * u
+      for (let side = -1; side <= 1; side++) {
+        const width = side * (0.015 + 0.34 * Math.sin(pi * u) ** 0.65) * ((n + j) % 6 === 0 ? 0.56 : 1)
+        const k = verts.length / 3
+        verts.push(dx * r - dz * width, h - 0.47 * Math.abs(width), dz * r + dx * width)
+        const hue = new T.Color(side === 0 ? 0x96a644 : side > 0 ? 0x607e35 : 0x487536).multiplyScalar(
+          0.7 + u * 0.41,
+        )
+        colors.push(hue.r, hue.g, hue.b)
+        if (j && side > -1) index.push(k - 4, k - 1, k, k - 4, k, k - 3)
+      }
+    }
+  }
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  const groves = [
+    [18.65, 1.16, 0.94],
+    [19.04, 1.02, 1.36],
+    [20.92, 8.98, 1.37],
+    [21.26, 9.17, 0.8],
+    [32, 16, 1.27],
+    [37, 9, 1.24],
+    [37, 8.33, 1.48],
+    [37, 18, 1.39],
+    [37, 18.5, 0.8],
+    [18.9, 23, 1.17],
+    [-19.1, 13, 0.94],
+    [-19.37, 12.8, 1.26],
+    [24.22, 32.4, 1.2],
+    [30.1, 25, 1.22],
+  ]
+  const leaves = new T.InstancedMesh(geometry, leafMat, groves.length)
+  const g = group(scene),
+    obj = new T.Object3D()
+  groves.forEach(([x, z, s], i) => {
+    obj.position.set(x, 0, z)
+    obj.rotation.y = i * 2.37
+    obj.scale.setScalar(s)
+    obj.updateMatrix()
+    leaves.setMatrixAt(i, obj.matrix)
+    cyl(g, 0x788046, x, s, z, 0.217 * s, 2.09 * s, 0.68, 8)
+    for (let j = 0; j < 5; j++) cyl(g, 0x84704b, x, (0.19 + j * 0.27) * s, z, 0.259 * s, 0.29 * s, 0.73, 7)
+  })
+  leaves.receiveShadow = leaves.castShadow = true
+  scene.add(leaves)
+  bake(g)
+}

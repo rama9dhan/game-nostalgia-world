@@ -1,5 +1,39 @@
 import { games } from './registry.js'
 const surface = document.querySelector('#runtime')
+// Pre-fetch only the shell and the next likely module. Loading a script here
+// must never execute any legacy code or create a hidden game session.
+const warmed = new Set()
+const deps = {
+  gasing: ['kelereng'],
+  botol: ['kaleng', 'air'],
+  gelang: ['kaleng', 'air'],
+  wadah: ['kaleng'],
+  billiard: ['karambol'],
+  domino: ['remi'],
+  ulartangga: ['sos'],
+}
+export function warm(id) {
+  if (navigator.connection?.saveData) return
+  const paths = [
+    'index.html',
+    'css/styles.css?v=242',
+    'js/core.js?v=242',
+    'js/kura.js?v=242',
+    'bridge.js',
+    'isolate.js',
+  ]
+  if (id && games.some((g) => g.id === id))
+    paths.push(...[...(deps[id] || []), id].map((k) => 'js/games/' + k + '.js?v=242'))
+  for (const file of paths) {
+    if (warmed.has(file)) continue
+    warmed.add(file)
+    const hint = document.createElement('link')
+    hint.rel = 'prefetch'
+    hint.href = '/legacy/' + file
+    hint.onerror = () => warmed.delete(file)
+    document.head.append(hint)
+  }
+}
 let session
 export function playing() {
   return Boolean(session)
