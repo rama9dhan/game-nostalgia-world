@@ -75,7 +75,7 @@ export function menu(opt) {
     btn,
     panel,
     title: (saved) =>
-      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v0.2</small></div>`,
+      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v0.3</small></div>`,
     settings: () =>
       panel(
         'settings',

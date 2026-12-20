@@ -1,0 +1,306 @@
+/* Kertas album and illustrated game box share the legacy accent colours. */
+:root {
+  --ink: #38241c;
+  --paper: #fff9e9;
+  --forest: #21644c;
+  --chili: #b63d26;
+  --lift: inset 0 -3px #6a31121c, inset 0 2px #ffffff57, 0 3px var(--ink), 0 5px 0 #55260b24;
+}
+.cover {
+  background: #ffdb83 url(/pulang.webp) 55% 50% / cover no-repeat;
+}
+.stack {
+  left: 22%;
+  top: 50%;
+  width: min(38vw, 63dvh);
+  font-size: min(1.74vw, 2.72dvh);
+}
+.mark {
+  text-align: center;
+  transform: rotate(-5deg);
+  text-shadow: none;
+  filter: drop-shadow(0 0.18em #76330033);
+}
+.mark h1 {
+  font:
+    400 4.02em/0.92 'Titan One',
+    sans-serif;
+  color: #fffcde;
+  letter-spacing: -0.046em;
+  -webkit-text-stroke: 0.11em #462519;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.067em #462519,
+    0 0.09em #462519;
+  margin: 0.14em 0 0.2em;
+  filter: drop-shadow(0 -0.036em #fffde6) drop-shadow(0.04em 0.04em #fffde6)
+    drop-shadow(-0.04em 0.04em #fffde6);
+}
+.mark em {
+  font-style: normal;
+  color: #1f856e;
+  -webkit-text-stroke: 0.105em #fffbe7;
+  text-shadow:
+    0 0.072em #35231c,
+    0 0.095em #35231c;
+  paint-order: stroke fill;
+}
+.chapter,
+.worldname {
+  color: var(--ink);
+  font-family: Maru, sans-serif;
+  justify-content: center;
+}
+.chapter {
+  font-size: 0.66em;
+  letter-spacing: 0.17em;
+}
+.chapter i,
+.worldname::after,
+.worldname::before {
+  display: none;
+}
+.worldname {
+  width: max-content;
+  margin: auto;
+  padding: 0.17em 0.82em 0.22em 1.36em;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  letter-spacing: 0.44em;
+  background: var(--chili);
+  color: #fff9da;
+  font:
+    400 1.04em 'Titan One',
+    sans-serif;
+  box-shadow: 0 2px var(--ink);
+}
+nav {
+  align-items: center;
+  gap: 0.8em;
+  margin-top: 2em;
+}
+.cover button:not(.green, .gold),
+#hud button.round,
+#place,
+#hud #loads button,
+#hud #prompt,
+#hud #lens button,
+.conversation button:not(.gold) {
+  color: var(--ink);
+  background: var(--paper);
+  text-shadow: none;
+  backdrop-filter: none;
+}
+.cover button,
+.cover button:not(.green, .gold),
+#place,
+#hud button.round,
+#hud #prompt,
+#hud #loads button,
+article button:not(.round),
+#hud #lens button,
+article button.round {
+  border: 2px solid var(--ink);
+  box-shadow: var(--lift);
+}
+.cover nav button.wide {
+  border-radius: 11px;
+  font-size: 0.94em;
+  min-height: 2.94em;
+  width: 16.45em;
+}
+.cover nav button.small {
+  font-size: 0.76em;
+  min-height: 38px;
+}
+.cover .gold,
+article button.gold,
+#hud #action:not(:disabled),
+#hud #prompt,
+#hud #lens [data-cam='story'] {
+  background: #ffca51;
+  color: var(--ink);
+}
+.cover .green,
+article button.green,
+#hud #lens [aria-pressed='true'] {
+  background: var(--forest);
+  color: white;
+}
+#hud button.round svg,
+.cover button svg {
+  stroke-width: 2.7;
+}
+#hud #hint {
+  background: #3b281ded;
+  color: #fff8e4;
+  backdrop-filter: none;
+  border: 1px solid #ffefc4bd;
+  border-radius: 10px;
+}
+#stick {
+  border: 2px solid #fff2cccf;
+  background: #57311552;
+}
+#stick i {
+  background: #fff2cded;
+  border: 2px solid #593718;
+  box-shadow: 0 3px #492b20;
+}
+#lens,
+article,
+.conversation article {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  border-radius: 12px;
+  box-shadow:
+    0 5px var(--ink),
+    0 13px 25px #31130644;
+}
+#lens,
+article,
+.maphead,
+#runtime {
+  font-family: Maru, Nunito, sans-serif;
+}
+article header,
+.conversation h2,
+#lens header {
+  color: var(--forest);
+}
+article button.round,
+#hud #lens [data-cam='exit'] {
+  background: var(--chili);
+  color: white;
+}
+article button:not(.round),
+#hud #lens button {
+  border-radius: 9px;
+}
+article select,
+.avatar select,
+.quick input:not([type='checkbox']) {
+  background: #fffefa;
+  border: 1.5px solid #865b3a;
+  border-radius: 7px;
+  color: var(--ink);
+}
+article input,
+#lens input {
+  accent-color: var(--chili);
+}
+#cards button {
+  border: 1px solid #c3a880;
+  border-radius: 4px;
+  box-shadow:
+    0 3px 0 #6f47344d,
+    0 6px 10px #41271229;
+}
+#cards img {
+  border-radius: 2px;
+}
+#districts section {
+  background: #f6e5bf;
+}
+#districts button {
+  background: #fffef7;
+  border: 1px solid #b99161;
+  border-radius: 6px;
+  box-shadow: 0 2px #ba956c;
+}
+#runtime {
+  background: var(--paper);
+  color: var(--ink);
+}
+#runtime header {
+  border-bottom: 2px solid #432619;
+}
+#runtime #leave {
+  color: var(--chili);
+}
+#runtime section:before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  border: 6px solid #e1bc83;
+  border-top-color: var(--forest);
+  animation: putar 0.67s linear infinite;
+}
+@keyframes putar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+:focus-visible {
+  outline: 3px solid #12788b;
+}
+@media (max-aspect-ratio: 1/1) {
+  .cover {
+    background: #ffda82 url(/pulang.webp) 64% 87% / auto 77% no-repeat;
+  }
+  .stack {
+    left: 50%;
+    top: max(4dvh, env(safe-area-inset-top));
+    width: 93%;
+    height: calc(95dvh - max(4dvh, env(safe-area-inset-top)) - env(safe-area-inset-bottom));
+    font-size: min(4.95vw, 2.21dvh);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: column;
+    transform: translateX(-50%);
+  }
+  .mark h1 {
+    font-size: 3.63em;
+  }
+  .stack nav {
+    gap: 0.74em;
+  }
+  .cover nav button.wide {
+    min-height: 44px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .stack,
+  .stack:has([data-act='continue']) {
+    left: max(23%, calc(env(safe-area-inset-left) + 28dvh));
+    width: 54dvh;
+    font-size: 3.09dvh;
+  }
+  .mark h1 {
+    font-size: 3.25em;
+  }
+  .stack nav {
+    margin-top: 1.12em;
+  }
+  .cover nav button.wide,
+  .cover nav button.small {
+    min-height: 10.2dvh;
+    font-size: max(12px, 1em);
+    margin-top: 0;
+  }
+  .cover nav button.small {
+    padding: 0.25em 1em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #runtime section:before {
+    animation: none;
+  }
+}
+
+.gear-links summary {
+  padding: 0.65em 0.4em;
+  cursor: pointer;
+  color: var(--forest);
+  min-height: 44px;
+}
+.gear-links details button,
+.gear-links details > span {
+  margin: 0.35em 0;
+  width: 100%;
+  display: block;
+}

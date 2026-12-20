@@ -78,6 +78,18 @@ export function audio(opt) {
       clock = null
       ctx?.suspend().catch(() => {})
     },
+    effect(type) {
+      const f = { horn: 391, bell: 1270, kick: 109, switch: 590 }[type]
+      note(
+        f,
+        f * (type === 'kick' ? 0.43 : 1),
+        type === 'bell' ? 1.35 : 0.17,
+        opt.effects * 0.18,
+        type === 'horn' ? 'sawtooth' : 'sine',
+      )
+      if (type === 'horn' || type === 'bell')
+        note(f * 1.49, f * 1.48, 0.28, opt.effects * 0.084, 'triangle', 0.09)
+    },
     step() {
       note(146, 62, 0.12, opt.effects * 0.155, 'triangle')
     },

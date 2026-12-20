@@ -2,6 +2,7 @@ import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
 import './melati.css'
+import './album.css'
 import { menu } from './menu.js'
 import { wardrobe, appearance, outfits } from './wardrobe.js'
 import { launch, leave, playing, warm } from './launcher.js'
@@ -302,6 +303,7 @@ async function begin(k) {
       open,
       save,
       step: sound.step,
+      effect: sound.effect,
     })
     active = true
     stack = ['world']

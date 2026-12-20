@@ -150,7 +150,24 @@ export function plant(p, x, z, pot = false, y = 0) {
     for (let i = 0; i < 3; i++) {
       const a = x + rnd() * 0.34 - 0.17,
         b = z + rnd() * 0.31 - 0.155
-      ball(p, pick([white, red, yellow, 0xfd6991]), a, y + 0.337, b, 0.139, 0.122, 0.148, 6)
+      const color = pick([white, red, yellow, 0xfd6991])
+      if (pot || i === 0) {
+        pole(p, 0x597b37, [x, y, z], [a, y + 0.36, b], 0.014)
+        for (let j = 0; j < 5; j++) {
+          const angle = j * 1.257
+          ball(
+            p,
+            color,
+            a + 0.056 * Math.sin(angle),
+            y + 0.377,
+            b + 0.056 * Math.cos(angle),
+            0.083,
+            0.061,
+            0.102,
+            5,
+          ).rotation.y = angle
+        }
+      } else ball(p, color, a, y + 0.337, b, 0.139, 0.122, 0.148, 6)
       ball(p, yellow, a, y + 0.393, b, 0.062, 0.041, 0.06, 5)
     }
 }

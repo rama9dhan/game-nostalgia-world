@@ -251,9 +251,11 @@ export function cameraRig(cam, hud, opt, solids, save) {
         const m = mode(),
           portrait = clamp(1 - cam.aspect, 0, 0.62)
         const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, opt.camera === 'cinema' ? 4 : 10, dt))
-        range = ease(range, m[0] * zoom)
+        // Include both tyres in the default side view without changing the saved lens.
+        const cycling = hero.userData.riding && opt.camera === 'third'
+        range = ease(range, (m[0] + (cycling ? 0.46 : 0)) * zoom)
         tilt = ease(tilt, clamp(m[1] + pitch, 0.035, 1.13))
-        height = ease(height, m[2])
+        height = ease(height, cycling ? 1.02 : m[2])
         fov = ease(fov, m[3])
         cam.fov = fov + portrait * 29
         origin.set(x, height, z)

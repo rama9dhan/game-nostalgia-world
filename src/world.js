@@ -1,3 +1,4 @@
+import { playthings } from './playthings.js'
 import * as T from 'three'
 import { terrain, garden } from './land.js'
 import { createPass } from './renderer.js'
@@ -72,19 +73,43 @@ export function createWorld(opt, callbacks) {
   const actors = new T.Group()
   scene.add(actors)
   const gear = companions(actors, street)
+  const toys = playthings(actors, street, callbacks.effect)
+  for (const o of toys.items) {
+    if (o.type === 'seat') obstacle(o.x, o.z, o.id === 'bench' ? 2 : 0.65, 0.96, 0.5)
+    if (o.type === 'horn') obstacle(o.x, o.z, 1.8, 1.42, 0.73)
+  }
+  for (const box of solids) box.expandByScalar(0.055)
   let player = actor(actors, -1, opt.avatar),
     memory = actor(actors, -1, opt.avatar)
   const loads = document.createElement('div')
   loads.id = 'loads'
   hud.append(loads)
   const gearButtons = () => {
-    loads.innerHTML = gear.items
-      .filter((it) => it.active)
-      .map((it) => '<button data-drop="' + it.id + '">' + translate(it.id + 'Off') + '</button>')
-      .join('')
+    const held = toys.held
+    loads.innerHTML = held
+      ? '<button data-drop="prop">' +
+        translate(held.type === 'seat' ? ['Berdiri', 'Stand up'] : ['Taruh kelinci', 'Put down bunny']) +
+        '</button>'
+      : gear.items
+          .filter((it) => it.active)
+          .map((it) => '<button data-drop="' + it.id + '">' + translate(it.id + 'Off') + '</button>')
+          .join('')
   }
   const toggle = (o) => {
-    gear.toggle(o, x, z, yaw)
+    if (!o) return
+    const prop = o.kind === 'prop'
+    const ok = prop ? toys.use(o, x, z, yaw) : gear.toggle(o, x, z, yaw)
+    if (!ok) {
+      hint.textContent = translate(['Cari tempat lebih lapang dulu', 'Find an open spot first']) + ' ×'
+      hint.hidden = false
+      return
+    }
+    hint.hidden = true
+    if (prop && o.active && o.type === 'seat') yaw = o.id === 'bench' ? 0 : -0.2
+    else if (prop && !['carry', 'seat'].includes(o.type)) {
+      yaw = Math.atan2(o.x - x, o.z - z)
+      if (o.type !== 'kick') player.greet()
+    }
     path = []
     selected = null
     gearButtons()
@@ -93,7 +118,7 @@ export function createWorld(opt, callbacks) {
   const people = residents.map((n) => ({ ...n, rig: actor(actors, n.look), origin: n.x }))
   const pass = createPass(renderer, scene, cam, actors)
   const rig = cameraRig(cam, hud, opt, solids, callbacks.save)
-  const points = [...games, ...people, ...gear.items]
+  const points = [...games, ...people, ...gear.items, ...toys.items]
   let x,
     z,
     yaw,
@@ -114,14 +139,18 @@ export function createWorld(opt, callbacks) {
     quality,
     frames = [],
     paused = false
-  const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save() })
+  const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save(), props: toys.save() })
   let selected = null,
     translate
   const controls = input(hud, () => {
-    if (!rig.stop()) use(near)
+    if (!rig.stop()) {
+      if (!near && toys.held) toggle(toys.held)
+      else use(near)
+    }
   })
   addEventListener('keydown', (e) => {
     if (!running || talking || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if (e.code === 'KeyF' && toys.held) toggle(toys.held)
     if (e.code === 'KeyF' && gear.cat.active) toggle(gear.cat)
     if (e.code === 'KeyB' && gear.bike.active) toggle(gear.bike)
     if (e.code === 'KeyC' || e.code === 'KeyR') rig.command(e.code === 'KeyC' ? 'camera' : 'reset', yaw)
@@ -163,6 +192,9 @@ export function createWorld(opt, callbacks) {
   addEventListener('resize', resize)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
+    if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
+    if (o.kind === 'prop' && (gear.bike.active || gear.cat.active)) return false
+    if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
     if (o.kind && o.active) return false
     if (distance(o) > (o.name ? 1.9 : 2.14)) return false
     for (let i = 0.1; i < 1 - (o.name ? 0.15 : 1.15) / distance(o); i += 0.1)
@@ -195,15 +227,18 @@ export function createWorld(opt, callbacks) {
       previous = near
       prompt.hidden = !near
       action.disabled = !near
-      const key = near?.kind || (near?.name ? 'talk' : 'play')
-      if (near && !near.kind) warm(near.id)
+      const key = near?.kind === 'prop' ? 'play' : near?.kind || (near?.name ? 'talk' : 'play')
+      if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
-      action.setAttribute('aria-label', label(key))
-      prompt.textContent = near?.kind
-        ? label(key)
-        : near
-          ? label(key) + ' · ' + (near.name || label(near.title))
-          : ''
+      action.setAttribute('aria-label', near?.kind === 'prop' ? label(near.title) : label(key))
+      prompt.textContent =
+        near?.kind === 'prop'
+          ? label(near.title)
+          : near?.kind
+            ? label(key)
+            : near
+              ? label(key) + ' · ' + (near.name || label(near.title))
+              : ''
       prompt.dataset.id = near?.id || ''
     }
   }
@@ -219,7 +254,7 @@ export function createWorld(opt, callbacks) {
       rig.command(b?.dataset.cam || b?.dataset.action, yaw)
       return
     }
-    if (b?.dataset.drop) return toggle(gear[b.dataset.drop])
+    if (b?.dataset.drop) return toggle(b.dataset.drop === 'prop' ? toys.held : gear[b.dataset.drop])
     if (b?.dataset.action) rig.stop()
     if (b === hint) hint.hidden = true
     else if (b === action || b === prompt) use(near)
@@ -250,6 +285,7 @@ export function createWorld(opt, callbacks) {
       sa = Math.sin(rig.az)
     let dx = a * ca + b * sa,
       dz = b * ca - a * sa
+    if ((a || b || path.length) && toys.held?.type === 'seat') toggle(toys.held)
     if (a || b) {
       path = []
       hint.hidden = true
@@ -275,10 +311,27 @@ export function createWorld(opt, callbacks) {
     velZ += (dz - velZ) * blend
     const px = x,
       pz = z
-    if (street.free(x + velX * dt, z)) x += velX * dt
-    if (street.free(x, z + velZ * dt)) z += velZ * dt
+    const heading = Math.atan2(velX, velZ)
+    const clear = (u, v) => {
+      if (!street.free(u, v)) return false
+      if (cycle && !gear.clearance(u, v, heading)) return false
+      if (auto) return true
+      for (const o of [...people, gear.bike]) {
+        if (o.active) continue
+        const dist = Math.hypot(o.x - u, o.z - v)
+        if (dist < (o === gear.bike ? 0.61 : cycle ? 0.86 : 0.46) && dist < distance(o)) return false
+      }
+      return true
+    }
+    if (clear(x + velX * dt, z)) x += velX * dt
+    if (clear(x, z + velZ * dt)) z += velZ * dt
     if (auto && !path.length) velX = velZ = 0
     const d = Math.hypot(x - px, z - pz)
+    if (auto && cycle && d < 0.00001 && Math.hypot(dx, dz) > 0.02) {
+      path = []
+      hint.textContent = translate(['Jalur sempit. Turun dulu, yuk!', 'Narrow path. Dismount first.']) + ' ×'
+      hint.hidden = false
+    }
     if (d > 0.00001) yaw = Math.atan2(x - px, z - pz)
     walking += d
     if (walking > 0.79) {
@@ -292,11 +345,18 @@ export function createWorld(opt, callbacks) {
       z,
     )
     gear.update(t, player.root, d, false)
-    player.animate(t, dt, d / dt, yaw, gear.state())
+    const state = { ...gear.state(), ...toys.pose(player.root, t, dt) }
+    if (near && d < 0.002) {
+      const a = Math.atan2(near.x - x, near.z - z) - yaw
+      state.lookAt = Math.sin(a)
+      if (!state.mood && !gear.cat.active && !cycle && !state.item) state.mood = 'curious'
+    }
+    if (gear.cat.from && !gear.cat.active) state.mood = 'sad'
+    player.animate(t, dt, d / dt, yaw, state)
     if (auto) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
-    fx += (x - fx) * follow
-    fz += (z - fz) * follow
+    fx += (player.root.position.x - fx) * follow
+    fz += (player.root.position.z - fz) * follow
   }
   function draw(dt) {
     for (const [i, n] of people.entries()) {
@@ -305,7 +365,7 @@ export function createWorld(opt, callbacks) {
         const goal = n.origin + Math.sin(t * 0.98 + i) * 0.87
         n.x += T.MathUtils.clamp(goal - n.x, -dt * 0.85, dt * 0.85)
       }
-      n.rig.root.visible = rig.filming || distance(n) < 22
+      n.rig.root.visible = rig.filming || distance(n) < (quality === 'low' ? 15 : 22)
       if (!n.rig.root.visible) continue
       n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)
       const speed = Math.abs(n.x - prev) / dt
@@ -318,8 +378,13 @@ export function createWorld(opt, callbacks) {
           : speed > 0.08
             ? Math.sign(n.x - prev) * 1.3
             : Math.sin(t * 0.59 + i) * 0.58,
+        {
+          talk: talking === n,
+          mood: talking === n ? 'happy' : distance(n) < 2.4 ? ['shy', 'curious', 'happy'][i % 3] : undefined,
+        },
       )
     }
+    toys.draw(t, dt, player.root)
     rig.update(fx, fz, dt, player.root, talking)
     gear.update(t, player.root, 0, rig.filming || !!talking)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
@@ -421,6 +486,7 @@ export function createWorld(opt, callbacks) {
     pause,
     resume,
     gear: gear.items,
+    props: toys.items,
     portrait(angle) {
       // Reuse this world's WebGL context, with a separate studio scene and camera.
       const studio = new T.Scene()
@@ -490,6 +556,7 @@ export function createWorld(opt, callbacks) {
       if (!p) p = lane
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       gear.restore(p.gear)
+      toys.restore(p.props)
       x = fx = p.x
       z = fz = p.z
       yaw = player.root.rotation.y = p.yaw
@@ -500,20 +567,25 @@ export function createWorld(opt, callbacks) {
       resume()
     },
     walk(id, instant) {
-      const dest = [...games, ...landmarks, ...gear.items].find((g) => g.id === id)
+      const dest = [...games, ...landmarks, ...gear.items, ...toys.items].find((g) => g.id === id)
       if (!dest || dest.active) return false
+      if (dest.kind === 'prop' && (gear.cat.active || gear.bike.active)) return false
       if (dest.menu) warm(dest.id)
+      if (toys.held?.type === 'seat') toggle(toys.held)
       path = street.route(x, z, dest)
       hint.hidden = true
       if (!path.length) return false
       selected = dest.menu || dest.kind ? dest : null
       if (instant) {
+        toys.settle()
+        for (const o of gear.items) o.from = null
         const [u, v] = path.at(-1)
         x = fx = u
         z = fz = v
         yaw = player.root.rotation.y = Math.PI
         if (!dest.menu && !dest.kind)
-          yaw = player.root.rotation.y = dest.id === 'garden' ? 0 : dest.id === 'rice' ? -2.16 : 1.81
+          yaw = player.root.rotation.y =
+            dest.id === 'bridge' ? 0.065 : dest.id === 'garden' ? 0 : dest.id === 'rice' ? -2.16 : 1.81
         rig.align(yaw)
         path = []
       }

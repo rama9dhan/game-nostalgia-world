@@ -11,7 +11,7 @@ export function evening(scene, renderer) {
   hills.repeat.set(3, 1)
   hills.offset.x = 0.21
   scene.background = new T.Color(0x729ec5)
-  scene.fog = new T.FogExp2(0xffdbb2, 0.021)
+  scene.fog = new T.FogExp2(0xffdbb2, 0.019)
   const hemi = new T.HemisphereLight(0xfff5ef, 0xccafa1, 1.5)
   const sun = new T.DirectionalLight(0xffd89a, 3)
   sun.position.set(38, 29, 42)
@@ -187,7 +187,7 @@ export function evening(scene, renderer) {
     return light
   })
   const dusk = new T.Color(0xb5c4ff),
-    day = new T.Color(0xffdeb9),
+    day = new T.Color(0xffdbb5),
     night = new T.Color(0x615877)
   return {
     sun,
@@ -199,7 +199,7 @@ export function evening(scene, renderer) {
       scene.background.set(0x729ec5).multiply(sky.material.color)
       scene.fog.color.copy(day).lerp(night, k)
       hemi.color.set(0xfffaf5).lerp(dusk, k)
-      hemi.intensity = 1.47 - k * 0.65
+      hemi.intensity = 1.61 - k * 0.69
       sun.intensity = 2.76 - 2.34 * k
       lanterns.forEach((l, i) => (l.intensity = i === 2 ? 2.7 + 5 * k : 15 * k))
       lights.material.opacity = 0.16 + k * 0.84

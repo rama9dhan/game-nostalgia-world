@@ -114,6 +114,27 @@ function targets(place) {
 }
 export function mapPanel(world, instant, t) {
   const p = world.position()
+  const gearBusy = world.gear.some((o) => o.active)
+  const carrying = world.props.some((o) => o.active && o.type === 'carry')
+  const links = (items, blocked) =>
+    items
+      .map((o) => {
+        if (o.active || blocked) return '<span>' + (o.active ? '✓ ' : '') + t(o.title) + '</span>'
+        return (
+          '<button data-object="' +
+          o.id +
+          '">' +
+          icon(o.kind === 'prop' ? 'play' : o.id) +
+          t(o.title) +
+          '<span>›</span></button>'
+        )
+      })
+      .join('')
+  const help = carrying
+    ? t(['Taruh kelinci dulu.', 'Put down the bunny first.'])
+    : gearBusy
+      ? t(['Turun dari sepeda dan taruh kucing dulu.', 'Dismount and put down the cat first.'])
+      : ''
   const markers = locations(world)
     .map(({ id, x, z, title }) => {
       const [shape, idn, en] = pins[id]
@@ -145,22 +166,30 @@ export function mapPanel(world, instant, t) {
     <label class="travel"><input id="jump" type="checkbox" ${instant ? 'checked' : ''}>${t('jump')}</label></div>
     </div>
     <div class="directory"><div class="maphead">${t(['Ketuk tempat untuk melihat rute', 'Select a place to see the route'])}</div>
-    <div id="districts"><section class="gear-links"><strong>${t(['Teman & sepeda', 'Cat & bicycle'])}</strong>${world.gear.map((o) => (o.active ? '<span>✓ ' + t(o.title) + '</span>' : '<button data-object="' + o.id + '">' + icon(o.id) + t(o.title) + '<span>›</span></button>')).join('')}</section>${locations(
-      world,
-    )
-      .map(
-        (place) =>
-          '<section data-area="' +
-          place.id +
-          '"><strong>' +
-          t(place.title) +
-          '</strong>' +
-          targets(place)
-            .map((g) => '<button data-route="' + g.id + '">' + t(g.title) + '<span>›</span></button>')
-            .join('') +
-          '</section>',
-      )
-      .join('')}</div></div></div>`
+    <div id="districts">
+      <section class="gear-links">
+        <strong>${t(['Teman & sepeda', 'Cat & bicycle'])}</strong>
+        ${carrying ? help : ''}${links(world.gear, carrying)}
+      </section>
+      <section class="gear-links">
+        <details>
+          <summary>${t(['Benda di kampung', 'Around the village'])}</summary>
+          ${help}${links(world.props, carrying || gearBusy)}
+        </details>
+      </section>${locations(world)
+        .map(
+          (place) =>
+            '<section data-area="' +
+            place.id +
+            '"><strong>' +
+            t(place.title) +
+            '</strong>' +
+            targets(place)
+              .map((g) => '<button data-route="' + g.id + '">' + t(g.title) + '<span>›</span></button>')
+              .join('') +
+            '</section>',
+        )
+        .join('')}</div></div></div>`
 }
 export function selectPin(world, id, t) {
   const area = locations(world).find((z) => z.id === id)
