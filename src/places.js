@@ -9,6 +9,11 @@ import {
   hoop,
   sign,
   shadow,
+  crate,
+  bucket,
+  stool,
+  jar,
+  bottle,
   wood,
   dark,
   light,
@@ -44,26 +49,45 @@ function roof(p, w, d, h, tint = 0) {
     }
     box(g, dark, 0, -0.12, side * length, w + 0.1, 0.196, 0.17)
     box(g, light, 0, -0.092, side * (length + 0.088), w + 0.15, 0.066, 0.065)
+    // Eaves rain-gutter lip along front/back roof edge
+    cyl(g, 0x7a7672, 0, -0.16, side * (length + 0.12), 0.065, w + 0.14, 1, 6).rotation.z = pi / 2
   }
   pole(p, tiles[0], [-w * 0.52, h + 0.2, 0], [w * 0.52, h + 0.2, 0], 0.366)
+  // Ridge cap joints
+  for (let i = -3; i <= 3; i++) cyl(p, tiles[1], i * (w * 0.14), h + 0.2, 0, 0.39, 0.055, 1, 8).rotation.z = pi / 2
 }
 function windowAt(g, x, y, z) {
   box(g, dark, x, y, z, 1.61, 1.35, 0.13)
   for (let i = -1; i < 2; i++)
     for (const k of [-1, 1])
       box(g, k > 0 ? 0x4e615f : 0x373a36, x + 0.495 * i, y + k * 0.3, z + 0.079, 0.43, 0.51, 0.06)
-  box(g, wood, x, y - 0.689, z + 0.04, 1.79, 0.104, 0.26)
+  // Window sill with under-sill corbel brackets + upper drip cap
+  box(g, wood, x, y - 0.689, z + 0.04, 1.79, 0.104, 0.26, 0.03)
+  box(g, dark, x, y + 0.71, z + 0.05, 1.84, 0.08, 0.2, 0.02)
   for (const s of [-1, 1]) {
+    box(g, dark, x + s * 0.72, y - 0.8, z + 0.04, 0.1, 0.14, 0.18)
     box(g, teal, x + s * 0.994, y, z, 0.34, 1.41, 0.135)
     for (let i = 0; i < 6; i++)
       box(g, 0x588072, x + s * 0.994, y - 0.493 + i * 0.19, z + 0.079, 0.29, 0.09, 0.056)
+    // Shutter hinges
+    for (const hy of [-0.42, 0.42]) box(g, ink, x + s * 0.83, y + hy, z + 0.075, 0.08, 0.04, 0.03)
   }
 }
 function stand(g, x, y, z, w, d) {
   box(g, wood, x, y, z, w, 0.114, d, 0.05)
-  for (const i of [-1, 1])
+  for (const i of [-1, 1]) {
     for (const j of [-1, 1])
       box(g, dark, x + i * (w * 0.5 - 0.128), y * 0.5, z + j * (d * 0.5 - 0.128), 0.109, y, 0.109)
+    // Lower stretcher bar for authentic joinery
+    pole(
+      g,
+      dark,
+      [x + i * (w * 0.5 - 0.13), y * 0.26, z - (d * 0.5 - 0.13)],
+      [x + i * (w * 0.5 - 0.13), y * 0.26, z + (d * 0.5 - 0.13)],
+      0.048,
+    )
+  }
+  pole(g, dark, [x - (w * 0.5 - 0.13), y * 0.26, z], [x + (w * 0.5 - 0.13), y * 0.26, z], 0.046)
 }
 function stock(g, z, toys) {
   for (let i = -5; i <= 5; i++)
@@ -108,6 +132,9 @@ function building(scene, v, block, hide) {
     lattice.rotation.y = pi
     windowAt(lattice, 0, 0, 0)
   }
+  // Rain downspout pipe along right front wall corner
+  cyl(g, 0x6f7372, w / 2 + 0.05, 1.55, 1.88, 0.075, 3.08, 1, 7)
+  for (const hy of [0.65, 1.65, 2.65]) box(g, ink, w / 2 + 0.03, hy, 1.88, 0.11, 0.04, 0.1)
   for (let j = 0; j < 4; j++) box(g, dark, 0, 2.85 - j * 0.063, 1.912, w - 0.25, 0.032, 0.055)
   for (let j = 0; j < 4; j++)
     box(g, wood, -w * 0.48 + j * w * 0.32, 2.77, 2.87, 0.087, 0.094, 1.87).rotation.x = 0.18
@@ -123,12 +150,12 @@ function building(scene, v, block, hide) {
     box(g, wood, s * (w / 2 - 0.1), 1.6, 1.9, 0.2, 3.2, 0.21)
     box(g, wood, s * (w / 2 - 0.1), 1.6, 3.74, 0.18, 3.2, 0.18)
     block(x + s * (w / 2 - 0.1), z - 0.43, 0.19, 0.19)
-    const col = s * (w / 2 - 0.1)
+    const colPos = s * (w / 2 - 0.1)
     for (const y of [0.24, 0.45, 2.27, 2.49]) {
-      box(g, y > 1 ? light : dark, col, y, 3.74, 0.279, 0.097, 0.28, 0.16)
+      box(g, y > 1 ? light : dark, colPos, y, 3.74, 0.279, 0.097, 0.28, 0.16)
     }
-    pole(g, wood, [col, 2.18, 3.74], [col - s * 0.69, 2.87, 3.74], 0.117)
-    pole(g, wood, [col, 2.18, 3.74], [col, 2.92, 3], 0.117)
+    pole(g, wood, [colPos, 2.18, 3.74], [colPos - s * 0.69, 2.87, 3.74], 0.117)
+    pole(g, wood, [colPos, 2.18, 3.74], [colPos, 2.92, 3], 0.117)
     plant(g, s * (w / 2 - 0.52), 3.64, true, 0.09)
   }
   block(x, z - 4.17, w + 0.18, 3.97)
@@ -176,6 +203,13 @@ function building(scene, v, block, hide) {
       box(g, ink, 3, 1.12, 2.56, 0.92, 0.764, 0.72, 0.12)
       box(g, 0x759c9d, 3, 1.12, 2.926, 0.71, 0.59, 0.128, 0.24)
       box(g, wood, 3, 0.461, 2.56, 1.13, 0.751, 0.82)
+      // Lived-in front porch: rubber flip-flops (sandal jepit) & leaning broom against wall
+      for (const s of [-1, 1]) {
+        box(g, blue, -1.02 + s * 0.09, 0.08, 2.25, 0.11, 0.025, 0.24, 0.04).rotation.y = s * 0.14
+        box(g, white, -1.02 + s * 0.09, 0.1, 2.27, 0.09, 0.02, 0.04)
+      }
+      pole(g, wood, [1.55, 0.16, 2.08], [1.72, 1.35, 1.95], 0.032)
+      box(g, 0xb89660, 1.54, 0.15, 2.1, 0.24, 0.18, 0.07, 0.03)
       for (const s of [-1, 1]) block(x + s * 3, z - 1.56, 1.16, 1.31)
     }
   } else {
@@ -185,6 +219,14 @@ function building(scene, v, block, hide) {
       tile(box(g, 0xe8c199, 1, 0.487, 2.872, 4, 0.82, 0.84), 1)
       for (let k = 0; k < 3; k++) box(g, dark, 1, 0.14 + 0.35 * k, 3.31, 4, 0.045, 0.06)
       sign(g, 'ES LILIN   Rp 500', 0.87, 0.53, 3.46, 1.43, 0.39, white, red)
+      // Hand-painted menu plaque & layered flyers on Warung side wall
+      sign(g, 'KOPI • GORENGAN', -3.65, 1.85, 1.97, 1.18, 0.42, yellow, dark)
+      box(g, 0xfff0c2, -3.95, 1.28, 1.93, 0.34, 0.44, 0.015).rotation.z = -0.06
+      box(g, 0xf2b59c, -3.62, 1.24, 1.935, 0.32, 0.38, 0.015).rotation.z = 0.05
+      // Stacked beverage crates tucked neatly beside the counter (within porch footprint)
+      crate(g, 3.45, 0.06, 2.38, red, 0.44, 0.32, 0.36)
+      crate(g, 3.48, 0.38, 2.36, blue, 0.44, 0.32, 0.36).rotation.y = 0.12
+      bucket(g, -3.65, 0.06, 2.42, teal, 0.92)
       for (let i = 0; i < 6; i++) {
         const a = i * 0.35 - 1.54
         pole(g, ink, [a, 2.81, 3.53], [a, 2.42, 3.53], 0.012)
@@ -204,6 +246,9 @@ function building(scene, v, block, hide) {
         cyl(g, white, a, 2.47, 3.53, 0.102, 0.115, 0.38)
       }
       box(g, wood, 1, 0.923, 2.872, 4.16, 0.142, 0.97)
+      // Thermos flask & extra snack jar on counter end
+      cyl(g, red, -0.82, 1.22, 2.78, 0.19, 0.44, 0.92, 10)
+      cyl(g, white, -0.82, 1.46, 2.78, 0.14, 0.09, 0.85, 10)
       for (let j = 0; j < 4; j++) {
         const a = 1.033 + j * 0.4
         cyl(g, white, a, 1.17, 3.29, 0.166, 0.31, 1.18)
@@ -226,7 +271,14 @@ function building(scene, v, block, hide) {
       block(x, z - 1.7, 6.5, 0.8)
       cyl(g, light, 3.81, 1.92, 3.735, 0.33, 1.27)
       box(g, dark, 3.81, 1.91, 3.9, 0.07, 0.87, 0.032)
+      // Kentongan wooden striker hanging beside the bamboo drum + thermos & cups on bench
+      pole(g, wood, [3.55, 1.65, 3.74], [3.55, 2.18, 3.74], 0.048)
+      cyl(g, teal, 2.2, 0.76, 2.48, 0.18, 0.4, 0.92, 10)
+      cyl(g, white, 2.2, 0.98, 2.48, 0.13, 0.08, 0.85, 10)
+      for (let k = 0; k < 2; k++) cyl(g, white, 1.82 + k * 0.18, 0.62, 2.52, 0.1, 0.13, 1.1, 8)
       sign(g, 'JADWAL  •  RT 03', 0, 1.86, 2.066, 1.7, 0.74, white, dark)
+      box(g, 0xf7e7be, -1.45, 1.84, 1.94, 0.42, 0.56, 0.015).rotation.z = 0.04
+      box(g, 0xd8ebe4, 1.45, 1.78, 1.94, 0.38, 0.48, 0.015).rotation.z = -0.05
     }
   }
   const names = {
@@ -264,9 +316,51 @@ function spot(scene, { id, x, z }, block) {
     block(x, z, w, 1.16)
   }
   if (fair !== -1) {
-    for (const s of [-1, 1]) box(g, dark, 1.313 * s, 1.31, -0.47, 0.119, 2.62, 0.13)
+    // Structural rear posts + diagonal corner braces + side electrical conduit
+    for (const s of [-1, 1]) {
+      box(g, dark, 1.313 * s, 1.31, -0.47, 0.119, 2.62, 0.13)
+      pole(g, wood, [s * 1.24, 1.95, 0.524], [s * 0.82, 2.48, 0.524], 0.044)
+      pole(g, dark, [s * 1.24, 2.1, 0.524], [s * 1.24, 2.42, -0.44], 0.046)
+    }
+    // Electrical wire & small switch box on right post
+    pole(g, ink, [1.24, 0.72, 0.45], [1.24, 2.52, 0.45], 0.012)
+    box(g, white, 1.19, 1.32, 0.46, 0.09, 0.13, 0.05)
+
+    // Rear lower striped curtain / tarpaulin backdrop (gives booths rich interior depth while leaving upper peek-through)
+    const clothCol = [0x6e2720, 0x1e4d48, 0x7d5824, 0x25445c][fair]
+    box(g, clothCol, 0, 0.96, -0.52, 2.54, 1.68, 0.05)
+    for (let i = -3; i <= 3; i += 2) box(g, colors[fair], i * 0.34, 0.96, -0.49, 0.24, 1.64, 0.025)
+
+    // Interior rear prize shelf stocked with boxed prizes, jars & toys
+    box(g, wood, 0, 1.44, -0.36, 2.42, 0.065, 0.28)
+    for (let k = -2; k <= 2; k++) {
+      const px = k * 0.46
+      const pc = colors[(fair + k + 5) % colors.length]
+      if ((k + fair) % 2 === 0) {
+        box(g, pc, px, 1.63, -0.35, 0.3, 0.3, 0.2, 0.04)
+        box(g, white, px, 1.65, -0.24, 0.18, 0.12, 0.02)
+      } else {
+        jar(g, px, 1.47, -0.35, pc, yellow, 0.26, 0.17)
+      }
+    }
+    // Small plastic stool & storage crate tucked behind the counter
+    stool(g, -0.78, 0, -0.28, colors[(fair + 2) % colors.length])
+    crate(g, 0.74, 0.02, -0.28, dark, 0.44, 0.3, 0.34)
+
+    // Hanging prize packets strung under the front canopy eaves
+    pole(g, ink, [-1.18, 2.15, 0.34], [1.18, 2.15, 0.34], 0.011)
+    for (let k = -2; k <= 2; k++) {
+      if (k === 0) continue // keep center line of sight clean
+      const hx = k * 0.48
+      pole(g, ink, [hx, 2.15, 0.34], [hx, 1.98, 0.34], 0.008)
+      const prizeCol = colors[(fair + Math.abs(k) + 1) % colors.length]
+      box(g, prizeCol, hx, 1.88, 0.34, 0.22, 0.24, 0.07, 0.03).rotation.z = k * 0.06
+      ball(g, white, hx, 1.89, 0.38, 0.1, 0.08, 0.025, 6)
+    }
+
+    // Counter body & bevelled counter trim
     box(g, colors[fair], 0, 0.378, 0, 2.58, 0.676, 1.148)
-    box(g, light, 0, 0.716, 0, 2.67, 0.145, 1.178)
+    box(g, light, 0, 0.716, 0, 2.67, 0.145, 1.178, 0.03)
     for (let i = 0; i < 11; i++) {
       const u = (i - 5) * 0.226
       box(g, i % 2 ? colors[fair] : 0x954734, u, 0.391, 0.58, 0.211, 0.599, 0.029, 0.054)
@@ -451,6 +545,13 @@ export function places(scene, block, hide) {
   const cart = group(p, -14, 0, 25)
   box(cart, teal, 0, 0.72, 0, 2, 0.66, 1)
   box(cart, 0xb1e0d9, 0, 1.47, 0, 1.9, 0.88, 0.91)
+  // Bakso cart interior detail: stainless soup pot (dandang), ladle, bowls & condiment bottles
+  cyl(cart, 0xc9d0cf, -0.58, 1.18, 0, 0.44, 0.34, 1, 12)
+  pole(cart, 0xdfe4e3, [-0.55, 1.25, 0], [-0.36, 1.56, 0.08], 0.022)
+  for (let k = 0; k < 3; k++) {
+    cyl(cart, white, 0.55, 1.08 + k * 0.08, -0.1, 0.22, 0.07, 1.18, 10)
+    bottle(cart, 0.02 + k * 0.14, 1.05, 0.18, [red, 0x4b2a1c, yellow][k], 0.26)
+  }
   for (const s of [-1, 1]) {
     for (let i = 0; i < 10; i++)
       pole(

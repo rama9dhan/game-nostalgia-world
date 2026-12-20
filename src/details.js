@@ -1,3 +1,4 @@
+import * as T from 'three'
 import {
   group,
   box,
@@ -6,8 +7,11 @@ import {
   pole,
   hoop,
   bake,
+  paint,
   rnd,
-  shadow,
+  crate,
+  bucket,
+  stool,
   ink,
   teal,
   red,
@@ -83,6 +87,18 @@ export function details(scene, block) {
   bake(parked)
   block(-5.61, 28.1, 1.63, 1.14)
   bake(shop)
+
+  // Lived-in Pasar Malam side-props tucked neatly beside existing booth/pole edges (non-blocking)
+  const marketProps = group(scene)
+  crate(marketProps, -6.15, 0, 26.25, yellow, 0.44, 0.32, 0.36).rotation.y = 0.24
+  bucket(marketProps, -6.1, 0, 25.68, red, 0.95)
+  stool(marketProps, 6.18, 0, 26.32, blue).rotation.y = -0.35
+  stool(marketProps, 6.18, 0.12, 26.32, teal).rotation.y = -0.22 // stacked plastic stool
+  // Classic painted rubber-tire / drum trash bin tucked by the field bench
+  cyl(marketProps, ink, -5.56, 0.28, 11.12, 0.42, 0.54, 1.06, 10)
+  hoop(marketProps, yellow, -5.56, 0.54, 11.12, 0.21, 0.025)
+  bake(marketProps)
+
   // curb stones and narrow open drains through the planting strips
   for (const z of [3.04, 16.04, 29.04])
     for (const x of [-14, 0, 14]) {
@@ -127,8 +143,40 @@ export function details(scene, block) {
   }
   bake(bench)
   block(-4.3, 11.2, 2.01, 0.66)
-  // Two tiny butterflies orbit the front gardens.
-  return [0, 14].map((x, i) => {
+
+  // Restrained warm dusk motes / tropical fireflies near market foliage & sawah edges
+  const moteTex = paint(32, 32, (c) => {
+    const g = c.createRadialGradient(16, 16, 0, 16, 16, 16)
+    g.addColorStop(0, '#fff7c4')
+    g.addColorStop(0.45, '#ffd46a88')
+    g.addColorStop(1, '#ffaa3000')
+    c.fillStyle = g
+    c.fillRect(0, 0, 32, 32)
+  })
+  const moteCount = 18
+  const moteSeeds = Array.from({ length: moteCount }, (_, i) => ({
+    x: i < 10 ? -6.5 + (i % 5) * 3.2 : 19 + (i - 10) * 2.1,
+    y: 0.75 + (i % 4) * 0.42,
+    z: i < 10 ? 22.8 + Math.floor(i / 5) * 6.5 : 8.5 + (i % 3) * 3.8,
+    phase: i * 1.37,
+    amp: 0.32 + (i % 3) * 0.14,
+  }))
+  const motePos = new Float32Array(moteCount * 3)
+  const moteGeo = new T.BufferGeometry()
+  moteGeo.setAttribute('position', new T.BufferAttribute(motePos, 3))
+  const moteMat = new T.PointsMaterial({
+    map: moteTex,
+    size: 0.28,
+    transparent: true,
+    opacity: 0.65,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  const motes = new T.Points(moteGeo, moteMat)
+  scene.add(motes)
+
+  // Two tiny butterflies orbit the front gardens + firefly updater.
+  const updaters = [0, 14].map((x, i) => {
     const butterfly = group(scene)
     const wings = [-1, 1].map((s) => {
       const a = group(butterfly)
@@ -147,4 +195,20 @@ export function details(scene, block) {
       wings.forEach((w, j) => (w.rotation.z = (j ? 1 : -1) * (0.43 + Math.sin(t * 24) * 0.72)))
     }
   })
+
+  updaters.push((t, _cam, low) => {
+    motes.visible = !low
+    if (low) return
+    const arr = moteGeo.attributes.position.array
+    for (let i = 0; i < moteCount; i++) {
+      const s = moteSeeds[i]
+      arr[i * 3] = s.x + Math.sin(t * 0.65 + s.phase) * s.amp
+      arr[i * 3 + 1] = s.y + Math.sin(t * 1.15 + s.phase * 1.7) * 0.22
+      arr[i * 3 + 2] = s.z + Math.cos(t * 0.55 + s.phase * 0.9) * s.amp
+    }
+    moteGeo.attributes.position.needsUpdate = true
+    moteMat.opacity = 0.42 + 0.28 * Math.sin(t * 1.6)
+  })
+
+  return updaters
 }

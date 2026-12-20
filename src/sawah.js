@@ -9,6 +9,10 @@ import {
   pole,
   wood,
   dark,
+  light,
+  red,
+  white,
+  yellow,
   tile,
   pick,
   rnd,
@@ -16,7 +20,7 @@ import {
   sign,
   foliage,
 } from './art.js'
-import { plant } from './land.js'
+import { plant, updateFoliage } from './land.js'
 
 export const landmarks = [
   { id: 'bridge', x: 25, z: 5.94, title: ['Jembatan Bambu', 'Bamboo Bridge'] },
@@ -71,7 +75,8 @@ export function fields(scene, block, detail) {
     }
   }
   for (const x of [16, 25, 35]) {
-    for (let i = 0; i < 11; i++) box(g, wood, x, 0.052, 6.04 + i * 0.24, 2, 0.1, 0.229)
+    for (let i = 0; i < 11; i++)
+      box(g, i % 3 === 0 ? 0x8d5f3e : i % 3 === 1 ? wood : 0xa3724d, x, 0.052, 6.04 + i * 0.24, 2, 0.1, 0.229)
     for (const s of [-1, 1]) {
       for (let j = 0; j < 3; j++) {
         cyl(g, 0xb08a52, x + s * 0.91, 0.52, 6.06 + j * 1.17, 0.103, 1.1, 0.84)
@@ -102,7 +107,24 @@ export function fields(scene, block, detail) {
   geometry.setAttribute('position', new T.Float32BufferAttribute(tufts, 3))
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geometry.computeVertexNormals()
+  const strawUniforms = { uTime: { value: 0 }, uWind: { value: 1 } }
   const straw = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
+  straw.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = strawUniforms.uTime
+    shader.uniforms.uWind = strawUniforms.uWind
+    shader.vertexShader =
+      'uniform float uTime, uWind;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        if (uWind > 0.01 && position.y > 0.05) {
+          float p = instanceMatrix[3].x * 0.55 + instanceMatrix[3].z * 0.42;
+          float gust = sin(uTime * 2.1 + p) * 0.065 + sin(uTime * 1.15 + p * 0.5) * 0.035;
+          transformed.x += gust * position.y * uWind;
+          transformed.z += cos(uTime * 1.7 + p * 0.8) * 0.04 * position.y * uWind;
+        }`,
+      )
+  }
   for (const [x, z, w, d] of [
     [22, 12.25, 3.48, 7.48],
     [30, 12.25, 7.7, 7.48],
@@ -133,6 +155,20 @@ export function fields(scene, block, detail) {
     rice.receiveShadow = true
     scene.add(rice)
   }
+  // Indonesian scarecrow (orang-orangan sawah) with bamboo caping hat inside the already-blocked plot
+  const sc = group(g, 30.2, 0, 12.4)
+  sc.rotation.y = -0.55
+  pole(sc, wood, [0, 0, 0], [0, 1.92, 0], 0.065)
+  pole(sc, wood, [-0.68, 1.38, 0], [0.68, 1.38, 0], 0.05)
+  box(sc, red, 0, 1.24, 0, 0.52, 0.58, 0.24, 0.05) // faded flannel shirt
+  box(sc, white, 0, 1.24, 0.125, 0.44, 0.07, 0.02)
+  for (const s of [-1, 1]) box(sc, red, s * 0.44, 1.36, 0, 0.38, 0.16, 0.16, 0.04)
+  ball(sc, 0xd8b482, 0, 1.72, 0, 0.26, 0.28, 0.26, 8) // burlap head
+  cyl(sc, 0xc9a055, 0, 1.94, 0, 0.66, 0.24, 0.08, 10) // iconic woven bamboo caping hat
+  for (const s of [-1, 1]) {
+    box(sc, yellow, s * 0.58, 1.18, 0, 0.1, 0.34, 0.04).rotation.z = s * 0.18 // dangling cloth strips
+  }
+
   for (const x of [22, 23.3, 26.8, 28]) {
     box(g, 0x6d5438, x, 0.09, 22.7, 0.94, 0.17, 5.8, 0.05)
     block(x, 22.7, 0.86, 5.8)
@@ -189,6 +225,9 @@ export function fields(scene, block, detail) {
   detail.push(blades)
   return (t, cam, low) => {
     glints.position.x = 0.09 * Math.sin(t * 1.85)
+    strawUniforms.uTime.value = t
+    strawUniforms.uWind.value = low ? 0 : 1
+    updateFoliage(t, low)
     for (const { part, x, z, w, d } of plots) {
       const dist = Math.hypot(
         Math.max(0, Math.abs(x - cam.x) - w / 2),

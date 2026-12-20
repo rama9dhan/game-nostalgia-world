@@ -244,16 +244,20 @@ export function expression(eyes, t, dt, name, talk, look, gaze) {
   const p = (eyes.pose ??= [...moods.neutral])
   const target = moods[name] || moods.neutral
   for (let i = 0; i < p.length; i++) p[i] = T.MathUtils.damp(p[i], target[i], 14, dt)
+  const seed = Math.abs(look || 0)
+  const blinkRate = 0.72 + ((seed * 0.19) % 0.31)
   const blink = T.MathUtils.smoothstep(
-    Math.abs(Math.sin(0.85 * t + look * 2 + 0.42 * Math.sin(t * 0.47))),
+    Math.abs(Math.sin(blinkRate * t + seed * 2.37 + 0.42 * Math.sin(t * 0.47 + seed))),
     0.009,
     0.085,
   )
+  const saccade = Math.sin(t * 2.1 + seed * 3.1) * Math.sin(t * 0.83 + seed * 1.7) * 0.24
+  const eyeGaze = T.MathUtils.clamp(gaze + saccade, -1, 1)
   for (const e of eyes) {
     const { iris, brow } = e.userData,
       s = Math.sign(e.position.x)
     e.scale.y = e.scale.x * (0.06 + 0.94 * blink * p[2])
-    iris.position.x = T.MathUtils.damp(iris.position.x, 0.005 * gaze, 12, dt)
+    iris.position.x = T.MathUtils.damp(iris.position.x, 0.0052 * eyeGaze, 12, dt)
     iris.position.y = T.MathUtils.damp(iris.position.y, name === 'shy' ? -0.005 : 0, 9, dt)
     const cheek = e.userData.cheek
     cheek.position.y = -0.078 + 0.38 * p[3]

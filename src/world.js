@@ -369,17 +369,21 @@ export function createWorld(opt, callbacks) {
       if (!n.rig.root.visible) continue
       n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)
       const speed = Math.abs(n.x - prev) / dt
+      const nearPlayer = distance(n) < 3.2
+      const act = [1, 6, 7].includes(i) ? 'vendor' : [8, 9].includes(i) ? 'watch' : 'chat'
       n.rig.animate(
-        t + i,
+        t + i * 2.37,
         dt,
         Math.min(speed, 0.65),
         distance(n) < 2.4
           ? Math.atan2(x - n.x, z - n.z)
           : speed > 0.08
             ? Math.sign(n.x - prev) * 1.3
-            : Math.sin(t * 0.59 + i) * 0.58,
+            : Math.sin(t * 0.52 + i * 1.91) * 0.54,
         {
           talk: talking === n,
+          activity: act,
+          lookAt: nearPlayer ? Math.sin(Math.atan2(x - n.x, z - n.z) - n.rig.root.rotation.y) : undefined,
           mood: talking === n ? 'happy' : distance(n) < 2.4 ? ['shy', 'curious', 'happy'][i % 3] : undefined,
         },
       )
@@ -402,7 +406,7 @@ export function createWorld(opt, callbacks) {
       if (rig.shot === 2 && u < 0.065) memory.greet()
       memory.animate(t, dt, speed, turn)
     }
-    const night = sky.update(cam, z, rig.night)
+    const night = sky.update(cam, z, rig.night, quality, t)
     focus()
     $('#place').dataset.time = night > 0.55 ? '18.25' : '16.45'
     if (near && !rig.clean && !rig.filming) {
@@ -422,6 +426,8 @@ export function createWorld(opt, callbacks) {
         night,
         ...pos(),
         path: path.length,
+        quality,
+        pointLights: sky.lanterns ? sky.lanterns.filter((l) => l.light.intensity > 0.01).length : 0,
         draws: renderer.info.render.calls,
         triangles: scenery + renderer.info.render.triangles,
         frames: [...frames],

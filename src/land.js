@@ -22,6 +22,37 @@ import {
   rnd,
   pick,
 } from './art.js'
+
+const windUniforms = { uTime: { value: 0 }, uWind: { value: 1 } }
+export function updateFoliage(t, low) {
+  windUniforms.uTime.value = t
+  windUniforms.uWind.value = low ? 0 : 1
+}
+
+function addWindSway(mat, amp = 0.09, freq = 1.35) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = windUniforms.uTime
+    shader.uniforms.uWind = windUniforms.uWind
+    shader.vertexShader =
+      'uniform float uTime, uWind;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        if (uWind > 0.01) {
+          #ifdef USE_INSTANCING
+            float phase = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.53;
+          #else
+            float phase = position.x * 0.41 + position.z * 0.49;
+          #endif
+          float h = clamp(position.y * 0.35 + 0.35, 0.0, 1.2);
+          float sway = sin(uTime * ${freq.toFixed(2)} + phase) * ${amp.toFixed(3)} * h * uWind;
+          transformed.x += sway;
+          transformed.z += cos(uTime * ${(freq * 0.78).toFixed(2)} + phase * 1.3) * ${(amp * 0.55).toFixed(3)} * h * uWind;
+        }`,
+      )
+  }
+}
+
 export function terrain(scene) {
   const tex = paint(2048, 2048, (c, W) => {
     c.scale(W / 96, W / 96)
@@ -175,6 +206,7 @@ export function plant(p, x, z, pot = false, y = 0) {
 function canopy(scene) {
   const cards = []
   const mat = new T.MeshLambertMaterial({ map: foliage, side: T.DoubleSide, alphaTest: 0.42 })
+  addWindSway(mat, 0.055, 1.25)
   return {
     add(x, y, z, w, h, angle, tilt) {
       const obj = new T.Object3D()
@@ -252,6 +284,7 @@ function palm(scene, x, z, s) {
   bake(g)
 }
 const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
+addWindSway(leafMat, 0.075, 1.1)
 function mango(scene, leaves, x, z, s) {
   const g = group(scene, x, 0, z)
   g.scale.setScalar(s)

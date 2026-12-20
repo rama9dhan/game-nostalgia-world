@@ -99,6 +99,48 @@ export function hoop(p, c, x, y, z, r, t = 0.02, vertical = false) {
   if (!vertical) o.rotation.x = pi / 2
   return o
 }
+// Reusable stylized Kampung construction helpers (all batch cleanly into bake()).
+export function crate(p, x, y, z, col = blue, w = 0.44, h = 0.32, d = 0.36) {
+  const g = group(p, x, y, z)
+  box(g, col, 0, 0.03, 0, w, 0.05, d, 0.03)
+  for (const s of [-1, 1]) {
+    box(g, col, 0, h * 0.5, s * (d * 0.47), w, 0.05, 0.035)
+    box(g, col, 0, h * 0.88, s * (d * 0.47), w, 0.055, 0.04)
+    box(g, col, s * (w * 0.47), h * 0.5, 0, 0.035, 0.05, d)
+    box(g, col, s * (w * 0.47), h * 0.88, 0, 0.04, 0.055, d)
+    for (const k of [-1, 1]) box(g, dark, s * (w * 0.46), h * 0.5, k * (d * 0.46), 0.048, h, 0.048)
+  }
+  return g
+}
+export function bucket(p, x, y, z, col = teal, s = 1) {
+  const g = group(p, x, y, z)
+  cyl(g, col, 0, 0.17 * s, 0, 0.25 * s, 0.34 * s, 1.24, 10)
+  hoop(g, white, 0, 0.34 * s, 0, 0.155 * s, 0.016 * s)
+  cyl(g, dark, 0, 0.32 * s, 0, 0.27 * s, 0.014 * s, 1, 10)
+  return g
+}
+export function stool(p, x, y, z, col = red) {
+  const g = group(p, x, y, z)
+  box(g, col, 0, 0.42, 0, 0.34, 0.055, 0.34, 0.14)
+  for (const i of [-1, 1])
+    for (const j of [-1, 1])
+      pole(g, col, [i * 0.12, 0.4, j * 0.12], [i * 0.155, 0, j * 0.155], 0.038, 0.82, 6)
+  for (const s of [-1, 1]) {
+    pole(g, col, [-0.14, 0.14, s * 0.14], [0.14, 0.14, s * 0.14], 0.022, 1, 5)
+    pole(g, col, [s * 0.14, 0.14, -0.14], [s * 0.14, 0.14, 0.14], 0.022, 1, 5)
+  }
+  return g
+}
+export function jar(p, x, y, z, col = yellow, lid = red, h = 0.28, w = 0.16) {
+  cyl(p, col, x, y + h * 0.5, z, w, h, 0.94, 9)
+  cyl(p, white, x, y + h * 0.52, z, w * 1.02, h * 0.34, 0.96, 9)
+  cyl(p, lid, x, y + h + 0.024, z, w * 0.86, 0.048, 1, 9)
+}
+export function bottle(p, x, y, z, col = teal, h = 0.27) {
+  cyl(p, col, x, y + h * 0.36, z, 0.072, h * 0.72, 0.95, 8)
+  cyl(p, col, x, y + h * 0.82, z, 0.042, h * 0.24, 0.62, 8)
+  cyl(p, white, x, y + h * 0.96, z, 0.03, 0.028, 1, 8)
+}
 // Group the long strips of verges, bunds and fences spatially before merging.
 // Three can then reject whole cells outside the camera frustum.
 export function bakeCells(p) {
@@ -139,6 +181,9 @@ export function bake(p, casts = true) {
       const val = 0.92 + T.MathUtils.clamp(v.y, -0.5, 0.5) * 0.25
       v.applyMatrix4(mat)
       pos.push(v.x, v.y, v.z)
+      // Gentle ground-contact ambient occlusion on static architecture/props
+      const ao = casts && v.y >= -0.05 && v.y < 0.34 ? 0.87 + 0.13 * (Math.max(0, v.y) / 0.34) : 1
+      const shade = val * ao
       const kind = o.userData.tile || (col.getHex() === wood || col.getHex() === dark ? 1 : 0)
       tiles.push(kind)
       const n = a.normal,
@@ -148,8 +193,9 @@ export function bake(p, casts = true) {
       uv.push(u / size, (horizontal ? -v.z : v.y) / size)
       v.fromBufferAttribute(a.normal, i).applyNormalMatrix(nm)
       norm.push(v.x, v.y, v.z)
-      if(a.color)rgb.push(col.r*val*a.color.getX(i),col.g*val*a.color.getY(i),col.b*val*a.color.getZ(i))
-      else rgb.push(col.r * val, col.g * val, col.b * val)
+      if (a.color)
+        rgb.push(col.r * shade * a.color.getX(i), col.g * shade * a.color.getY(i), col.b * shade * a.color.getZ(i))
+      else rgb.push(col.r * shade, col.g * shade, col.b * shade)
     }
     for (let i = 0; i < (index?.count ?? a.position.count); i++) idx.push(start + (index ? index.getX(i) : i))
     remove.push(o)
@@ -200,17 +246,40 @@ export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
   const tx = paint(512, Math.round((512 * h) / w), (a, W, H) => {
     a.fillStyle = '#' + bg.toString(16).padStart(6, '0')
     a.fillRect(0, 0, W, H)
+    // Subtle aged hand-painted sun-fade vignette
+    const grad = a.createLinearGradient?.(0, 0, 0, H)
+    if (grad?.addColorStop) {
+      grad.addColorStop(0, 'rgba(255,248,225,0.12)')
+      grad.addColorStop(0.65, 'rgba(0,0,0,0)')
+      grad.addColorStop(1, 'rgba(30,15,8,0.16)')
+      a.fillStyle = grad
+      a.fillRect(0, 0, W, H)
+    }
     a.strokeStyle = a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
     a.lineWidth = 4
     a.strokeRect(8, 8, W - 16, H - 16)
-    a.font = 'bold ' + H * 0.61 + 'px Georgia, serif'
+    a.globalAlpha = 0.35
+    a.lineWidth = 1.5
+    a.strokeRect(14, 14, W - 28, H - 28)
+    a.globalAlpha = 1
+    a.font = 'bold ' + H * 0.59 + 'px Georgia, serif'
     a.textAlign = 'center'
     a.textBaseline = 'middle'
-    a.fillText(text, W / 2, H * 0.55, W - 38)
+    // Soft hand-painted drop shadow
+    a.fillStyle = 'rgba(24,14,10,0.28)'
+    a.fillText(text, W / 2 + 2, H * 0.56 + 2, W - 40)
+    a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
+    a.fillText(text, W / 2, H * 0.55, W - 40)
   })
   const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx }))
   o.position.set(x, y, z)
   p.add(o)
-  box(p, dark, x, y, z - 0.065, w + 0.08, h + 0.08, 0.12, 0.035)
+  box(p, dark, x, y, z - 0.065, w + 0.09, h + 0.09, 0.12, 0.035)
+  // Corner mounting bolts/rivets on sign frame
+  if (w > 0.9) {
+    for (const sx of [-1, 1])
+      for (const sy of [-1, 1])
+        ball(p, ink, x + sx * (w * 0.47), y + sy * (h * 0.42), z + 0.005, 0.026)
+  }
   return o
 }
