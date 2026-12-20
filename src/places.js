@@ -123,6 +123,12 @@ function building(scene, v, block, hide) {
     box(g, wood, s * (w / 2 - 0.1), 1.6, 1.9, 0.2, 3.2, 0.21)
     box(g, wood, s * (w / 2 - 0.1), 1.6, 3.74, 0.18, 3.2, 0.18)
     block(x + s * (w / 2 - 0.1), z - 0.43, 0.19, 0.19)
+    const col = s * (w / 2 - 0.1)
+    for (const y of [0.24, 0.45, 2.27, 2.49]) {
+      box(g, y > 1 ? light : dark, col, y, 3.74, 0.279, 0.097, 0.28, 0.16)
+    }
+    pole(g, wood, [col, 2.18, 3.74], [col - s * 0.69, 2.87, 3.74], 0.117)
+    pole(g, wood, [col, 2.18, 3.74], [col, 2.92, 3], 0.117)
     plant(g, s * (w / 2 - 0.52), 3.64, true, 0.09)
   }
   block(x, z - 4.17, w + 0.18, 3.97)
@@ -146,13 +152,22 @@ function building(scene, v, block, hide) {
       ),
       id === 'toys' ? 0 : 2,
     )
+    const u = ((i - 8.5) * (w + 0.44)) / 18
+    if (['shop', 'toys', 'post'].includes(id)) {
+      const fabric = id === 'shop' ? (i % 2 ? 0xffe3a2 : 0xc74727) : color
+      box(porch, fabric, u, -0.175, 0.952, (w + 0.44) / 18, 0.201, 0.072)
+      ball(porch, fabric, u, -0.26, 0.952, (w + 0.44) / 18, 0.236, 0.067, 9)
+      box(porch, white, u, -0.223, 0.993, (w + 0.44) / 18, 0.027, 0.018)
+    }
     box(porch, color, ((i - 8.5) * (w + 0.44)) / 18, -0.083, 0.914, (w + 0.44) / 18, 0.195, 0.063, 0.113)
   }
   if (id === 'home' || id === 'school' || id === 'cottage') {
     for (const i of [-1, 1]) windowAt(g, i * w * 0.289, 1.67, 1.936)
     box(g, dark, 0, 1.256, 1.93, 1.478, 2.512, 0.153)
-    for (let i = -2; i <= 2; i++) box(g, wood, i * 0.248, 1.24, 2.037, 0.232, 2.306, 0.076)
-    ball(g, yellow, 0.43, 1.14, 2.127, 0.127)
+    if (id !== 'home') {
+      for (let i = -2; i <= 2; i++) box(g, wood, i * 0.248, 1.24, 2.037, 0.232, 2.306, 0.076)
+      ball(g, yellow, 0.43, 1.14, 2.127, 0.127)
+    } else block(0, -1.55, 1.29, 0.87)
     for (let i = -2; i <= 2; i++) box(g, ink, 0.22 * i, 2.66, 1.96, 0.16, 0.16, 0.121)
     if (id === 'home') {
       box(g, wood, -3, 0.374, 2.61, 1.14, 0.625, 1.37)
@@ -189,6 +204,12 @@ function building(scene, v, block, hide) {
         cyl(g, white, a, 2.47, 3.53, 0.102, 0.115, 0.38)
       }
       box(g, wood, 1, 0.923, 2.872, 4.16, 0.142, 0.97)
+      for (let j = 0; j < 4; j++) {
+        const a = 1.033 + j * 0.4
+        cyl(g, white, a, 1.17, 3.29, 0.166, 0.31, 1.18)
+        cyl(g, [red, teal, yellow, blue][j], a, 1.19, 3.29, 0.184, 0.145, 1.08)
+        pole(g, red, [a, 1.306, 3.29], [a + 0.036, 1.57, 3.29], 0.02)
+      }
       block(x + 1, z - 1.29, 4, 0.9)
       for (let i = 0; i < 9; i++) {
         cyl(g, i < 4 ? 0xf3ac53 : pick(colors), i * 0.357 - 0.54, 1.229, 3, 0.249, 0.47)
@@ -246,6 +267,17 @@ function spot(scene, { id, x, z }, block) {
     for (const s of [-1, 1]) box(g, dark, 1.313 * s, 1.31, -0.47, 0.119, 2.62, 0.13)
     box(g, colors[fair], 0, 0.378, 0, 2.58, 0.676, 1.148)
     box(g, light, 0, 0.716, 0, 2.67, 0.145, 1.178)
+    for (let i = 0; i < 11; i++) {
+      const u = (i - 5) * 0.226
+      box(g, i % 2 ? colors[fair] : 0x954734, u, 0.391, 0.58, 0.211, 0.599, 0.029, 0.054)
+      ball(g, i % 2 ? white : colors[fair], u, 2.233, 0.683, 0.245, 0.251, 0.09)
+    }
+    for (const y of [0.123, 0.646]) box(g, light, 0, y, 0.612, 2.608, 0.052, 0.067)
+    for (const s of [-1, 1]) {
+      pole(g, wood, [s * 1.24, 0.68, 0.524], [s * 1.24, 2.515, 0.524], 0.067)
+      for (let j = 0; j < 4; j++) ball(g, 0xffdb79, s * 1.24, 1.37 + j * 0.26, 0.527, 0.105)
+    }
+    sign(g, '★  Rp 500  ★', 0, 0.391, 0.633, 1.047, 0.252, white, colors[fair])
     block(x, z, 2.72, 1.15)
     for (let i = 0; i < 8; i++)
       box(g, i % 2 ? white : colors[fair], (i - 3.5) * 0.36, 2.622, -0.26, 0.36, 0.153, 1.91).rotation.x =
@@ -349,7 +381,13 @@ function spot(scene, { id, x, z }, block) {
         const a = (i - 3.5) * 0.137,
           b = (j - 3.5) * 0.137
         box(g, id === 'catur' ? ((i + j) % 2 ? dark : white) : pick(colors), a, 0.743, b, 0.137, 0.065, 0.137)
-        if (j === 0 || j === 7) cyl(g, j === 0 ? ink : white, a, 0.861, b, 0.109, 0.171, 0.58)
+        if (j === 0 || j === 7) {
+          const c = j === 0 ? ink : white
+          cyl(g, c, a, 0.798, b, 0.114, 0.044, 0.86)
+          cyl(g, c, a, 0.858, b, 0.082, 0.106, 0.53)
+          ball(g, c, a, 0.926, b, 0.089, 0.087, 0.089)
+          if (id === 'catur' && (i === 3 || i === 4)) cyl(g, c, a, 0.983, b, 0.029, 0.064, 1.7)
+        }
       }
   } else {
     box(g, id === 'hockey' ? blue : id === 'billiard' ? teal : light, 0, 0.766, 0, w - 0.158, 0.088, 1.02)
@@ -414,9 +452,22 @@ export function places(scene, block, hide) {
   box(cart, teal, 0, 0.72, 0, 2, 0.66, 1)
   box(cart, 0xb1e0d9, 0, 1.47, 0, 1.9, 0.88, 0.91)
   for (const s of [-1, 1]) {
+    for (let i = 0; i < 10; i++)
+      pole(
+        cart,
+        light,
+        [s * 0.72, 0.414, 0.542],
+        [s * 0.72 + 0.36 * Math.sin((i * pi) / 5), 0.414 + 0.36 * Math.cos((i * pi) / 5), 0.542],
+        0.024,
+      )
+    ball(cart, red, s * 0.72, 0.414, 0.554, 0.105)
     hoop(cart, ink, s * 0.72, 0.414, 0.537, 0.381, 0.048, true)
     box(cart, dark, s * 0.92, 1.47, 0.441, 0.09, 0.9, 0.09)
   }
+  for (let i = 0; i < 12; i++)
+    ball(cart, i % 2 ? red : white, (i - 5.5) * 0.18, 1.866, 0.614, 0.185, 0.223, 0.105)
+  for (const y of [1.01, 1.789]) box(cart, wood, 0, y, 0.463, 2, 0.079, 0.09)
+  for (let i = -4; i <= 4; i++) ball(cart, 0xf9daa1, i * 0.197, 1.138, 0.412, 0.191, 0.193, 0.178)
   sign(cart, 'BAKSO', 0, 1.52, 0.49, 1.5, 0.41, red)
   box(cart, yellow, 0, 1.959, 0, 2.23, 0.136, 1.32)
   block(-14, 25, 2.22, 1.34)

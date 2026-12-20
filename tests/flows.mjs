@@ -28,7 +28,7 @@ for (const path of ['quick', 'world']) {
     await page.reload()
     await page.setViewportSize({ width: 640, height: 420 })
     await page.click('[data-act=explore]')
-    await page.waitForSelector('#stick')
+    await page.waitForSelector('#stick', { timeout: process.env.STILL ? 90000 : 25000 })
     // Optional still-frame test mode for virtualized software renderers. The world
     // renders on every resume and fast travel. No throttling inside the game frames.
     if (process.env.STILL)
@@ -66,14 +66,21 @@ for (const path of ['quick', 'world']) {
       row.view = await f.evaluate(() => activeView)
       assert.equal(g.view, row.view)
       row.engines = await f.evaluate(() => [..._gnLoadedGames])
-      row.tutorial = await f.isVisible('#btn-gn-coach-skip')
-      if (row.tutorial) await f.locator('#btn-gn-coach-skip').evaluate((b) => b.click())
-      await wait(420)
-      if (g.id === 'kelereng' && path === 'quick') await snap('marbles')
+      // The coach can arrive after activeView, especially on software WebGL.
+      const skip = f.locator('#btn-gn-coach-skip')
+      if (path === 'quick' || !results.some((r) => r.id === g.id && r.tutorial)) {
+        await skip.waitFor({ state: 'visible', timeout: 4000 }).catch((e) => {
+          if (e.name !== 'TimeoutError') throw e
+        })
+      }
       if (g.id === 'catur') {
         await page.setViewportSize({ width: 1080, height: 720 })
         await wait(1100)
       }
+      row.tutorial = await skip.isVisible()
+      if (row.tutorial) await skip.evaluate((b) => b.click())
+      await wait(420)
+      if (g.id === 'kelereng' && path === 'quick') await snap('marbles')
       row.action = await f.evaluate(act, g.id)
       await click('#leave')
       assert.equal(page.frames().length, 1)
@@ -90,10 +97,7 @@ for (const path of ['quick', 'world']) {
       if (await page.isVisible('#leave')) await click('#leave')
     }
     console.log(JSON.stringify(row))
-    fs.writeFileSync(
-      'evidence/' + (process.env.OUT || 'flows') + '.json',
-      JSON.stringify(results, null, 2),
-    )
+    fs.writeFileSync('evidence/' + (process.env.OUT || 'flows') + '.json', JSON.stringify(results, null, 2))
   }
 }
 await browser.close()

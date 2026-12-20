@@ -78,6 +78,12 @@ export function fields(scene, block, detail) {
         cyl(g, dark, x + s * 0.91, 0.88, 6.06 + j * 1.17, 0.134, 0.097)
       }
       for (const h of [0.51, 0.93]) pole(g, wood, [x + s * 0.91, h, 5.95], [x + s * 0.91, h, 8.56], 0.085)
+      for (let j = 0; j < 3; j++) {
+        const z = 6.06 + j * 1.17
+        for (let k = -1; k < 2; k++) cyl(g, 0xd6a375, x + s * 0.91, 0.96 + k * 0.025, z, 0.147, 0.018)
+        pole(g, dark, [x + s * 0.842, 0.819, z - 0.1], [x + s * 0.842, 1.039, z + 0.104], 0.024)
+      }
+      for (let j = 0; j < 11; j++) cyl(g, dark, x + s * 0.714, 0.107, 6.04 + j * 0.24, 0.036, 0.01)
       block(x + s * 0.91, 7.24, 0.08, 2.55)
     }
   }

@@ -6,7 +6,7 @@ import { complexions, appearance } from './wardrobe.js'
 import { motionRig } from './pose.js'
 // Each horizontal section is [height, half width, half depth, forward offset, lateral offset].
 // Independent contours allow tapered limbs, asymmetrical locks, a chin and a back of the skull.
-function form(parent, color, sections, sides = 12) {
+function form(parent, color, sections, sides = 18) {
   const positions = [],
     idx = []
   for (const [j, [y, w, d, z = 0, x = 0]] of sections.entries()) {
@@ -46,7 +46,7 @@ const outfits = [
 function face(head, look, skin, adult, girl, ward) {
   const hero = look < 0
   const eyeLids = sculptFace(head, form, skin, hero, adult, girl)
-  haircut(head, ward, hero, girl)
+  eyeLids.hair = haircut(head, ward, hero, girl, look)
   if (look === 3 || look === 8)
     for (const s of [-1, 1])
       ball(head, hair, 0.022 * s, -0.089, 0.155, 0.053, 0.012, 0.011).rotation.z = -0.18 * s
@@ -63,11 +63,36 @@ function face(head, look, skin, adult, girl, ward) {
     for (const s of [-1, 1]) {
       const x = adult || ward.hair === 3 ? 0.071 : 0.19
       ball(head, 0xc9844e, s * x, 0.046, -0.166, 0.095)
-      ball(head, hair, s * x, 0.005, -0.206, 0.166, adult ? 0.181 : 0.289, 0.157)
+      sweep(
+        head,
+        hair,
+        [
+          [s * x, 0.063, -0.157],
+          [s * (x + 0.056), 0.047, -0.234],
+          [s * (x + 0.072), -0.116, -0.22],
+          [s * (x - 0.01), adult ? -0.112 : -0.172, -0.186],
+        ],
+        [0.047, 0.123, 0.064, 0],
+        0.91,
+        16,
+      )
+      sweep(
+        head,
+        0x402829,
+        [
+          [s * x, 0.062, -0.147],
+          [s * (x + 0.013), 0.024, -0.193],
+          [s * (x + 0.048), -0.089, -0.18],
+          [s * (x - 0.042), -0.132, -0.162],
+        ],
+        [0.021, 0.051, 0.056, 0],
+        0.9,
+        12,
+      )
     }
     ball(head, 0xeec057, 0.133, 0.081, 0.108, 0.066)
   }
-  if (hero && ward.hair === 3) ball(head, hair, 0, 0.181, -0.165, 0.234, 0.199, 0.227, 14)
+  if (hero && ward.hair === 3 && !ward.hat) ball(head, hair, 0, 0.181, -0.165, 0.234, 0.199, 0.227, 14)
   if (girl) {
     for (const s of [-1, 1]) ball(head, 0xd39b55, 0.162 * s, -0.082, 0.012, 0.026, 0.032, 0.023, 7)
   }
@@ -76,15 +101,23 @@ function face(head, look, skin, adult, girl, ward) {
       head,
       look === 3 || ward.hat === 3 ? 0x27292c : ward.hat === 2 ? 0x264367 : 0xa33b2d,
       [
-        [0.065, 0.212, 0.24, -0.015],
+        [0.059, 0.202, 0.234, -0.008],
+        [0.063, 0.218, 0.249, -0.006],
+        [0.085, 0.218, 0.248, -0.006],
+        [0.146, 0.216, 0.248, -0.011],
         [0.198, 0.198, 0.222, -0.024],
         [0.247, 0.139, 0.166, -0.028],
         [0.277, 0, 0],
       ],
       16,
     )
-    if (look === 6 || ward.hat === 1 || ward.hat === 2)
-      ball(head, ward.hat === 2 ? 0x27507b : 0xac4535, 0, 0.083, 0.164, 0.345, 0.023, 0.236)
+    if (look === 6 || ward.hat === 1 || ward.hat === 2) {
+      const color = ward.hat === 2 ? 0x27507b : 0xac4535
+      ball(head, color, 0, 0.08, 0.188, 0.373, 0.032, 0.259, 20)
+      ball(head, 0xffdda1, 0, 0.135, 0.24, 0.066, 0.069, 0.013, 14)
+      ball(head, color, 0, 0.136, 0.246, 0.037, 0.039, 0.011, 12)
+      ball(head, color, 0, 0.275, -0.015, 0.051, 0.026, 0.051)
+    }
   }
   bake(head, false)
   return eyeLids
@@ -154,9 +187,11 @@ function sunHood(body, shirt, trim) {
   const butter = 0xffedbd,
     edge = tint(trim, 0.68),
     binding = tint(shirt, 0.57)
+  const hood = group(body, 0, 1.116, -0.061)
+  const fabric = group(hood, 0, -1.116, 0.061)
   // Gathered hood with a curved rolled edge behind the collar.
   form(
-    body,
+    fabric,
     trim,
     [
       [0.884, 0, 0, -0.128],
@@ -172,7 +207,7 @@ function sunHood(body, shirt, trim) {
     26,
   )
   sweep(
-    body,
+    fabric,
     edge,
     [
       [0, 0.896, -0.181],
@@ -184,6 +219,56 @@ function sunHood(body, shirt, trim) {
     0.93,
     18,
   )
+  for (const side of [-1, 1]) {
+    sweep(
+      fabric,
+      edge,
+      [
+        [side * 0.02, 0.924, -0.193],
+        [side * 0.057, 0.939, -0.196],
+        [side * 0.113, 0.953, -0.171],
+        [side * 0.123, 0.991, -0.166],
+      ],
+      [0, 0.005, 0.009, 0],
+      0.86,
+    )
+    sweep(
+      fabric,
+      tint(trim, 1.25),
+      [
+        [side * 0.015, 0.954, -0.211],
+        [side * 0.049, 0.967, -0.218],
+        [side * 0.098, 0.975, -0.204],
+        [side * 0.126, 0.991, -0.176],
+      ],
+      [0, 0.006, 0.01, 0],
+      0.76,
+    )
+  }
+  bake(hood, false)
+  body.userData.hood = hood
+  // Contrast piping and the opening of the kangaroo pocket.
+  sweep(
+    body,
+    binding,
+    [
+      [-0.103, 0.839, 0.119],
+      [-0.044, 0.87, 0.147],
+      [0.044, 0.87, 0.147],
+      [0.103, 0.839, 0.119],
+    ],
+    [0.003, 0.005, 0.005, 0.003],
+  )
+  for (let i = -5; i <= 5; i++) {
+    const x = i * 0.019
+    pole(
+      body,
+      butter,
+      [x, 0.709, 0.164 - 1.94 * x * x],
+      [x + 0.009, 0.709, 0.164 - 1.94 * (x + 0.009) ** 2],
+      0.003,
+    )
+  }
   form(
     body,
     trim,
@@ -365,10 +450,39 @@ export function actor(scene, look = -1, config) {
   const shade = shadow(root, 0, 0, 0.89, 0.67, 0.024)
   shadow(root, 0, 0.025, 0.55, 0.45, 0.023)
   const head = group(body, 0, adult ? 1.36 : 1.395, 0.035)
-  head.scale.setScalar(adult ? 0.938 : 1.173)
+  head.scale.setScalar(adult ? 1.005 : 1.26)
   if (player && girl) {
-    head.scale.x = 1.128
+    head.scale.x = 1.215
     for (const s of [-1, 1]) ball(head, 0xe9a840, s * 0.143, 0.078, 0.099, 0.047, 0.061, 0.039)
+  }
+  if (!player) {
+    head.scale.x *= 0.945 + 0.044 * (look % 4)
+    root.scale.y *= 0.967 + 0.023 * (look % 4)
+    body.scale.x = look === 8 ? 1.15 : look === 4 ? 0.93 : 1
+    if (look === 1 || look === 8) {
+      // Crossed apron ties and a turned-up pocket for the stall keepers.
+      for (const s of [-1, 1]) pole(body, trim, [s * 0.114, 1.137, 0.068], [s * 0.086, 1.014, 0.12], 0.029)
+      form(body, trim, [
+        [0.668, 0.222, 0.175],
+        [0.704, 0.214, 0.165],
+        [0.777, 0.193, 0.144],
+        [1.026, 0.19, 0.127, 0.004],
+      ])
+      box(body, shirt, 0, 0.82, 0.143, 0.162, 0.095, 0.021, 0.22)
+      pole(body, 0xffe4aa, [-0.082, 0.863, 0.157], [0.082, 0.863, 0.157], 0.009)
+    }
+    if (look === 4 || look === 5) {
+      for (const s of [-1, 1])
+        hoop(head, 0x613423, s * 0.067, -0.025, 0.174, 0.049, 0.005, true).rotation.y = s * 0.24
+      pole(head, 0x613423, [-0.02, -0.022, 0.187], [0.02, -0.022, 0.187], 0.007)
+    }
+    if (look === 0 || look === 2 || look === 7) {
+      for (let i = 0; i < 2; i++)
+        form(body, trim, [
+          [0.804 + i * 0.038, 0.193, 0.14],
+          [0.819 + i * 0.038, 0.193, 0.14],
+        ])
+    }
   }
   const eyes = face(head, look, skin, adult, girl, ward)
   form(body, skin, [
@@ -418,8 +532,8 @@ export function actor(scene, look = -1, config) {
       }
     if (ward.suit === 2)
       form(body, trim, [
-        [0.921, 0.165, 0.111, 0.006],
-        [0.968, 0.174, 0.122, 0.006],
+        [0.921, 0.185, 0.124, 0.006],
+        [0.968, 0.191, 0.127, 0.006],
       ])
     for (const s of [-1, 1]) pole(body, trim, [0.087 * s, 1.153, -0.043], [0.161 * s, 1.024, -0.053], 0.011)
     if (!heroStyle)
@@ -437,8 +551,8 @@ export function actor(scene, look = -1, config) {
     for (const s of [-1, 1]) pole(body, trim, [s * 0.084, 1.15, 0.07], [s * 0.031, 1.054, 0.113], 0.046, 0.33)
   } else
     form(body, trim, [
-      [0.92, 0.165, 0.11, 0.006],
-      [0.982, 0.176, 0.121, 0.006],
+      [0.92, 0.185, 0.125, 0.006],
+      [0.982, 0.191, 0.126, 0.006],
     ])
   const joints = []
   for (const s of [-1, 1]) {
@@ -460,8 +574,27 @@ export function actor(scene, look = -1, config) {
       [-0.158, 0.087, 0.096],
       [-0.153, 0.081, 0.087],
     ])
+    if (heroStyle) {
+      form(arm, 0xffebb1, [
+        [-0.144, 0.087, 0.097],
+        [-0.138, 0.088, 0.098],
+      ])
+      sweep(
+        arm,
+        tint(shirt, 0.67),
+        [
+          [s * 0.055, -0.035, 0.06],
+          [s * 0.042, -0.077, 0.084],
+          [s * 0.015, -0.095, 0.093],
+          [-s * 0.023, -0.127, 0.083],
+        ],
+        [0, 0.006, 0.009, 0],
+      )
+    }
     form(arm, skin, [
-      [-0.254, 0.044, 0.043],
+      [-0.282, 0, 0],
+      [-0.273, 0.033, 0.033],
+      [-0.249, 0.046, 0.045],
       [-0.193, 0.047, 0.053],
       [-0.136, 0.053, 0.055],
     ])
@@ -489,19 +622,42 @@ export function actor(scene, look = -1, config) {
       [-0.029, 0.032, 0.044],
       [0.014, 0.027, 0.035],
     ])
-    for (let i = -1.5; i < 2; i++)
-      ball(
-        hand,
+    const fingers = group(hand, 0, -0.066, 0)
+    for (let i = 0; i < 4; i++) {
+      const z = (i - 1.5) * 0.023,
+        l = [0.047, 0.061, 0.067, 0.062][i]
+      const digit = group(fingers, 0, 0, z)
+      digit.rotation.x = (1.5 - i) * 0.066
+      sweep(
+        digit,
         skin,
-        -s * 0.008,
-        -0.081 + 0.005 * Math.abs(i),
-        i * 0.022,
-        0.031,
-        0.066 - 0.01 * Math.abs(i),
-        0.024,
+        [
+          [0, 0.011, 0],
+          [0, -l * 0.48, 0],
+          [-s * 0.004, -l * 0.8, 0],
+          [-s * 0.014, -l, 0],
+        ],
+        [0.014, 0.014, 0.012, 0.009],
+        0.93,
         7,
-      ).rotation.z = -s * 0.26
-    ball(hand, skin, -s * 0.018, -0.043, 0.045, 0.032, 0.064, 0.03, 7).rotation.x = -0.28
+      )
+      ball(digit, skin, -s * 0.014, -l, 0, 0.018, 0.019, 0.017)
+      if (player) ball(digit, 0xefaf91, s * 0.001, -l + 0.009, 0, 0.005, 0.015, 0.013)
+    }
+    sweep(
+      hand,
+      skin,
+      [
+        [-s * 0.013, -0.024, 0.025],
+        [-s * 0.032, -0.038, 0.052],
+        [-s * 0.045, -0.061, 0.048],
+        [-s * 0.051, -0.071, 0.031],
+      ],
+      [0.019, 0.021, 0.016, 0.011],
+      1,
+    )
+    ball(hand, skin, -s * 0.051, -0.071, 0.031, 0.023)
+    bake(fingers, false)
     bake(hand, false)
     bake(elbow, false)
     bake(arm, false)
@@ -564,7 +720,9 @@ export function actor(scene, look = -1, config) {
       )
     }
     form(thigh, skin, [
-      [-0.364, 0.05, 0.048],
+      [-0.366, 0, 0],
+      [-0.352, 0.039, 0.039],
+      [-0.332, 0.053, 0.055],
       [-0.317, 0.053, 0.059],
       [-0.214, 0.067, 0.073],
     ])
@@ -603,9 +761,9 @@ export function actor(scene, look = -1, config) {
     bake(ankle, false)
     bake(knee, false)
     bake(thigh, false)
-    joints.push({ s, arm, elbow, hand, thigh, knee, ankle })
+    joints.push({ s, arm, elbow, hand, fingers, thigh, knee, ankle })
   }
   bake(body, false)
   finishModel(root)
-  return motionRig({ root, pelvis, torso, head, eyes, joints, shade, bag, look })
+  return motionRig({ root, pelvis, torso, head, eyes, joints, shade, bag, look, hood: body.userData.hood })
 }
