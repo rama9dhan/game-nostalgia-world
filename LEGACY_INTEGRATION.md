@@ -1,3 +1,7 @@
+## Remaster update
+
+The parent may prefetch shared same-origin files and the likely next module on catalogue focus or approach, respecting Save-Data. The isolation prelude preloads the selected script. When a world entry ID exists, core.js narrows hidden hub artwork and card construction to that entry. bridge.js skips the splash-to-hub transition before invoking the original selected card. The parent still lists every game. All files under legacy/js/games keep their existing logic. The historical notes below describe the original integration.
+
 # Game Nostalgia v242 integration audit
 
 The supplied archive has 374 entries, 24 game modules, a roughly 993 KiB core and a 285 KiB HTML entry point. v241's reported entry count does not apply. The package includes npm build, test, test:integrity and test:browser. Baseline results are in evidence/baseline.txt. Original build and Redis/API deployment files remain outside this project.

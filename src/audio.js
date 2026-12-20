@@ -24,8 +24,8 @@ export function audio(opt) {
     bus.gain.value = opt.master
     wind.gain.value = 0.035 * opt.ambient
     const seq = [
-      60, 64, 67, 69, 0, 67, 64, 0, 57, 60, 64, 67, 0, 64, 0, 0, 53, 57, 60, 62, 64, 0, 60, 0, 55, 59, 62,
-      67, 0, 62, 0, 0,
+      60, 64, 67, 69, 0, 67, 64, 0, 57, 60, 64, 67, 0, 64, 0, 0, 53, 57, 60, 62, 64, 0, 60, 0, 55, 59, 62, 67,
+      0, 62, 0, 0,
     ]
     let f = 440 * 2 ** ((seq[beat % 32] - 69) / 12)
     if (seq[beat % 32]) note(f, f, 0.68, opt.music * 0.11, 'triangle')
@@ -38,6 +38,12 @@ export function audio(opt) {
     if (beat % 33 === 1 && zone === 'home')
       for (let i = 0; i < 4; i++)
         note(i === 2 ? 690 : 507, 670, i === 3 ? 0.63 : 0.18, opt.ambient * 0.047, 'triangle', i * 0.17)
+    if (zone === 'bridge' && beat % 3 === 1) note(347 + Math.random() * 260, 982, 0.074, opt.ambient * 0.023)
+    if (['rice', 'garden', 'fair'].includes(zone) && beat % 7 === 0)
+      for (let i = 0; i < 4; i++) note(3920, 4050, 0.074, opt.ambient * 0.016, 'sine', i * 0.108)
+    if (zone === 'shop' && beat % 48 === 21)
+      for (const [i, hz] of [983, 830].entries())
+        note(hz, hz * 0.93, 0.52, opt.ambient * 0.033, 'sine', i * 0.17)
     if (zone === 'fair' && beat % 4 === 2) note(780, 820, 0.82, opt.ambient * 0.027)
     beat++
   }

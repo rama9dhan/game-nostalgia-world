@@ -1,5 +1,6 @@
 import './stub.mjs'
-import { streets, spawn } from '../src/motion.js'
+import { streets, lane as spawn } from '../src/motion.js'
+import { fields, landmarks } from '../src/sawah.js'
 import { garden } from '../src/land.js'
 import { details } from '../src/details.js'
 import { places } from '../src/places.js'
@@ -11,7 +12,10 @@ const scene = new Scene(),
 garden(scene, s.block, () => {}, [])
 places(scene, s.block, () => {})
 details(scene, s.block)
-for (const g of games) {
+fields(scene, s.block, [])
+const destinations = [...games, ...landmarks]
+assert(s.free(spawn.x, spawn.z))
+for (const g of destinations) {
   const path = s.route(spawn.x, spawn.z, g)
   assert(path.length, g.id)
   console.log(g.id, path.length, path.at(-1))
@@ -22,11 +26,11 @@ assert.equal(s.free(7, 5), true)
 assert.equal(s.free(-21, 0), false)
 assert.equal(s.free(1, 34), false)
 assert.equal(s.free(3.14, 3), false)
-for (const g of games)
-  for (const other of games) {
+for (const g of destinations)
+  for (const other of destinations) {
     const [x, z] = s.route(spawn.x, spawn.z, g).at(-1)
     const path = s.route(x, z, other)
     assert(path.length, g.id + ' to ' + other.id)
     assert(path.every(([a, b]) => s.free(a, b)))
   }
-console.log('All 576 pairs plus building, table, drain and bounds checks passed')
+console.log('All 729 pairs plus building, table, drain and bounds checks passed')

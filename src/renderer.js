@@ -1,12 +1,8 @@
 import * as T from 'three'
-// Software rasterizers pay for transforming the entire district even at rest.
-// With a fixed orthographic camera, a translation maps to a constant offset
-// in clip space. Reuse static color AND depth. Characters stay fully 3D.
+// On CPU WebGL only, cache the static colour and depth while the perspective camera is still.
 export function software(gl) {
   const ext = gl.getExtension('WEBGL_debug_renderer_info')
-  return (
-    !!ext && /swiftshader|llvmpipe|software render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
-  )
+  return !!ext && /swiftshader|llvmpipe|software render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
 }
 export function createPass(renderer, scene, cam, actors) {
   const gl = renderer.getContext()
@@ -21,14 +17,11 @@ export function createPass(renderer, scene, cam, actors) {
     if (o.isLight) o.layers.enable(1)
   })
   actors.traverse((o) => o.layers.set(1))
-  const bakeCam = cam.clone(),
-    offset = new T.Vector3(),
-    anchor = new T.Vector3()
-  const scale = 1.32
+  const bakeCam = cam.clone()
   const buffer = new T.WebGLRenderTarget(1, 1, {
     depthTexture: new T.DepthTexture(1, 1),
     colorSpace: T.SRGBColorSpace,
-    samples: 2,
+    samples: 0,
   })
   const quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -36,15 +29,12 @@ export function createPass(renderer, scene, cam, actors) {
       uniforms: {
         layer: { value: buffer.texture },
         z: { value: buffer.depthTexture },
-        shift: { value: offset },
-        zoom: { value: scale },
       },
       vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `varying vec2 v;uniform sampler2D layer,z;uniform vec3 shift;uniform float zoom;
+      fragmentShader: `varying vec2 v;uniform sampler2D layer,z;
    void main(){
-     vec2 q=(v-0.5+shift.xy)/zoom+0.5;
-     gl_FragColor=texture2D(layer,q);
-     gl_FragDepth=texture2D(z,q).r-shift.z;
+     gl_FragColor=texture2D(layer,v);
+     gl_FragDepth=texture2D(z,v).r;
      #include <colorspace_fragment>
    }`,
     }),
@@ -57,29 +47,26 @@ export function createPass(renderer, scene, cam, actors) {
     last = 0
   return {
     render(invalidate) {
-      const w = Math.ceil(gl.drawingBufferWidth * scale),
-        h = Math.ceil(gl.drawingBufferHeight * scale)
-      offset.copy(anchor).project(cam).multiplyScalar(-0.5)
-      offset.z += 0.5 * ((2 * (34 - cam.near)) / (cam.far - cam.near) - 1)
+      const w = gl.drawingBufferWidth,
+        h = gl.drawingBufferHeight
       if (
         invalidate ||
         dirty ||
         (renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate) ||
         buffer.width !== w ||
         buffer.height !== h ||
-        Math.max(Math.abs(offset.x), Math.abs(offset.y)) > 0.148
+        cam.position.distanceToSquared(bakeCam.position) > 1e-7 ||
+        cam.quaternion.angleTo(bakeCam.quaternion) > 0.0001 ||
+        Math.abs(cam.fov - bakeCam.fov) > 0.001
       ) {
         buffer.setSize(w, h)
         bakeCam.copy(cam)
         bakeCam.layers.set(0)
-        bakeCam.zoom = 1 / scale
         bakeCam.updateProjectionMatrix()
         renderer.setRenderTarget(buffer)
         renderer.render(scene, bakeCam)
         renderer.setRenderTarget(null)
         last = renderer.info.render.triangles
-        cam.getWorldDirection(anchor).multiplyScalar(34).add(cam.position)
-        offset.set(0, 0, 0)
         dirty = false
       }
       cam.layers.set(1)
