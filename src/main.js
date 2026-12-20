@@ -1,12 +1,23 @@
 import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
+import './melati.css'
 import { menu } from './menu.js'
-import { launch, leave, playing } from './launcher.js'
-import { games, zones } from './registry.js'
+import { wardrobe, appearance, outfits } from './wardrobe.js'
+import { launch, leave, playing, warm } from './launcher.js'
+import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
 import { valid } from './motion.js'
-const defaults = { lang: 'id', quality: 'mid', master: 0.75, ambient: 0.6, effects: 0.8, music: 0.4 }
+const defaults = {
+  camera: 'third',
+  sensitivity: 0.5,
+  lang: 'id',
+  quality: 'mid',
+  master: 0.75,
+  ambient: 0.6,
+  effects: 0.8,
+  music: 0.4,
+}
 const key = 'gnw:world:1'
 let data = {}
 try {
@@ -19,12 +30,15 @@ for (const k in defaults) {
   if (
     k === 'lang'
       ? ['en', 'id'].includes(v)
-      : k === 'quality'
-        ? ['low', 'mid', 'high'].includes(v)
-        : Number.isFinite(v) && v >= 0 && v <= 1
+      : k === 'camera'
+        ? ['third', 'close', 'wide', 'cinema'].includes(v)
+        : k === 'quality'
+          ? ['low', 'mid', 'high'].includes(v)
+          : Number.isFinite(v) && v >= 0 && v <= 1
   )
     opt[k] = v
 }
+opt.avatar = appearance(data.options?.avatar)
 data = {
   version: 1,
   options: opt,
@@ -52,7 +66,8 @@ const save = () => {
 }
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
-  if (go) world.resume()
+  if (active && screen() === 'dialog' && !document.hidden && !playing()) world.resume(target)
+  else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
   if (active && !playing() && !document.hidden && ['world', 'dialog'].includes(screen())) sound.start()
@@ -65,36 +80,21 @@ function refresh() {
   let html = active ? '' : title(data.position)
   switch (screen()) {
     case 'map':
-      html += panel(
-        'map',
-        '<label class="travel"><input id="jump" type="checkbox" ' +
-          (instant ? 'checked' : '') +
-          '>' +
-          t('jump') +
-          '</label><div id="districts">' +
-          [3, 0, 1, 4, 2, 5, 6, 7]
-            .map((i) => {
-              const z = zones[i]
-              return (
-                '<section>' +
-                t(z.title) +
-                games
-                  .filter((g) => g.zone === z.id)
-                  .map((g) => '<button data-route="' + g.id + '">' + t(g.title) + '</button>')
-                  .join('') +
-                '</section>'
-              )
-            })
-            .join('') +
-          '</div><p>' +
-          t('walk') +
-          ' · ' +
-          t('village') +
-          ' 2005</p>',
-      )
+      html += panel('map', mapPanel(world, instant, t))
       break
     case 'dialog':
-      html += panel(target.name, '<p>' + t(target.line) + '</p>' + btn('go', 'gold') + btn('later'))
+      html +=
+        '<section class="shade conversation"><article><h2>' +
+        target.name +
+        '</h2><p>' +
+        t(target.line) +
+        '</p>' +
+        btn('go', 'gold') +
+        btn('later') +
+        '</article></section>'
+      break
+    case 'avatar':
+      html += wardrobe(t, opt.avatar)
       break
     case 'settings':
       html += settings()
@@ -107,6 +107,7 @@ function refresh() {
         'pause',
         '<div class="column">' +
           btn('continue', 'wide gold') +
+          btn('avatar', 'wide') +
           btn('quick', 'wide') +
           btn('settings', 'wide') +
           btn('title', 'wide') +
@@ -125,7 +126,9 @@ function refresh() {
       break
   }
   app.innerHTML = html
+  if (screen() === 'avatar') world.portrait(0)
   if (screen() === 'quick') {
+    warm()
     const update = () =>
       (document.querySelector('#cards').innerHTML = cards(
         document.querySelector('#query').value,
@@ -143,7 +146,10 @@ function open(k) {
 }
 function back() {
   if (playing()) return leave()
-  if (screen() === 'world') return open('pause')
+  if (screen() === 'world') {
+    if (world.escape()) return
+    return open('pause')
+  }
   if (stack.length > 1) stack.pop()
   refresh()
 }
@@ -162,19 +168,51 @@ function startGame(id) {
   })
 }
 app.onchange = (e) => {
+  if (e.target.dataset.dress || e.target.dataset.tint !== undefined) {
+    const { dress, tint } = e.target.dataset
+    if (tint !== undefined) opt.avatar.tint[Number(tint)] = parseInt(e.target.value.slice(1), 16)
+    else opt.avatar[dress] = Number(e.target.value)
+    if (dress === 'suit') {
+      opt.avatar.tint = [...outfits[opt.avatar.suit]]
+      app
+        .querySelectorAll('[data-tint]')
+        .forEach((el, i) => (el.value = '#' + opt.avatar.tint[i].toString(16).padStart(6, '0')))
+    }
+    world.customize(opt.avatar)
+    world.portrait(Number(document.querySelector('#spin').value))
+    save()
+    return
+  }
   const k = e.target.dataset.opt
   if (!k || !(k in defaults)) return
   opt[k] = typeof opt[k] === 'string' ? e.target.value : Number(e.target.value)
   save()
   if (k === 'lang') refresh()
 }
+addEventListener('resize', () => {
+  if (screen() === 'avatar')
+    requestAnimationFrame(() => {
+      if (screen() === 'avatar') world.portrait(Number(document.querySelector('#spin').value))
+    })
+})
+app.oninput = (e) => {
+  if (e.target.id === 'spin') world.portrait(Number(e.target.value))
+}
+app.onpointerover =
+  app.onpointerdown =
+  app.onfocusin =
+    (e) => {
+      const id = e.target.closest('[data-game]')?.dataset.game
+      if (id) warm(id)
+    }
 app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
-  if (b.dataset.route) {
+  if (b.dataset.pin) return selectPin(world, b.dataset.pin, menu(opt).t)
+  if (b.dataset.route || b.dataset.object) {
     instant = document.querySelector('#jump').checked
-    if (world.walk(b.dataset.route, instant)) back()
+    if (world.walk(b.dataset.route || b.dataset.object, instant)) back()
     else b.textContent = menu(opt).t('blocked')
     return
   }
@@ -249,7 +287,7 @@ async function begin(k) {
   sound.start()
   try {
     const mod = await import('./world.js')
-    await document.fonts.ready
+    await Promise.all([document.fonts.ready, mod.loadArt()])
     if (screen() !== 'loading') return
     world ??= mod.createWorld(opt, {
       use(o) {
@@ -262,10 +300,12 @@ async function begin(k) {
         if (!data.visited.includes(id)) data.visited.push(id)
       },
       open,
+      save,
       step: sound.step,
     })
     active = true
     stack = ['world']
+    warm()
     world.start(k === 'continue' ? data.position : null)
     refresh()
     save()

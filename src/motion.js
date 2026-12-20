@@ -1,7 +1,13 @@
 export const spawn = { x: 0, z: 1.64, yaw: -0.29 }
+export const lane = { x: 9.78, z: 4.32, yaw: 1.98 }
 export function valid(p) {
   return (
-    p && [p.x, p.z, p.yaw].every(Number.isFinite) && Math.abs(p.x) < 20.61 && p.z >= -6.75 && p.z <= 32.65
+    p &&
+    [p.x, p.z, p.yaw].every(Number.isFinite) &&
+    p.x > -20.61 &&
+    p.x < 36.85 &&
+    p.z >= -6.75 &&
+    p.z <= 32.65
   )
 }
 export function streets() {
@@ -17,12 +23,11 @@ export function streets() {
   }
   function free(x, z) {
     return (
-      Math.abs(x) < 20.61 &&
+      x > -20.61 &&
+      x < 36.85 &&
       z >= -6.75 &&
       z <= 32.65 &&
-      !cells
-        .get(Math.floor(x) * 100 + Math.floor(z))
-        ?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
+      !cells.get(Math.floor(x) * 100 + Math.floor(z))?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
     )
   }
   function route(x, z, to) {
@@ -33,7 +38,7 @@ export function streets() {
     for (let i = 0; i < todo.length; i++) {
       const key = todo[i],
         [a, b] = read(key)
-      if (Math.hypot(a - to.x, b - to.z - 1.36) < 0.31) {
+      if (Math.hypot(a - to.x, b - to.z - (to.kind ? 1 : 1.36)) < 0.31) {
         const path = []
         for (let h = key; h !== null; h = prev.get(h)) path.push(read(h))
         return path.reverse()
@@ -46,6 +51,7 @@ export function streets() {
         }
       }
     }
+    if (to.kind) return route(x, z, { x: to.x, z: to.z - 1.36 })
     return []
   }
   return { free, block, route }

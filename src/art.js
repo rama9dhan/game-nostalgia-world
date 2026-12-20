@@ -5,17 +5,64 @@ export const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) 
 export const pick = (a) => a[Math.floor(rnd() * a.length)]
 export const V = T.Vector3,
   pi = Math.PI,
-  wood = 0x995133,
-  dark = 0x653a2c,
-  light = 0xf2be70,
+  wood = 0x956343,
+  dark = 0x523b30,
+  light = 0xc49664,
   white = 0xfff3dc,
-  red = 0xe63b2b,
-  yellow = 0xffbc26,
-  blue = 0x268bbc,
-  teal = 0x208779,
+  red = 0xbd3f32,
+  yellow = 0xe5a742,
+  blue = 0x366587,
+  teal = 0x296960,
   ink = 0x302639
+export const atlas = new T.Texture()
+atlas.colorSpace = T.SRGBColorSpace
+atlas.anisotropy = 4
+export const foliage = new T.Texture(),
+  hills = new T.Texture()
+export async function loadArt() {
+  await Promise.all(
+    [
+      [atlas, 'surfaces'],
+      [foliage, 'leaf'],
+      [hills, 'hills'],
+    ].map(async ([tex, name]) => {
+      if (tex.image) return
+      const img = new Image()
+      img.src = '/' + name + '.webp'
+      await img.decode()
+      tex.image = img
+      tex.colorSpace = T.SRGBColorSpace
+      tex.needsUpdate = true
+    }),
+  )
+}
+export const tile = (mesh, kind) => {
+  mesh.userData.tile = kind
+  return mesh
+}
 const geo = new Map(),
   base = new T.MeshLambertMaterial({ vertexColors: true, side: T.FrontSide })
+// Keep the surface ID constant on each triangle and wrap inside its atlas cell.
+const textured = new T.MeshLambertMaterial({ vertexColors: true, map: atlas })
+textured.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'attribute float tileID; varying float surface;\n' +
+    shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n surface=tileID;')
+  shader.fragmentShader =
+    'varying float surface;\n' +
+    shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+    if(surface>.5){
+      vec2 uv = vMapUv;
+      vec2 cell = vec2(mod(floor(surface+.5)-1.,2.),step(2.5,surface));
+      vec2 p = cell*.5+.006+fract(uv)*.488;
+      vec3 pigment=textureGrad(map,p,dFdx(uv)*.488,dFdy(uv)*.488).rgb;
+      diffuseColor.rgb *= mix(vec3(1.),pigment * (surface<1.5?3.6:surface<2.5?2.3:surface<3.5?1.25:1.95),surface<2.5?.78:.94);
+    }
+  `,
+    )
+}
 export function group(p, x = 0, y = 0, z = 0) {
   const g = new T.Group()
   g.position.set(x, y, z)
@@ -52,11 +99,27 @@ export function hoop(p, c, x, y, z, r, t = 0.02, vertical = false) {
   if (!vertical) o.rotation.x = pi / 2
   return o
 }
+// Group the long strips of verges, bunds and fences spatially before merging.
+// Three can then reject whole cells outside the camera frustum.
+export function bakeCells(p) {
+  const bins = new Map()
+  for (const child of [...p.children]) {
+    if (!child.userData.tint) continue
+    const { x, z } = child.position
+    const key = Math.floor(x / 10) + ',' + Math.floor(z / 10)
+    if (!bins.has(key)) bins.set(key, group(p))
+    bins.get(key).add(child)
+  }
+  for (const cell of bins.values()) bake(cell)
+  if (p.children.some((o) => !o.isMesh && !Array.from(bins.values()).includes(o))) bake(p)
+}
 // Flatten static pieces once per independently moving or fading subtree.
 export function bake(p, casts = true) {
   const pos = [],
     norm = [],
     rgb = [],
+    uv = [],
+    tiles = [],
     idx = [],
     remove = []
   const mat = new T.Matrix4(),
@@ -73,15 +136,22 @@ export function bake(p, casts = true) {
     nm.getNormalMatrix(mat)
     for (let i = 0; i < a.position.count; i++) {
       v.fromBufferAttribute(a.position, i)
-      const val = 0.95 + v.y * 0.18
+      const val = 0.92 + T.MathUtils.clamp(v.y, -0.5, 0.5) * 0.25
       v.applyMatrix4(mat)
       pos.push(v.x, v.y, v.z)
+      const kind = o.userData.tile || (col.getHex() === wood || col.getHex() === dark ? 1 : 0)
+      tiles.push(kind)
+      const n = a.normal,
+        horizontal = Math.abs(n.getY(i)) > 0.6
+      const u = Math.abs(n.getX(i)) > 0.65 ? v.z : v.x
+      const size = kind === 1 ? 1.8 : kind === 2 ? 2.14 : 3
+      uv.push(u / size, (horizontal ? -v.z : v.y) / size)
       v.fromBufferAttribute(a.normal, i).applyNormalMatrix(nm)
       norm.push(v.x, v.y, v.z)
-      rgb.push(col.r * val, col.g * val, col.b * val)
+      if(a.color)rgb.push(col.r*val*a.color.getX(i),col.g*val*a.color.getY(i),col.b*val*a.color.getZ(i))
+      else rgb.push(col.r * val, col.g * val, col.b * val)
     }
-    for (let i = 0; i < (index?.count ?? a.position.count); i++)
-      idx.push(start + (index ? index.getX(i) : i))
+    for (let i = 0; i < (index?.count ?? a.position.count); i++) idx.push(start + (index ? index.getX(i) : i))
     remove.push(o)
   })
   remove.forEach((o) => o.removeFromParent())
@@ -89,7 +159,12 @@ export function bake(p, casts = true) {
   for (const [k, data] of Object.entries({ position: pos, normal: norm, color: rgb }))
     g.setAttribute(k, new T.Float32BufferAttribute(data, 3))
   g.setIndex(idx)
-  const m = new T.Mesh(g, base)
+  const useTexture = tiles.some(Boolean)
+  if (useTexture) {
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    g.setAttribute('tileID', new T.Float32BufferAttribute(tiles, 1))
+  }
+  const m = new T.Mesh(g, useTexture ? textured : base)
   m.castShadow = casts
   m.receiveShadow = true
   p.add(m)
@@ -128,7 +203,7 @@ export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
     a.strokeStyle = a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
     a.lineWidth = 4
     a.strokeRect(8, 8, W - 16, H - 16)
-    a.font = '900 ' + H * 0.65 + 'px Nunito'
+    a.font = 'bold ' + H * 0.61 + 'px Georgia, serif'
     a.textAlign = 'center'
     a.textBaseline = 'middle'
     a.fillText(text, W / 2, H * 0.55, W - 38)

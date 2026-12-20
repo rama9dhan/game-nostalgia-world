@@ -1,16 +1,23 @@
 import * as T from 'three'
 import { terrain, garden } from './land.js'
 import { createPass } from './renderer.js'
+import { cameraRig } from './camera.js'
+import { evening } from './evening.js'
+import { fields, landmarks } from './sawah.js'
+import { loadArt } from './art.js'
+export { loadArt }
 import { details } from './details.js'
 import { places } from './places.js'
+import { companions } from './companions.js'
+import { warm } from './launcher.js'
 import { actor } from './actor.js'
-import { spawn, valid, streets, input } from './motion.js'
+import { spawn, lane, valid, streets, input } from './motion.js'
 import { games, zones } from './registry.js'
 import { residents } from './labels.js'
 import { icon, menu } from './menu.js'
 export function createWorld(opt, callbacks) {
   const scene = new T.Scene(),
-    cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
+    cam = new T.PerspectiveCamera(47, 1, 0.052, 160)
   const renderer = new T.WebGLRenderer({
     antialias: true,
     alpha: false,
@@ -23,7 +30,9 @@ export function createWorld(opt, callbacks) {
   hud.innerHTML =
     '<div id="place">' +
     icon('pin') +
-    '<span></span></div><div class="hudtop"><button class="round" data-action="map">' +
+    '<span></span></div><div class="hudtop"><button class="round" data-action="camera">' +
+    icon('camera') +
+    '</button><button class="round" data-action="map">' +
     icon('map') +
     '</button><button class="round" data-action="quick">' +
     icon('quick') +
@@ -39,41 +48,52 @@ export function createWorld(opt, callbacks) {
     hint = $('#hint')
   const street = streets(),
     detail = [],
-    fades = []
-  function hide(g, r, h) {
-    g.traverse((m) => {
-      if (m.isMesh) m.material = m.material.clone()
-    })
-    fades.push({ g, r, h, opacity: 1 })
+    solids = []
+  function obstacle(x, z, w, h, d) {
+    solids.push(new T.Box3(new T.Vector3(x - w / 2, -0.1, z - d / 2), new T.Vector3(x + w / 2, h, z + d / 2)))
   }
-  scene.background = new T.Color(0xb1d65f)
-  scene.add(new T.HemisphereLight(0xfff6ed, 0xffd8c4, 1.74))
-  const sun = new T.DirectionalLight(0xfff4d0, 2.05)
-  sun.position.set(-18, 37, 29)
-  sun.target.position.z = 13
-  scene.add(sun, sun.target)
-  sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 31, bottom: -31, near: 0.1, far: 88 })
-  sun.shadow.bias = -0.00043
-  sun.shadow.normalBias = 0.034
-  sun.shadow.radius = 2
-  renderer.shadowMap.type = T.PCFSoftShadowMap
-  renderer.shadowMap.autoUpdate = false
+  function hide(g, r, h) {
+    const { x, z } = g.position
+    if (r < 1) obstacle(x, z, r * 2, h, r * 2)
+    else {
+      obstacle(x, z, r * 2 - 0.66, 3.37, 4.01)
+      solids.push(new T.Box3(new T.Vector3(x - r, 2.65, z - 2.3), new T.Vector3(x + r, h, z + 3.96)))
+    }
+  }
+  for (const g of games) if (g.zone === 'fair') obstacle(g.x, g.z, 2.8, 2.73, 1.29)
+  obstacle(0, 23, 12, 3, 1)
+  const sky = evening(scene, renderer),
+    sun = sky.sun
   terrain(scene)
   garden(scene, street.block, hide, detail)
   places(scene, street.block, hide)
   const motion = details(scene, street.block)
+  motion.push(fields(scene, street.block, detail))
   const actors = new T.Group()
   scene.add(actors)
-  const player = actor(actors)
+  const gear = companions(actors, street)
+  let player = actor(actors, -1, opt.avatar),
+    memory = actor(actors, -1, opt.avatar)
+  const loads = document.createElement('div')
+  loads.id = 'loads'
+  hud.append(loads)
+  const gearButtons = () => {
+    loads.innerHTML = gear.items
+      .filter((it) => it.active)
+      .map((it) => '<button data-drop="' + it.id + '">' + translate(it.id + 'Off') + '</button>')
+      .join('')
+  }
+  const toggle = (o) => {
+    gear.toggle(o, x, z, yaw)
+    path = []
+    selected = null
+    gearButtons()
+    callbacks.save()
+  }
   const people = residents.map((n) => ({ ...n, rig: actor(actors, n.look), origin: n.x }))
   const pass = createPass(renderer, scene, cam, actors)
-  const points = [...games, ...people]
-  const az = -0.39,
-    ca = Math.cos(az),
-    sa = Math.sin(az),
-    elev = 0.687
-  const view = new T.Vector3(sa * Math.cos(elev), Math.sin(elev), ca * Math.cos(elev))
+  const rig = cameraRig(cam, hud, opt, solids, callbacks.save)
+  const points = [...games, ...people, ...gear.items]
   let x,
     z,
     yaw,
@@ -90,13 +110,22 @@ export function createWorld(opt, callbacks) {
     path = [],
     walking = 0,
     running = false,
+    talking,
     quality,
     frames = [],
     paused = false
-  const pos = () => ({ x, z, yaw, zone: zone?.id })
+  const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save() })
   let selected = null,
     translate
-  const controls = input(hud, () => use(near))
+  const controls = input(hud, () => {
+    if (!rig.stop()) use(near)
+  })
+  addEventListener('keydown', (e) => {
+    if (!running || talking || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if (e.code === 'KeyF' && gear.cat.active) toggle(gear.cat)
+    if (e.code === 'KeyB' && gear.bike.active) toggle(gear.bike)
+    if (e.code === 'KeyC' || e.code === 'KeyR') rig.command(e.code === 'KeyC' ? 'camera' : 'reset', yaw)
+  })
   let oldW = 0,
     oldH = 0
   function resize() {
@@ -106,12 +135,12 @@ export function createWorld(opt, callbacks) {
     oldH = innerHeight
     const a = innerWidth / innerHeight,
       q = ['low', 'mid', 'high'].indexOf(opt.quality)
-    const h = Math.min(18, Math.max(8.12, Math.min(10.6, 17 / a), 8.32 / a))
-    Object.assign(cam, { left: (-h * a) / 2, right: (h * a) / 2, top: h / 2, bottom: -h / 2 })
+    cam.aspect = a
     cam.updateProjectionMatrix()
     renderer.setPixelRatio(
       Math.min(
         devicePixelRatio,
+        navigator.maxTouchPoints ? ((navigator.deviceMemory || 4) < 4 ? 1 : 1.44) : 2,
         [1, 1.55, 2][q],
         Math.sqrt([1.2e6, 2.3e6, 4e6][q] / (innerWidth * innerHeight)),
       ),
@@ -124,7 +153,9 @@ export function createWorld(opt, callbacks) {
         sun.shadow.map.dispose()
         sun.shadow.map = null
       }
-      sun.shadow.mapSize.setScalar(q === 2 ? 4096 : 2048)
+      sun.shadow.mapSize.setScalar(
+        q === 2 && !navigator.maxTouchPoints ? 4096 : navigator.maxTouchPoints ? 1024 : 2048,
+      )
       renderer.shadowMap.needsUpdate = true
       detail.forEach((o) => (o.visible = q > 0))
     }
@@ -132,6 +163,7 @@ export function createWorld(opt, callbacks) {
   addEventListener('resize', resize)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
+    if (o.kind && o.active) return false
     if (distance(o) > (o.name ? 1.9 : 2.14)) return false
     for (let i = 0.1; i < 1 - (o.name ? 0.15 : 1.15) / distance(o); i += 0.1)
       if (!street.free(x + (o.x - x) * i, z + (o.z - z) * i)) return false
@@ -139,6 +171,7 @@ export function createWorld(opt, callbacks) {
   }
   function use(o) {
     if (!running || !o || !eligible(o)) return
+    if (o.kind) return toggle(o)
     player.greet()
     o.rig?.greet()
     path = []
@@ -146,7 +179,7 @@ export function createWorld(opt, callbacks) {
     callbacks.use(o)
   }
   function focus() {
-    const next = zones.reduce((best, v) => (distance(v) < distance(best) ? v : best))
+    const next = [...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
     if (zone === next && !near && !selected && points.every((o) => distance(o) > 2.14)) return
     const label = translate
     if (zone !== next) {
@@ -162,10 +195,15 @@ export function createWorld(opt, callbacks) {
       previous = near
       prompt.hidden = !near
       action.disabled = !near
-      const key = near?.name ? 'talk' : 'play'
+      const key = near?.kind || (near?.name ? 'talk' : 'play')
+      if (near && !near.kind) warm(near.id)
       action.innerHTML = icon(key)
       action.setAttribute('aria-label', label(key))
-      prompt.textContent = near ? label(key) + ' · ' + (near.name || label(near.title)) : ''
+      prompt.textContent = near?.kind
+        ? label(key)
+        : near
+          ? label(key) + ' · ' + (near.name || label(near.title))
+          : ''
       prompt.dataset.id = near?.id || ''
     }
   }
@@ -173,45 +211,66 @@ export function createWorld(opt, callbacks) {
   hud.onclick = (e) => {
     const b = e.target.closest('button')
     if (!running) return
+    if (rig.clean) {
+      if (!rig.dragged) rig.stop()
+      return
+    }
+    if (rig.filming || b?.dataset.action === 'camera' || b?.dataset.cam) {
+      rig.command(b?.dataset.cam || b?.dataset.action, yaw)
+      return
+    }
+    if (b?.dataset.drop) return toggle(gear[b.dataset.drop])
+    if (b?.dataset.action) rig.stop()
     if (b === hint) hint.hidden = true
     else if (b === action || b === prompt) use(near)
     else if (b) callbacks.open(b.dataset.action)
-    else if (e.target === hud) {
+    else if (e.target === hud && !rig.dragged) {
       const hit = points
         .filter(eligible)
         .map((o) => {
           const u = project(o)
           return [
-            Math.hypot(
-              ((u.x + 1) * innerWidth) / 2 - e.clientX,
-              ((1 - u.y) * innerHeight) / 2 - e.clientY,
-            ),
+            Math.abs(u.z) > 1
+              ? Infinity
+              : Math.hypot(
+                  ((u.x + 1) * innerWidth) / 2 - e.clientX,
+                  ((1 - u.y) * innerHeight) / 2 - e.clientY,
+                ),
             o,
           ]
         })
         .sort((a, b) => a[0] - b[0])[0]
-      if (hit && hit[0] < Math.max(44, (innerHeight / cam.top) * 0.46)) use(hit[1])
+      if (hit && hit[0] < Math.max(44, innerHeight * 0.11)) use(hit[1])
     }
   }
   hud.oncontextmenu = (e) => e.preventDefault()
   function move(dt) {
     const [a, b] = controls.axes()
+    const ca = Math.cos(rig.az),
+      sa = Math.sin(rig.az)
     let dx = a * ca + b * sa,
       dz = b * ca - a * sa
     if (a || b) {
       path = []
+      hint.hidden = true
       selected = null
     }
     const auto = path.length > 0
+    const cycle = gear.bike.active
+    if (cycle) {
+      const boost = 1.58 + Math.max(0, 1 - Math.hypot(a, b) / 5) * 0.64
+      dx *= boost
+      dz *= boost
+    }
     if (auto) {
       const [u, v] = path[0],
         l = Math.hypot(u - x, v - z),
-        s = Math.min(4.45, l / dt)
+        s = Math.min(cycle ? 7.3 : 4.45, l / dt)
       dx = ((u - x) * s) / (l || 1)
       dz = ((v - z) * s) / (l || 1)
-      if (l <= dt * 4.45 + 0.001) path.shift()
+      if (l <= dt * (cycle ? 7.3 : 4.45) + 0.001) path.shift()
     }
-    const blend = auto ? 1 : 1 - Math.exp(-dt * 24)
+    const blend = auto ? 1 : 1 - Math.exp(-dt * (cycle ? 9 : 24))
     velX += (dx - velX) * blend
     velZ += (dz - velZ) * blend
     const px = x,
@@ -226,21 +285,29 @@ export function createWorld(opt, callbacks) {
       walking = 0
       callbacks.step()
     }
-    player.root.position.set(x, 0, z)
-    player.animate(t, dt, d / dt, yaw)
+    const bridge = [16, 25, 35].some((a) => Math.abs(a - x) < 0.92)
+    player.root.position.set(
+      x,
+      bridge ? 0.1 * T.MathUtils.smoothstep(Math.min(z - 5.78, 8.71 - z), 0, 0.42) : 0,
+      z,
+    )
+    gear.update(t, player.root, d, false)
+    player.animate(t, dt, d / dt, yaw, gear.state())
+    if (auto) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
     fx += (x - fx) * follow
     fz += (z - fz) * follow
   }
   function draw(dt) {
-    for (const animate of motion) animate(t)
     for (const [i, n] of people.entries()) {
       const prev = n.x
       if (distance(n) > 2.25 && [0, 2, 8, 9].includes(i)) {
         const goal = n.origin + Math.sin(t * 0.98 + i) * 0.87
         n.x += T.MathUtils.clamp(goal - n.x, -dt * 0.85, dt * 0.85)
       }
-      n.rig.root.position.set(n.x, 0.025, n.z)
+      n.rig.root.visible = rig.filming || distance(n) < 22
+      if (!n.rig.root.visible) continue
+      n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)
       const speed = Math.abs(n.x - prev) / dt
       n.rig.animate(
         t + i,
@@ -253,49 +320,45 @@ export function createWorld(opt, callbacks) {
             : Math.sin(t * 0.59 + i) * 0.58,
       )
     }
-    const look = new T.Vector3(T.MathUtils.clamp(fx, -19, 19), 0.88, T.MathUtils.clamp(fz, -5.8, 31.8))
-    cam.position.copy(look).addScaledVector(view, 34)
-    cam.lookAt(look)
-    cam.updateMatrixWorld()
-    let invalidate = false
-    for (const f of fades) {
-      const a = f.g.position.x - x,
-        b = f.g.position.z - z
-      const front = a * sa + b * ca,
-        right = a * ca - b * sa
-      const cut = front > 0.4 && front < (f.h + 1.58) / Math.tan(elev) + 0.45 && Math.abs(right) < f.r + 1
-      const goal = cut ? 0.12 : 1
-      if (f.opacity !== goal) {
-        invalidate = true
-        f.opacity =
-          dt <= 0.001
-            ? goal
-            : T.MathUtils.clamp(f.opacity + Math.sign(goal - f.opacity) * dt * 5, 0.12, 1)
-        f.g.traverse((m) => {
-          if (m.isMesh) {
-            m.material.transparent = f.opacity < 1
-            m.material.opacity = f.opacity
-            m.material.depthWrite = true
-          }
-        })
-      }
+    rig.update(fx, fz, dt, player.root, talking)
+    gear.update(t, player.root, 0, rig.filming || !!talking)
+    for (const animate of motion) animate(t, cam.position, quality === 'low')
+    // The short memory has its own blocking. Never move the saved player for a cut.
+    memory.root.visible = rig.filming
+    if (rig.filming) {
+      const u = rig.phase
+      const [px, py, pz, turn, speed] = [
+        [11.96 + u * 1.46, 0, 2.27 - 1.05 * u, 2.23, 0.48],
+        [25, 0.104, 6.21 + u * 2.02, 0.02, 0.49],
+        [0.38, 0, 27.18, -2.32, 0],
+      ][rig.shot]
+      memory.root.position.set(px, py, pz)
+      memory.root.rotation.y = turn
+      if (rig.shot === 2 && u < 0.065) memory.greet()
+      memory.animate(t, dt, speed, turn)
     }
+    const night = sky.update(cam, z, rig.night)
     focus()
-    if (near) {
+    $('#place').dataset.time = night > 0.55 ? '18.25' : '16.45'
+    if (near && !rig.clean && !rig.filming) {
       const v = project(near),
         w = prompt.offsetWidth / 2 + 6
       prompt.style.left = T.MathUtils.clamp(((v.x + 1) * innerWidth) / 2, w, innerWidth - w) + 'px'
-      prompt.style.top =
-        Math.max(78, ((1 - v.y) * innerHeight) / 2 - Math.min(136, innerHeight * 0.15)) + 'px'
+      prompt.style.top = Math.max(92, innerHeight * 0.225) + 'px'
     }
-    const cachedTriangles = pass.render(invalidate)
+    const scenery = pass.render(dt === 0.001) || 0
     if (location.search.includes('stats'))
       window.worldStats = {
-        cachedTriangles,
+        camera: opt.camera,
+        fov: cam.fov,
+        eye: cam.position.toArray(),
+        az: rig.az,
+        filming: rig.filming,
+        night,
         ...pos(),
         path: path.length,
         draws: renderer.info.render.calls,
-        triangles: renderer.info.render.triangles,
+        triangles: scenery + renderer.info.render.triangles,
         frames: [...frames],
         ...renderer.info.memory,
       }
@@ -311,26 +374,33 @@ export function createWorld(opt, callbacks) {
       if (frames.length > 90) frames.shift()
     }
     const n = Math.ceil(dt / 0.016)
-    for (let i = 0; i < n; i++) move(dt / n)
+    if (!rig.filming && !talking) for (let i = 0; i < n; i++) move(dt / n)
     draw(dt)
     raf = requestAnimationFrame(loop)
   }
   function pause() {
     running = false
     cancelAnimationFrame(raf)
+    rig.enable(false)
     controls.enable(false)
     velX = velZ = 0
     hud.hidden = true
   }
-  function resume() {
-    if (running || document.hidden) return
+  function resume(npc) {
+    if (document.hidden || (running && talking === npc)) return
+    if (running) pause()
+    talking = npc
     resize()
     running = true
-    zone = previous = undefined
+    zone = undefined
+    previous = null
     hud.hidden = canvas.hidden = false
-    controls.enable(true)
+    hud.hidden = !!talking
+    controls.enable(!talking)
+    rig.enable(!talking)
     const { t: label } = menu(opt)
     translate = label
+    gearButtons()
     hud
       .querySelectorAll('[data-action]')
       .forEach((b) => b.setAttribute('aria-label', label(b.dataset.action)))
@@ -350,32 +420,101 @@ export function createWorld(opt, callbacks) {
   return {
     pause,
     resume,
+    gear: gear.items,
+    portrait(angle) {
+      // Reuse this world's WebGL context, with a separate studio scene and camera.
+      const studio = new T.Scene()
+      studio.background = new T.Color(0x496355)
+      const key = new T.DirectionalLight(0xffdaac, 2.74)
+      key.position.set(3, 5, 4)
+      studio.add(key, new T.HemisphereLight(0xfffbec, 0xffdfcd, 1.75))
+      const lens = new T.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 20)
+      const portrait = innerHeight > innerWidth
+      const d = portrait ? 6.02 : 3.27
+      lens.position.set(0, 1.22, d)
+      lens.lookAt(0, 0.83, 0)
+      lens.setViewOffset(
+        innerWidth,
+        innerHeight,
+        portrait ? 0 : innerWidth * 0.205,
+        portrait ? innerHeight * 0.245 : 0,
+        innerWidth,
+        innerHeight,
+      )
+      const model = memory.root
+      studio.add(model)
+      model.traverse((o) => o.layers.set(0))
+      model.visible = true
+      model.position.set(0, 0, 0)
+      model.rotation.y = (angle * Math.PI) / 180
+      memory.animate(1, 0.25, 0, model.rotation.y)
+      renderer.render(studio, lens)
+      // Keep the preview separate from the scrolling form on composited mobile
+      // canvases. Copy once per change, never allocate a second WebGL context.
+      let frame = document.getElementById('dressing-room')
+      if (!frame) {
+        frame = document.createElement('canvas')
+        frame.id = 'dressing-room'
+        document.getElementById('app').prepend(frame)
+      }
+      frame.width = canvas.width
+      frame.height = canvas.height
+      frame.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0)
+      canvas.hidden = true
+      actors.add(model)
+      model.traverse((o) => (o.layers.mask = actors.layers.mask))
+      model.visible = false
+    },
+    customize(config) {
+      for (const o of [player, memory]) {
+        o.root.removeFromParent()
+        o.root.traverse((m) => {
+          if (m.isMesh && !m.material.transparent) m.geometry.dispose()
+        })
+      }
+      player = actor(actors, -1, config)
+      player.root.rotation.y = yaw
+      memory = actor(actors, -1, config)
+      for (const o of [player, memory]) o.root.traverse((m) => (m.layers.mask = actors.layers.mask))
+    },
     position: pos,
+    trace: (dest) => street.route(x, z, dest),
+    escape: rig.stop,
+    landmarks,
     hide() {
       pause()
       canvas.hidden = true
     },
     start(p) {
+      rig.stop()
+      if (!p) p = lane
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
+      gear.restore(p.gear)
       x = fx = p.x
       z = fz = p.z
       yaw = player.root.rotation.y = p.yaw
       path = []
       selected = null
-      hint.hidden = p !== spawn
+      rig.align(Number.isFinite(p.cameraYaw) ? p.cameraYaw + Math.PI : p === lane ? p.yaw : Math.PI - 0.39)
+      hint.hidden = p !== lane
       resume()
     },
     walk(id, instant) {
-      const dest = games.find((g) => g.id === id)
+      const dest = [...games, ...landmarks, ...gear.items].find((g) => g.id === id)
+      if (!dest || dest.active) return false
+      if (dest.menu) warm(dest.id)
       path = street.route(x, z, dest)
       hint.hidden = true
       if (!path.length) return false
-      selected = dest
+      selected = dest.menu || dest.kind ? dest : null
       if (instant) {
         const [u, v] = path.at(-1)
         x = fx = u
         z = fz = v
         yaw = player.root.rotation.y = Math.PI
+        if (!dest.menu && !dest.kind)
+          yaw = player.root.rotation.y = dest.id === 'garden' ? 0 : dest.id === 'rice' ? -2.16 : 1.81
+        rig.align(yaw)
         path = []
       }
       return true
@@ -386,6 +525,7 @@ export function createWorld(opt, callbacks) {
     },
     dispose() {
       pause()
+
       pass.dispose()
       renderer.dispose()
       removeEventListener('resize', resize)

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "congklak",
+    "path": "quick",
+    "menu": "congklakMenu",
+    "view": "congklak",
+    "engines": [
+      "congklak"
+    ],
+    "tutorial": true,
+    "action": "sow seeds",
+    "returned": true
+  },
+  {
+    "id": "congklak",
+    "path": "world",
+    "at": {
+      "x": 11.75,
+      "z": 1.5,
+      "yaw": 3.141592653589793,
+      "zone": "shop"
+    },
+    "menu": "congklakMenu",
+    "view": "congklak",
+    "engines": [
+      "congklak"
+    ],
+    "tutorial": false,
+    "action": "sow seeds",
+    "returned": true
+  }
+]

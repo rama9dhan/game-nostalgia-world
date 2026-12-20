@@ -37,25 +37,6 @@ function motor(g) {
   pole(g, ink, [0.489, 1.204, 0.236], [0.418, 1.443, 0.354], 0.036)
   ball(g, ink, 0.419, 1.45, 0.35, 0.152, 0.178, 0.074)
 }
-function cat(g) {
-  const fur = 0xf9902d
-  ball(g, fur, 0, 0.239, 0, 0.401, 0.42, 0.556)
-  ball(g, white, 0, 0.236, 0.194, 0.343, 0.365, 0.3)
-  for (const s of [-1, 1]) {
-    ball(g, white, s * 0.117, 0.076, 0.19, 0.15, 0.126, 0.206)
-    cyl(g, fur, s * 0.148, 0.635, 0.198, 0.188, 0.234, 0, 5).rotation.z = -s * 0.24
-  }
-  ball(g, fur, 0, 0.47, 0.203, 0.529, 0.407, 0.437, 14)
-  for (const s of [-1, 1]) {
-    ball(g, ink, s * 0.104, 0.472, 0.399, 0.038, 0.065, 0.025)
-    ball(g, white, s * 0.051, 0.407, 0.4, 0.123, 0.093, 0.046)
-    ball(g, dark, s * 0.096, 0.629, 0.266, 0.043, 0.086, 0.043)
-  }
-  ball(g, 0xbf4836, 0, 0.429, 0.439, 0.054, 0.042, 0.038)
-  for (let i = 0; i < 6; i++)
-    ball(g, i % 2 ? fur : white, 0.059 * i, 0.194 + i * i * 0.014, -0.207, 0.146)
-  shadow(g, 0, 0.01, 0.894, 0.92)
-}
 export function details(scene, block) {
   // small street furniture
   const shop = group(scene, 14, 0, 0)
@@ -73,11 +54,12 @@ export function details(scene, block) {
       for (const j of [-1, 1]) box(c, red, i * 0.247, 0.228, j * 0.236, 0.086, 0.476, 0.091)
     block(14 + x, 0.55, 0.66, 0.68)
   }
+  const parked = group(scene, -5.61, 0, 28.1)
+  motor(parked)
+  parked.rotation.y = 0.66
+  bake(parked)
+  block(-5.61, 28.1, 1.63, 1.14)
   bake(shop)
-  const kitty = group(scene, 2.24, 0, 1.962)
-  cat(kitty)
-  kitty.rotation.y = -0.947
-  bake(kitty)
   // curb stones and narrow open drains through the planting strips
   for (const z of [3.04, 16.04, 29.04])
     for (const x of [-14, 0, 14]) {
@@ -107,7 +89,7 @@ export function details(scene, block) {
     for (let i = 0; i < 78; i++) {
       const x = rnd() * 40 - 20,
         v = (rnd() - 0.5) * 2.72
-      ball(g, i % 2 ? 0xd49757 : 0xf6cd84, x, 0.019, v, 0.081 + rnd() * 0.207, 0.048, 0.113, 6)
+      ball(g, i % 2 ? 0x98785d : 0xbdad7d, x, 0.019, v, 0.041 + rnd() * 0.129, 0.018, 0.062, 6)
     }
     bake(g, false)
   }

@@ -3,7 +3,8 @@
   const send = (type) => parent.postMessage({ type, id, sid }, location.origin)
   if (typeof worldOptions === 'undefined' || typeof HUB_GAMES === 'undefined') return send('error')
   if (!HUB_GAMES.some((g) => g.id === id) || gnViewToGameId(menu) !== id) return send('error')
-  finishSplash()
+  // Boot builds the cards once. Do not start the hidden hub's intro, audio and timers.
+  splashDone = true
   gnEnsureGame(id, () => {
     document.querySelector('#hub-game-grid [data-game-id="' + id + '"]').click()
     if (activeView !== menu || !_gnIsGameReady(id)) return send('error')
