@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { loadSprites } from './hd2d-sprite.js'
 let seed = 2005
 export const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 export const pick = (a) => a[Math.floor(rnd() * a.length)]
@@ -15,136 +16,34 @@ export const V = T.Vector3,
   teal = 0x296960,
   ink = 0x302639
 
-// Procedural HD-2D Pixel-Art 2x2 Surface Atlas (crisp NearestFilter texels)
-function buildPixelAtlas() {
-  const cv = document.createElement('canvas')
-  cv.width = 256
-  cv.height = 256
-  const c = cv.getContext('2d')
-  if (c) {
-    c.imageSmoothingEnabled = false
-    const hash = (x, y, s) => {
-      let n = Math.imul(x * 374761393 + y * 668265263 + s * 1442695041, 1274126177)
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967296
-    }
-    const rgb = (r, g, b) =>
-      `rgb(${Math.max(0, Math.min(255, Math.round(r)))},${Math.max(0, Math.min(255, Math.round(g)))},${Math.max(0, Math.min(255, Math.round(b)))})`
-    const cell = (ox, oy, fn) => {
-      // 32x32 crisp pixel art grid scaled 4x into each 128x128 quadrant
-      for (let y = 0; y < 32; y++) {
-        for (let x = 0; x < 32; x++) {
-          c.fillStyle = fn(x, y)
-          c.fillRect(ox + x * 4, oy + y * 4, 4, 4)
-        }
-      }
-    }
-    // Cell 1 (bottom-left: ox=0, oy=128) — Weathered espresso wood planks (multiplier ~3.6)
-    cell(0, 128, (x, y) => {
-      const plank = Math.floor(y / 8)
-      const seam = y % 8 === 0
-      const joint = (x + plank * 11) % 16 === 0
-      const grain = Math.sin(x * 0.45 + plank * 2.1) * 6 + (hash(x, y, 1) - 0.5) * 10
-      const base = seam ? 42 : joint ? 48 : 74 + (plank % 2) * 8 + grain
-      return rgb(base * 1.06, base * 0.94, base * 0.82)
-    })
-    // Cell 2 (bottom-right: ox=128, oy=128) — Terracotta clay roof tiles (multiplier ~2.3)
-    cell(128, 128, (x, y) => {
-      const row = Math.floor(y / 8)
-      const ly = y % 8
-      const lx = (x + (row % 2) * 4) % 8
-      const edge = ly === 7 || lx === 0
-      const ridge = ly === 1 || lx === 4
-      const n = (hash(x, y, 2) - 0.5) * 14
-      const base = edge ? 78 : ridge ? 136 : 112 + n
-      return rgb(base * 1.08, base * 0.94, base * 0.84)
-    })
-    // Cell 3 (top-left: ox=0, oy=0) — Hand-dithered village plaster & warm stucco (multiplier ~1.25)
-    cell(0, 0, (x, y) => {
-      const dither = ((x + y) & 1) * 8 - 4
-      const n = (hash(x, y, 3) - 0.5) * 20
-      const brick = y % 8 === 0 && (x + (y >> 3) * 3) % 4 < 2 ? -14 : 0
-      const base = 204 + dither + n + brick
-      return rgb(base, base * 0.97, base * 0.92)
-    })
-    // Cell 4 (top-right: ox=128, oy=0) — Golden-earth pebbled village dirt & woven bamboo (multiplier ~1.95)
-    cell(128, 0, (x, y) => {
-      const r = hash(x, y, 4)
-      const dither = ((x ^ y) & 1) * 7
-      const pebble = r > 0.9 ? 28 : r < 0.12 ? -26 : 0
-      const base = 132 + dither + pebble + (hash(x >> 1, y >> 1, 5) - 0.5) * 18
-      return rgb(base * 1.05, base * 0.98, base * 0.86)
-    })
-  }
-  return cv
-}
-
-// Procedural HD-2D Pixel-Art Foliage Cluster Texture
-function buildPixelLeaf() {
-  const cv = document.createElement('canvas')
-  cv.width = 64
-  cv.height = 64
-  const c = cv.getContext('2d')
-  if (c) {
-    c.imageSmoothingEnabled = false
-    c.clearRect(0, 0, 64, 64)
-    const drawLeaf = (cx, cy, r, shade) => {
-      for (let y = -r; y <= r; y++) {
-        for (let x = -r; x <= r; x++) {
-          const d = x * x + y * y
-          if (d <= r * r) {
-            const hi = x + y < -r * 0.35
-            const rim = d > (r - 1.1) * (r - 1.1)
-            c.fillStyle = rim
-              ? '#243a24'
-              : hi
-                ? '#d8f09c'
-                : shade === 0
-                  ? '#90c862'
-                  : shade === 1
-                    ? '#6ea84c'
-                    : '#4f863b'
-            c.fillRect((cx + x) * 2, (cy + y) * 2, 2, 2)
-          }
-        }
-      }
-    }
-    const clusters = [
-      [16, 16, 8, 2],
-      [10, 12, 6, 1],
-      [22, 13, 6, 1],
-      [13, 22, 6, 2],
-      [20, 21, 5, 1],
-      [16, 9, 5, 0],
-      [15, 15, 5, 0],
-    ]
-    for (const [x, y, r, s] of clusters) drawLeaf(x, y, r, s)
-  }
-  return cv
-}
-
-export const atlas = new T.CanvasTexture(buildPixelAtlas())
+export const atlas = new T.Texture()
 atlas.colorSpace = T.SRGBColorSpace
-atlas.magFilter = T.NearestFilter
-atlas.minFilter = T.NearestFilter
-atlas.generateMipmaps = false
-atlas.needsUpdate = true
+atlas.anisotropy = 4
+export const foliage = new T.Texture(),
+  hills = new T.Texture()
 
-export const foliage = new T.CanvasTexture(buildPixelLeaf())
-foliage.colorSpace = T.SRGBColorSpace
-foliage.magFilter = T.NearestFilter
-foliage.minFilter = T.NearestFilter
-foliage.generateMipmaps = false
-foliage.needsUpdate = true
-
-export const hills = new T.Texture()
 export async function loadArt() {
-  if (hills.image) return
-  const img = new Image()
-  img.src = '/hills.webp'
-  await img.decode()
-  hills.image = img
-  hills.colorSpace = T.SRGBColorSpace
-  hills.needsUpdate = true
+  await Promise.all([
+    ...[
+      [atlas, 'surfaces-hd2d'],
+      [foliage, 'leaf-hd2d'],
+      [hills, 'hills'],
+    ].map(async ([tex, name]) => {
+      if (tex.image) return
+      const img = new Image()
+      img.src = '/' + name + '.webp'
+      await img.decode()
+      tex.image = img
+      tex.colorSpace = T.SRGBColorSpace
+      if (name === 'leaf-hd2d') {
+        tex.magFilter = T.NearestFilter
+        tex.minFilter = T.LinearFilter
+        tex.generateMipmaps = false
+      }
+      tex.needsUpdate = true
+    }),
+    loadSprites(),
+  ])
 }
 export const tile = (mesh, kind) => {
   mesh.userData.tile = kind
@@ -152,7 +51,7 @@ export const tile = (mesh, kind) => {
 }
 const geo = new Map(),
   base = new T.MeshLambertMaterial({ vertexColors: true, side: T.FrontSide })
-// Keep the surface ID constant on each triangle and wrap inside its pixel-art atlas cell.
+// Keep the surface ID constant on each triangle and wrap inside its HD-2D pixel-art atlas cell.
 const textured = new T.MeshLambertMaterial({ vertexColors: true, map: atlas })
 textured.onBeforeCompile = (shader) => {
   shader.vertexShader =
@@ -167,8 +66,8 @@ textured.onBeforeCompile = (shader) => {
       vec2 uv = vMapUv;
       vec2 cell = vec2(mod(floor(surface+.5)-1.,2.),step(2.5,surface));
       vec2 p = cell*.5+.006+fract(uv)*.488;
-      vec3 pigment=texture2D(map,p).rgb;
-      diffuseColor.rgb *= mix(vec3(1.),pigment * (surface<1.5?3.6:surface<2.5?2.3:surface<3.5?1.25:1.95),surface<2.5?.84:.96);
+      vec3 pigment=textureGrad(map,p,dFdx(uv)*.488,dFdy(uv)*.488).rgb;
+      diffuseColor.rgb *= mix(vec3(1.),pigment * (surface<1.5?2.55:surface<2.5?2.45:surface<3.5?1.52:1.28),surface<2.5?.82:.94);
     }
   `,
     )
@@ -209,7 +108,6 @@ export function hoop(p, c, x, y, z, r, t = 0.02, vertical = false) {
   if (!vertical) o.rotation.x = pi / 2
   return o
 }
-// Reusable stylized Kampung construction helpers (all batch cleanly into bake()).
 export function crate(p, x, y, z, col = blue, w = 0.44, h = 0.32, d = 0.36) {
   const g = group(p, x, y, z)
   box(g, col, 0, 0.03, 0, w, 0.05, d, 0.03)
@@ -251,7 +149,6 @@ export function bottle(p, x, y, z, col = teal, h = 0.27) {
   cyl(p, col, x, y + h * 0.82, z, 0.042, h * 0.24, 0.62, 8)
   cyl(p, white, x, y + h * 0.96, z, 0.03, 0.028, 1, 8)
 }
-// Group the long strips of verges, bunds and fences spatially before merging.
 export function bakeCells(p) {
   const bins = new Map()
   for (const child of [...p.children]) {
@@ -264,7 +161,6 @@ export function bakeCells(p) {
   for (const cell of bins.values()) bake(cell)
   if (p.children.some((o) => !o.isMesh && !Array.from(bins.values()).includes(o))) bake(p)
 }
-// Flatten static pieces once per independently moving or fading subtree.
 export function bake(p, casts = true) {
   const pos = [],
     norm = [],
@@ -290,7 +186,6 @@ export function bake(p, casts = true) {
       const val = 0.92 + T.MathUtils.clamp(v.y, -0.5, 0.5) * 0.25
       v.applyMatrix4(mat)
       pos.push(v.x, v.y, v.z)
-      // Gentle ground-contact ambient occlusion on static architecture/props
       const ao = casts && v.y >= -0.05 && v.y < 0.34 ? 0.87 + 0.13 * (Math.max(0, v.y) / 0.34) : 1
       const shade = val * ao
       const kind = o.userData.tile || (col.getHex() === wood || col.getHex() === dark ? 1 : 0)
@@ -352,29 +247,32 @@ export function shadow(p, x, z, w, d = w, y = 0.018) {
   return o
 }
 export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
-  const tx = paint(256, Math.max(32, Math.round((256 * h) / w)), (a, W, H) => {
-    a.imageSmoothingEnabled = false
+  const tx = paint(512, Math.max(64, Math.round((512 * h) / w)), (a, W, H) => {
     a.fillStyle = '#' + bg.toString(16).padStart(6, '0')
     a.fillRect(0, 0, W, H)
-    // Subtle aged pixel-art border & warm sun-fade top highlight
-    a.fillStyle = 'rgba(255,244,214,0.16)'
-    a.fillRect(0, 0, W, Math.max(4, Math.round(H * 0.14)))
-    a.fillStyle = 'rgba(26,14,10,0.22)'
-    a.fillRect(0, H - Math.max(4, Math.round(H * 0.14)), W, Math.max(4, Math.round(H * 0.14)))
+    const grad = a.createLinearGradient?.(0, 0, 0, H)
+    if (grad?.addColorStop) {
+      grad.addColorStop(0, 'rgba(255,248,225,0.14)')
+      grad.addColorStop(0.65, 'rgba(0,0,0,0)')
+      grad.addColorStop(1, 'rgba(30,15,8,0.18)')
+      a.fillStyle = grad
+      a.fillRect(0, 0, W, H)
+    }
     a.strokeStyle = a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
-    a.lineWidth = 3
-    a.strokeRect(5, 5, W - 10, H - 10)
-    a.font = 'bold ' + Math.round(H * 0.56) + 'px Georgia, serif'
+    a.lineWidth = 4
+    a.strokeRect(8, 8, W - 16, H - 16)
+    a.globalAlpha = 0.35
+    a.lineWidth = 1.5
+    a.strokeRect(14, 14, W - 28, H - 28)
+    a.globalAlpha = 1
+    a.font = 'bold ' + Math.round(H * 0.58) + 'px Georgia, serif'
     a.textAlign = 'center'
     a.textBaseline = 'middle'
-    a.fillStyle = 'rgba(24,14,10,0.45)'
-    a.fillText(text, W / 2 + 2, H * 0.56 + 2, W - 20)
+    a.fillStyle = 'rgba(24,14,10,0.34)'
+    a.fillText(text, W / 2 + 2, H * 0.56 + 2, W - 40)
     a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
-    a.fillText(text, W / 2, H * 0.54, W - 20)
+    a.fillText(text, W / 2, H * 0.54, W - 40)
   })
-  tx.magFilter = T.NearestFilter
-  tx.minFilter = T.NearestFilter
-  tx.generateMipmaps = false
   const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx }))
   o.position.set(x, y, z)
   p.add(o)
