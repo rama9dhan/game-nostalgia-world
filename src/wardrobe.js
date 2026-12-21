@@ -92,6 +92,11 @@ const options = {
     ['Kuningan', 'Brass'],
     ['Mata kucing', 'Cat-eye'],
   ],
+  hood: [
+    ['Hoodie', 'Hood'],
+    ['Lepas', 'Hood down'],
+    ['Dipakai', 'Hood up'],
+  ],
   bag: [
     ['Tas', 'Bag'],
     ['Selempang', 'Sling bag'],
@@ -122,9 +127,11 @@ export function wardrobe(t, a) {
     '</div>' +
     '<article class="avatar"><header><h2>' +
     t('avatar') +
-    '</h2><button data-act="close" class="gold">' +
+    '</h2><div class="av-btns"><button data-act="cancel-avatar">' +
+    t(['Batal', 'Cancel']) +
+    '</button><button data-act="close" class="gold">' +
     t(['Selesai', 'Done']) +
-    '</button></header>' +
+    '</button></div></header>' +
     Object.entries(options)
       .map(
         ([k, [title, ...choices]]) =>

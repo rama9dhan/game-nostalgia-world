@@ -63,7 +63,8 @@ let stack = ['title'],
   avatarZoom = 1,
   draggingAvatar = false,
   dragX = 0,
-  dragY = 0
+  dragY = 0,
+  avatarBackup = null
 let remembered = opt.master || 0.75
 const app = document.getElementById('app'),
   screen = () => stack.at(-1)
@@ -103,18 +104,23 @@ function refresh() {
       const sheet = NPC_SHEETS[target.look] || 'npc-bima'
       const lineText = t(target.line)
       html +=
-        '<section class="shade conversation"><article class="hm-box">' +
+        '<section class="shade conversation"><div class="hm-stage">' +
         '<div class="hm-portrait is-talking"><div class="hm-face" style="background-image:url(/sprites/' +
         sheet +
         '.webp)"></div><span class="hm-mouth"></span></div>' +
-        '<div class="hm-body"><div class="hm-head"><h2>' +
+        '<article class="hm-box">' +
+        '<div class="hm-name-pill">' +
         target.name +
-        '</h2></div><p class="hm-text" data-full="' +
+        '</div>' +
+        '<p class="hm-text" data-full="' +
         lineText.replace(/"/g, '&quot;') +
-        '"></p><div class="hm-actions">' +
+        '"></p>' +
+        '<div class="hm-actions">' +
         btn('go', 'gold') +
         btn('later') +
-        '</div></div></article></section>'
+        '</div>' +
+        '<span class="hm-next" aria-hidden="true">▼</span>' +
+        '</article></div></section>'
       break
     }
     case 'avatar':
@@ -186,6 +192,7 @@ function refresh() {
 function open(k) {
   if (k) {
     if (k === 'avatar') {
+      avatarBackup = { ...opt.avatar, tint: [...opt.avatar.tint] }
       avatarYaw = 0
       avatarPitch = 0
       avatarZoom = 1
@@ -337,9 +344,19 @@ app.onclick = (e) => {
     case 'go':
       startGame(target.id)
       break
+    case 'cancel-avatar':
+      if (avatarBackup && world) {
+        opt.avatar = { ...avatarBackup, tint: [...avatarBackup.tint] }
+        world.customize(opt.avatar)
+        save()
+      }
+      avatarBackup = null
+      back()
+      break
     case 'later':
     case 'close':
     case 'cancel':
+      if (k === 'close') avatarBackup = null
       back()
       break
     case 'yes':

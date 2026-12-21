@@ -6,7 +6,7 @@ export function companions(parent, street) {
   // 100% pure 4-direction rotating pixel-art sprites for bicycle, retro scooter, and cat (ZERO 3D geometry!)
   const cycle = pixelCompanionSprite(parent, 'comp-bike', 1.98, 1.58, 0.92, 1.35)
   const vespa = pixelCompanionSprite(parent, 'comp-motor', 2.08, 1.66, 1.0, 1.48)
-  const kittenRig = pixelCompanionSprite(parent, 'comp-cat', 0.82, 0.82, 0.56, 0.48)
+  const kittenRig = pixelCompanionSprite(parent, 'comp-cat', 0.82, 0.82, 0.56, 0.48, 'comp-cat-walk')
 
   const bike = { id: 'bike', kind: 'bike', title: ['Sepeda', 'Bicycle'], start: [3.51, 0.25], rig: cycle }
   const motor = { id: 'motor', kind: 'motor', title: ['Motor', 'Scooter'], start: [6.8, 2.2], rig: vespa }
@@ -95,6 +95,26 @@ export function companions(parent, street) {
         model.position.x += Math.sin(yaw) * off
         model.position.z += Math.cos(yaw) * off
         model.position.y += c ? (riding ? 0.86 : 0.78) + 0.014 * Math.sin(t * 5) : 0
+      } else if (c) {
+        // Gentle strolling cycle around cat's spot when resting on the ground
+        const phase = t * 0.42
+        const seg = phase % 2
+        const walking = seg < 1.35
+        const u = Math.min(1, seg / 1.35)
+        const dir = Math.floor(phase / 2) % 2 === 0 ? 1 : -1
+        const roamX = walking ? Math.sin(phase * Math.PI * 0.5) * 0.78 : Math.sin(Math.floor(phase / 2) * Math.PI * 0.5 + 1.35) * 0.78
+        const wx = item.x + roamX * 0.75
+        const wz = item.z + (walking ? Math.cos(phase * Math.PI * 0.5) * 0.14 : 0)
+        const canStep = street.free(wx, wz)
+        if (canStep && walking) {
+          model.position.set(wx, Math.abs(Math.sin(t * 7.5)) * 0.025, wz)
+          model.rotation.y = dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5
+        } else {
+          model.position.set(canStep ? wx : item.x, 0, canStep ? wz : item.z)
+          model.rotation.y = item.yaw
+        }
+        item.rig.updateView(camAz, night, canStep && walking ? t * 6.5 : -1, dir < 0)
+        continue
       } else {
         model.position.set(item.x, 0, item.z)
       }

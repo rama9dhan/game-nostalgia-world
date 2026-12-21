@@ -21,14 +21,16 @@ export const atlas = new T.Texture()
 atlas.colorSpace = T.SRGBColorSpace
 atlas.anisotropy = 4
 export const foliage = new T.Texture(),
-  hills = new T.Texture()
+  hills = new T.Texture(),
+  hillsDay = new T.Texture()
 
 export async function loadArt() {
   await Promise.all([
     ...[
-      [atlas, 'surfaces-hd2d'],
-      [foliage, 'leaf-hd2d'],
+      [atlas, 'surfaces'],
+      [foliage, 'leaf'],
       [hills, 'hills'],
+      [hillsDay, 'hills-day'],
     ].map(async ([tex, name]) => {
       if (tex.image) return
       const img = new Image()
@@ -36,13 +38,12 @@ export async function loadArt() {
       await img.decode()
       tex.image = img
       tex.colorSpace = T.SRGBColorSpace
-      if (name === 'hills') {
-        tex.magFilter = T.LinearFilter
-        tex.minFilter = T.LinearFilter
-      } else {
-        tex.magFilter = T.NearestFilter
-        tex.minFilter = name === 'surfaces-hd2d' ? T.LinearMipmapNearestFilter : T.LinearFilter
-        if (name !== 'surfaces-hd2d') tex.generateMipmaps = false
+      tex.magFilter = T.LinearFilter
+      tex.minFilter = name === 'surfaces' ? T.LinearMipmapLinearFilter : T.LinearFilter
+      tex.generateMipmaps = name === 'surfaces'
+      if (name === 'hills' || name === 'hills-day') {
+        tex.wrapS = T.RepeatWrapping
+        tex.wrapT = T.ClampToEdgeWrapping
       }
       tex.needsUpdate = true
     }),
@@ -56,7 +57,7 @@ export const tile = (mesh, kind) => {
 }
 const geo = new Map(),
   base = new T.MeshLambertMaterial({ vertexColors: true, side: T.FrontSide })
-// Keep the surface ID constant on each triangle and wrap inside its HD-2D pixel-art atlas cell.
+// Keep the surface ID constant on each triangle and wrap smoothly inside its atlas cell.
 const textured = new T.MeshLambertMaterial({ vertexColors: true, map: atlas })
 textured.onBeforeCompile = (shader) => {
   shader.vertexShader =
@@ -264,13 +265,25 @@ export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
       a.fillRect(0, 0, W, H)
     }
     a.strokeStyle = a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
-    a.lineWidth = 4
-    a.strokeRect(8, 8, W - 16, H - 16)
-    a.globalAlpha = 0.35
-    a.lineWidth = 1.5
-    a.strokeRect(14, 14, W - 28, H - 28)
+    a.lineWidth = 5
+    a.beginPath?.()
+    if (a.roundRect) {
+      a.roundRect(8, 8, W - 16, H - 16, Math.min(20, H * 0.22))
+      a.stroke()
+    } else {
+      a.strokeRect(8, 8, W - 16, H - 16)
+    }
+    a.globalAlpha = 0.32
+    a.lineWidth = 2
+    a.beginPath?.()
+    if (a.roundRect) {
+      a.roundRect(15, 15, W - 30, H - 30, Math.min(14, H * 0.16))
+      a.stroke()
+    } else {
+      a.strokeRect(14, 14, W - 28, H - 28)
+    }
     a.globalAlpha = 1
-    a.font = 'bold ' + Math.round(H * 0.58) + 'px Georgia, serif'
+    a.font = '900 ' + Math.round(H * 0.56) + 'px "Titan One", Maru, Nunito, system-ui, sans-serif'
     a.textAlign = 'center'
     a.textBaseline = 'middle'
     a.fillStyle = 'rgba(24,14,10,0.34)'

@@ -14,6 +14,7 @@ const SHEET_KEYS = [
   'hero-motor',
   'hero-sit',
   'hero-cat',
+  'hero-hoodup',
   'npc-bima',
   'npc-busari',
   'npc-rani',
@@ -238,11 +239,18 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
           ctx.fillRect(cx + p * 2, eyeY - p * 2, p * 2, p)
           ctx.fillRect(cx - p, faceY + p, p * 2, Math.floor(p * 0.65))
         } else if (ward.expr === 5) {
-          // Terkejut (Surprised open O mouth + high brows)
-          ctx.fillStyle = '#8c2820'
-          ctx.fillRect(cx - p, faceY, p * 2, p * 2)
-          ctx.fillStyle = '#f28b82'
-          ctx.fillRect(cx - Math.floor(p * 0.5), faceY + Math.floor(p * 0.5), p, p)
+          // Terkejut (Cute small surprised 'o' mouth + slightly raised brows)
+          ctx.fillStyle = '#2d1812'
+          ctx.fillRect(cx - p * 4, eyeY - p * 2.4, p * 2, Math.floor(p * 0.65))
+          ctx.fillRect(cx + p * 2, eyeY - p * 2.4, p * 2, Math.floor(p * 0.65))
+          ctx.fillStyle = '#5c261c'
+          ctx.beginPath()
+          ctx.arc(cx, faceY + Math.floor(p * 1.1), Math.floor(p * 0.72), 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = '#d97b70'
+          ctx.beginPath()
+          ctx.arc(cx, faceY + Math.floor(p * 1.25), Math.floor(p * 0.36), 0, Math.PI * 2)
+          ctx.fill()
         } else if (ward.expr === 6) {
           // Sendu (Wistful slanted brows + small frown)
           ctx.fillStyle = '#5c2d1e'
@@ -271,7 +279,7 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
       }
 
       // B. Hair style silhouette accents (Pigtails, High Bun, Ponytail) when not wearing hijab
-      if (ward.hat < 4 || ward.hat > 6) {
+      if ((ward.hat < 4 || ward.hat > 6) && ward.hood !== 1) {
         const topY = oy + Math.floor(ch * 0.14)
         ctx.fillStyle = hairHex
         ctx.strokeStyle = '#1e1210'
@@ -316,7 +324,7 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
       }
 
       // D. Headwear (Red Cap, Blue Cap, Peci, Hair Ribbon, Jasmine Crown)
-      if (ward.hat > 0 && (ward.hat < 4 || ward.hat > 6)) {
+      if (ward.hat > 0 && (ward.hat < 4 || ward.hat > 6) && ward.hood !== 1) {
         const hy = oy + Math.floor(ch * 0.13)
         if (ward.hat === 1 || ward.hat === 2) {
           // Topi merah / biru
@@ -467,8 +475,9 @@ export function hd2dActor(scene, look = -1, config) {
 
   if (player) {
     const hijab = ward.hat >= 4 && ward.hat <= 6
+    const hoodUp = ward.hood === 1
     isGirl = ward.gender === 1
-    baseKey = hijab ? 'hero-hijab' : isGirl ? 'hero-girl' : 'hero-boy'
+    baseKey = hijab ? 'hero-hijab' : hoodUp ? 'hero-hoodup' : isGirl ? 'hero-girl' : 'hero-boy'
   } else {
     const info = NPC_MAP[look] || NPC_MAP[0]
     baseKey = info.key
@@ -646,7 +655,7 @@ export function hd2dActor(scene, look = -1, config) {
     switchSheet(targetKey)
 
     const nightAmt = Number.isFinite(state.night) ? state.night : 0
-    mat.emissiveIntensity = 0.56 + nightAmt * 0.12
+    mat.emissiveIntensity = 0.78 - nightAmt * 0.1
 
     if (wave > 0) wave = Math.max(0, wave - dt)
 

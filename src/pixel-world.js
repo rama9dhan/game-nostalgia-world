@@ -17,6 +17,7 @@ const PROP_KEYS = [
   'comp-bike',
   'comp-motor',
   'comp-cat',
+  'comp-cat-walk',
 ]
 
 const propImages = new Map()
@@ -95,14 +96,15 @@ export function getPropTexture(key, clone = false) {
 }
 
 // 4-direction rotating pixel-art sprite for companions (bike, motor, cat) — zero 3D geometry!
-export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD) {
+export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD, walkKey = null) {
   const root = group(parent)
-  const tex = getPropTexture(key, true)
+  const idleTex = getPropTexture(key, true)
+  const walkTex = walkKey ? getPropTexture(walkKey, true) : null
   const mat = new T.MeshLambertMaterial({
-    map: tex,
-    emissiveMap: tex,
+    map: idleTex,
+    emissiveMap: idleTex,
     emissive: new T.Color(0xffffff),
-    emissiveIntensity: 0.42,
+    emissiveIntensity: 0.72,
     alphaTest: 0.4,
     side: T.DoubleSide,
   })
@@ -112,22 +114,43 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
   root.add(mesh)
   const shade = shadow(root, 0, 0, shadeW, shadeD, 0.022)
   let curCol = -1
+  let usingWalk = false
   return {
     root,
     shade,
-    updateView(camAz, night = 0) {
+    updateView(camAz, night = 0, walkFrame = -1, flipX = false) {
       mesh.rotation.y = camAz - root.rotation.y
-      const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
-      const absRel = Math.abs(rel)
-      let col = 0 // 0=Front, 1=Left, 2=Right, 3=Back
-      if (absRel <= Math.PI * 0.28) col = 0
-      else if (absRel >= Math.PI * 0.72) col = 3
-      else col = rel < 0 ? 1 : 2
-      if (col !== curCol) {
-        curCol = col
-        tex.offset.set(col * 0.25, 0)
+      const wantWalk = !!(walkTex && walkFrame >= 0)
+      if (wantWalk !== usingWalk) {
+        usingWalk = wantWalk
+        const nextMap = usingWalk ? walkTex : idleTex
+        mat.map = nextMap
+        mat.emissiveMap = nextMap
+        mat.needsUpdate = true
+        curCol = -1
       }
-      mat.emissiveIntensity = 0.42 + night * 0.22
+      if (usingWalk) {
+        const col = Math.floor(walkFrame) % 4
+        if (col !== curCol) {
+          curCol = col
+          walkTex.offset.set(col * 0.25, 0)
+        }
+        mesh.scale.x = flipX ? -1.16 : 1.16
+        mesh.scale.y = 1.02
+      } else {
+        mesh.scale.set(1, 1, 1)
+        const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
+        const absRel = Math.abs(rel)
+        let col = 0 // 0=Front, 1=Left, 2=Right, 3=Back
+        if (absRel <= Math.PI * 0.28) col = 0
+        else if (absRel >= Math.PI * 0.72) col = 3
+        else col = rel < 0 ? 1 : 2
+        if (col !== curCol) {
+          curCol = col
+          idleTex.offset.set(col * 0.25, 0)
+        }
+      }
+      mat.emissiveIntensity = 0.72 - night * 0.08
     },
   }
 }

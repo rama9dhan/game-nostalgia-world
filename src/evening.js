@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {
   hills,
+  hillsDay,
   paint,
   pi,
   rnd,
@@ -29,12 +30,15 @@ import {
 export function evening(scene, renderer) {
   const sky = new T.Mesh(
     new T.CylinderGeometry(92, 92, 115, 88, 1, true),
-    new T.MeshBasicMaterial({ map: hills, side: T.BackSide, fog: false, depthWrite: false }),
+    new T.MeshBasicMaterial({ map: hillsDay, side: T.BackSide, fog: false, depthWrite: false }),
   )
   sky.renderOrder = -10
-  hills.wrapS = T.MirroredRepeatWrapping
+  hills.wrapS = T.RepeatWrapping
   hills.repeat.set(3, 1)
-  hills.offset.x = 0.21
+  hills.offset.x = 0.0
+  hillsDay.wrapS = T.RepeatWrapping
+  hillsDay.repeat.set(3, 1)
+  hillsDay.offset.x = 0.0
   scene.background = new T.Color(0x729ec5)
   scene.fog = new T.FogExp2(0xffcfa0, 0.017)
   const hemi = new T.HemisphereLight(0xfff5e8, 0xc7a794, 1.65)
@@ -260,14 +264,26 @@ export function evening(scene, renderer) {
     }
   }
 
-  // C. Village street lamps (unchanged coordinates)
-  for (const x of [-14, 0, 14, 24, 34])
+  // C. Village street lamps + porch lamps for EVERY house, Sawah, Kebun Cabai, Lapangan & Bridge
+  for (const x of [-26, -14, 0, 14, 24, 34])
     for (const z of [-0.94, 12.03, 25.04]) {
-      if (((x === 0 || x >= 24) && z > 0) || (x === -14 && z > 20)) continue
+      if (((x === 0 || x >= 24) && z > 0) || (x <= -14 && z > 20)) continue
       pole(lamp, ink, [x, 2.98, z], [x, 2.48, z], 0.013)
       cyl(lamp, dark, x, 2.52, z, 0.16, 0.06, 0.3, 8)
-      bulb(x, 2.43, z, 0xffe4a0, 1.0)
+      bulb(x, 2.43, z, 0xffe4a0, 1.15)
     }
+  // Extra warm porch & area lamp posts so ZERO areas are dark at night
+  const extraPosts = [
+    [-26, -0.5], [-14, 0.9], [0, -0.3], [14, 0.9], [26, -0.5], [34, -0.5],
+    [-26, 12.5], [-14, 12.8], [0, 14.5], [14, 12.8],
+    [24.5, 7.2], [29.0, 16.0], [25.0, 19.6], [-8.0, 17.5], [8.5, 17.5],
+  ]
+  for (const [lx, lz] of extraPosts) {
+    pole(lamp, dark, [lx, 0, lz], [lx, 2.55, lz], 0.045)
+    cyl(lamp, 0xffe6a8, lx, 2.58, lz, 0.18, 0.24, 0.18, 8)
+    cyl(lamp, dark, lx, 2.74, lz, 0.24, 0.07, 0.12, 8)
+    bulb(lx, 2.56, lz, 0xffe3a0, 1.35, true)
+  }
 
   // D. Food counters behind the game stalls (z = 23)
   const foodMeta = [
@@ -503,6 +519,19 @@ export function evening(scene, renderer) {
     [-2.5, 2.45, 23.65, 0xffc57a, 13.5, 1.45, 1, 9.2, 2.4], // Martabak & Sate Ayam
     [4.2, 2.45, 23.65, 0xd8f5ec, 13.5, 1.45, 1, 8.8, 4.2], // Es Campur & rear walkway
     [-8.0, 2.65, 27.8, 0xffcf8a, 13.5, 1.45, 1, 8.8, 1.6], // West Pasar Malam flank
+    [0.0, 2.6, 0.4, 0xffe0a8, 15.0, 1.3, 0, 8.2, 0.4], // Rumahku porch lamp
+    [-14.0, 2.6, 1.2, 0xffe0a8, 15.0, 1.3, 0, 8.2, 1.2], // Pos Ronda area lamp
+    [14.0, 2.6, 1.2, 0xffe0a8, 15.0, 1.3, 0, 8.2, 2.0], // Warung Bu Sari area lamp
+    [-14.0, 2.7, 13.2, 0xffe0a8, 15.5, 1.3, 0, 8.5, 2.8], // SD Tunas Jaya lamp
+    [14.0, 2.7, 13.2, 0xffe0a8, 15.5, 1.3, 0, 8.5, 3.6], // Toko Mainan lamp
+    [-26.0, 2.6, 0.5, 0xffdca0, 16.0, 1.3, 1, 8.5, 0.9], // Rumah Barat 1
+    [-26.0, 2.6, 13.0, 0xffdca0, 16.0, 1.3, 1, 8.5, 1.7], // Rumah Barat 2
+    [26.0, 2.6, 0.5, 0xffdca0, 16.0, 1.3, 1, 8.5, 2.5], // Rumah Timur 1
+    [34.0, 2.6, 0.5, 0xffdca0, 16.0, 1.3, 1, 8.5, 3.3], // Rumah Timur 2
+    [0.0, 2.7, 15.0, 0xffe4b0, 16.0, 1.3, 1, 8.8, 0.7], // Lapangan lamp
+    [24.5, 2.7, 7.2, 0xffe2a8, 15.0, 1.3, 1, 8.2, 1.5], // Jembatan lamp
+    [29.0, 2.7, 16.0, 0xffe0a0, 16.5, 1.3, 1, 8.8, 2.3], // Pematang Sawah lamp
+    [25.0, 2.7, 19.6, 0xffe0a0, 16.5, 1.3, 1, 8.8, 3.1], // Kebun Cabai lamp
   ]
   const lanterns = lanternDefs.map(([x, y, z, color, dist, decay, minQ, power, phase]) => {
     const lightObj = new T.PointLight(color, 0, dist, decay)
@@ -521,58 +550,62 @@ export function evening(scene, renderer) {
   // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
   const PRESETS = {
     morning: {
-      // PAGI: Cool crisp pastel-blue morning daylight — zero orange, vibrant true-color outfits!
-      skyRgb: [0.76, 1.02, 1.28],
+      // PAGI: Pure neutral white sun + vivid seamless blue-sky panorama — ZERO orange tint!
+      skyMap: hillsDay,
+      skyRgb: [0.98, 1.0, 1.04],
       bg: new T.Color(0x78c8ff),
-      fog: new T.Color(0xdceeff),
-      fogDensity: 0.007,
-      hemiSky: new T.Color(0xdff2ff),
-      hemiGround: new T.Color(0x9ec0a2),
-      hemiI: 1.98,
-      sunCol: new T.Color(0xf4f9ff),
-      sunI: 2.85,
-      sunPos: [44, 30, 32],
+      fog: new T.Color(0xdaf0ff),
+      fogDensity: 0.0055,
+      hemiSky: new T.Color(0xf4faff),
+      hemiGround: new T.Color(0xa8c9a8),
+      hemiI: 2.05,
+      sunCol: new T.Color(0xffffff),
+      sunI: 2.9,
+      sunPos: [44, 34, 32],
       nightAmt: 0.0,
     },
     noon: {
-      // SIANG: Vivid bright tropical midday — pure white sun, razor-clear sky, outfits super bright!
-      skyRgb: [0.7, 1.04, 1.32],
-      bg: new T.Color(0x42a8f5),
-      fog: new T.Color(0xe6f4ff),
-      fogDensity: 0.0045,
+      // SIANG: Crisp neutral white tropical midday — pure true-color outfits!
+      skyMap: hillsDay,
+      skyRgb: [1.0, 1.02, 1.06],
+      bg: new T.Color(0x45aef8),
+      fog: new T.Color(0xeaf5ff),
+      fogDensity: 0.0038,
       hemiSky: new T.Color(0xffffff),
-      hemiGround: new T.Color(0xc2d4b0),
-      hemiI: 2.18,
+      hemiGround: new T.Color(0xc4d8b4),
+      hemiI: 2.25,
       sunCol: new T.Color(0xffffff),
       sunI: 3.35,
       sunPos: [10, 62, 16],
       nightAmt: 0.0,
     },
     evening: {
-      // SORE: Warm unmistakable golden-amber sunset glow!
-      skyRgb: [1.1, 0.78, 0.58],
+      // SORE: Warm golden-amber sunset panorama!
+      skyMap: hills,
+      skyRgb: [1.02, 0.92, 0.85],
       bg: new T.Color(0xc97b4c),
-      fog: new T.Color(0xf2b580),
-      fogDensity: 0.0115,
-      hemiSky: new T.Color(0xffe0be),
-      hemiGround: new T.Color(0xb28268),
-      hemiI: 1.58,
-      sunCol: new T.Color(0xffb366),
-      sunI: 2.6,
+      fog: new T.Color(0xf0be90),
+      fogDensity: 0.0095,
+      hemiSky: new T.Color(0xffe6cc),
+      hemiGround: new T.Color(0xb08a72),
+      hemiI: 1.65,
+      sunCol: new T.Color(0xffca8a),
+      sunI: 2.55,
       sunPos: [42, 18, 36],
-      nightAmt: 0.28,
+      nightAmt: 0.25,
     },
     night: {
-      // MALAM: Clearly cool deep-indigo evening with cozy balanced golden lanterns (NOT ngejreng!)
-      skyRgb: [0.26, 0.34, 0.56],
-      bg: new T.Color(0x1e2b4d),
-      fog: new T.Color(0x2c3b5e),
-      fogDensity: 0.01,
-      hemiSky: new T.Color(0x9eb8ea),
-      hemiGround: new T.Color(0x52526a),
-      hemiI: 1.18,
-      sunCol: new T.Color(0xaac4f2),
-      sunI: 0.78,
+      // MALAM: Cool deep-indigo night with cozy well-lit village houses & lanes!
+      skyMap: hills,
+      skyRgb: [0.3, 0.38, 0.62],
+      bg: new T.Color(0x1f2d52),
+      fog: new T.Color(0x2d3f66),
+      fogDensity: 0.0082,
+      hemiSky: new T.Color(0xaec4f0),
+      hemiGround: new T.Color(0x666a84),
+      hemiI: 1.42,
+      sunCol: new T.Color(0xb8cdf4),
+      sunI: 0.95,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
@@ -670,6 +703,11 @@ export function evening(scene, renderer) {
         sun.position.set(38, 29, 42)
       }
 
+      const wantMap = (timeOfDay === 'morning' || timeOfDay === 'noon' || (timeOfDay === 'auto' && k < 0.45 && (override === null || override === undefined))) ? hillsDay : hills
+      if (sky.material.map !== wantMap) {
+        sky.material.map = wantMap
+        sky.material.needsUpdate = true
+      }
       sky.position.copy(cam.position)
       sky.position.y += 38
       sky.material.color.setRGB(r, g, b)

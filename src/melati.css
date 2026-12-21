@@ -8,9 +8,8 @@
 }
 .cover {
   background:
-    linear-gradient(180deg, rgba(16, 44, 78, 0.24) 0%, rgba(16, 44, 78, 0.08) 46%, rgba(18, 24, 18, 0.16) 100%),
     url(/melati-pixel.webp) center center / contain no-repeat,
-    linear-gradient(180deg, #4da3eb 0%, #7ec2f4 50%, #9b8258 76%, #6a563b 100%);
+    linear-gradient(180deg, #62b3e4 0%, #64b5e4 52%, #a8c796 76%, #7d6746 100%);
   image-rendering: pixelated;
 }
 .stack {
@@ -279,9 +278,8 @@ article {
 @media (max-aspect-ratio: 1/1) {
   .cover {
     background:
-      linear-gradient(180deg, rgba(16, 48, 86, 0.32) 0%, rgba(16, 48, 86, 0.0) 48%, rgba(20, 28, 18, 0.22) 100%),
       url(/melati-pixel.webp) center bottom / 100% auto no-repeat,
-      linear-gradient(180deg, #4da3eb 0%, #86caf8 58%, #9b8258 84%, #6a563b 100%);
+      linear-gradient(180deg, #62b3e4 0%, #64b5e4 58%, #9ac088 86%, #7d6746 100%);
     image-rendering: pixelated;
   }
   .stack {
@@ -374,38 +372,31 @@ article {
   place-items: end center;
   background: transparent;
   backdrop-filter: none;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 0 12px max(14px, env(safe-area-inset-bottom));
 }
-.conversation article.hm-box {
+.hm-stage {
+  position: relative;
+  width: min(680px, 100%);
   display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #fff8e6f5;
-  color: #3a2414;
-  width: min(490px, calc(100% - 20px));
-  padding: 10px 14px;
-  border: 3px solid #6b4226;
-  border-radius: 18px;
-  box-shadow: 0 6px 22px #26140844, inset 0 0 0 3px #f3d49c;
-  font-size: 14px;
+  flex-direction: column;
+  align-items: stretch;
 }
 .hm-portrait {
-  position: relative;
-  flex: 0 0 66px;
-  width: 66px;
-  height: 66px;
-  border-radius: 12px;
-  border: 2.5px solid #6b4226;
-  background: linear-gradient(180deg, #b8e6ff 0%, #fff0cc 100%);
-  overflow: hidden;
-  box-shadow: inset 0 -4px 0 #d8b58455;
+  position: absolute;
+  left: 10px;
+  bottom: calc(100% - 26px);
+  width: clamp(92px, 18vw, 134px);
+  height: clamp(110px, 21vw, 158px);
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
 }
 .hm-face {
   width: 100%;
   height: 100%;
   background-repeat: no-repeat;
-  background-size: 460% 620%;
-  background-position: 50% 4%;
+  background-size: 310% 410%;
+  background-position: 50% 2%;
   image-rendering: pixelated;
   transform-origin: center bottom;
 }
@@ -415,11 +406,11 @@ article {
 .hm-mouth {
   position: absolute;
   left: 50%;
-  bottom: 15px;
-  width: 8px;
-  height: 4px;
-  margin-left: -4px;
-  border-radius: 2px 2px 5px 5px;
+  bottom: 48%;
+  width: 10px;
+  height: 5px;
+  margin-left: -5px;
+  border-radius: 3px 3px 6px 6px;
   background: #5a2218;
   opacity: 0;
   pointer-events: none;
@@ -430,9 +421,9 @@ article {
 }
 .hm-portrait.is-smile .hm-mouth {
   opacity: 0.72;
-  height: 2px;
-  width: 9px;
-  margin-left: -4.5px;
+  height: 3px;
+  width: 10px;
+  margin-left: -5px;
   border-radius: 0 0 6px 6px;
 }
 @keyframes hm-talk {
@@ -444,54 +435,104 @@ article {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
 }
-.hm-body {
-  flex: 1;
-  min-width: 0;
+@keyframes hm-blink {
+  0%, 100% { opacity: 0.95; transform: translateY(0); }
+  50% { opacity: 0.35; transform: translateY(2px); }
 }
-.hm-head h2 {
-  display: inline-block;
-  font-size: 13px;
-  line-height: 1.1;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #6b4226;
-  color: #ffe8a3;
-  margin: 0 0 4px;
+.conversation article.hm-box {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: 92px;
+  padding: 20px 22px 14px;
+  background: linear-gradient(180deg, rgba(58, 39, 24, 0.90) 0%, rgba(38, 25, 15, 0.92) 100%);
+  color: #fff8ea;
+  border: 2.5px solid #e6b35c;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 178, 0.32);
+  font-size: 15px;
+  backdrop-filter: blur(6px);
+}
+.hm-name-pill {
+  position: absolute;
+  top: -15px;
+  left: 16px;
+  padding: 3px 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f8cc70 0%, #dda13e 100%);
+  color: #2b180b;
+  font-family: Maru, Nunito, sans-serif;
+  font-weight: 900;
+  font-size: 13.5px;
+  line-height: 1.25;
+  border: 1.5px solid #fff0c4;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
 .conversation p.hm-text {
-  margin: 0 0 8px;
-  font-size: 13.5px;
-  line-height: 1.38;
-  min-height: 2.6em;
-  color: #362012;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.44;
+  min-height: 2.4em;
+  color: #fff8ec;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   cursor: pointer;
+  padding-right: 18px;
 }
 .hm-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  flex-wrap: wrap;
+}
+.hm-next {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  font-size: 12px;
+  color: #fff5d6;
+  animation: hm-blink 1.1s ease-in-out infinite;
+  pointer-events: none;
 }
 .conversation button {
-  min-height: 34px;
-  padding: 0.28em 0.9em;
-  font-size: 13px;
-  border-radius: 12px;
+  min-height: 36px;
+  padding: 0.32em 1.05em;
+  font-size: 13.5px;
+  border-radius: 10px;
 }
 .conversation button:not(.gold) {
-  background: #f0e2c4;
-  border: 2px solid #9c744c;
-  color: #4a2e1a;
+  background: rgba(255, 240, 210, 0.14);
+  border: 1.5px solid rgba(255, 224, 158, 0.6);
+  color: #fff3d6;
   box-shadow: none;
 }
-@media (max-height: 520px) and (orientation: landscape) {
+.av-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.av-btns button:not(.gold) {
+  background: rgba(110, 74, 46, 0.18);
+  color: #4a2e1a;
+  border: 1.5px solid #9c744c;
+  box-shadow: none;
+}
+@media (max-width: 520px) {
   .conversation article.hm-box {
-    width: min(440px, 86vw);
-    padding: 8px 12px;
+    padding: 18px 14px 12px;
+    font-size: 14px;
+  }
+  .conversation p.hm-text {
+    font-size: 14px;
   }
   .hm-portrait {
-    flex: 0 0 56px;
-    width: 56px;
-    height: 56px;
+    width: 86px;
+    height: 104px;
+    left: 6px;
+    bottom: calc(100% - 22px);
   }
 }
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) {

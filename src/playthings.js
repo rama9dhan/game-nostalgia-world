@@ -21,9 +21,6 @@ import { MathUtils as M } from 'three'
 
 // World anchors. The game zones keep their own actions and save namespace.
 const definitions = [
-  ['stoolL', 'seat', 10.287, 0.55, 'Duduk di warung', 'Sit by the shop'],
-  ['stoolR', 'seat', 15.771, 0.55, 'Duduk di kursi', 'Sit on the chair'],
-  ['bench', 'seat', -4.3, 11.2, 'Duduk di bangku', 'Sit on the bench'],
   ['beep', 'horn', 17.615, 1.364, 'Bunyikan klakson', 'Honk the horn'],
   ['beepFair', 'horn', -5.61, 28.1, 'Klakson pasar', 'Market horn'],
   ['football', 'kick', 1.96, 15.68, 'Tendang bola', 'Kick ball'],
