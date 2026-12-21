@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { group, ball, hoop, bake, pi } from './art.js'
+import { hairColors } from './wardrobe.js'
 
 // A ribbon with a rounded cross section along a cubic path. Width varies along
 // the curve so a lock of hair can fold back on itself and end in a fine point.
@@ -69,12 +70,13 @@ export function finishModel(root) {
 // The face uses an elliptical cage. Add cheek volume, a soft brow ridge,
 // shallow eye sockets, a smile crease and warm vertex colour around the nose.
 export function sculptFace(head, form, skin, hero, adult, girl) {
+  const jawScale = girl ? 0.91 : 1.02
   const sections = [
     [-0.168, 0.006, 0.006, 0.072],
-    [-0.166, 0.035, 0.045, 0.068],
-    [-0.158, 0.055, 0.069, 0.061],
-    [-0.143, 0.085, 0.094, 0.048],
-    [-0.113, 0.121, 0.124, 0.032],
+    [-0.166, 0.032 * jawScale, 0.044, 0.068],
+    [-0.158, 0.052 * jawScale, 0.068, 0.061],
+    [-0.143, 0.082 * jawScale, 0.093, 0.048],
+    [-0.113, 0.119 * (girl ? 0.96 : 1.01), 0.123, 0.032],
     [-0.083, 0.144, 0.143, 0.017],
     [-0.051, 0.155, 0.149, 0.009],
     [-0.017, 0.154, 0.152, 0.003],
@@ -102,18 +104,19 @@ export function sculptFace(head, form, skin, hero, adult, girl) {
       z = p.getZ(i)
     const influence = (cx, cy, sx, sy) =>
       Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2)) * T.MathUtils.smoothstep(z, 0, 0.093)
-    const blush = influence(0.096, -0.073, 0.045, 0.034)
+    const blush = influence(0.094, -0.072, 0.048, 0.036)
     const socket = influence(0.068, -0.025, 0.051, 0.034)
     p.setZ(
       i,
       z +
-        0.009 * blush -
+        (girl ? 0.011 : 0.009) * blush -
         0.008 * socket +
-        0.009 * influence(0.05, 0.024, 0.082, 0.022) +
-        0.011 * influence(0, -0.044, 0.017, 0.046),
+        (girl ? 0.006 : 0.01) * influence(0.05, 0.024, 0.082, 0.022) +
+        (girl ? 0.009 : 0.011) * influence(0, -0.044, 0.017, 0.046),
     )
     const fade = 1 - 0.15 * socket - 0.18 * T.MathUtils.smoothstep(y, 0.032, 0.098)
-    paint.push(fade + 0.11 * blush, fade - 0.34 * blush, fade - 0.16 * blush)
+    const rosy = girl ? 1.25 : 1.0
+    paint.push(fade + 0.13 * blush * rosy, fade - 0.34 * blush * rosy, fade - 0.13 * blush * rosy)
   }
   mesh.geometry.setAttribute('color', new T.Float32BufferAttribute(paint, 3))
   mesh.geometry.computeVertexNormals()
@@ -125,28 +128,59 @@ export function sculptFace(head, form, skin, hero, adult, girl) {
     ball(head, skin, 0.154 * s, -0.062, 0.023, 0.025, 0.037, 0.016)
     const e = group(head, 0.061 * s, -0.025, 0.138)
     e.rotation.y = s * 0.403
-    e.scale.setScalar(adult ? 0.87 : 1)
-    ball(e, 0xfff1db, 0, 0, 0.001, 0.078, 0.062, 0.02, 18)
+    e.scale.setScalar(adult ? 0.87 : girl ? 1.07 : 1)
+    ball(e, 0xfff1db, 0, 0, 0.001, 0.078, girl ? 0.066 : 0.062, 0.02, 18)
     const iris = group(e)
-    ball(iris, 0x371c18, -s * 0.003, 0.002, 0.011, 0.054, 0.061, 0.013, 18)
-    ball(iris, 0x9e5728, -s * 0.003, -0.006, 0.015, 0.046, 0.044, 0.011, 16)
+    ball(iris, 0x371c18, -s * 0.003, 0.002, 0.011, 0.054, girl ? 0.064 : 0.061, 0.013, 18)
+    ball(iris, girl ? 0xb56433 : 0x9e5728, -s * 0.003, -0.006, 0.015, 0.046, 0.044, 0.011, 16)
     ball(iris, 0x201218, -s * 0.003, 0.005, 0.019, 0.04, 0.047, 0.011, 16)
-    ball(iris, 0xfffefa, -0.009, 0.013, 0.024, 0.013, 0.013, 0.005, 10)
+    ball(iris, 0xfffefa, -0.009, 0.013, 0.024, girl ? 0.015 : 0.013, girl ? 0.015 : 0.013, 0.005, 10)
     ball(iris, 0xffe8c6, 0.012, -0.009, 0.025, 0.007, 0.007, 0.004, 8)
+    if (girl) ball(iris, 0xffffff, 0.011, 0.014, 0.024, 0.006, 0.006, 0.004, 8)
     bake(iris, false)
     e.userData.iris = iris
+    // Upper lash line (girl gets fuller curved lashes + outer winged flick)
     sweep(
       e,
       ink,
       [
         [-0.04 * s, 0.003, 0.003],
         [-0.029 * s, 0.044, 0.019],
-        [0.023 * s, 0.043, 0.018],
-        [s * (girl ? 0.05 : 0.042), 0.008, 0.002],
+        [0.023 * s, 0.044, 0.018],
+        [s * (girl ? 0.055 : 0.042), girl ? 0.016 : 0.008, 0.002],
       ],
-      [0, 0.005, 0.008, 0],
+      girl ? [0, 0.0065, 0.0095, 0.0015] : [0, 0.005, 0.008, 0],
       1,
     )
+    if (girl) {
+      // Delicate outer eyelash flicks
+      sweep(
+        e,
+        ink,
+        [
+          [s * 0.036, 0.024, 0.011],
+          [s * 0.049, 0.032, 0.007],
+          [s * 0.058, 0.034, 0.004],
+          [s * 0.063, 0.038, 0.001],
+        ],
+        [0.003, 0.004, 0.0025, 0],
+        1,
+        7,
+      )
+      sweep(
+        e,
+        ink,
+        [
+          [s * 0.024, 0.035, 0.015],
+          [s * 0.036, 0.045, 0.011],
+          [s * 0.046, 0.048, 0.007],
+          [s * 0.052, 0.052, 0.004],
+        ],
+        [0.0025, 0.0032, 0.002, 0],
+        1,
+        7,
+      )
+    }
     sweep(
       e,
       0x9c4e33,
@@ -162,28 +196,35 @@ export function sculptFace(head, form, skin, hero, adult, girl) {
     )
     bake(e, false)
     eyes.push(e)
-    const brow = group(head, 0.062 * s, 0.025, 0.148)
+    const brow = group(head, 0.062 * s, girl ? 0.029 : 0.025, 0.148)
     brow.rotation.y = s * 0.44
     sweep(
       brow,
       0x37211b,
-      [
-        [-0.032 * s, 0.002, 0.001],
-        [-0.02 * s, 0.011, 0.013],
-        [0.017 * s, 0.019, 0.011],
-        [0.038 * s, 0.001, 0.002],
-      ],
-      [0.003, 0.011, 0.009, 0],
+      girl
+        ? [
+            [-0.03 * s, 0.001, 0.001],
+            [-0.016 * s, 0.014, 0.013],
+            [0.018 * s, 0.021, 0.011],
+            [0.038 * s, 0.004, 0.002],
+          ]
+        : [
+            [-0.032 * s, 0.002, 0.001],
+            [-0.02 * s, 0.011, 0.013],
+            [0.017 * s, 0.019, 0.011],
+            [0.038 * s, 0.001, 0.002],
+          ],
+      girl ? [0.002, 0.0068, 0.0055, 0] : [0.0035, 0.0118, 0.0098, 0],
       1,
     )
     bake(brow, false)
     e.userData.brow = brow
     const cheek = group(head, s * 0.093, -0.074, 0.133)
     cheek.rotation.y = s * 0.63
-    ball(cheek, 0xd97959, 0, 0, 0, 0.047, 0.015, 0.006, 10)
+    ball(cheek, girl ? 0xe67c72 : 0xd97959, 0, 0, 0, girl ? 0.052 : 0.047, girl ? 0.019 : 0.015, 0.006, 10)
     bake(cheek, false)
     e.userData.cheek = cheek
-    if (hero)
+    if (hero && !girl)
       for (const [u, v] of [
         [0.082, -0.071],
         [0.093, -0.078],
@@ -193,12 +234,13 @@ export function sculptFace(head, form, skin, hero, adult, girl) {
         ball(head, 0xc3744f, s * u, v, depth, 0.006, 0.006, 0.005, 6)
       }
   }
-  ball(head, skin, 0, -0.067, 0.161, 0.038, 0.031, 0.031, 16)
-  ball(head, 0xf2b087, 0, -0.064, 0.175, 0.015, 0.012, 0.005)
+  ball(head, skin, 0, -0.067, 0.161, girl ? 0.032 : 0.038, girl ? 0.027 : 0.031, girl ? 0.028 : 0.031, 16)
+  ball(head, 0xf2b087, 0, -0.064, 0.174, 0.014, 0.011, 0.005)
 
   // Curve the lips around the cheek surface. Separate strips for teeth and tongue.
   const strips = []
-  for (const color of [0x541f24, 0xfff6dd, 0xea6964]) {
+  const lipColor = girl ? 0xa63f4e : 0x541f24
+  for (const color of [lipColor, 0xfff6dd, 0xea6964]) {
     const geo = new T.PlaneGeometry(1, 1, 20, 1)
     const mesh = new T.Mesh(geo, null)
     mesh.userData.tint = new T.Color(color)
@@ -214,8 +256,9 @@ export function sculptFace(head, form, skin, hero, adult, girl) {
         w = Math.sqrt(1 - u * u),
         x = u * width
       const middle = -0.104 + smile * u * u + 0.002 * u
-      const top = middle + w * (0.003 + open * 0.36),
-        bot = middle - w * (0.003 + open * 0.64)
+      const pad = girl ? 0.0044 : 0.003
+      const top = middle + w * (pad + open * 0.36),
+        bot = middle - w * (pad + open * 0.64)
       const depth = 0.161 - 0.009 * u * u
       for (let k = 0; k < 3; k++) {
         const a = strips[k],
@@ -239,6 +282,8 @@ const moods = {
   shy: [-0.003, -0.21, 0.78, 0.012, 0.002, 0.031],
   sad: [0.001, -0.32, 0.91, -0.009, 0.003, 0.033],
   focus: [-0.007, 0.24, 0.88, 0.002, 0.001, 0.031],
+  beam: [0.007, -0.08, 0.64, 0.026, 0.036, 0.056],
+  wink: [0.005, -0.06, 0.96, 0.022, 0.016, 0.046],
 }
 export function expression(eyes, t, dt, name, talk, look, gaze) {
   const p = (eyes.pose ??= [...moods.neutral])
@@ -256,29 +301,46 @@ export function expression(eyes, t, dt, name, talk, look, gaze) {
   for (const e of eyes) {
     const { iris, brow } = e.userData,
       s = Math.sign(e.position.x)
-    e.scale.y = e.scale.x * (0.06 + 0.94 * blink * p[2])
+    const winkClose = name === 'wink' && s > 0 ? 0.12 : 1
+    e.scale.y = e.scale.x * (0.06 + 0.94 * blink * p[2] * winkClose)
     iris.position.x = T.MathUtils.damp(iris.position.x, 0.0052 * eyeGaze, 12, dt)
     iris.position.y = T.MathUtils.damp(iris.position.y, name === 'shy' ? -0.005 : 0, 9, dt)
     const cheek = e.userData.cheek
     cheek.position.y = -0.078 + 0.38 * p[3]
     cheek.scale.y = T.MathUtils.damp(
       cheek.scale.y,
-      name === 'shy' ? 1.48 : name === 'happy' ? 0.76 : 0.15,
+      name === 'shy' ? 1.48 : name === 'happy' || name === 'beam' || name === 'wink' ? 0.92 : 0.22,
       10,
       dt,
     )
-    brow.position.y = 0.025 + p[0] + (name === 'curious' ? s * 0.005 : 0)
+    brow.position.y = 0.025 + p[0] + (name === 'curious' ? s * 0.005 : name === 'wink' && s > 0 ? -0.004 : 0)
     brow.rotation.z = s * p[1]
   }
   eyes.lips(p[3], talk ? 0.004 + 0.027 * Math.abs(Math.sin(t * 11) * Math.cos(t * 4)) : p[4], p[5])
 }
 
 export function haircut(head, ward, hero, girl, look) {
-  const cap = ward.hat || [3, 6].includes(look)
-  const short = hero ? ward.hair === 1 : look % 3 === 0
+  const hijab = hero && ward.hat >= 4 && ward.hat <= 6
   const scalp = group(head, 0, 0.019, -0.018)
+  if (hijab) {
+    // Under-hijab inner ciput stays neat with zero protruding hair locks.
+    return scalp
+  }
+  const cap = (hero && ward.hat >= 1 && ward.hat <= 3) || [3, 6].includes(look)
+  const style = hero ? ward.hair : 0
+  const short = hero ? style === 1 : look % 3 === 0
   scalp.scale.set(!hero && look % 2 ? -1 : 1, cap ? 0.79 : short ? 0.91 : 1, cap ? 0.87 : 1)
-  const cocoa = girl ? 0x302024 : look === 8 ? 0x51403b : 0x301e21
+  const baseColor = hero
+    ? hairColors[ward.hairColor] || 0x301e21
+    : girl
+      ? 0x302024
+      : look === 8
+        ? 0x51403b
+        : 0x301e21
+  const cocoa = baseColor
+  const shade1 = new T.Color(cocoa).multiplyScalar(1.25).getHex()
+  const shade2 = new T.Color(cocoa).multiplyScalar(1.12).getHex()
+  const glintColor = new T.Color(cocoa).lerp(new T.Color(0xc88a62), 0.42).getHex()
   // One continuous crown with a swept part, temples and tapered nape.
   const geo = new T.SphereGeometry(1, 48, 24),
     a = geo.attributes.position,
@@ -288,7 +350,11 @@ export function haircut(head, ward, hero, girl, look) {
       front = Math.cos(theta)
     const u = Math.acos(T.MathUtils.clamp(a.getY(i), -1, 1)) / pi
     const edge =
-      2.04 - 0.69 * front - 0.22 * front * front + 0.08 * Math.sin(5 * theta) + 0.09 * Math.sin(theta * 9)
+      (style === 4 || style === 5 ? 2.16 : 2.04) -
+      0.69 * front -
+      0.22 * front * front +
+      0.08 * Math.sin(5 * theta) +
+      0.09 * Math.sin(theta * 9)
     const v = u * edge,
       flow = theta + 0.42 * (1 - u)
     const fold = Math.sin(flow * 6 + 0.6 * Math.sin(flow * 3))
@@ -309,48 +375,76 @@ export function haircut(head, ward, hero, girl, look) {
   mesh.userData.tint = new T.Color(cocoa)
   scalp.add(mesh)
   const lock = (c, path, r, flat = 0.8) => sweep(scalp, c, path, r, flat, 17)
-  // Broad comma-shaped bangs. Tips turn up away from the eyebrows.
-  lock(
-    0x402529,
-    [
-      [0.086, 0.119, 0.083],
-      [0.045, 0.24, 0.193],
-      [-0.106, 0.009, 0.233],
-      [-0.184, 0.083, 0.103],
-    ],
-    [0.044, 0.087, 0.069, 0],
-  )
-  lock(
-    0x372024,
-    [
-      [0.059, 0.113, 0.107],
-      [0.022, 0.175, 0.195],
-      [-0.059, 0.063, 0.213],
-      [-0.113, 0.006, 0.145],
-    ],
-    [0.035, 0.062, 0.039, 0],
-  )
-  lock(
-    0x352126,
-    [
-      [0.066, 0.115, 0.086],
-      [0.15, 0.211, 0.126],
-      [0.168, 0.053, 0.133],
-      [0.166, -0.041, 0.068],
-    ],
-    [0.032, 0.082, 0.051, 0],
-  )
-  lock(
-    0x502d26,
-    [
-      [0.077, 0.159, 0.099],
-      [0.03, 0.261, 0.128],
-      [-0.171, 0.085, 0.189],
-      [-0.208, 0.161, 0.048],
-    ],
-    [0.021, 0.063, 0.058, 0],
-  )
-  if (!short && !cap) {
+
+  if (style === 8) {
+    // Middle-part curtain bangs framing both sides symmetrically
+    for (const s of [-1, 1]) {
+      lock(
+        shade1,
+        [
+          [0, 0.155, 0.115],
+          [s * 0.075, 0.168, 0.195],
+          [s * 0.155, 0.045, 0.18],
+          [s * 0.178, -0.08, 0.095],
+        ],
+        [0.032, 0.068, 0.052, 0],
+      )
+      lock(
+        shade2,
+        [
+          [s * 0.018, 0.145, 0.125],
+          [s * 0.06, 0.115, 0.205],
+          [s * 0.11, 0.02, 0.195],
+          [s * 0.135, -0.055, 0.13],
+        ],
+        [0.022, 0.042, 0.028, 0],
+      )
+    }
+  } else {
+    // Broad comma-shaped bangs. Tips turn up away from the eyebrows.
+    lock(
+      shade1,
+      [
+        [0.086, 0.119, 0.083],
+        [0.045, 0.24, 0.193],
+        [-0.106, 0.009, 0.233],
+        [-0.184, 0.083, 0.103],
+      ],
+      [0.044, 0.087, 0.069, 0],
+    )
+    lock(
+      shade2,
+      [
+        [0.059, 0.113, 0.107],
+        [0.022, 0.175, 0.195],
+        [-0.059, 0.063, 0.213],
+        [-0.113, 0.006, 0.145],
+      ],
+      [0.035, 0.062, 0.039, 0],
+    )
+    lock(
+      cocoa,
+      [
+        [0.066, 0.115, 0.086],
+        [0.15, 0.211, 0.126],
+        [0.168, 0.053, 0.133],
+        [0.166, -0.041, 0.068],
+      ],
+      [0.032, 0.082, 0.051, 0],
+    )
+    lock(
+      shade1,
+      [
+        [0.077, 0.159, 0.099],
+        [0.03, 0.261, 0.128],
+        [-0.171, 0.085, 0.189],
+        [-0.208, 0.161, 0.048],
+      ],
+      [0.021, 0.063, 0.058, 0],
+    )
+  }
+
+  if (!short && !cap && style !== 6 && style !== 7) {
     lock(
       cocoa,
       [
@@ -362,7 +456,7 @@ export function haircut(head, ward, hero, girl, look) {
       [0.072, 0.055, 0.037, 0],
     )
     lock(
-      0x432729,
+      shade2,
       [
         [0.02, 0.184, -0.022],
         [0.045, 0.265, -0.009],
@@ -394,9 +488,145 @@ export function haircut(head, ward, hero, girl, look) {
       [0.033, 0.048, 0.032, 0],
     )
   }
+
+  // Extra hairstyles for hero
+  if (hero && style === 4) {
+    // Shoulder bob — smooth rounded curtain framing cheeks and nape
+    for (const s of [-1, 1]) {
+      lock(
+        cocoa,
+        [
+          [s * 0.145, 0.08, 0.02],
+          [s * 0.215, -0.03, 0.055],
+          [s * 0.195, -0.145, 0.035],
+          [s * 0.135, -0.195, 0.01],
+        ],
+        [0.048, 0.075, 0.062, 0.015],
+        0.78,
+      )
+      lock(
+        shade2,
+        [
+          [s * 0.12, 0.06, -0.1],
+          [s * 0.195, -0.06, -0.13],
+          [s * 0.165, -0.165, -0.115],
+          [s * 0.085, -0.205, -0.105],
+        ],
+        [0.05, 0.078, 0.064, 0.018],
+        0.8,
+      )
+    }
+    lock(
+      cocoa,
+      [
+        [0, 0.06, -0.14],
+        [0, -0.05, -0.205],
+        [0, -0.15, -0.185],
+        [0, -0.205, -0.14],
+      ],
+      [0.06, 0.11, 0.092, 0.02],
+      0.65,
+    )
+  } else if (hero && style === 5) {
+    // Long flowing hair cascading past shoulders
+    for (const s of [-1, 1]) {
+      lock(
+        cocoa,
+        [
+          [s * 0.135, 0.08, -0.04],
+          [s * 0.22, -0.08, -0.06],
+          [s * 0.195, -0.24, -0.1],
+          [s * 0.14, -0.37, -0.06],
+        ],
+        [0.048, 0.082, 0.07, 0.012],
+        0.78,
+      )
+      lock(
+        shade2,
+        [
+          [s * 0.075, 0.07, -0.13],
+          [s * 0.12, -0.1, -0.21],
+          [s * 0.1, -0.26, -0.2],
+          [s * 0.06, -0.39, -0.16],
+        ],
+        [0.055, 0.088, 0.072, 0.01],
+        0.8,
+      )
+      // Front shoulder framing locks
+      lock(
+        shade1,
+        [
+          [s * 0.145, 0.07, 0.04],
+          [s * 0.195, -0.05, 0.075],
+          [s * 0.165, -0.17, 0.075],
+          [s * 0.125, -0.26, 0.045],
+        ],
+        [0.032, 0.048, 0.036, 0.006],
+        0.85,
+      )
+    }
+    lock(
+      cocoa,
+      [
+        [0, 0.08, -0.15],
+        [0, -0.1, -0.22],
+        [0, -0.27, -0.21],
+        [0, -0.41, -0.17],
+      ],
+      [0.06, 0.1, 0.082, 0.012],
+      0.7,
+    )
+  } else if (hero && style === 6) {
+    // High bouncy ponytail with golden hair tie
+    ball(scalp, 0xffb72e, 0, 0.115, -0.185, 0.078, 0.068, 0.052, 12)
+    lock(
+      cocoa,
+      [
+        [0, 0.12, -0.19],
+        [0, 0.18, -0.31],
+        [0, -0.02, -0.34],
+        [0, -0.24, -0.24],
+      ],
+      [0.042, 0.098, 0.076, 0.008],
+      0.88,
+    )
+    for (const s of [-1, 1])
+      lock(
+        shade1,
+        [
+          [s * 0.02, 0.11, -0.19],
+          [s * 0.07, 0.13, -0.28],
+          [s * 0.08, -0.04, -0.3],
+          [s * 0.03, -0.19, -0.23],
+        ],
+        [0.024, 0.056, 0.045, 0],
+        0.9,
+      )
+  } else if (hero && style === 7) {
+    // Curly puffs around crown, sides, and nape
+    const puffs = [
+      [0, 0.21, 0.04, 0.13],
+      [-0.13, 0.18, 0.06, 0.12],
+      [0.13, 0.18, 0.06, 0.12],
+      [-0.19, 0.07, 0.02, 0.125],
+      [0.19, 0.07, 0.02, 0.125],
+      [-0.18, -0.05, -0.04, 0.115],
+      [0.18, -0.05, -0.04, 0.115],
+      [-0.11, 0.14, -0.14, 0.13],
+      [0.11, 0.14, -0.14, 0.13],
+      [0, 0.17, -0.16, 0.135],
+      [-0.12, -0.04, -0.15, 0.12],
+      [0.12, -0.04, -0.15, 0.12],
+      [0, -0.08, -0.17, 0.125],
+    ]
+    for (const [px, py, pz, pr] of puffs) {
+      ball(scalp, (px + py) > 0 ? shade1 : cocoa, px, py, pz, pr, pr * 0.94, pr, 12)
+    }
+  }
+
   for (let i = 0; i < 3; i++)
     lock(
-      0x865039,
+      glintColor,
       [
         [0.064, 0.163 + i * 0.006, 0.157],
         [0.014, 0.17 + i * 0.021, 0.211],

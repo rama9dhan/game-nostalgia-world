@@ -3,12 +3,13 @@ import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
 import './melati.css'
 import './album.css'
-import { menu } from './menu.js'
+import { menu, icon } from './menu.js'
 import { wardrobe, appearance, outfits } from './wardrobe.js'
 import { launch, leave, playing, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
 import { valid } from './motion.js'
+import { journalPanel, storyDialog } from './story.js'
 const defaults = {
   camera: 'third',
   sensitivity: 0.5,
@@ -46,6 +47,9 @@ data = {
   position: data.position,
   visited: Array.isArray(data.visited) ? data.visited : [],
   recent: Array.isArray(data.recent) ? data.recent : [],
+  story: {
+    found: Array.isArray(data.story?.found) ? [...data.story.found] : [],
+  },
 }
 if (!valid(data.position)) data.position = null
 const sound = audio(opt)
@@ -53,7 +57,14 @@ let instant = false
 let stack = ['title'],
   world,
   active = false,
-  target
+  target,
+  storyBeat = 0,
+  avatarYaw = 0,
+  avatarPitch = 0,
+  avatarZoom = 1,
+  draggingAvatar = false,
+  dragX = 0,
+  dragY = 0
 let remembered = opt.master || 0.75
 const app = document.getElementById('app'),
   screen = () => stack.at(-1)
@@ -65,13 +76,19 @@ const save = () => {
     localStorage.setItem(key, JSON.stringify(data))
   } catch {}
 }
+const renderAvatar = () => {
+  if (screen() !== 'avatar' || !world) return
+  const spin = document.querySelector('#spin')
+  if (spin) spin.value = String(Math.round(avatarYaw))
+  world.portrait(avatarYaw, avatarPitch, avatarZoom)
+}
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
-  if (active && screen() === 'dialog' && !document.hidden && !playing()) world.resume(target)
+  if (active && ['dialog', 'story'].includes(screen()) && !document.hidden && !playing()) world.resume(target)
   else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
-  if (active && !playing() && !document.hidden && ['world', 'dialog'].includes(screen())) sound.start()
+  if (active && !playing() && !document.hidden && ['world', 'dialog', 'story'].includes(screen())) sound.start()
   else sound.stop()
 }
 function refresh() {
@@ -83,6 +100,9 @@ function refresh() {
     case 'map':
       html += panel('map', mapPanel(world, instant, t))
       break
+    case 'journal':
+      html += panel('journal', journalPanel(t, data.story, btn, icon))
+      break
     case 'dialog':
       html +=
         '<section class="shade conversation"><article><h2>' +
@@ -93,6 +113,9 @@ function refresh() {
         btn('go', 'gold') +
         btn('later') +
         '</article></section>'
+      break
+    case 'story':
+      html += storyDialog(t, target, storyBeat, !data.story.found.includes(target.id), btn)
       break
     case 'avatar':
       html += wardrobe(t, opt.avatar)
@@ -108,6 +131,7 @@ function refresh() {
         'pause',
         '<div class="column">' +
           btn('continue', 'wide gold') +
+          btn('journal', 'wide') +
           btn('avatar', 'wide') +
           btn('quick', 'wide') +
           btn('settings', 'wide') +
@@ -127,7 +151,7 @@ function refresh() {
       break
   }
   app.innerHTML = html
-  if (screen() === 'avatar') world.portrait(0)
+  if (screen() === 'avatar') renderAvatar()
   if (screen() === 'quick') {
     warm()
     const update = () =>
@@ -141,6 +165,11 @@ function refresh() {
 }
 function open(k) {
   if (k) {
+    if (k === 'avatar') {
+      avatarYaw = 0
+      avatarPitch = 0
+      avatarZoom = 1
+    }
     stack.push(k)
     refresh()
   }
@@ -180,7 +209,7 @@ app.onchange = (e) => {
         .forEach((el, i) => (el.value = '#' + opt.avatar.tint[i].toString(16).padStart(6, '0')))
     }
     world.customize(opt.avatar)
-    world.portrait(Number(document.querySelector('#spin').value))
+    renderAvatar()
     save()
     return
   }
@@ -188,29 +217,87 @@ app.onchange = (e) => {
   if (!k || !(k in defaults)) return
   opt[k] = typeof opt[k] === 'string' ? e.target.value : Number(e.target.value)
   save()
-  if (k === 'lang') refresh()
+  if (k === 'lang') {
+    world?.syncStory(data.story)
+    refresh()
+  }
 }
 addEventListener('resize', () => {
   if (screen() === 'avatar')
     requestAnimationFrame(() => {
-      if (screen() === 'avatar') world.portrait(Number(document.querySelector('#spin').value))
+      if (screen() === 'avatar') renderAvatar()
     })
 })
 app.oninput = (e) => {
-  if (e.target.id === 'spin') world.portrait(Number(e.target.value))
+  if (e.target.id === 'spin') {
+    avatarYaw = Number(e.target.value)
+    world.portrait(avatarYaw, avatarPitch, avatarZoom)
+  }
 }
-app.onpointerover =
-  app.onpointerdown =
-  app.onfocusin =
-    (e) => {
-      const id = e.target.closest('[data-game]')?.dataset.game
-      if (id) warm(id)
+// Free 360-degree drag-to-rotate + vertical tilt + wheel zoom on avatar preview
+app.addEventListener('pointerdown', (e) => {
+  const id = e.target.closest('[data-game]')?.dataset.game
+  if (id) warm(id)
+  if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
+    draggingAvatar = true
+    dragX = e.clientX
+    dragY = e.clientY
+    const fit = app.querySelector('.fitting')
+    fit?.classList.add('dragging')
+    try {
+      e.target.setPointerCapture?.(e.pointerId)
+    } catch {}
+  }
+})
+addEventListener('pointermove', (e) => {
+  if (!draggingAvatar || screen() !== 'avatar') return
+  const dx = e.clientX - dragX
+  const dy = e.clientY - dragY
+  dragX = e.clientX
+  dragY = e.clientY
+  avatarYaw = ((((avatarYaw + dx * 0.72 + 180) % 360) + 360) % 360) - 180
+  avatarPitch = Math.max(-24, Math.min(28, avatarPitch + dy * 0.25))
+  renderAvatar()
+})
+const stopAvatarDrag = () => {
+  if (!draggingAvatar) return
+  draggingAvatar = false
+  app.querySelector('.fitting')?.classList.remove('dragging')
+}
+addEventListener('pointerup', stopAvatarDrag)
+addEventListener('pointercancel', stopAvatarDrag)
+app.addEventListener(
+  'wheel',
+  (e) => {
+    if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
+      e.preventDefault()
+      avatarZoom = Math.max(0.76, Math.min(1.26, avatarZoom - e.deltaY * 0.0008))
+      renderAvatar()
     }
+  },
+  { passive: false },
+)
+app.addEventListener('dblclick', (e) => {
+  if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
+    avatarYaw = 0
+    avatarPitch = 0
+    avatarZoom = 1
+    renderAvatar()
+  }
+})
+app.onpointerover = app.onfocusin = (e) => {
+  const id = e.target.closest('[data-game]')?.dataset.game
+  if (id) warm(id)
+}
 app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
   if (b.dataset.pin) return selectPin(world, b.dataset.pin, menu(opt).t)
+  if (b.dataset.storyWalk) {
+    if (world.walk(b.dataset.storyWalk, false)) back()
+    return
+  }
   if (b.dataset.route || b.dataset.object) {
     instant = document.querySelector('#jump').checked
     if (world.walk(b.dataset.route || b.dataset.object, instant)) back()
@@ -220,6 +307,18 @@ app.onclick = (e) => {
   if (b.dataset.game) return startGame(b.dataset.game)
   const k = b.dataset.act
   switch (k) {
+    case 'story-next':
+      storyBeat++
+      refresh()
+      break
+    case 'story-finish':
+      if (target?.id && !data.story.found.includes(target.id)) {
+        data.story.found.push(target.id)
+        world?.syncStory(data.story)
+        save()
+      }
+      back()
+      break
     case 'sound':
       if (opt.master) {
         remembered = opt.master
@@ -293,7 +392,10 @@ async function begin(k) {
     world ??= mod.createWorld(opt, {
       use(o) {
         target = o
-        if (o.name) open('dialog')
+        if (o.kind === 'story') {
+          storyBeat = 0
+          open('story')
+        } else if (o.name) open('dialog')
         else startGame(o.id)
       },
       visit(id) {
@@ -309,6 +411,7 @@ async function begin(k) {
     stack = ['world']
     warm()
     world.start(k === 'continue' ? data.position : null)
+    world.syncStory(data.story)
     refresh()
     save()
   } catch (e) {

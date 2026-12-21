@@ -54,7 +54,7 @@ function reachTo(j, torso, pelvis, target, orientation, weight) {
   hand.quaternion.slerp(_r.invert().multiply(_inv).multiply(_qOrient), weight)
 }
 
-export function motionRig({ root, pelvis, torso, head, eyes, joints, shade, bag, look, hood }) {
+export function motionRig({ root, pelvis, torso, head, eyes, joints, shade, bag, look, hood, defaultMood = 'neutral', skirt }) {
   let mount = 0,
     hold = 0,
     sit = 0,
@@ -169,7 +169,7 @@ export function motionRig({ root, pelvis, torso, head, eyes, joints, shade, bag,
                   ? 'happy'
                   : state.item
                     ? 'curious'
-                    : 'neutral')
+                    : defaultMood)
       const gaze = clamp(state.lookAt ?? Math.sin(t * 1.13 + idlePhase) * 0.45, -1, 1)
       head.rotation.y += gaze * 0.27
       head.rotation.x += hold * 0.16
@@ -184,6 +184,10 @@ export function motionRig({ root, pelvis, torso, head, eyes, joints, shade, bag,
           dt,
         )
         hood.rotation.z = damp(hood.rotation.z, -0.1 * swing + 0.15 * lean, 7, dt)
+      }
+      if (skirt) {
+        skirt.rotation.x = damp(skirt.rotation.x, 0.055 * effort + 0.08 * run + 0.14 * sit, 10, dt)
+        skirt.rotation.z = damp(skirt.rotation.z, -0.048 * swing + 0.04 * lean, 9, dt)
       }
       if (bag) {
         // Follow-through. The bag lags behind the rib cage and settles after a stop.

@@ -16,6 +16,8 @@ import { spawn, lane, valid, streets, input } from './motion.js'
 import { games, zones } from './registry.js'
 import { residents } from './labels.js'
 import { icon, menu } from './menu.js'
+import { buildStoryWorld, storyProgress, chapters } from './story.js'
+import { exprNames } from './wardrobe.js'
 export function createWorld(opt, callbacks) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(47, 1, 0.052, 160)
@@ -31,7 +33,11 @@ export function createWorld(opt, callbacks) {
   hud.innerHTML =
     '<div id="place">' +
     icon('pin') +
-    '<span></span></div><div class="hudtop"><button class="round" data-action="camera">' +
+    '<span></span></div><button id="quest-pill" data-action="journal">' +
+    icon('story') +
+    '<span></span></button><div class="hudtop"><button class="round" data-action="journal">' +
+    icon('journal') +
+    '</button><button class="round" data-action="camera">' +
     icon('camera') +
     '</button><button class="round" data-action="map">' +
     icon('map') +
@@ -118,7 +124,8 @@ export function createWorld(opt, callbacks) {
   const people = residents.map((n) => ({ ...n, rig: actor(actors, n.look), origin: n.x }))
   const pass = createPass(renderer, scene, cam, actors)
   const rig = cameraRig(cam, hud, opt, solids, callbacks.save)
-  const points = [...games, ...people, ...gear.items, ...toys.items]
+  const storyWorld = buildStoryWorld(scene)
+  const points = [...games, ...people, ...gear.items, ...toys.items, ...storyWorld.items]
   let x,
     z,
     yaw,
@@ -192,10 +199,11 @@ export function createWorld(opt, callbacks) {
   addEventListener('resize', resize)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
-    if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
+    if (toys.held?.type === 'seat' || (o.kind && o.kind !== 'story' && toys.held)) return false
     if (o.kind === 'prop' && (gear.bike.active || gear.cat.active)) return false
     if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
     if (o.kind && o.active) return false
+    if (o.kind === 'story') return distance(o) <= 2.35
     if (distance(o) > (o.name ? 1.9 : 2.14)) return false
     for (let i = 0.1; i < 1 - (o.name ? 0.15 : 1.15) / distance(o); i += 0.1)
       if (!street.free(x + (o.x - x) * i, z + (o.z - z) * i)) return false
@@ -203,7 +211,7 @@ export function createWorld(opt, callbacks) {
   }
   function use(o) {
     if (!running || !o || !eligible(o)) return
-    if (o.kind) return toggle(o)
+    if (o.kind && o.kind !== 'story') return toggle(o)
     player.greet()
     o.rig?.greet()
     path = []
@@ -230,9 +238,9 @@ export function createWorld(opt, callbacks) {
       const key = near?.kind === 'prop' ? 'play' : near?.kind || (near?.name ? 'talk' : 'play')
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
-      action.setAttribute('aria-label', near?.kind === 'prop' ? label(near.title) : label(key))
+      action.setAttribute('aria-label', near?.kind === 'prop' || near?.kind === 'story' ? label(near.title) : label(key))
       prompt.textContent =
-        near?.kind === 'prop'
+        near?.kind === 'prop' || near?.kind === 'story'
           ? label(near.title)
           : near?.kind
             ? label(key)
@@ -389,6 +397,7 @@ export function createWorld(opt, callbacks) {
       )
     }
     toys.draw(t, dt, player.root)
+    storyWorld.update(t)
     rig.update(fx, fz, dt, player.root, talking)
     gear.update(t, player.root, 0, rig.filming || !!talking)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
@@ -472,6 +481,7 @@ export function createWorld(opt, callbacks) {
     const { t: label } = menu(opt)
     translate = label
     gearButtons()
+    updateQuestPill()
     hud
       .querySelectorAll('[data-action]')
       .forEach((b) => b.setAttribute('aria-label', label(b.dataset.action)))
@@ -488,28 +498,48 @@ export function createWorld(opt, callbacks) {
     quality = null
     if (paused) resume()
   })
+  let lastStory = null
+  function updateQuestPill() {
+    const pill = $('#quest-pill span')
+    if (!pill) return
+    const label = translate || menu(opt).t
+    const prog = storyProgress(lastStory)
+    const ch = chapters[prog.chapter - 1]
+    pill.textContent = prog.done
+      ? label(['Arsip Senja · 8/8 Lengkap', 'Dusk Archive · 8/8 Complete'])
+      : label(ch.short) + ' · ' + label(prog.nextFrag.title) + ' (' + prog.found.length + '/8)'
+  }
   return {
     pause,
+    syncStory(saved) {
+      lastStory = saved
+      storyWorld.sync(saved?.found)
+      updateQuestPill()
+    },
     resume,
     gear: gear.items,
     props: toys.items,
-    portrait(angle) {
+    portrait(angle = 0, pitch = 0, zoom = 1) {
       // Reuse this world's WebGL context, with a separate studio scene and camera.
       const studio = new T.Scene()
       studio.background = new T.Color(0x496355)
       const key = new T.DirectionalLight(0xffdaac, 2.74)
       key.position.set(3, 5, 4)
-      studio.add(key, new T.HemisphereLight(0xfffbec, 0xffdfcd, 1.75))
+      const rim = new T.DirectionalLight(0xffe7bd, 0.72)
+      rim.position.set(-3, 3.2, -3.5)
+      studio.add(key, rim, new T.HemisphereLight(0xfffbec, 0xffdfcd, 1.75))
       const lens = new T.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 20)
-      const portrait = innerHeight > innerWidth
-      const d = portrait ? 6.02 : 3.27
-      lens.position.set(0, 1.22, d)
-      lens.lookAt(0, 0.83, 0)
+      const isPortrait = innerHeight > innerWidth
+      const baseD = (isPortrait ? 6.02 : 3.27) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)
+      const pRad = T.MathUtils.degToRad(T.MathUtils.clamp(pitch || 0, -24, 28))
+      const targetY = 0.84
+      lens.position.set(0, targetY + 0.36 + Math.sin(pRad) * baseD * 0.68, Math.cos(pRad) * baseD)
+      lens.lookAt(0, targetY, 0)
       lens.setViewOffset(
         innerWidth,
         innerHeight,
-        portrait ? 0 : innerWidth * 0.205,
-        portrait ? innerHeight * 0.245 : 0,
+        isPortrait ? 0 : innerWidth * 0.205,
+        isPortrait ? innerHeight * 0.245 : 0,
         innerWidth,
         innerHeight,
       )
@@ -519,7 +549,9 @@ export function createWorld(opt, callbacks) {
       model.visible = true
       model.position.set(0, 0, 0)
       model.rotation.y = (angle * Math.PI) / 180
-      memory.animate(1, 0.25, 0, model.rotation.y)
+      const mood = exprNames[opt.avatar?.expr] || 'happy'
+      memory.animate(1, 0.6, 0, model.rotation.y, { mood, lookAt: 0 })
+      memory.animate(1.01, 0.6, 0, model.rotation.y, { mood, lookAt: 0 })
       renderer.render(studio, lens)
       // Keep the preview separate from the scrolling form on composited mobile
       // canvases. Copy once per change, never allocate a second WebGL context.
@@ -573,7 +605,7 @@ export function createWorld(opt, callbacks) {
       resume()
     },
     walk(id, instant) {
-      const dest = [...games, ...landmarks, ...gear.items, ...toys.items].find((g) => g.id === id)
+      const dest = [...games, ...landmarks, ...gear.items, ...toys.items, ...storyWorld.items].find((g) => g.id === id)
       if (!dest || dest.active) return false
       if (dest.kind === 'prop' && (gear.cat.active || gear.bike.active)) return false
       if (dest.menu) warm(dest.id)
