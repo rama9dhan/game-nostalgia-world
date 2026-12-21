@@ -9,7 +9,6 @@ import { loadArt, paint } from './art.js'
 export { loadArt }
 import { details } from './details.js'
 import { places } from './places.js'
-import { buildPixelWorld } from './pixel-world.js'
 import { companions } from './companions.js'
 import { warm } from './launcher.js'
 import { actor } from './actor.js'
@@ -72,15 +71,10 @@ export function createWorld(opt, callbacks) {
   const sky = evening(scene, renderer),
     sun = sky.sun
   terrain(scene)
-  // Keep legacy 3D geometry hidden for exact collision boxes & routes, render 100% pure pixel-art sprite world instead!
-  const legacy3D = new T.Group()
-  legacy3D.visible = false
-  scene.add(legacy3D)
-  garden(legacy3D, street.block, hide, detail)
-  places(legacy3D, street.block, hide)
-  const motion = details(legacy3D, street.block)
-  motion.push(fields(legacy3D, street.block, detail))
-  const pixelWorld = buildPixelWorld(scene)
+  garden(scene, street.block, hide, detail)
+  places(scene, street.block, hide)
+  const motion = details(scene, street.block)
+  motion.push(fields(scene, street.block, detail))
   const actors = new T.Group()
   scene.add(actors)
   // Lightweight pooled HD-2D footstep & vehicle dust puffs (1 InstancedMesh draw call)
@@ -462,7 +456,6 @@ export function createWorld(opt, callbacks) {
     toys.draw(t, dt, player.root)
     rig.update(fx, fz, dt, player.root, talking)
     gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight)
-    pixelWorld.update(rig.az, t, curNight)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
     memory.root.visible = rig.filming

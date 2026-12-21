@@ -63,7 +63,7 @@ export function details(scene, block) {
   // small street furniture
   const shop = group(scene, 14, 0, 0)
   const scooter = group(shop, 3.615, 0, 1.364)
-  motor(scooter)
+  // static 3D scooter replaced by rideable pixel-art scooter
   scooter.rotation.y = -0.25
   block(17.615, 1.364, 1.9, 0.69)
   for (const x of [-3.713, 1.771]) {
@@ -82,7 +82,7 @@ export function details(scene, block) {
     block(14 + x, 0.55, 0.66, 0.68)
   }
   const parked = group(scene, -5.61, 0, 28.1)
-  motor(parked)
+  // static 3D Pasar Malam motor removed
   parked.rotation.y = 0.66
   bake(parked)
   block(-5.61, 28.1, 1.63, 1.14)

@@ -13,6 +13,7 @@ const SHEET_KEYS = [
   'hero-bike',
   'hero-motor',
   'hero-sit',
+  'hero-cat',
   'npc-bima',
   'npc-busari',
   'npc-rani',
@@ -107,7 +108,8 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
   const cv = document.createElement('canvas')
   cv.width = W
   cv.height = H
-  const ctx = cv.getContext('2d', { willReadFrequently: true })
+  const ctx = cv.getContext?.('2d', { willReadFrequently: true })
+  if (!ctx || typeof ctx.getImageData !== 'function') return baseImg
   ctx.imageSmoothingEnabled = false
   ctx.drawImage(baseImg, 0, 0, W, H)
 
@@ -121,6 +123,7 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
   // 1. Pixel-level luminance-preserving palette remap (Skin, Hair, Outfit Primary/Accent/Bottoms, Hijab)
   if (skinChanged || hairColChanged || primaryChanged || accentChanged || bottomChanged || hijabTint !== null) {
     const id = ctx.getImageData(0, 0, W, H)
+    if (id && id.data) {
     const d = id.data
     const [sr, sg, sb] = hexToRgb(complexions[ward.skin] || complexions[0])
     const [hr, hg, hb] = hexToRgb(hairColors[ward.hairColor] || hairColors[0])
@@ -189,6 +192,7 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
       }
     }
     ctx.putImageData(id, 0, 0)
+    }
   }
 
   // 2. Crisp Pixel-Art Overlays per cell (Expressions, Hair accents, Hats, Glasses, Long Bottoms, Backpack)
@@ -574,6 +578,7 @@ export function hd2dActor(scene, look = -1, config) {
     const ridingMotor = player && !!state.motor
     const riding = ridingBike || ridingMotor
     const sitting = player && !!state.sit && !riding
+    const carryingCat = player && !!state.cat && !riding && !sitting
     root.userData.riding = riding
 
     const camAz = Number.isFinite(state.camAz) ? state.camAz : 0
@@ -597,6 +602,11 @@ export function hd2dActor(scene, look = -1, config) {
       else row = rel < 0 ? 1 : 2
     } else if (sitting) {
       targetKey = 'hero-sit'
+      if (absRel <= Math.PI * 0.28) row = 0
+      else if (absRel >= Math.PI * 0.72) row = 3
+      else row = rel < 0 ? 1 : 2
+    } else if (carryingCat) {
+      targetKey = 'hero-cat'
       if (absRel <= Math.PI * 0.28) row = 0
       else if (absRel >= Math.PI * 0.72) row = 3
       else row = rel < 0 ? 1 : 2
@@ -636,7 +646,7 @@ export function hd2dActor(scene, look = -1, config) {
     switchSheet(targetKey)
 
     const nightAmt = Number.isFinite(state.night) ? state.night : 0
-    mat.emissiveIntensity = 0.44 + nightAmt * 0.2
+    mat.emissiveIntensity = 0.56 + nightAmt * 0.12
 
     if (wave > 0) wave = Math.max(0, wave - dt)
 

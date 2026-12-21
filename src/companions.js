@@ -4,8 +4,8 @@ import { pixelCompanionSprite } from './pixel-world.js'
 
 export function companions(parent, street) {
   // 100% pure 4-direction rotating pixel-art sprites for bicycle, retro scooter, and cat (ZERO 3D geometry!)
-  const cycle = pixelCompanionSprite(parent, 'comp-bike', 1.72, 1.55, 0.82, 1.3)
-  const vespa = pixelCompanionSprite(parent, 'comp-motor', 1.88, 1.65, 0.92, 1.45)
+  const cycle = pixelCompanionSprite(parent, 'comp-bike', 1.98, 1.58, 0.92, 1.35)
+  const vespa = pixelCompanionSprite(parent, 'comp-motor', 2.08, 1.66, 1.0, 1.48)
   const kittenRig = pixelCompanionSprite(parent, 'comp-cat', 0.82, 0.82, 0.56, 0.48)
 
   const bike = { id: 'bike', kind: 'bike', title: ['Sepeda', 'Bicycle'], start: [3.51, 0.25], rig: cycle }
@@ -85,7 +85,7 @@ export function companions(parent, street) {
         veh = isVehicle(item),
         held = item.active
       const model = item.rig.root
-      model.visible = veh ? !held : !(held && isFilm)
+      model.visible = veh ? !held : !(held && (!riding || isFilm))
       if (held) {
         item.x = hero.position.x
         item.z = hero.position.z

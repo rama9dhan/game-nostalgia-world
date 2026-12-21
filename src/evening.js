@@ -339,7 +339,6 @@ export function evening(scene, renderer) {
     bulb(x, 2.02, 23.46, tubeCol, 1.1, true)
   }
   bake(lamp)
-  lamp.visible = false
 
   const lamps = new T.BufferGeometry()
   lamps.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3))
@@ -522,58 +521,58 @@ export function evening(scene, renderer) {
   // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
   const PRESETS = {
     morning: {
-      // Crisp fresh morning daylight (cool-neutral tint cancels any warm orange cast!)
-      skyRgb: [0.84, 1.02, 1.22],
-      bg: new T.Color(0x88ccf8),
-      fog: new T.Color(0xdeeffc),
-      fogDensity: 0.0075,
-      hemiSky: new T.Color(0xe6f4ff),
-      hemiGround: new T.Color(0xa8bca8),
-      hemiI: 1.85,
-      sunCol: new T.Color(0xf7fbff),
-      sunI: 2.75,
-      sunPos: [44, 34, 34],
+      // PAGI: Cool crisp pastel-blue morning daylight — zero orange, vibrant true-color outfits!
+      skyRgb: [0.76, 1.02, 1.28],
+      bg: new T.Color(0x78c8ff),
+      fog: new T.Color(0xdceeff),
+      fogDensity: 0.007,
+      hemiSky: new T.Color(0xdff2ff),
+      hemiGround: new T.Color(0x9ec0a2),
+      hemiI: 1.98,
+      sunCol: new T.Color(0xf4f9ff),
+      sunI: 2.85,
+      sunPos: [44, 30, 32],
       nightAmt: 0.0,
     },
     noon: {
-      // Clear bright tropical midday (pure crisp daylight, zero orange!)
-      skyRgb: [0.78, 1.04, 1.28],
-      bg: new T.Color(0x64baf5),
-      fog: new T.Color(0xd8eeff),
-      fogDensity: 0.0055,
-      hemiSky: new T.Color(0xf0f8ff),
-      hemiGround: new T.Color(0xb8c8b0),
-      hemiI: 2.0,
+      // SIANG: Vivid bright tropical midday — pure white sun, razor-clear sky, outfits super bright!
+      skyRgb: [0.7, 1.04, 1.32],
+      bg: new T.Color(0x42a8f5),
+      fog: new T.Color(0xe6f4ff),
+      fogDensity: 0.0045,
+      hemiSky: new T.Color(0xffffff),
+      hemiGround: new T.Color(0xc2d4b0),
+      hemiI: 2.18,
       sunCol: new T.Color(0xffffff),
-      sunI: 3.05,
-      sunPos: [18, 54, 24],
+      sunI: 3.35,
+      sunPos: [10, 62, 16],
       nightAmt: 0.0,
     },
     evening: {
-      // Warm nostalgic golden-hour sunset
-      skyRgb: [1.05, 0.88, 0.76],
-      bg: new T.Color(0xd49468),
-      fog: new T.Color(0xf5caa0),
-      fogDensity: 0.011,
-      hemiSky: new T.Color(0xffebd4),
-      hemiGround: new T.Color(0xb8927c),
-      hemiI: 1.65,
-      sunCol: new T.Color(0xffc982),
-      sunI: 2.75,
-      sunPos: [38, 29, 42],
-      nightAmt: 0.22,
+      // SORE: Warm unmistakable golden-amber sunset glow!
+      skyRgb: [1.1, 0.78, 0.58],
+      bg: new T.Color(0xc97b4c),
+      fog: new T.Color(0xf2b580),
+      fogDensity: 0.0115,
+      hemiSky: new T.Color(0xffe0be),
+      hemiGround: new T.Color(0xb28268),
+      hemiI: 1.58,
+      sunCol: new T.Color(0xffb366),
+      sunI: 2.6,
+      sunPos: [42, 18, 36],
+      nightAmt: 0.28,
     },
     night: {
-      // Calm, clear, balanced twilight night (NOT garish/ngejreng, clearly readable!)
-      skyRgb: [0.34, 0.42, 0.64],
-      bg: new T.Color(0x283659),
-      fog: new T.Color(0x3f4c70),
+      // MALAM: Clearly cool deep-indigo evening with cozy balanced golden lanterns (NOT ngejreng!)
+      skyRgb: [0.26, 0.34, 0.56],
+      bg: new T.Color(0x1e2b4d),
+      fog: new T.Color(0x2c3b5e),
       fogDensity: 0.01,
-      hemiSky: new T.Color(0xaec4eb),
-      hemiGround: new T.Color(0x646278),
-      hemiI: 1.28,
-      sunCol: new T.Color(0xb4ccf5),
-      sunI: 0.86,
+      hemiSky: new T.Color(0x9eb8ea),
+      hemiGround: new T.Color(0x52526a),
+      hemiI: 1.18,
+      sunCol: new T.Color(0xaac4f2),
+      sunI: 0.78,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
@@ -684,13 +683,13 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = 0.25 + k * 2.4
+        heroLight.intensity = timeOfDay === 'morning' || timeOfDay === 'noon' ? 0 : 0.25 + k * 2.4
       } else {
         heroLight.intensity = 0
       }
 
       // Festive market & Arena Ceria lights stay softly glowing even in late afternoon, bright at night
-      const lampK = Math.max(k * 0.85, timeOfDay === 'evening' ? 0.28 : 0.06)
+      const lampK = timeOfDay === 'morning' || timeOfDay === 'noon' ? 0 : Math.max(k * 0.88, timeOfDay === 'evening' ? 0.42 : 0.0)
       for (const item of lanterns) {
         if (q < item.minQ) {
           item.light.intensity = 0
@@ -731,7 +730,7 @@ export function evening(scene, renderer) {
       }
 
       // Gentle golden firefly drift (hidden at bright noon, glowing at sunset & night)
-      fireflies.visible = q > 0 && timeOfDay !== 'noon'
+      fireflies.visible = q > 0 && timeOfDay !== 'noon' && timeOfDay !== 'morning' && k > 0.15
       if (fireflies.visible) {
         const arr = ffGeo.attributes.position.array
         for (let i = 0; i < fireflyCount; i++) {

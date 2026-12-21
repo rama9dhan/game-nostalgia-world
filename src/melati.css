@@ -8,19 +8,21 @@
 }
 .cover {
   background:
-    linear-gradient(90deg, #100f0be8 0%, #15130f99 24%, transparent 57%),
-    url(/melati.webp) center/cover;
+    linear-gradient(180deg, rgba(16, 44, 78, 0.24) 0%, rgba(16, 44, 78, 0.08) 46%, rgba(18, 24, 18, 0.16) 100%),
+    url(/melati-pixel.webp) center center / contain no-repeat,
+    linear-gradient(180deg, #4da3eb 0%, #7ec2f4 50%, #9b8258 76%, #6a563b 100%);
+  image-rendering: pixelated;
 }
 .stack {
-  left: 20%;
-  width: min(34vw, 59dvh);
-  color: #fff2d8;
-  font-size: min(1.48vw, 2.44dvh);
-  top: 49%;
+  left: 50%;
+  width: min(36vw, 60dvh);
+  color: #fff9ec;
+  font-size: min(1.45vw, 2.38dvh);
+  top: 41%;
 }
 .mark {
-  text-align: left;
-  text-shadow: 0 3px 12px #311a1360;
+  text-align: center;
+  text-shadow: 0 3px 0 #1f3552, 0 6px 16px rgba(15, 32, 54, 0.55);
 }
 .mark h1 {
   font:
@@ -51,7 +53,7 @@
   background: #ffc678ad;
 }
 .worldname {
-  width: 89%;
+  width: 100%;
   justify-content: center;
   letter-spacing: 0.65em;
   font-size: 0.95em;
@@ -277,8 +279,10 @@ article {
 @media (max-aspect-ratio: 1/1) {
   .cover {
     background:
-      linear-gradient(#0c1719bb, transparent 40%, #1715120f 53%, #100f0dcf),
-      url(/melati.webp) 31% center/cover;
+      linear-gradient(180deg, rgba(16, 48, 86, 0.32) 0%, rgba(16, 48, 86, 0.0) 48%, rgba(20, 28, 18, 0.22) 100%),
+      url(/melati-pixel.webp) center bottom / 100% auto no-repeat,
+      linear-gradient(180deg, #4da3eb 0%, #86caf8 58%, #9b8258 84%, #6a563b 100%);
+    image-rendering: pixelated;
   }
   .stack {
     width: 91%;
