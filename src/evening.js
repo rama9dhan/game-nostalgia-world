@@ -228,6 +228,28 @@ export function evening(scene, renderer) {
     bulb(lx, 2.72, 26.98, 0xffd270, 1.15, true)
   }
 
+  // A6. Extra all-around Pasar Malam & Arena Ceria perimeter illumination (zero dark corners!)
+  // Rear kuliner walkway overhead string (x = -7..7, z = 24.4)
+  for (let i = 0; i < 16; i++) {
+    const bx = -7.0 + (i / 15) * 14.0
+    const by = 3.42 - 0.32 * Math.sin((i * pi) / 15)
+    bulb(bx, by, 24.45, festoonColor(i + 3), 1.15, true)
+  }
+  // West flank festoon string (x = -9.2..-5.6, z = 25.5..30.86)
+  for (let i = 0; i < 8; i++) {
+    const u = i / 7
+    bulb(-8.6 + u * 3.0, 3.55 - 0.25 * Math.sin(u * pi), 25.4 + u * 5.4, festoonColor(i + 1), 1.15, true)
+  }
+  // Connecting walkway between Pasar Malam & Arena Ceria (x = 5.4..7.6)
+  for (const cz of [25.5, 27.6, 29.6, 31.2]) {
+    bulb(6.5, 3.45, cz, festoonColor(Math.round(cz)), 1.25, true)
+  }
+  // Southern front promenade string spanning full Pasar Malam + Arena Ceria (x = -7.5..19.5, z = 32.1)
+  for (let i = 0; i < 22; i++) {
+    const bx = -7.5 + (i / 21) * 27.0
+    bulb(bx, 3.58 - 0.28 * Math.abs(Math.sin((i * pi) / 7)), 32.1, festoonColor(i * 2), 1.15, i % 2 === 0)
+  }
+
   // B. Game stall interior hanging bulbs & fascia warm accents (4 stalls at z = 26)
   for (const [idx, sx] of [-4.5, -1.5, 1.5, 4.5].entries()) {
     pole(lamp, ink, [sx, 2.52, 25.92], [sx, 2.16, 25.92], 0.011)
@@ -469,15 +491,18 @@ export function evening(scene, renderer) {
 
   // Real-time PointLights including festive Arena Ceria illumination
   const lanternDefs = [
-    [-4.3, 2.35, 27.3, 0xffac52, 9.8, 1.55, 0, 15.0, 0.0], // West market booths
-    [4.3, 2.35, 27.3, 0xffaa4d, 9.8, 1.55, 0, 15.0, 1.9], // East market booths
-    [10.8, 2.55, 27.8, 0xffbc5e, 10.5, 1.5, 0, 15.0, 1.1], // Arena Ceria west festive glow
-    [16.8, 2.55, 27.8, 0xffb254, 10.5, 1.5, 0, 15.0, 2.7], // Arena Ceria east festive glow
-    [14, 2.3, 1.15, 0xffb35c, 8.8, 1.55, 0, 3.8, 3.1], // Warung Bu Sari porch
-    [-14, 2.35, 1.0, 0xffb052, 8.8, 1.55, 1, 4.0, 1.4], // Pos Ronda warm bulb
-    [0, 2.65, 27.65, 0xffc472, 10.4, 1.5, 1, 14.0, 0.8], // Central Pasar Malam aisle
-    [-2.0, 2.25, 23.65, 0xff9844, 8.8, 1.6, 1, 12.5, 2.4], // Martabak & Sate Ayam
-    [4.0, 2.25, 23.65, 0xc4f0e2, 8.4, 1.6, 2, 11.0, 4.2], // Es Campur fluorescent
+    [-4.8, 2.65, 27.6, 0xffbe6b, 15.5, 1.25, 0, 20.0, 0.0], // West market booths
+    [4.8, 2.65, 27.6, 0xffba66, 15.5, 1.25, 0, 20.0, 1.9], // East market booths
+    [10.8, 2.75, 28.0, 0xffc470, 16.0, 1.22, 0, 21.0, 1.1], // Arena Ceria west festive glow
+    [17.0, 2.75, 28.0, 0xffbc68, 16.0, 1.22, 0, 21.0, 2.7], // Arena Ceria east festive glow
+    [0.0, 2.95, 31.2, 0xffcb7a, 16.0, 1.22, 0, 18.5, 0.5], // Pasar Malam front entrance
+    [13.5, 2.95, 31.2, 0xffcb7a, 16.0, 1.22, 0, 18.5, 2.1], // Arena Ceria front entrance
+    [14, 2.3, 1.15, 0xffb35c, 9.5, 1.45, 0, 4.2, 3.1], // Warung Bu Sari porch
+    [-14, 2.35, 1.0, 0xffb052, 9.5, 1.45, 1, 4.4, 1.4], // Pos Ronda warm bulb
+    [0, 2.75, 27.65, 0xffce82, 15.5, 1.25, 1, 19.0, 0.8], // Central Pasar Malam aisle
+    [-2.5, 2.45, 23.65, 0xffad5c, 14.0, 1.3, 1, 17.0, 2.4], // Martabak & Sate Ayam
+    [4.2, 2.45, 23.65, 0xd4f7ec, 14.0, 1.3, 1, 16.0, 4.2], // Es Campur & rear walkway
+    [-8.0, 2.65, 27.8, 0xffbc66, 14.0, 1.3, 1, 16.0, 1.6], // West Pasar Malam flank
   ]
   const lanterns = lanternDefs.map(([x, y, z, color, dist, decay, minQ, power, phase]) => {
     const lightObj = new T.PointLight(color, 0, dist, decay)
@@ -496,54 +521,54 @@ export function evening(scene, renderer) {
   // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
   const PRESETS = {
     morning: {
-      skyRgb: [1.02, 1.05, 1.08],
-      bg: new T.Color(0x96cef2),
-      fog: new T.Color(0xfff0d8),
-      fogDensity: 0.011,
-      hemiSky: new T.Color(0xfffbf2),
-      hemiGround: new T.Color(0xc8b29b),
-      hemiI: 1.82,
-      sunCol: new T.Color(0xffe5b8),
-      sunI: 3.15,
-      sunPos: [44, 28, 34],
-      nightAmt: 0.05,
+      skyRgb: [1.04, 1.06, 1.08],
+      bg: new T.Color(0x7ec8f8),
+      fog: new T.Color(0xeef6ff),
+      fogDensity: 0.0075,
+      hemiSky: new T.Color(0xffffff),
+      hemiGround: new T.Color(0xd8c3a8),
+      hemiI: 2.08,
+      sunCol: new T.Color(0xfff2d6),
+      sunI: 3.55,
+      sunPos: [44, 34, 34],
+      nightAmt: 0.0,
     },
     noon: {
-      skyRgb: [1.06, 1.08, 1.12],
-      bg: new T.Color(0x78bff5),
-      fog: new T.Color(0xe6f2ff),
-      fogDensity: 0.0085,
+      skyRgb: [1.08, 1.1, 1.12],
+      bg: new T.Color(0x5cb6f5),
+      fog: new T.Color(0xe4f3ff),
+      fogDensity: 0.006,
       hemiSky: new T.Color(0xffffff),
-      hemiGround: new T.Color(0xd1bfa8),
-      hemiI: 1.92,
-      sunCol: new T.Color(0xfff5de),
-      sunI: 3.35,
-      sunPos: [18, 52, 24],
+      hemiGround: new T.Color(0xdfd0ba),
+      hemiI: 2.22,
+      sunCol: new T.Color(0xfffaf0),
+      sunI: 3.75,
+      sunPos: [18, 54, 24],
       nightAmt: 0.0,
     },
     evening: {
-      skyRgb: [1.0, 0.96, 0.92],
-      bg: new T.Color(0x88acd0),
-      fog: new T.Color(0xffd6ac),
-      fogDensity: 0.0155,
-      hemiSky: new T.Color(0xfff7ec),
-      hemiGround: new T.Color(0xc9a38c),
-      hemiI: 1.72,
-      sunCol: new T.Color(0xffcf84),
-      sunI: 3.0,
+      skyRgb: [1.08, 0.86, 0.72],
+      bg: new T.Color(0xd99262),
+      fog: new T.Color(0xffd2a6),
+      fogDensity: 0.012,
+      hemiSky: new T.Color(0xfff2df),
+      hemiGround: new T.Color(0xcfa58a),
+      hemiI: 1.85,
+      sunCol: new T.Color(0xffca7a),
+      sunI: 3.15,
       sunPos: [38, 29, 42],
-      nightAmt: 0.16,
+      nightAmt: 0.18,
     },
     night: {
-      skyRgb: [0.46, 0.44, 0.62],
-      bg: new T.Color(0x3a476e),
-      fog: new T.Color(0x5a587e),
-      fogDensity: 0.014,
-      hemiSky: new T.Color(0xc8d6ff),
-      hemiGround: new T.Color(0x7d6c7a),
-      hemiI: 1.24,
-      sunCol: new T.Color(0xbfd4ff),
-      sunI: 0.92,
+      skyRgb: [0.48, 0.52, 0.72],
+      bg: new T.Color(0x3a4d7a),
+      fog: new T.Color(0x5b648f),
+      fogDensity: 0.011,
+      hemiSky: new T.Color(0xd4e2ff),
+      hemiGround: new T.Color(0x8e7c8a),
+      hemiI: 1.56,
+      sunCol: new T.Color(0xcce0ff),
+      sunI: 1.22,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
@@ -623,9 +648,9 @@ export function evening(scene, renderer) {
         sun.intensity = p.sunI
         sun.position.set(p.sunPos[0], p.sunPos[1], p.sunPos[2])
       } else {
-        // Default Auto mode: bright warm afternoon in village, festive lit twilight at Pasar Malam & Arena Ceria
-        k = T.MathUtils.smoothstep(z, 18.7, 26)
-        const a = PRESETS.evening,
+        // Default Auto mode: bright cheerful morning/daytime in village, festive well-lit night at Pasar Malam
+        k = T.MathUtils.smoothstep(z, 19.2, 26.2)
+        const a = PRESETS.morning,
           c2 = PRESETS.night
         r = T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], k)
         g = T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], k)
@@ -654,7 +679,7 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = 0.65 + k * 4.8
+        heroLight.intensity = 0.8 + k * 5.6
       } else {
         heroLight.intensity = 0
       }
@@ -678,7 +703,7 @@ export function evening(scene, renderer) {
       reflections.material.uniforms.night.value = k
       reflections.material.uniforms.uTime.value = t
 
-      const showSteam = q > 0 && cam.position.distanceToSquared(lanterns[6].light.position) < 580
+      const showSteam = q > 0 && cam.position.distanceToSquared(lanterns[8].light.position) < 580
       steam.visible = showSteam
       if (showSteam) {
         steamMat.opacity = (0.14 + 0.24 * lampK) * (q === 2 ? 1 : 0.75)

@@ -2,10 +2,10 @@ import * as T from 'three'
 import { icon, menu } from './menu.js'
 
 const modes = {
-  third: [5.45, 0.24, 1.15, 49],
-  close: [2.36, 0.115, 1.28, 44],
-  wide: [8.8, 0.72, 0.75, 52],
-  cinema: [4.83, 0.095, 1.34, 37],
+  third: [6.4, 0.29, 1.18, 48],
+  close: [6.4, 0.29, 1.18, 48],
+  wide: [8.6, 0.46, 0.95, 50],
+  cinema: [6.8, 0.26, 1.22, 46],
 }
 const { clamp, damp, smoothstep } = T.MathUtils
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -221,20 +221,20 @@ export function cameraRig(cam, hud, opt, solids, save) {
     },
     update(x, z, dt, hero, npc) {
       if (npc) {
-        const wide = cam.aspect > 1 && innerHeight < 561
-        const facing = Math.atan2(hero.position.x - npc.x, hero.position.z - npc.z)
-        const y = npc.rig.root.scale.x * 1.36 + npc.rig.root.position.y
-        origin.set(npc.x, y - 0.25, npc.z)
-        dir.set(Math.sin(facing + 0.18), 0.17, Math.cos(facing + 0.18)).normalize()
-        let reach = wide ? 2.65 : 3.25
+        // Harvest Moon style: stay at comfortable wide diorama view framing both player & NPC
+        const mx = (hero.position.x + npc.x) * 0.5
+        const mz = (hero.position.z + npc.z) * 0.5
+        origin.set(mx, 1.12, mz)
+        const talkTilt = 0.29
+        dir.set(Math.sin(az) * Math.cos(talkTilt), Math.sin(talkTilt), Math.cos(az) * Math.cos(talkTilt))
+        let reach = 5.8
         for (const box of solids)
           if (ray.intersectBox(box, hit))
-            reach = Math.min(reach, Math.max(0.48, hit.distanceTo(origin) - 0.14))
+            reach = Math.min(reach, Math.max(4.4, hit.distanceTo(origin) - 0.16))
         cam.position.copy(origin).addScaledVector(dir, reach)
-        if (wide) origin.addScaledVector(cut.set(dir.z, 0, -dir.x), reach * 0.38)
         cam.lookAt(origin)
-        cam.fov = wide ? 38 : 46
-        hero.visible = false
+        cam.fov = 48 + clamp(1 - cam.aspect, 0, 0.55) * 24
+        hero.visible = true
       } else if (time >= 0) {
         shot = Math.floor(time / 4.3)
         const u = time / 4.3 - shot
@@ -262,7 +262,7 @@ export function cameraRig(cam, hud, opt, solids, save) {
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
         let cap = range
         for (const box of solids) {
-          if (ray.intersectBox(box, hit)) cap = Math.min(cap, Math.max(0.19, hit.distanceTo(origin) - 0.16))
+          if (ray.intersectBox(box, hit)) cap = Math.min(cap, Math.max(4.4, hit.distanceTo(origin) - 0.16))
         }
         arm = Math.min(cap, ease(arm, cap))
         cam.position.copy(origin).addScaledVector(dir, arm)

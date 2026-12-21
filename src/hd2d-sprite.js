@@ -96,7 +96,7 @@ const EMOTE_META = {
   greet: { bg: '#fff5d6', border: '#d48224', glyph: '★', color: '#e68a19' },
   talk: { bg: '#f4fbff', border: '#2e7d9b', glyph: '•••', color: '#1c6582' },
   curious: { bg: '#f4f0ff', border: '#6e56b8', glyph: '?', color: '#583fa6' },
-  shy: { bg: '#fff0f4', border: '#d15a7c', glyph: '♥', color: '#d94872' },
+  shy: { bg: '#f4fbff', border: '#2e7d9b', glyph: '•••', color: '#1c6582' },
   surprised: { bg: '#fff2e8', border: '#d94c26', glyph: '!', color: '#cf3815' },
   cool: { bg: '#eefaf7', border: '#138c87', glyph: '✦', color: '#0e736e' },
   ride: { bg: '#fff8e6', border: '#c97b22', glyph: '♪', color: '#cc6f14' },
@@ -164,12 +164,14 @@ const NPC_MAP = [
   { key: 'npc-bulina', adult: true, expr: 'happy' }, // 4: Bu Lina (SD Tunas Jaya)
   { key: 'npc-maseko', adult: true, expr: 'cool' }, // 5: Mas Eko (bengkel)
   { key: 'npc-bagas', adult: false, expr: 'greet' }, // 6: Bagas (layangan)
-  { key: 'npc-nisa', adult: false, expr: 'shy' }, // 7: Nisa (ular tangga)
+  { key: 'npc-nisa', adult: false, expr: 'talk' }, // 7: Nisa (ular tangga)
   { key: 'npc-bangudin', adult: true, expr: 'happy' }, // 8: Bang Udin (pasar malam)
   { key: 'npc-mbakani', adult: true, expr: 'greet' }, // 9: Mbak Ani (arena ceria)
 ]
 
 const HERO_EXPR_EMOTE = ['happy', 'cool', 'curious', 'shy', 'greet', 'surprised']
+
+export const NPC_SHEETS = NPC_MAP.map((n) => n.key)
 
 export function hd2dActor(scene, look = -1, config) {
   const player = look === -1

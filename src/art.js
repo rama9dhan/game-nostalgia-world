@@ -27,7 +27,7 @@ export async function loadArt() {
     ...[
       [atlas, 'surfaces-hd2d'],
       [foliage, 'leaf-hd2d'],
-      [hills, 'hills'],
+      [hills, 'sky-pixel'],
     ].map(async ([tex, name]) => {
       if (tex.image) return
       const img = new Image()
@@ -35,11 +35,9 @@ export async function loadArt() {
       await img.decode()
       tex.image = img
       tex.colorSpace = T.SRGBColorSpace
-      if (name === 'leaf-hd2d') {
-        tex.magFilter = T.NearestFilter
-        tex.minFilter = T.LinearFilter
-        tex.generateMipmaps = false
-      }
+      tex.magFilter = T.NearestFilter
+      tex.minFilter = name === 'surfaces-hd2d' ? T.LinearMipmapNearestFilter : T.LinearFilter
+      if (name !== 'surfaces-hd2d') tex.generateMipmaps = false
       tex.needsUpdate = true
     }),
     loadSprites(),
@@ -67,7 +65,7 @@ textured.onBeforeCompile = (shader) => {
       vec2 cell = vec2(mod(floor(surface+.5)-1.,2.),step(2.5,surface));
       vec2 p = cell*.5+.006+fract(uv)*.488;
       vec3 pigment=textureGrad(map,p,dFdx(uv)*.488,dFdy(uv)*.488).rgb;
-      diffuseColor.rgb *= mix(vec3(1.),pigment * (surface<1.5?2.55:surface<2.5?2.45:surface<3.5?1.52:1.28),surface<2.5?.82:.94);
+      diffuseColor.rgb *= mix(vec3(1.),pigment * (surface<1.5?1.85:surface<2.5?1.95:surface<3.5?1.55:1.48),0.88);
     }
   `,
     )

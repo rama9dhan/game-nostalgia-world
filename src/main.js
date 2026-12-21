@@ -4,6 +4,7 @@ import './ui.css'
 import './melati.css'
 import './album.css'
 import { menu } from './menu.js'
+import { NPC_SHEETS } from './hd2d-sprite.js'
 import { wardrobe, appearance, outfits } from './wardrobe.js'
 import { launch, leave, playing, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
@@ -98,17 +99,24 @@ function refresh() {
     case 'map':
       html += panel('map', mapPanel(world, instant, t))
       break
-    case 'dialog':
+    case 'dialog': {
+      const sheet = NPC_SHEETS[target.look] || 'npc-bima'
+      const lineText = t(target.line)
       html +=
-        '<section class="shade conversation"><article><h2>' +
+        '<section class="shade conversation"><article class="hm-box">' +
+        '<div class="hm-portrait is-talking"><div class="hm-face" style="background-image:url(/sprites/' +
+        sheet +
+        '.webp)"></div><span class="hm-mouth"></span></div>' +
+        '<div class="hm-body"><div class="hm-head"><h2>' +
         target.name +
-        '</h2><p>' +
-        t(target.line) +
-        '</p>' +
+        '</h2></div><p class="hm-text" data-full="' +
+        lineText.replace(/"/g, '&quot;') +
+        '"></p><div class="hm-actions">' +
         btn('go', 'gold') +
         btn('later') +
-        '</article></section>'
+        '</div></div></article></section>'
       break
+    }
     case 'avatar':
       html += wardrobe(t, opt.avatar)
       break
@@ -142,6 +150,27 @@ function refresh() {
       break
   }
   app.innerHTML = html
+  if (window._hmTimer) { clearInterval(window._hmTimer); window._hmTimer = null }
+  if (screen() === 'dialog') {
+    const pEl = app.querySelector('.hm-text')
+    const port = app.querySelector('.hm-portrait')
+    if (pEl) {
+      const full = pEl.dataset.full || ''
+      let idx = 0
+      const finish = () => {
+        pEl.textContent = full
+        port?.classList.remove('is-talking')
+        port?.classList.add('is-smile')
+        if (window._hmTimer) { clearInterval(window._hmTimer); window._hmTimer = null }
+      }
+      pEl.onclick = finish
+      window._hmTimer = setInterval(() => {
+        idx += 2
+        if (idx >= full.length) finish()
+        else pEl.textContent = full.slice(0, idx)
+      }, 28)
+    }
+  }
   if (screen() === 'avatar') renderAvatar()
   if (screen() === 'quick') {
     warm()

@@ -133,6 +133,8 @@ export function terrain(scene) {
     for (let i = 0; i < 14000; i++)
       dot(rnd() * 50 - 25, rnd() * 43 - 8, rnd() * 0.077 + 0.02, 0.036, pick(['#fff3aa66', '#763b2133']))
   })
+  tex.magFilter = T.NearestFilter
+  tex.minFilter = T.LinearMipmapNearestFilter
   const material = new T.MeshLambertMaterial({ map: tex })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: atlas }
@@ -145,7 +147,7 @@ export function terrain(scene) {
       vec2 uv=vMapUv*27.;
       vec3 fine=textureGrad(grit,vec2(.006,.506)+fract(uv)*.488,dFdx(uv)*.488,dFdy(uv)*.488).rgb;
       vec3 patches=texture2D(grit,vec2(.006,.506)+abs(fract(uv*.19)-.5)*.966).rgb;
-      diffuseColor.rgb *= (.32 + fine.rrr*1.44)*(.63+patches.rrr*.8);
+      diffuseColor.rgb *= (.62 + fine*0.85)*(.82+patches.rrr*0.36);
     `,
       )
   }

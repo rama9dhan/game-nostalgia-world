@@ -368,38 +368,126 @@ article {
 }
 .conversation {
   place-items: end center;
-  background: linear-gradient(transparent 54%, #20120380);
+  background: transparent;
   backdrop-filter: none;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
-.conversation article {
-  background: #211c18e8;
-  color: #fff2dc;
-  width: min(590px, 100%);
-  padding: 15px 20px;
-  border-color: #f4d19c69;
+.conversation article.hm-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff8e6f5;
+  color: #3a2414;
+  width: min(490px, calc(100% - 20px));
+  padding: 10px 14px;
+  border: 3px solid #6b4226;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px #26140844, inset 0 0 0 3px #f3d49c;
+  font-size: 14px;
 }
-.conversation h2 {
-  color: #ffd584;
+.hm-portrait {
+  position: relative;
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+  border-radius: 12px;
+  border: 2.5px solid #6b4226;
+  background: linear-gradient(180deg, #b8e6ff 0%, #fff0cc 100%);
+  overflow: hidden;
+  box-shadow: inset 0 -4px 0 #d8b58455;
 }
-.conversation p {
-  margin: 0.45em 0 1em;
+.hm-face {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 460% 620%;
+  background-position: 50% 4%;
+  image-rendering: pixelated;
+  transform-origin: center bottom;
+}
+.hm-portrait.is-talking .hm-face {
+  animation: hm-bob 0.24s steps(2, end) infinite;
+}
+.hm-mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 15px;
+  width: 8px;
+  height: 4px;
+  margin-left: -4px;
+  border-radius: 2px 2px 5px 5px;
+  background: #5a2218;
+  opacity: 0;
+  pointer-events: none;
+}
+.hm-portrait.is-talking .hm-mouth {
+  opacity: 0.92;
+  animation: hm-talk 0.16s steps(2, end) infinite;
+}
+.hm-portrait.is-smile .hm-mouth {
+  opacity: 0.72;
+  height: 2px;
+  width: 9px;
+  margin-left: -4.5px;
+  border-radius: 0 0 6px 6px;
+}
+@keyframes hm-talk {
+  0% { transform: scaleY(0.45); background: #5a2218; }
+  50% { transform: scaleY(1.65); background: #c94c38; }
+  100% { transform: scaleY(0.45); background: #5a2218; }
+}
+@keyframes hm-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.hm-body {
+  flex: 1;
+  min-width: 0;
+}
+.hm-head h2 {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1.1;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #6b4226;
+  color: #ffe8a3;
+  margin: 0 0 4px;
+}
+.conversation p.hm-text {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.38;
+  min-height: 2.6em;
+  color: #362012;
+  cursor: pointer;
+}
+.hm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .conversation button {
-  min-height: 44px;
+  min-height: 34px;
+  padding: 0.28em 0.9em;
+  font-size: 13px;
+  border-radius: 12px;
 }
 .conversation button:not(.gold) {
-  background: none;
-  border: none;
-  color: #fff3d5;
+  background: #f0e2c4;
+  border: 2px solid #9c744c;
+  color: #4a2e1a;
   box-shadow: none;
 }
-@media (max-height: 560px) and (orientation: landscape) {
-  .conversation {
-    place-items: center end;
+@media (max-height: 520px) and (orientation: landscape) {
+  .conversation article.hm-box {
+    width: min(440px, 86vw);
+    padding: 8px 12px;
   }
-  .conversation article {
-    max-width: 42%;
-    font-size: 14px;
+  .hm-portrait {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
   }
 }
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) {

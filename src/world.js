@@ -447,7 +447,7 @@ export function createWorld(opt, callbacks) {
           talk: talking === n,
           activity: act,
           lookAt: nearPlayer ? Math.sin(Math.atan2(x - n.x, z - n.z) - n.rig.root.rotation.y) : undefined,
-          mood: talking === n ? 'happy' : distance(n) < 2.4 ? ['shy', 'curious', 'happy'][i % 3] : undefined,
+          mood: talking === n || distance(n) < 2.6 ? 'talk' : undefined,
           camAz: Math.atan2(cam.position.x - n.x, cam.position.z - n.z),
           night: curNight,
         },
@@ -496,13 +496,13 @@ export function createWorld(opt, callbacks) {
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position)
     curNight = night
     focus()
-    const clockMap = { morning: '07.30', noon: '12.15', evening: '16.45', night: '19.30' }
+    const clockMap = { morning: '☀ 08.00', noon: '☀ 12.30', evening: '🌇 16.45', night: '🌙 19.30' }
     placeEl.dataset.time =
       opt.timeOfDay && opt.timeOfDay !== 'auto'
         ? clockMap[opt.timeOfDay] || '16.45'
         : night > 0.55
-          ? '19.30'
-          : '16.45'
+          ? '🌙 19.30'
+          : '☀ 08.30'
     if (near && !rig.clean && !rig.filming) {
       const v = project(near),
         w = prompt.offsetWidth / 2 + 6
