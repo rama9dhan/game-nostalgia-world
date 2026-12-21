@@ -117,7 +117,7 @@ export function createWorld(opt, callbacks) {
     callbacks.save()
   }
   const people = residents.map((n) => ({ ...n, rig: actor(actors, n.look), origin: n.x }))
-  const pass = createPass(renderer, scene, cam, actors)
+  const pass = createPass(renderer, scene, cam, actors, () => quality)
   const rig = cameraRig(cam, hud, opt, solids, callbacks.save)
   const points = [...games, ...people, ...gear.items, ...toys.items]
   let x,
@@ -353,6 +353,7 @@ export function createWorld(opt, callbacks) {
       if (!state.mood && !gear.cat.active && !cycle && !state.item) state.mood = 'curious'
     }
     if (gear.cat.from && !gear.cat.active) state.mood = 'sad'
+    state.camAz = Math.atan2(cam.position.x - x, cam.position.z - z)
     player.animate(t, dt, d / dt, yaw, state)
     if (auto) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
@@ -386,6 +387,7 @@ export function createWorld(opt, callbacks) {
           activity: act,
           lookAt: nearPlayer ? Math.sin(Math.atan2(x - n.x, z - n.z) - n.rig.root.rotation.y) : undefined,
           mood: talking === n ? 'happy' : distance(n) < 2.4 ? ['shy', 'curious', 'happy'][i % 3] : undefined,
+          camAz: Math.atan2(cam.position.x - n.x, cam.position.z - n.z),
         },
       )
     }
@@ -405,7 +407,7 @@ export function createWorld(opt, callbacks) {
       memory.root.position.set(px, py, pz)
       memory.root.rotation.y = turn
       if (rig.shot === 2 && u < 0.065) memory.greet()
-      memory.animate(t, dt, speed, turn)
+      memory.animate(t, dt, speed, turn, { camAz: Math.atan2(cam.position.x - px, cam.position.z - pz) })
     }
     const night = sky.update(cam, z, rig.night, quality, t)
     focus()
@@ -489,35 +491,25 @@ export function createWorld(opt, callbacks) {
     quality = null
     if (paused) resume()
   })
-  let lastStory = null
-  function updateQuestPill() {
-    const pill = $('#quest-pill span')
-    if (!pill) return
-    const label = translate || menu(opt).t
-    const prog = storyProgress(lastStory)
-    const ch = chapters[prog.chapter - 1]
-    pill.textContent = prog.done
-      ? label(['Arsip Senja · 8/8 Lengkap', 'Dusk Archive · 8/8 Complete'])
-      : label(ch.short) + ' · ' + label(prog.nextFrag.title) + ' (' + prog.found.length + '/8)'
-  }
   return {
     pause,
-    syncStory(saved) {
-      lastStory = saved
-      storyWorld.sync(saved?.found)
-      },
     resume,
     gear: gear.items,
     props: toys.items,
     portrait(angle = 0, pitch = 0, zoom = 1) {
       // Reuse this world's WebGL context, with a separate studio scene and camera.
       const studio = new T.Scene()
-      studio.background = new T.Color(0x496355)
-      const key = new T.DirectionalLight(0xffdaac, 2.74)
+      studio.background = new T.Color(0x3a4f46)
+      const key = new T.DirectionalLight(0xffd79e, 2.85)
       key.position.set(3, 5, 4)
-      const rim = new T.DirectionalLight(0xffe7bd, 0.72)
+      const rim = new T.DirectionalLight(0xffe8bd, 0.85)
       rim.position.set(-3, 3.2, -3.5)
-      studio.add(key, rim, new T.HemisphereLight(0xfffbec, 0xffdfcd, 1.75))
+      const plinth = new T.Mesh(
+        new T.CylinderGeometry(0.68, 0.74, 0.08, 24),
+        new T.MeshLambertMaterial({ color: 0x7c5338 }),
+      )
+      plinth.position.y = -0.04
+      studio.add(key, rim, new T.HemisphereLight(0xfff6e5, 0xd9b89c, 1.85), plinth)
       const lens = new T.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 20)
       const isPortrait = innerHeight > innerWidth
       const baseD = (isPortrait ? 5.65 : 3.27) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)
@@ -540,8 +532,8 @@ export function createWorld(opt, callbacks) {
       model.position.set(0, 0, 0)
       model.rotation.y = (angle * Math.PI) / 180
       const mood = exprNames[opt.avatar?.expr] || 'happy'
-      memory.animate(1, 0.6, 0, model.rotation.y, { mood, lookAt: 0 })
-      memory.animate(1.01, 0.6, 0, model.rotation.y, { mood, lookAt: 0 })
+      memory.animate(1, 0.6, 0, model.rotation.y, { mood, lookAt: 0, camAz: 0 })
+      memory.animate(1.01, 0.6, 0, model.rotation.y, { mood, lookAt: 0, camAz: 0 })
       renderer.render(studio, lens)
       // Keep the preview separate from the scrolling form on composited mobile
       // canvases. Copy once per change, never allocate a second WebGL context.
@@ -561,10 +553,8 @@ export function createWorld(opt, callbacks) {
     },
     customize(config) {
       for (const o of [player, memory]) {
+        o.dispose?.()
         o.root.removeFromParent()
-        o.root.traverse((m) => {
-          if (m.isMesh && !m.material.transparent) m.geometry.dispose()
-        })
       }
       player = actor(actors, -1, config)
       player.root.rotation.y = yaw

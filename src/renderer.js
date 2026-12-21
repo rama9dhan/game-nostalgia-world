@@ -1,18 +1,123 @@
 import * as T from 'three'
+
 // On CPU WebGL only, cache the static colour and depth while the perspective camera is still.
 export function software(gl) {
   const ext = gl.getExtension('WEBGL_debug_renderer_info')
   return !!ext && /swiftshader|llvmpipe|software render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
 }
-export function createPass(renderer, scene, cam, actors) {
+
+export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid') {
   const gl = renderer.getContext()
-  if (!software(gl))
+  if (!software(gl)) {
+    // GPU WebGL: Lightweight single-pass HD-2D Post-Processing (Octopath-style Tilt-Shift DOF + Warm Dusk Bloom + Vignette)
+    const target = new T.WebGLRenderTarget(1, 1, {
+      minFilter: T.LinearFilter,
+      magFilter: T.LinearFilter,
+      colorSpace: T.SRGBColorSpace,
+      samples: 0,
+    })
+    const postScene = new T.Scene()
+    const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    const postMat = new T.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: target.texture },
+        uTexel: { value: new T.Vector2(1 / 1280, 1 / 720) },
+        uStrength: { value: 1.0 },
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }`,
+      fragmentShader: `varying vec2 vUv;
+        uniform sampler2D tDiffuse;
+        uniform vec2 uTexel;
+        uniform float uStrength;
+
+        void main() {
+          vec3 center = texture2D(tDiffuse, vUv).rgb;
+
+          // Octopath-style Tilt-Shift miniature focus band (sharp in mid-frame around hero & street)
+          float topBlur = smoothstep(0.66, 0.98, vUv.y);
+          float botBlur = smoothstep(0.32, 0.02, vUv.y);
+          float coc = max(topBlur * 0.92, botBlur * 0.72) * uStrength;
+
+          // 8-tap circular bokeh blur + warm highlight bloom tap
+          vec3 blurSum = center;
+          vec3 bloomSum = vec3(0.0);
+          float rad = 1.15 + coc * 3.8;
+          vec2 o1 = vec2(1.0, 0.0) * uTexel * rad;
+          vec2 o2 = vec2(0.0, 1.0) * uTexel * rad;
+          vec2 o3 = vec2(0.707, 0.707) * uTexel * rad;
+          vec2 o4 = vec2(0.707, -0.707) * uTexel * rad;
+
+          vec3 s1 = texture2D(tDiffuse, vUv + o1).rgb;
+          vec3 s2 = texture2D(tDiffuse, vUv - o1).rgb;
+          vec3 s3 = texture2D(tDiffuse, vUv + o2).rgb;
+          vec3 s4 = texture2D(tDiffuse, vUv - o2).rgb;
+          vec3 s5 = texture2D(tDiffuse, vUv + o3).rgb;
+          vec3 s6 = texture2D(tDiffuse, vUv - o3).rgb;
+          vec3 s7 = texture2D(tDiffuse, vUv + o4).rgb;
+          vec3 s8 = texture2D(tDiffuse, vUv - o4).rgb;
+
+          blurSum = (center * 2.0 + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) / 10.0;
+          vec3 col = mix(center, blurSum, clamp(coc * 0.88, 0.0, 0.88));
+
+          // Warm golden-dusk bloom on lanterns, fireflies, bulbs & sunlit terracotta roofs
+          vec2 bRad = uTexel * 5.2;
+          vec3 b1 = texture2D(tDiffuse, vUv + vec2(bRad.x, 0.0)).rgb;
+          vec3 b2 = texture2D(tDiffuse, vUv - vec2(bRad.x, 0.0)).rgb;
+          vec3 b3 = texture2D(tDiffuse, vUv + vec2(0.0, bRad.y)).rgb;
+          vec3 b4 = texture2D(tDiffuse, vUv - vec2(0.0, bRad.y)).rgb;
+          vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
+          float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
+          float hi = smoothstep(0.72, 1.05, lum);
+          bloomSum = bAvg * hi * vec3(1.12, 0.96, 0.72) * 0.34 * uStrength;
+          col += bloomSum;
+
+          // Warm HD-2D filmic contrast & subtle cozy diorama vignette
+          col = mix(col, col * col * (3.0 - 2.0 * col), 0.14);
+          col *= vec3(1.03, 1.0, 0.95);
+          vec2 d = (vUv - 0.5) * vec2(1.12, 1.0);
+          float vig = 1.0 - dot(d, d) * 0.34;
+          col *= clamp(vig, 0.72, 1.0);
+
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    })
+    const postQuad = new T.Mesh(new T.PlaneGeometry(2, 2), postMat)
+    postQuad.frustumCulled = false
+    postScene.add(postQuad)
+
     return {
       render() {
+        const q = getQuality()
+        if (q === 'low') {
+          renderer.render(scene, cam)
+          return
+        }
+        const w = Math.max(1, gl.drawingBufferWidth || 1)
+        const h = Math.max(1, gl.drawingBufferHeight || 1)
+        if (target.width !== w || target.height !== h) {
+          target.setSize(w, h)
+          postMat.uniforms.uTexel.value.set(1 / w, 1 / h)
+        }
+        postMat.uniforms.uStrength.value = q === 'high' ? 1.0 : 0.78
+        renderer.setRenderTarget(target)
         renderer.render(scene, cam)
+        renderer.setRenderTarget(null)
+        renderer.render(postScene, postCam)
       },
-      dispose() {},
+      dispose() {
+        target.dispose()
+        postQuad.geometry.dispose()
+        postMat.dispose()
+      },
     }
+  }
+
   scene.traverse((o) => {
     if (o.isLight) o.layers.enable(1)
   })

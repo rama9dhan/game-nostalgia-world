@@ -36,9 +36,9 @@ export function evening(scene, renderer) {
   hills.repeat.set(3, 1)
   hills.offset.x = 0.21
   scene.background = new T.Color(0x729ec5)
-  scene.fog = new T.FogExp2(0xffdbb2, 0.019)
-  const hemi = new T.HemisphereLight(0xfff5ef, 0xccafa1, 1.5)
-  const sun = new T.DirectionalLight(0xffd89a, 3)
+  scene.fog = new T.FogExp2(0xffcfa0, 0.02)
+  const hemi = new T.HemisphereLight(0xfff0dc, 0xb89684, 1.45)
+  const sun = new T.DirectionalLight(0xffc978, 3.15)
   sun.position.set(38, 29, 42)
   sun.target.position.set(6, 0, 13)
   sun.castShadow = true
@@ -420,7 +420,8 @@ export function evening(scene, renderer) {
   const lanternDefs = [
     [-4.3, 2.35, 27.3, 0xffac52, 9.5, 1.6, 0, 14.5, 0.0], // West market booths (Pancing/Gelang)
     [4.3, 2.35, 27.3, 0xffaa4d, 9.5, 1.6, 0, 14.5, 1.9], // East market booths (Kaleng/Ping Pong)
-    [14, 2.3, 1.15, 0xffb35c, 8.5, 1.6, 0, 2.8, 3.1], // Warung Bu Sari porch (always active)
+    [14, 2.3, 1.15, 0xffb35c, 8.5, 1.6, 0, 3.4, 3.1], // Warung Bu Sari porch (always active)
+    [-14, 2.35, 1.0, 0xffb052, 8.8, 1.6, 1, 3.8, 1.4], // Pos Ronda warm hanging bulb glow
     [0, 2.65, 27.65, 0xffc472, 10.2, 1.55, 1, 13.5, 0.8], // Central aisle hero fill & NPC rim
     [-2.0, 2.25, 23.65, 0xff9844, 8.6, 1.65, 1, 12.0, 2.4], // Martabak & Sate Ayam warm glow
     [4.0, 2.25, 23.65, 0xc4f0e2, 8.2, 1.65, 2, 10.5, 4.2], // Es Campur aged fluorescent accent
@@ -430,12 +431,39 @@ export function evening(scene, renderer) {
     lightObj.position.set(x, y, z)
     lightObj.castShadow = false
     scene.add(lightObj)
-    return { light: lightObj, minQ, power, phase, isWarung: y === 2.3 && x === 14 }
+    return { light: lightObj, minQ, power, phase, isAlwaysWarm: (y === 2.3 && x === 14) || (y === 2.35 && x === -14) }
   })
 
   const dusk = new T.Color(0xb5c4ff),
-    day = new T.Color(0xffdbb5),
-    night = new T.Color(0x5a5172)
+    day = new T.Color(0xffcfa0),
+    night = new T.Color(0x4b4266)
+
+  // Floating golden HD-2D fireflies & sunset motes along the village lane & Pasar Malam
+  const fireflyCount = 48
+  const ffBase = []
+  const ffPos = new Float32Array(fireflyCount * 3)
+  for (let i = 0; i < fireflyCount; i++) {
+    const fx = -19 + rnd() * 54
+    const fy = 0.65 + rnd() * 2.65
+    const fz = -2.5 + rnd() * 33
+    ffBase.push([fx, fy, fz, rnd() * pi * 2, 0.45 + rnd() * 0.65])
+    ffPos[i * 3] = fx
+    ffPos[i * 3 + 1] = fy
+    ffPos[i * 3 + 2] = fz
+  }
+  const ffGeo = new T.BufferGeometry()
+  ffGeo.setAttribute('position', new T.Float32BufferAttribute(ffPos, 3))
+  const ffMat = new T.PointsMaterial({
+    map: glow,
+    color: 0xffdf7a,
+    size: 0.34,
+    transparent: true,
+    opacity: 0.78,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  const fireflies = new T.Points(ffGeo, ffMat)
+  scene.add(fireflies)
 
   return {
     sun,
@@ -459,7 +487,7 @@ export function evening(scene, renderer) {
           continue
         }
         const drift = 1 + 0.035 * Math.sin(t * 1.45 + item.phase) + 0.018 * Math.sin(t * 3.7 + item.phase * 2.1)
-        item.light.intensity = item.isWarung
+        item.light.intensity = item.isAlwaysWarm
           ? (item.power + 4.8 * k) * drift
           : item.power * k * drift
       }
@@ -491,6 +519,19 @@ export function evening(scene, renderer) {
           steam.setMatrixAt(i, steamObj.matrix)
         }
         steam.instanceMatrix.needsUpdate = true
+      }
+      // Gentle golden firefly drift (HD-2D atmospheric particles)
+      fireflies.visible = q > 0
+      if (q > 0) {
+        const arr = ffGeo.attributes.position.array
+        for (let i = 0; i < fireflyCount; i++) {
+          const [bx, by, bz, ph, sp] = ffBase[i]
+          arr[i * 3] = bx + Math.sin(t * sp + ph) * 0.45
+          arr[i * 3 + 1] = by + Math.sin(t * sp * 1.35 + ph * 1.7) * 0.28
+          arr[i * 3 + 2] = bz + Math.cos(t * sp * 0.9 + ph) * 0.42
+        }
+        ffGeo.attributes.position.needsUpdate = true
+        ffMat.opacity = (0.52 + 0.36 * k) * (0.82 + 0.18 * Math.sin(t * 2.4))
       }
       return k
     },
