@@ -40,7 +40,7 @@ export function createWorld(opt, callbacks) {
     icon('quick') +
     '</button><button class="round" data-action="pause">' +
     icon('pause') +
-    '</button></div><div id="stick"><i></i></div><button id="action" class="round">' +
+    '</button></div><div id="stick"><i></i></div><button id="jump" class="round" aria-label="Lompat">↑</button><button id="action" class="round">' +
     icon('play') +
     '</button><button id="prompt"></button><button id="hint"></button>'
   document.body.prepend(canvas, hud)
@@ -48,6 +48,7 @@ export function createWorld(opt, callbacks) {
     placeEl = $('#place'),
     prompt = $('#prompt'),
     action = $('#action'),
+    jumpBtn = $('#jump'),
     hint = $('#hint')
   placeEl.style.pointerEvents = 'auto'
   placeEl.style.cursor = 'pointer'
@@ -176,7 +177,21 @@ export function createWorld(opt, callbacks) {
     quality,
     frames = [],
     paused = false,
-    curNight = 0
+    curNight = 0,
+    jumpY = 0,
+    jumpVy = 0
+  function triggerJump() {
+    if (!running || talking || rig.filming) return
+    if (gear.bike.active || gear.motor.active || toys.held?.type === 'seat') return
+    if (jumpY > 0.04) return
+    jumpVy = 6.9
+    spawnDust(x, player.root.position.y, z, 0, 0, 0.44)
+    callbacks.step()
+  }
+  jumpBtn.addEventListener('pointerdown', (e) => {
+    e.stopPropagation()
+    triggerJump()
+  })
   const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save(), props: toys.save() })
   let selected = null,
     translate
@@ -192,6 +207,10 @@ export function createWorld(opt, callbacks) {
     if (e.code === 'KeyF' && gear.cat.active) toggle(gear.cat)
     if (e.code === 'KeyB' && gear.bike.active) toggle(gear.bike)
     if (e.code === 'KeyM' && gear.motor.active) toggle(gear.motor)
+    if (e.code === 'Space') {
+      e.preventDefault()
+      triggerJump()
+    }
     if (e.code === 'KeyC' || e.code === 'KeyR') rig.command(e.code === 'KeyC' ? 'camera' : 'reset', yaw)
   })
   let oldW = 0,
@@ -306,6 +325,7 @@ export function createWorld(opt, callbacks) {
     if (b?.dataset.drop) return toggle(b.dataset.drop === 'prop' ? toys.held : gear[b.dataset.drop])
     if (b?.dataset.action) rig.stop()
     if (b === hint) hint.hidden = true
+    else if (b === jumpBtn) triggerJump()
     else if (b === action || b === prompt) use(near)
     else if (b) callbacks.open(b.dataset.action)
     else if (e.target === hud && !rig.dragged) {
@@ -413,9 +433,27 @@ export function createWorld(opt, callbacks) {
       state.lookAt = Math.sin(a)
       if (!state.mood && !gear.cat.active && !riding && !state.item) state.mood = 'curious'
     }
+    if (riding || toys.held?.type === 'seat') {
+      jumpY = 0
+      jumpVy = 0
+    } else if (jumpY > 0 || jumpVy > 0) {
+      jumpY += jumpVy * dt
+      jumpVy -= 20.5 * dt
+      if (jumpY <= 0) {
+        jumpY = 0
+        jumpVy = 0
+        spawnDust(x, player.root.position.y, z, 0.25, 0.15, 0.46)
+        spawnDust(x, player.root.position.y, z, -0.25, -0.15, 0.46)
+        callbacks.step()
+      }
+    }
+    jumpBtn.disabled = riding || toys.held?.type === 'seat'
     if (gear.cat.from && !gear.cat.active) state.mood = 'sad'
     state.camAz = Math.atan2(cam.position.x - x, cam.position.z - z)
     state.night = curNight
+    state.jump = jumpY > 0.01 || jumpVy > 0
+    state.jumpY = jumpY
+    state.jumpVy = jumpVy
     player.animate(t, dt, d / dt, yaw, state)
     if (auto) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
@@ -426,8 +464,8 @@ export function createWorld(opt, callbacks) {
     for (const [i, n] of people.entries()) {
       const prev = n.x
       if (distance(n) > 2.25 && [0, 2, 8, 9].includes(i)) {
-        const goal = n.origin + Math.sin(t * 0.98 + i) * 0.87
-        n.x += T.MathUtils.clamp(goal - n.x, -dt * 0.85, dt * 0.85)
+        const goal = n.origin + Math.sin(t * 0.98 + i) * 0.55
+        n.x += T.MathUtils.clamp(goal - n.x, -dt * 0.72, dt * 0.72)
       }
       n.rig.root.visible = true
       n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)

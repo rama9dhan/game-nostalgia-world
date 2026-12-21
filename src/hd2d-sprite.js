@@ -15,6 +15,7 @@ const SHEET_KEYS = [
   'hero-sit',
   'hero-cat',
   'hero-hoodup',
+  'hero-jump',
   'npc-bima',
   'npc-busari',
   'npc-rani',
@@ -25,6 +26,20 @@ const SHEET_KEYS = [
   'npc-nisa',
   'npc-bangudin',
   'npc-mbakani',
+  'npc-fajar',
+  'npc-tari',
+  'npc-hendra',
+  'npc-bambang',
+  'npc-dedi',
+  'npc-ilham',
+  'npc-putri',
+  'npc-raka',
+  'npc-asep',
+  'npc-maya',
+  'npc-reza',
+  'npc-sinta',
+  'npc-adi',
+  'npc-yoga',
 ]
 
 const sheetImages = new Map()
@@ -461,6 +476,20 @@ const NPC_MAP = [
   { key: 'npc-nisa', adult: false, expr: 'talk' }, // 7: Nisa
   { key: 'npc-bangudin', adult: true, expr: 'talk' }, // 8: Bang Udin
   { key: 'npc-mbakani', adult: true, expr: 'talk' }, // 9: Mbak Ani
+  { key: 'npc-fajar', adult: false, expr: 'talk' }, // 10: Fajar (gimbot)
+  { key: 'npc-tari', adult: false, expr: 'talk' }, // 11: Tari (air)
+  { key: 'npc-hendra', adult: true, expr: 'talk' }, // 12: Pak Hendra (domino)
+  { key: 'npc-bambang', adult: true, expr: 'talk' }, // 13: Om Bambang (remi)
+  { key: 'npc-dedi', adult: true, expr: 'talk' }, // 14: Kang Dedi (karambol)
+  { key: 'npc-ilham', adult: false, expr: 'talk' }, // 15: Ilham (gasing)
+  { key: 'npc-putri', adult: false, expr: 'talk' }, // 16: Putri (tutup)
+  { key: 'npc-raka', adult: false, expr: 'talk' }, // 17: Raka (beyblade)
+  { key: 'npc-asep', adult: true, expr: 'talk' }, // 18: Mang Asep (botol)
+  { key: 'npc-maya', adult: true, expr: 'talk' }, // 19: Teh Maya (gelang)
+  { key: 'npc-reza', adult: true, expr: 'talk' }, // 20: Bang Reza (wadah)
+  { key: 'npc-sinta', adult: true, expr: 'talk' }, // 21: Kak Sinta (bebek)
+  { key: 'npc-adi', adult: false, expr: 'talk' }, // 22: Adi (buaya)
+  { key: 'npc-yoga', adult: true, expr: 'talk' }, // 23: Mas Yoga (billiard)
 ]
 
 export const NPC_SHEETS = NPC_MAP.map((n) => n.key)
@@ -488,7 +517,7 @@ export function hd2dActor(scene, look = -1, config) {
   const ensureTex = (k) => {
     let t = actorTex.get(k)
     if (!t) {
-      if (player && (k === baseKey || k === 'hero-boy-diag')) {
+      if (player && (k === baseKey || k === 'hero-boy-diag' || k === 'hero-jump')) {
         const srcImg = sheetImages.get(k) || makeFallbackCanvas()
         const composed = composeHeroSheet(srcImg, ward, k === 'hero-boy-diag')
         t = new T.Texture(composed)
@@ -588,6 +617,9 @@ export function hd2dActor(scene, look = -1, config) {
     const riding = ridingBike || ridingMotor
     const sitting = player && !!state.sit && !riding
     const carryingCat = player && !!state.cat && !riding && !sitting
+    const jumping = player && !!state.jump && !riding && !sitting
+    const jumpY = player && Number.isFinite(state.jumpY) ? Math.max(0, state.jumpY) : 0
+    const jumpVy = player && Number.isFinite(state.jumpVy) ? state.jumpVy : 0
     root.userData.riding = riding
 
     const camAz = Number.isFinite(state.camAz) ? state.camAz : 0
@@ -619,6 +651,11 @@ export function hd2dActor(scene, look = -1, config) {
       if (absRel <= Math.PI * 0.28) row = 0
       else if (absRel >= Math.PI * 0.72) row = 3
       else row = rel < 0 ? 1 : 2
+    } else if (jumping) {
+      targetKey = 'hero-jump'
+      if (absRel <= Math.PI * 0.28) row = 0
+      else if (absRel >= Math.PI * 0.72) row = 3
+      else row = rel < 0 ? 1 : 2
     } else if (player && baseKey === 'hero-boy') {
       targetKey = 'hero-boy'
       if (absRel <= Math.PI * 0.28) row = 0
@@ -646,6 +683,10 @@ export function hd2dActor(scene, look = -1, config) {
     if (sitting) {
       col = 1
       sy = 0.96 + Math.sin(t * 2.1) * 0.01
+    } else if (jumping && !carryingCat) {
+      col = jumpVy > 2.2 ? 0 : jumpVy < -2.2 ? 2 : 1
+      sx *= col === 1 ? 0.96 : 1.04
+      sy *= col === 1 ? 1.05 : 0.95
     } else if (moving) {
       const rate = ridingMotor ? 11.5 : ridingBike ? 10 : Math.min(11, 5.5 + speed * 1.45)
       walkCycle += dt * rate
@@ -663,13 +704,10 @@ export function hd2dActor(scene, look = -1, config) {
     }
 
     const yOff = sitting ? 0.15 : ridingMotor ? 0.04 : ridingBike ? 0.04 : 0
-    sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff
+    sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff + jumpY
     sprite.scale.set(sx, sy, 1)
-    shade.scale.set(
-      (riding ? 1.35 : 1) * (1 - hopY * 1.2),
-      1,
-      (riding ? 1.35 : 1) * (1 - hopY * 1.2),
-    )
+    const shScale = Math.max(0.45, 1 - (hopY + jumpY * 0.36) * 1.15)
+    shade.scale.set((riding ? 1.35 : 1) * shScale, 1, (riding ? 1.35 : 1) * shScale)
     setFrame(col, row)
 
     let wantEmote = null
