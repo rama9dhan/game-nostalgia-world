@@ -34,7 +34,7 @@ function fallbackCanvas(w = 256, h = 256) {
 function makePropTex(img, isStrip = false) {
   const tex = new T.Texture(img)
   tex.colorSpace = T.SRGBColorSpace
-  tex.magFilter = T.NearestFilter
+  tex.magFilter = T.LinearFilter
   tex.minFilter = T.LinearFilter
   tex.anisotropy = 4
   tex.generateMipmaps = false
@@ -83,7 +83,7 @@ export function getPropTexture(key, clone = false) {
   if (!clone) return base
   const t = base.clone()
   t.image = base.image
-  t.magFilter = T.NearestFilter
+  t.magFilter = T.LinearFilter
   t.minFilter = T.LinearFilter
   t.colorSpace = T.SRGBColorSpace
   t.generateMipmaps = false

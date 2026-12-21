@@ -8,9 +8,8 @@
 }
 .cover {
   background:
-    url(/melati-pixel.webp) center center / contain no-repeat,
+    url(/melati-3d.webp) center center / cover no-repeat,
     linear-gradient(180deg, #62b3e4 0%, #64b5e4 52%, #a8c796 76%, #7d6746 100%);
-  image-rendering: pixelated;
 }
 .stack {
   left: 50%;
@@ -304,10 +303,9 @@ article {
 @media (max-aspect-ratio: 1/1) {
   .cover {
     background:
-      url(/melati-pixel.webp) center bottom / 100% auto no-repeat,
+      url(/melati-3d.webp) center center / cover no-repeat,
       linear-gradient(180deg, #62b3e4 0%, #64b5e4 58%, #9ac088 86%, #7d6746 100%);
-    image-rendering: pixelated;
-  }
+    }
   .stack {
     width: 91%;
     left: 50%;
@@ -424,7 +422,6 @@ article {
   background-repeat: no-repeat;
   background-size: 465% 630%;
   background-position: 50% 2.5%;
-  image-rendering: pixelated;
   transform-origin: center bottom;
 }
 .hm-portrait.is-talking .hm-face {
