@@ -620,32 +620,10 @@ export function hd2dActor(scene, look = -1, config) {
       else if (absRel >= Math.PI * 0.72) row = 3
       else row = rel < 0 ? 1 : 2
     } else if (player && baseKey === 'hero-boy') {
-      const deg = (rel * 180) / Math.PI
-      if (Math.abs(deg) <= 22.5) {
-        targetKey = 'hero-boy'
-        row = 0
-      } else if (Math.abs(deg) >= 157.5) {
-        targetKey = 'hero-boy'
-        row = 3
-      } else if (deg > 22.5 && deg < 67.5) {
-        targetKey = 'hero-boy-diag'
-        row = 1
-      } else if (deg >= 67.5 && deg <= 112.5) {
-        targetKey = 'hero-boy'
-        row = 2
-      } else if (deg > 112.5 && deg < 157.5) {
-        targetKey = 'hero-boy-diag'
-        row = 3
-      } else if (deg < -22.5 && deg > -67.5) {
-        targetKey = 'hero-boy-diag'
-        row = 0
-      } else if (deg <= -67.5 && deg >= -112.5) {
-        targetKey = 'hero-boy'
-        row = 1
-      } else {
-        targetKey = 'hero-boy-diag'
-        row = 2
-      }
+      targetKey = 'hero-boy'
+      if (absRel <= Math.PI * 0.28) row = 0
+      else if (absRel >= Math.PI * 0.72) row = 3
+      else row = rel < 0 ? 1 : 2
     } else {
       if (absRel <= Math.PI * 0.28) row = 0
       else if (absRel >= Math.PI * 0.72) row = 3
@@ -655,7 +633,7 @@ export function hd2dActor(scene, look = -1, config) {
     switchSheet(targetKey)
 
     const nightAmt = Number.isFinite(state.night) ? state.night : 0
-    mat.emissiveIntensity = 0.78 - nightAmt * 0.1
+    mat.emissiveIntensity = 0.86 - nightAmt * 0.14
 
     if (wave > 0) wave = Math.max(0, wave - dt)
 

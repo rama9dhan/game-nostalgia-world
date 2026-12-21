@@ -39,15 +39,15 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         void main() {
           vec3 center = texture2D(tDiffuse, vUv).rgb;
 
-          // Octopath-style Tilt-Shift miniature focus band (sharp in mid-frame around hero & street)
-          float topBlur = smoothstep(0.66, 0.98, vUv.y);
-          float botBlur = smoothstep(0.32, 0.02, vUv.y);
-          float coc = max(topBlur * 0.92, botBlur * 0.72) * uStrength;
+          // Gentle atmospheric edge-only DOF so hero, houses & trees stay crisp and lush
+          float topBlur = smoothstep(0.80, 0.99, vUv.y);
+          float botBlur = smoothstep(0.18, 0.01, vUv.y);
+          float coc = max(topBlur * 0.55, botBlur * 0.38) * uStrength;
 
-          // 8-tap circular bokeh blur + warm highlight bloom tap
+          // 8-tap soft bokeh + dreamy storybook highlight bloom
           vec3 blurSum = center;
           vec3 bloomSum = vec3(0.0);
-          float rad = 1.15 + coc * 3.8;
+          float rad = 1.0 + coc * 2.6;
           vec2 o1 = vec2(1.0, 0.0) * uTexel * rad;
           vec2 o2 = vec2(0.0, 1.0) * uTexel * rad;
           vec2 o3 = vec2(0.707, 0.707) * uTexel * rad;
@@ -73,16 +73,17 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           vec3 b4 = texture2D(tDiffuse, vUv - vec2(0.0, bRad.y)).rgb;
           vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
           float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
-          float hi = smoothstep(0.72, 1.05, lum);
-          bloomSum = bAvg * hi * vec3(1.0, 0.99, 0.97) * 0.16 * uStrength;
+          float hi = smoothstep(0.64, 1.02, lum);
+          bloomSum = bAvg * hi * vec3(1.0, 0.98, 0.93) * 0.24 * uStrength;
           col += bloomSum;
 
-          // Warm HD-2D filmic contrast & subtle cozy diorama vignette
-          col = mix(col, col * col * (3.0 - 2.0 * col), 0.14);
-          col *= vec3(1.0, 1.0, 1.0);
-          vec2 d = (vUv - 0.5) * vec2(1.12, 1.0);
-          float vig = 1.0 - dot(d, d) * 0.18;
-          col *= clamp(vig, 0.84, 1.0);
+          // Lush storybook filmic contrast + subtle vibrant foliage punch & gentle vignette
+          col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);
+          float luma = dot(col, vec3(0.299, 0.587, 0.114));
+          col = mix(vec3(luma), col, 1.08);
+          vec2 d = (vUv - 0.5) * vec2(1.08, 1.0);
+          float vig = 1.0 - dot(d, d) * 0.16;
+          col *= clamp(vig, 0.86, 1.0);
 
           gl_FragColor = vec4(col, 1.0);
         }`,

@@ -157,6 +157,25 @@ function building(scene, v, block, hide) {
     pole(g, wood, [colPos, 2.18, 3.74], [colPos - s * 0.69, 2.87, 3.74], 0.117)
     pole(g, wood, [colPos, 2.18, 3.74], [colPos, 2.92, 3], 0.117)
     plant(g, s * (w / 2 - 0.52), 3.64, true, 0.09)
+    // Lush climbing woodland ivy wrapping porch pillars (Critterz vibe!)
+    for (let v = 0; v < 5; v++) {
+      const vy = 0.65 + v * 0.46
+      const va = v * 1.45 + s
+      ball(g, v % 2 ? 0x3d6e2e : 0x5c8f38, colPos + Math.cos(va) * 0.12, vy, 3.74 + Math.sin(va) * 0.12, 0.16, 0.14, 0.16, 6)
+    }
+    // Warm hanging paper lantern under porch eave
+    pole(g, dark, [colPos - s * 0.35, 2.86, 3.68], [colPos - s * 0.35, 2.48, 3.68], 0.014)
+    ball(g, 0xffe08c, colPos - s * 0.35, 2.36, 3.68, 0.24, 0.3, 0.24, 8)
+    cyl(g, dark, colPos - s * 0.35, 2.51, 3.68, 0.14, 0.04, 1, 8)
+    cyl(g, dark, colPos - s * 0.35, 2.21, 3.68, 0.13, 0.04, 1, 8)
+  }
+  // Cheerful miniature bunting pennants strung gently under the porch eave
+  const buntCols = [red, yellow, teal, white, 0xf28c42]
+  for (let b = 0; b < 7; b++) {
+    const u = (b + 1) / 8
+    const bx = -w * 0.42 + u * w * 0.84
+    const sag = Math.sin(u * pi) * 0.24
+    cyl(g, buntCols[b % buntCols.length], bx, 2.74 - sag, 3.75, 0.16, 0.19, 0.03, 3).rotation.x = pi
   }
   block(x, z - 4.17, w + 0.18, 3.97)
   box(g, 0xbba38b, 0, 0.021, 2.99, w + 0.23, 0.079, 2.42)

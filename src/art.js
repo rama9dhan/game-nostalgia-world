@@ -19,7 +19,7 @@ export const V = T.Vector3,
 
 export const atlas = new T.Texture()
 atlas.colorSpace = T.SRGBColorSpace
-atlas.anisotropy = 4
+atlas.anisotropy = 8
 export const foliage = new T.Texture(),
   hills = new T.Texture(),
   hillsDay = new T.Texture()
@@ -56,9 +56,9 @@ export const tile = (mesh, kind) => {
   return mesh
 }
 const geo = new Map(),
-  base = new T.MeshLambertMaterial({ vertexColors: true, side: T.FrontSide })
+  base = new T.MeshStandardMaterial({ vertexColors: true, side: T.FrontSide, roughness: 0.84, metalness: 0.04 })
 // Keep the surface ID constant on each triangle and wrap smoothly inside its atlas cell.
-const textured = new T.MeshLambertMaterial({ vertexColors: true, map: atlas })
+const textured = new T.MeshStandardMaterial({ vertexColors: true, map: atlas, roughness: 0.88, metalness: 0.03 })
 textured.onBeforeCompile = (shader) => {
   shader.vertexShader =
     'attribute float tileID; varying float surface;\n' +

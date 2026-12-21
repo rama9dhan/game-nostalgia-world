@@ -28,9 +28,38 @@ import {
 } from './art.js'
 
 export function evening(scene, renderer) {
+  const skyUniforms = {
+    uDay: { value: hillsDay },
+    uEve: { value: hills },
+    uMix: { value: 0.0 },
+    uTint: { value: new T.Color(1, 1, 1) },
+    uRepeat: { value: new T.Vector2(3, 1) },
+  }
   const sky = new T.Mesh(
     new T.CylinderGeometry(92, 92, 115, 88, 1, true),
-    new T.MeshBasicMaterial({ map: hillsDay, side: T.BackSide, fog: false, depthWrite: false }),
+    new T.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: T.BackSide,
+      fog: false,
+      depthWrite: false,
+      vertexShader: `varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+      fragmentShader: `uniform sampler2D uDay;
+      uniform sampler2D uEve;
+      uniform float uMix;
+      uniform vec3 uTint;
+      uniform vec2 uRepeat;
+      varying vec2 vUv;
+      void main() {
+        vec2 suv = vec2(vUv.x * uRepeat.x, vUv.y * uRepeat.y);
+        vec3 col = mix(texture2D(uDay, suv).rgb, texture2D(uEve, suv).rgb, uMix) * uTint;
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }`,
+    }),
   )
   sky.renderOrder = -10
   hills.wrapS = T.RepeatWrapping
@@ -54,7 +83,7 @@ export function evening(scene, renderer) {
   scene.add(sky, hemi, sun, sun.target)
 
   // Soft warm follow-light around hero so characters & faces stay crisp and well-lit even at night
-  const heroLight = new T.PointLight(0xffe4b8, 0, 8.5, 1.45)
+  const heroLight = new T.PointLight(0xfff8ee, 0, 8.5, 1.45)
   heroLight.castShadow = false
   scene.add(heroLight)
 
@@ -638,85 +667,166 @@ export function evening(scene, renderer) {
   const fireflies = new T.Points(ffGeo, ffMat)
   scene.add(fireflies)
 
-  const curFog = new T.Color()
-  const curBg = new T.Color()
-  const curHemiSky = new T.Color()
-  const curHemiGnd = new T.Color()
-  const curSunCol = new T.Color()
+  // Volumetric angled God-Ray sunbeam shafts filtering through the village canopies (Critterz atmosphere!)
+  const rayUniforms = { uAlpha: { value: 0.22 }, uColor: { value: new T.Color(0xfff5d8) }, uTime: { value: 0 } }
+  const rayMat = new T.ShaderMaterial({
+    uniforms: rayUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    side: T.DoubleSide,
+    vertexShader: `varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+    fragmentShader: `uniform float uAlpha; uniform vec3 uColor; uniform float uTime;
+    varying vec2 vUv;
+    void main() {
+      float edgeX = sin(vUv.x * 3.14159);
+      edgeX = pow(max(0.0, edgeX), 1.8);
+      float edgeY = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.25, vUv.y);
+      float shimmer = 0.86 + 0.14 * sin(uTime * 0.7 + vUv.x * 6.0);
+      gl_FragColor = vec4(uColor, edgeX * edgeY * shimmer * uAlpha);
+    }`,
+  })
+  const rayGroup = group(scene)
+  const raySpots = [
+    [-12, 4.2, 3.5, 4.2, 11.5, 0.28],
+    [-2.5, 4.5, 4.8, 4.8, 12.0, 0.26],
+    [9.5, 4.4, 4.2, 4.5, 11.8, 0.3],
+    [22.5, 4.6, 8.5, 5.2, 12.4, 0.25],
+    [29.0, 4.8, 15.2, 5.6, 12.8, 0.27],
+    [-9.5, 4.3, 15.8, 4.4, 11.6, 0.29],
+    [4.5, 4.5, 15.5, 4.8, 12.0, 0.26],
+  ]
+  for (const [rx, ry, rz, rw, rh, tilt] of raySpots) {
+    const shaft = new T.Mesh(new T.PlaneGeometry(rw, rh), rayMat)
+    shaft.position.set(rx, ry, rz)
+    shaft.rotation.set(0.08, -0.35, -tilt)
+    shaft.renderOrder = 4
+    rayGroup.add(shaft)
+  }
+
+  const curFog = new T.Color(0xdaf0ff)
+  const curBg = new T.Color(0x78c8ff)
+  const curHemiSky = new T.Color(0xf4faff)
+  const curHemiGnd = new T.Color(0xa8c9a8)
+  const curSunCol = new T.Color(0xffffff)
+  const tgtFog = new T.Color(0xdaf0ff)
+  const tgtBg = new T.Color(0x78c8ff)
+  const tgtHemiSky = new T.Color(0xf4faff)
+  const tgtHemiGnd = new T.Color(0xa8c9a8)
+  const tgtSunCol = new T.Color(0xffffff)
+  const curSkyTint = new T.Color(1, 1, 1)
+  const tgtSkyTint = new T.Color(1, 1, 1)
+  let curMix = 0, curK = 0, curFogD = 0.0055, curHemiI = 2.05, curSunI = 2.9, curLampK = 0
+  let curSunPos = [44, 34, 32]
+  let lastT = null
 
   return {
     sun,
     lanterns,
     update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null) {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
-      let k = 0
-      let r = 1,
-        g = 1,
-        b = 1
-      let fogD = 0.015
+      const dt = lastT === null ? 1.0 : Math.min(0.1, Math.max(0.001, t - lastT))
+      lastT = t
+      const smooth = lastT === 0 ? 1.0 : 1.0 - Math.exp(-dt * 2.2)
+
+      let tgtK = 0, tgtMix = 0, tgtFogD = 0.006, tgtHemiI = 2.0, tgtSunI = 2.9
+      let tgtSunPos = [44, 34, 32]
 
       if (override !== null && override !== undefined) {
-        k = Number(override)
-        const a = PRESETS.evening,
-          c2 = PRESETS.night
-        r = T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], k)
-        g = T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], k)
-        b = T.MathUtils.lerp(a.skyRgb[2], c2.skyRgb[2], k)
-        curBg.copy(a.bg).lerp(c2.bg, k)
-        curFog.copy(a.fog).lerp(c2.fog, k)
-        fogD = T.MathUtils.lerp(a.fogDensity, c2.fogDensity, k)
-        curHemiSky.copy(a.hemiSky).lerp(c2.hemiSky, k)
-        curHemiGnd.copy(a.hemiGround).lerp(c2.hemiGround, k)
-        hemi.intensity = T.MathUtils.lerp(a.hemiI, c2.hemiI, k)
-        curSunCol.copy(a.sunCol).lerp(c2.sunCol, k)
-        sun.intensity = T.MathUtils.lerp(a.sunI, c2.sunI, k)
-        sun.position.set(38, 29, 42)
+        tgtK = Number(override)
+        tgtMix = 1.0
+        const a = PRESETS.evening, c2 = PRESETS.night
+        tgtSkyTint.setRGB(
+          T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], tgtK),
+          T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], tgtK),
+          T.MathUtils.lerp(a.skyRgb[2], c2.skyRgb[2], tgtK),
+        )
+        tgtBg.copy(a.bg).lerp(c2.bg, tgtK)
+        tgtFog.copy(a.fog).lerp(c2.fog, tgtK)
+        tgtFogD = T.MathUtils.lerp(a.fogDensity, c2.fogDensity, tgtK)
+        tgtHemiSky.copy(a.hemiSky).lerp(c2.hemiSky, tgtK)
+        tgtHemiGnd.copy(a.hemiGround).lerp(c2.hemiGround, tgtK)
+        tgtHemiI = T.MathUtils.lerp(a.hemiI, c2.hemiI, tgtK)
+        tgtSunCol.copy(a.sunCol).lerp(c2.sunCol, tgtK)
+        tgtSunI = T.MathUtils.lerp(a.sunI, c2.sunI, tgtK)
+        tgtSunPos = [38, 29, 42]
       } else if (timeOfDay && timeOfDay !== 'auto' && PRESETS[timeOfDay]) {
         const p = PRESETS[timeOfDay]
-        k = p.nightAmt
-        ;[r, g, b] = p.skyRgb
-        curBg.copy(p.bg)
-        curFog.copy(p.fog)
-        fogD = p.fogDensity
-        curHemiSky.copy(p.hemiSky)
-        curHemiGnd.copy(p.hemiGround)
-        hemi.intensity = p.hemiI
-        curSunCol.copy(p.sunCol)
-        sun.intensity = p.sunI
-        sun.position.set(p.sunPos[0], p.sunPos[1], p.sunPos[2])
+        tgtK = p.nightAmt
+        tgtMix = (timeOfDay === 'evening' || timeOfDay === 'night') ? 1.0 : 0.0
+        tgtSkyTint.setRGB(p.skyRgb[0], p.skyRgb[1], p.skyRgb[2])
+        tgtBg.copy(p.bg)
+        tgtFog.copy(p.fog)
+        tgtFogD = p.fogDensity
+        tgtHemiSky.copy(p.hemiSky)
+        tgtHemiGnd.copy(p.hemiGround)
+        tgtHemiI = p.hemiI
+        tgtSunCol.copy(p.sunCol)
+        tgtSunI = p.sunI
+        tgtSunPos = p.sunPos
       } else {
-        // Default Auto mode: bright cheerful morning/daytime in village, festive well-lit night at Pasar Malam
-        k = T.MathUtils.smoothstep(z, 19.2, 26.2)
-        const a = PRESETS.morning,
-          c2 = PRESETS.night
-        r = T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], k)
-        g = T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], k)
-        b = T.MathUtils.lerp(a.skyRgb[2], c2.skyRgb[2], k)
-        curBg.copy(a.bg).lerp(c2.bg, k)
-        curFog.copy(a.fog).lerp(c2.fog, k)
-        fogD = T.MathUtils.lerp(a.fogDensity, c2.fogDensity, k)
-        curHemiSky.copy(a.hemiSky).lerp(c2.hemiSky, k)
-        curHemiGnd.copy(a.hemiGround).lerp(c2.hemiGround, k)
-        hemi.intensity = T.MathUtils.lerp(a.hemiI, c2.hemiI, k)
-        curSunCol.copy(a.sunCol).lerp(c2.sunCol, k)
-        sun.intensity = T.MathUtils.lerp(a.sunI, c2.sunI, k)
-        sun.position.set(38, 29, 42)
+        // Default Auto mode: silky smooth gradient Pagi -> Sore -> Malam toward Pasar Malam!
+        const zK = T.MathUtils.smoothstep(z, 17.0, 26.8)
+        tgtK = zK
+        tgtMix = T.MathUtils.smoothstep(z, 15.2, 23.0)
+        const a = PRESETS.morning, c2 = PRESETS.evening, c3 = PRESETS.night
+        const mid = zK < 0.5 ? zK * 2 : (zK - 0.5) * 2
+        const from = zK < 0.5 ? a : c2
+        const to = zK < 0.5 ? c2 : c3
+        tgtSkyTint.setRGB(
+          T.MathUtils.lerp(from.skyRgb[0], to.skyRgb[0], mid),
+          T.MathUtils.lerp(from.skyRgb[1], to.skyRgb[1], mid),
+          T.MathUtils.lerp(from.skyRgb[2], to.skyRgb[2], mid),
+        )
+        tgtBg.copy(from.bg).lerp(to.bg, mid)
+        tgtFog.copy(from.fog).lerp(to.fog, mid)
+        tgtFogD = T.MathUtils.lerp(from.fogDensity, to.fogDensity, mid)
+        tgtHemiSky.copy(from.hemiSky).lerp(to.hemiSky, mid)
+        tgtHemiGnd.copy(from.hemiGround).lerp(to.hemiGround, mid)
+        tgtHemiI = T.MathUtils.lerp(from.hemiI, to.hemiI, mid)
+        tgtSunCol.copy(from.sunCol).lerp(to.sunCol, mid)
+        tgtSunI = T.MathUtils.lerp(from.sunI, to.sunI, mid)
+        tgtSunPos = [
+          T.MathUtils.lerp(from.sunPos[0], to.sunPos[0], mid),
+          T.MathUtils.lerp(from.sunPos[1], to.sunPos[1], mid),
+          T.MathUtils.lerp(from.sunPos[2], to.sunPos[2], mid),
+        ]
       }
 
-      const wantMap = (timeOfDay === 'morning' || timeOfDay === 'noon' || (timeOfDay === 'auto' && k < 0.45 && (override === null || override === undefined))) ? hillsDay : hills
-      if (sky.material.map !== wantMap) {
-        sky.material.map = wantMap
-        sky.material.needsUpdate = true
-      }
+      // Smoothly lerp ALL sky & lighting parameters — zero jarring pop!
+      curK = T.MathUtils.lerp(curK, tgtK, smooth)
+      curMix = T.MathUtils.lerp(curMix, tgtMix, smooth)
+      curSkyTint.lerp(tgtSkyTint, smooth)
+      curBg.lerp(tgtBg, smooth)
+      curFog.lerp(tgtFog, smooth)
+      curFogD = T.MathUtils.lerp(curFogD, tgtFogD, smooth)
+      curHemiSky.lerp(tgtHemiSky, smooth)
+      curHemiGnd.lerp(tgtHemiGnd, smooth)
+      curHemiI = T.MathUtils.lerp(curHemiI, tgtHemiI, smooth)
+      curSunCol.lerp(tgtSunCol, smooth)
+      curSunI = T.MathUtils.lerp(curSunI, tgtSunI, smooth)
+      curSunPos[0] = T.MathUtils.lerp(curSunPos[0], tgtSunPos[0], smooth)
+      curSunPos[1] = T.MathUtils.lerp(curSunPos[1], tgtSunPos[1], smooth)
+      curSunPos[2] = T.MathUtils.lerp(curSunPos[2], tgtSunPos[2], smooth)
+      const k = curK
+
+      skyUniforms.uMix.value = curMix
+      skyUniforms.uTint.value.copy(curSkyTint)
       sky.position.copy(cam.position)
       sky.position.y += 38
-      sky.material.color.setRGB(r, g, b)
       scene.background.copy(curBg)
       scene.fog.color.copy(curFog)
-      scene.fog.density = fogD
+      scene.fog.density = curFogD
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
+      hemi.intensity = curHemiI
       sun.color.copy(curSunCol)
+      sun.intensity = curSunI
+      sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
@@ -768,7 +878,17 @@ export function evening(scene, renderer) {
       }
 
       // Gentle golden firefly drift (hidden at bright noon, glowing at sunset & night)
-      fireflies.visible = q > 0 && timeOfDay !== 'noon' && timeOfDay !== 'morning' && k > 0.15
+      // Volumetric god-rays glow gently during Pagi, Siang & Sore, fading smoothly at night
+      rayGroup.visible = q > 0 && k < 0.82
+      if (rayGroup.visible) {
+        rayUniforms.uTime.value = t
+        const isEve = timeOfDay === 'evening' || (k > 0.15 && k < 0.65)
+        rayUniforms.uAlpha.value = (1.0 - k) * (q === 2 ? 0.16 : 0.12)
+        rayUniforms.uColor.value.setHex(isEve ? 0xffd89c : 0xfff8e6)
+      }
+
+      // Sunlit drifting pollen motes by day -> glowing golden fireflies at dusk & night!
+      fireflies.visible = q > 0
       if (fireflies.visible) {
         const arr = ffGeo.attributes.position.array
         for (let i = 0; i < fireflyCount; i++) {
@@ -778,7 +898,7 @@ export function evening(scene, renderer) {
           arr[i * 3 + 2] = bz + Math.cos(t * sp * 0.9 + ph) * 0.42
         }
         ffGeo.attributes.position.needsUpdate = true
-        ffMat.opacity = (0.45 + 0.42 * lampK) * (0.82 + 0.18 * Math.sin(t * 2.4))
+        ffMat.opacity = (0.28 + 0.56 * lampK) * (0.82 + 0.18 * Math.sin(t * 2.4))
       }
       return k
     },

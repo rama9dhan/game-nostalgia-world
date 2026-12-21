@@ -57,7 +57,7 @@ export function terrain(scene) {
   const tex = paint(2048, 2048, (c, W) => {
     c.scale(W / 96, W / 96)
     c.translate(42, 35)
-    c.fillStyle = '#849250'
+    c.fillStyle = '#53733a'
     c.fillRect(-42, -35, 96, 96)
     const dot = (x, z, r, h, color) => {
       c.beginPath()
@@ -65,31 +65,31 @@ export function terrain(scene) {
       c.fillStyle = color
       c.fill()
     }
-    for (let i = 0; i < 3600; i++)
+    for (let i = 0; i < 4200; i++)
       dot(
-        rnd() * 85 - 32,
-        rnd() * 59 - 16,
-        0.25 + rnd() * 1.8,
-        0.23 + rnd(),
-        pick(['#5897352b', '#fff76520', '#43963e26']),
+        rnd() * 88 - 34,
+        rnd() * 62 - 18,
+        0.28 + rnd() * 2.1,
+        0.24 + rnd() * 1.2,
+        pick(['#35592738', '#799c422c', '#2a4a2430', '#a9bf5222', '#476e3336']),
       )
     function road(x, z, w, h) {
       for (let n = 4; n >= 0; n--) {
         c.beginPath()
-        c.roundRect(x - 0.11 * n, z - 0.11 * n, w + 0.22 * n, h + 0.22 * n, 0.84)
-        c.fillStyle = ['#d1b799', '#bea787', '#a89867', '#93934f', '#878846'][n]
+        c.roundRect(x - 0.15 * n, z - 0.15 * n, w + 0.3 * n, h + 0.3 * n, 1.0)
+        c.fillStyle = ['#b89f82', '#a48d6f', '#867a54', '#637641', '#4d6c37'][n]
         c.fill()
       }
-      for (let i = 0; i < 55 * (w + h); i++) {
+      for (let i = 0; i < 65 * (w + h); i++) {
         const a = rnd(),
           b = rnd(),
           s = rnd() < 0.5
         dot(
           x + (s ? a : Math.round(a)) * w,
           z + (s ? Math.round(b) : b) * h,
-          0.1 + rnd() * 0.36,
-          0.07 + rnd() * 0.29,
-          pick(['#caba9aaa', '#ab93507a', '#878c4670']),
+          0.12 + rnd() * 0.42,
+          0.08 + rnd() * 0.32,
+          pick(['#bfa688aa', '#8b775680', '#4f703688', '#68854266']),
         )
       }
     }
@@ -133,9 +133,10 @@ export function terrain(scene) {
     for (let i = 0; i < 14000; i++)
       dot(rnd() * 50 - 25, rnd() * 43 - 8, rnd() * 0.077 + 0.02, 0.036, pick(['#fff3aa66', '#763b2133']))
   })
-  tex.magFilter = T.NearestFilter
-  tex.minFilter = T.LinearMipmapNearestFilter
-  const material = new T.MeshLambertMaterial({ map: tex })
+  tex.magFilter = T.LinearFilter
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.anisotropy = 8
+  const material = new T.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0.02 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: atlas }
     shader.fragmentShader =
@@ -222,7 +223,7 @@ function canopy(scene) {
       const trees = new T.InstancedMesh(new T.PlaneGeometry(), mat, cards.length)
       cards.forEach((m, i) => {
         trees.setMatrixAt(i, m)
-        trees.setColorAt(i, new T.Color().setScalar(0.67 + rnd() * 0.65))
+        trees.setColorAt(i, new T.Color(pick([0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852])).multiplyScalar(0.82 + rnd() * 0.36))
       })
       trees.castShadow = trees.receiveShadow = true
       scene.add(trees)
@@ -283,6 +284,16 @@ function palm(scene, x, z, s) {
   const mesh = new T.Mesh(geo, leafMat)
   mesh.castShadow = true
   g.add(mesh)
+  // Hanging woodland vines & moss tufts on mango branches
+  for (let v = 0; v < 5; v++) {
+    const va = v * 1.28 + 0.3
+    const vr = 1.15 + rnd() * 0.75
+    const vh = 2.6 + rnd() * 1.1
+    const vlen = 0.75 + rnd() * 0.7
+    pole(g, 0x456e32, [Math.cos(va) * vr, vh, Math.sin(va) * vr], [Math.cos(va) * (vr + 0.08), vh - vlen, Math.sin(va) * (vr + 0.08)], 0.028, 0.5, 4)
+    ball(g, 0x5a8c3c, Math.cos(va) * vr, vh - vlen * 0.45, Math.sin(va) * vr, 0.14, 0.18, 0.14, 5)
+    ball(g, 0x6ea044, Math.cos(va) * (vr + 0.05), vh - vlen * 0.82, Math.sin(va) * (vr + 0.05), 0.11, 0.14, 0.11, 5)
+  }
   bake(g)
 }
 const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
@@ -428,6 +439,132 @@ export function garden(scene, block, hide, detail) {
   }
   leaves.finish()
   bananaGroves(scene)
+  lushUndergrowth(scene)
+}
+
+// Critterz-inspired lush ferns, swaying wildflowers/daisies & mossy woodland stones along paths
+function lushUndergrowth(scene) {
+  // 1. Arching emerald woodland fern fronds (instanced + wind-swaying)
+  const fVerts = [], fCols = []
+  for (let frond = 0; frond < 7; frond++) {
+    const a = frond * (pi * 2 / 7) + (frond % 2) * 0.25
+    const dx = Math.cos(a), dz = Math.sin(a)
+    const sx = -dz, sz = dx
+    const len = 0.44 + (frond % 3) * 0.12
+    const arch = 0.24 + (frond % 2) * 0.1
+    const baseC = new T.Color(0x285426)
+    const tipC = new T.Color(frond % 2 ? 0x6ea83e : 0x569438)
+    for (let k = 0; k < 4; k++) {
+      const u0 = k / 4, u1 = (k + 1) / 4
+      const w0 = (1 - u0 * 0.65) * 0.11
+      const y0 = Math.sin(u0 * pi * 0.72) * arch
+      const y1 = Math.sin(u1 * pi * 0.72) * arch
+      const p0x = dx * len * u0, p0z = dz * len * u0
+      const p1x = dx * len * u1, p1z = dz * len * u1
+      fVerts.push(
+        p0x - sx * w0, y0, p0z - sz * w0,
+        p0x + sx * w0, y0, p0z + sz * w0,
+        p1x, y1, p1z,
+      )
+      const c0 = baseC.clone().lerp(tipC, u0)
+      const c1 = baseC.clone().lerp(tipC, u1)
+      fCols.push(c0.r, c0.g, c0.b, c0.r, c0.g, c0.b, c1.r, c1.g, c1.b)
+    }
+  }
+  const fGeo = new T.BufferGeometry()
+  fGeo.setAttribute('position', new T.Float32BufferAttribute(fVerts, 3))
+  fGeo.setAttribute('color', new T.Float32BufferAttribute(fCols, 3))
+  fGeo.computeVertexNormals()
+  const fMat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.78 })
+  addWindSway(fMat, 0.05, 1.55)
+
+  const fernSpots = []
+  for (let i = 0; i < 360; i++) {
+    const x = rnd() * 62 - 23
+    const z = rnd() * 40 - 6
+    if (x > 20.5 && z > 8.2 && z < 16.5) continue // keep inside rice paddies clear
+    const onMainLane = Math.abs(Math.abs(x) - 7) < 1.38 || Math.abs(((z + 13) % 13) - 4.75) < 1.48
+    if (onMainLane) continue
+    if (z > 25.5 && z < 32.0 && x > -6 && x < 19.5) continue // keep Pasar Malam center clear
+    fernSpots.push([x, z, 0.72 + rnd() * 0.78, rnd() * 6.28])
+  }
+  // Extra lush ferns hugging the stream banks & bridge approaches
+  for (let x = 9.5; x < 39; x += 1.15) {
+    if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.35)) continue
+    for (const side of [-1, 1]) {
+      fernSpots.push([x + rnd() * 0.4, 7.24 + side * (1.05 + rnd() * 0.35), 0.85 + rnd() * 0.65, rnd() * 6.28])
+    }
+  }
+  const ferns = new T.InstancedMesh(fGeo, fMat, fernSpots.length)
+  const o = new T.Object3D()
+  fernSpots.forEach(([x, z, sc, ry], i) => {
+    o.position.set(x, 0.01, z)
+    o.rotation.set(0, ry, 0)
+    o.scale.set(sc, sc * (0.85 + rnd() * 0.35), sc)
+    o.updateMatrix()
+    ferns.setMatrixAt(i, o.matrix)
+    ferns.setColorAt(i, new T.Color().setScalar(0.82 + rnd() * 0.34))
+  })
+  ferns.receiveShadow = true
+  scene.add(ferns)
+
+  // 2. Wildflower daisies & meadow blossoms carpeting path verges (like Critterz!)
+  const daisyTex = paint(64, 64, (c) => {
+    c.clearRect(0, 0, 64, 64)
+    c.strokeStyle = '#3f732c'
+    c.lineWidth = 4
+    c.beginPath()
+    c.moveTo(32, 62)
+    c.quadraticCurveTo(30, 44, 32, 24)
+    c.stroke()
+    c.fillStyle = '#ffffff'
+    for (let k = 0; k < 7; k++) {
+      const a = (k * pi * 2) / 7
+      c.beginPath()
+      c.ellipse(32 + Math.cos(a) * 11, 22 + Math.sin(a) * 11, 7, 4.5, a, 0, pi * 2)
+      c.fill()
+    }
+    c.fillStyle = '#f5c238'
+    c.beginPath()
+    c.arc(32, 22, 6, 0, pi * 2)
+    c.fill()
+  })
+  const dMat = new T.MeshStandardMaterial({ map: daisyTex, alphaTest: 0.38, side: T.DoubleSide, roughness: 0.72 })
+  addWindSway(dMat, 0.055, 1.85)
+  const dGeo = new T.PlaneGeometry(0.32, 0.38)
+  dGeo.translate(0, 0.19, 0)
+  const dSpots = []
+  for (let i = 0; i < 420; i++) {
+    const laneZ = [4.75, 17.75, 30.75][i % 3]
+    const x = rnd() * 58 - 21
+    const z = laneZ + (i % 2 ? 1 : -1) * (1.42 + rnd() * 0.95)
+    if (laneZ === 4.75 && z > 6.1 && [16, 25, 35].some((bx) => Math.abs(x - bx) < 1.25)) continue
+    dSpots.push([x, z, 0.7 + rnd() * 0.75, rnd() * pi])
+  }
+  const daisies = new T.InstancedMesh(dGeo, dMat, dSpots.length)
+  const flowerTints = [0xffffff, 0xfff8dc, 0xffe482, 0xdceeff, 0xffd6e6]
+  dSpots.forEach(([x, z, sc, ry], i) => {
+    o.position.set(x, 0.0, z)
+    o.rotation.set(0, ry, 0)
+    o.scale.setScalar(sc)
+    o.updateMatrix()
+    daisies.setMatrixAt(i, o.matrix)
+    daisies.setColorAt(i, new T.Color(pick(flowerTints)))
+  })
+  scene.add(daisies)
+
+  // 3. Mossy woodland boulders tucked beside trees & stream banks (decorative)
+  const stones = group(scene)
+  for (let i = 0; i < 48; i++) {
+    const x = 9.5 + rnd() * 29
+    const side = i % 2 ? 1 : -1
+    if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.5)) continue
+    const z = 7.24 + side * (0.98 + rnd() * 0.32)
+    const r = 0.18 + rnd() * 0.24
+    ball(stones, pick([0x686e60, 0x5c6655, 0x767465]), x, r * 0.36, z, r * 1.4, r * 0.85, r * 1.2, 7)
+    ball(stones, 0x4d7835, x, r * 0.65, z, r * 1.1, r * 0.38, r * 0.95, 6)
+  }
+  bake(stones)
 }
 const inkColor = 0x302b29
 

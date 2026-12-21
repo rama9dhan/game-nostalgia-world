@@ -29,11 +29,41 @@ export const landmarks = [
 ]
 export function fields(scene, block, detail) {
   const g = group(scene)
-  const surface = new T.MeshPhongMaterial({ color: 0x789085, specular: 0xffebae, shininess: 36 })
-  const water = new T.Mesh(new T.PlaneGeometry(44, 1.74), surface)
-  water.position.set(31, 0.012, 7.24)
+  const waterUniforms = { uTime: { value: 0 } }
+  const surface = new T.ShaderMaterial({
+    uniforms: waterUniforms,
+    transparent: true,
+    vertexShader: `varying vec2 vUv; varying vec3 vWorld;
+    void main() {
+      vUv = uv;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorld = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+    fragmentShader: `uniform float uTime;
+    varying vec2 vUv; varying vec3 vWorld;
+    void main() {
+      vec2 p = vWorld.xz;
+      float w1 = sin(p.x * 3.4 - uTime * 2.2 + sin(p.y * 5.0)) * 0.5 + 0.5;
+      float w2 = cos(p.x * 6.2 - uTime * 3.1 - p.y * 4.2) * 0.5 + 0.5;
+      float ripple = w1 * 0.6 + w2 * 0.4;
+      float bank = abs(vUv.y - 0.5) * 2.0;
+      float foam = smoothstep(0.76, 0.98, bank + ripple * 0.16);
+      vec3 deepCol = vec3(0.14, 0.34, 0.36);
+      vec3 shallowCol = vec3(0.32, 0.58, 0.54);
+      vec3 skyRefl = vec3(0.72, 0.90, 0.96);
+      vec3 col = mix(deepCol, shallowCol, smoothstep(0.2, 0.85, bank));
+      col = mix(col, skyRefl, ripple * 0.28 + 0.14);
+      float spec = pow(max(0.0, sin(p.x * 9.5 - uTime * 3.6 + p.y * 7.0)), 14.0) * 0.65;
+      col += vec3(1.0, 0.96, 0.84) * spec;
+      col = mix(col, vec3(0.92, 0.97, 0.96), foam * 0.52);
+      gl_FragColor = vec4(col, 0.90);
+      #include <colorspace_fragment>
+    }`,
+  })
+  const water = new T.Mesh(new T.PlaneGeometry(44, 1.82), surface)
+  water.position.set(31, 0.022, 7.24)
   water.rotation.x = -pi / 2
-  water.receiveShadow = true
   scene.add(water)
   const glints = group(scene)
   for (let i = 0; i < 180; i++)
@@ -89,6 +119,10 @@ export function fields(scene, block, detail) {
         pole(g, dark, [x + s * 0.842, 0.819, z - 0.1], [x + s * 0.842, 1.039, z + 0.104], 0.024)
       }
       for (let j = 0; j < 11; j++) cyl(g, dark, x + s * 0.714, 0.107, 6.04 + j * 0.24, 0.036, 0.01)
+      // Cozy hanging paper lantern at each bamboo bridge entrance post
+      pole(g, wood, [x + s * 0.91, 0.98, 6.06], [x + s * 0.91, 1.56, 6.06], 0.045)
+      ball(g, 0xffdf84, x + s * 0.91, 1.66, 6.06, 0.22, 0.28, 0.22, 8)
+      cyl(g, dark, x + s * 0.91, 1.81, 6.06, 0.16, 0.04, 0.7, 8)
       block(x + s * 0.91, 7.24, 0.08, 2.55)
     }
   }
@@ -101,7 +135,7 @@ export function fields(scene, block, detail) {
       r = 0.144 + rnd() * 0.135,
       h = 0.39 + rnd() * 0.36
     tufts.push(-0.028, 0, 0.02, 0.025, 0, -0.02, Math.sin(a) * r, h, Math.cos(a) * r)
-    colors.push(0.06, 0.13, 0.01, 0.09, 0.21, 0.02, 0.58, 0.7, 0.106)
+    colors.push(0.05, 0.18, 0.03, 0.08, 0.28, 0.04, 0.52, 0.74, 0.14)
   }
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(tufts, 3))
@@ -133,7 +167,7 @@ export function fields(scene, block, detail) {
     [33, 32, 13, 5],
   ]) {
     block(x, z, w, d)
-    box(g, 0x939355, x, 0.012, z, w, 0.019, d)
+    box(g, 0x4b7458, x, 0.012, z, w, 0.019, d)
     const cols = Math.floor(w / 0.32),
       rows = Math.floor(d / 0.32)
     const part = geometry.clone()
@@ -224,6 +258,7 @@ export function fields(scene, block, detail) {
   scene.add(blades)
   detail.push(blades)
   return (t, cam, low) => {
+    waterUniforms.uTime.value = t
     glints.position.x = 0.09 * Math.sin(t * 1.85)
     strawUniforms.uTime.value = t
     strawUniforms.uWind.value = low ? 0 : 1
