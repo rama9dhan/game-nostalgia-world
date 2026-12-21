@@ -196,7 +196,7 @@ export function playthings(parent, street, sound) {
     if (seat) {
       seat.value = M.damp(seat.value, +seat.active, 9, dt)
       hero.position.x = M.lerp(hero.position.x, seat.x, seat.value)
-      hero.position.z = M.lerp(hero.position.z, seat.z + 0.116, seat.value)
+      hero.position.z = M.lerp(hero.position.z, seat.z + 0.26, seat.value)
       if (!seat.active && seat.value < 0.002) seat = null
     }
     if (pulse) {

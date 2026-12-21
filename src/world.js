@@ -5,7 +5,7 @@ import { createPass } from './renderer.js'
 import { cameraRig } from './camera.js'
 import { evening } from './evening.js'
 import { fields, landmarks } from './sawah.js'
-import { loadArt } from './art.js'
+import { loadArt, paint } from './art.js'
 export { loadArt }
 import { details } from './details.js'
 import { places } from './places.js'
@@ -45,9 +45,13 @@ export function createWorld(opt, callbacks) {
     '</button><button id="prompt"></button><button id="hint"></button>'
   document.body.prepend(canvas, hud)
   const $ = (s) => hud.querySelector(s),
+    placeEl = $('#place'),
     prompt = $('#prompt'),
     action = $('#action'),
     hint = $('#hint')
+  placeEl.style.pointerEvents = 'auto'
+  placeEl.style.cursor = 'pointer'
+  placeEl.title = 'Ketuk untuk ubah waktu (Pagi / Siang / Sore / Malam)'
   const street = streets(),
     detail = [],
     solids = []
@@ -73,6 +77,38 @@ export function createWorld(opt, callbacks) {
   motion.push(fields(scene, street.block, detail))
   const actors = new T.Group()
   scene.add(actors)
+  // Lightweight pooled HD-2D footstep & vehicle dust puffs (1 InstancedMesh draw call)
+  const dustTex = paint(48, 48, (c) => {
+    const g = c.createRadialGradient(24, 24, 3, 24, 24, 22)
+    g.addColorStop(0, 'rgba(246, 228, 196, 0.82)')
+    g.addColorStop(0.55, 'rgba(222, 196, 158, 0.45)')
+    g.addColorStop(1, 'rgba(204, 176, 138, 0)')
+    c.fillStyle = g
+    c.fillRect(0, 0, 48, 48)
+  })
+  const DUST_N = 24
+  const dustMesh = new T.InstancedMesh(
+    new T.PlaneGeometry(0.46, 0.46),
+    new T.MeshBasicMaterial({ map: dustTex, transparent: true, depthWrite: false, opacity: 0.78 }),
+    DUST_N,
+  )
+  dustMesh.frustumCulled = false
+  scene.add(dustMesh)
+  const dustPool = Array.from({ length: DUST_N }, () => ({ life: 0, max: 0.5, x: 0, y: -10, z: 0, vx: 0, vy: 0, vz: 0, sc: 0.4 }))
+  let dustIdx = 0
+  let dustDist = 0
+  const dustObj = new T.Object3D()
+  function spawnDust(px, py, pz, vx, vz, sc = 0.42) {
+    const p = dustPool[dustIdx++ % DUST_N]
+    p.life = p.max = 0.42 + Math.random() * 0.16
+    p.x = px + (Math.random() - 0.5) * 0.16
+    p.y = py + 0.14
+    p.z = pz + (Math.random() - 0.5) * 0.16
+    p.vx = vx + (Math.random() - 0.5) * 0.35
+    p.vy = 0.48 + Math.random() * 0.25
+    p.vz = vz + (Math.random() - 0.5) * 0.35
+    p.sc = sc
+  }
   const gear = companions(actors, street)
   const toys = playthings(actors, street, callbacks.effect)
   for (const o of toys.items) {
@@ -139,7 +175,8 @@ export function createWorld(opt, callbacks) {
     talking,
     quality,
     frames = [],
-    paused = false
+    paused = false,
+    curNight = 0
   const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save(), props: toys.save() })
   let selected = null,
     translate
@@ -154,6 +191,7 @@ export function createWorld(opt, callbacks) {
     if (e.code === 'KeyF' && toys.held) toggle(toys.held)
     if (e.code === 'KeyF' && gear.cat.active) toggle(gear.cat)
     if (e.code === 'KeyB' && gear.bike.active) toggle(gear.bike)
+    if (e.code === 'KeyM' && gear.motor.active) toggle(gear.motor)
     if (e.code === 'KeyC' || e.code === 'KeyR') rig.command(e.code === 'KeyC' ? 'camera' : 'reset', yaw)
   })
   let oldW = 0,
@@ -194,7 +232,8 @@ export function createWorld(opt, callbacks) {
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
-    if (o.kind === 'prop' && (gear.bike.active || gear.cat.active)) return false
+    if (o.kind === 'prop' && (gear.bike.active || gear.motor.active || gear.cat.active)) return false
+    if ((o === gear.bike && gear.motor.active) || (o === gear.motor && gear.bike.active)) return false
     if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
     if (o.kind && o.active) return false
     if (distance(o) > (o.name ? 1.9 : 2.14)) return false
@@ -247,6 +286,15 @@ export function createWorld(opt, callbacks) {
   hud.onclick = (e) => {
     const b = e.target.closest('button')
     if (!running) return
+    if (!b && e.target.closest('#place')) {
+      const order = ['auto', 'morning', 'noon', 'evening', 'night']
+      const idx = order.indexOf(opt.timeOfDay || 'auto')
+      opt.timeOfDay = order[(idx + 1) % order.length]
+      hint.textContent = translate('timeOfDay') + ': ' + translate(opt.timeOfDay) + '   ×'
+      hint.hidden = false
+      callbacks.save()
+      return
+    }
     if (rig.clean) {
       if (!rig.dragged) rig.stop()
       return
@@ -294,20 +342,24 @@ export function createWorld(opt, callbacks) {
     }
     const auto = path.length > 0
     const cycle = gear.bike.active
-    if (cycle) {
-      const boost = 1.58 + Math.max(0, 1 - Math.hypot(a, b) / 5) * 0.64
+    const motor = gear.motor.active
+    const riding = cycle || motor
+    if (riding) {
+      const baseBoost = motor ? 1.95 : 1.58
+      const boost = baseBoost + Math.max(0, 1 - Math.hypot(a, b) / 5) * (motor ? 0.72 : 0.64)
       dx *= boost
       dz *= boost
     }
+    const maxAuto = motor ? 8.8 : cycle ? 7.3 : 4.45
     if (auto) {
       const [u, v] = path[0],
         l = Math.hypot(u - x, v - z),
-        s = Math.min(cycle ? 7.3 : 4.45, l / dt)
+        s = Math.min(maxAuto, l / dt)
       dx = ((u - x) * s) / (l || 1)
       dz = ((v - z) * s) / (l || 1)
-      if (l <= dt * (cycle ? 7.3 : 4.45) + 0.001) path.shift()
+      if (l <= dt * maxAuto + 0.001) path.shift()
     }
-    const blend = auto ? 1 : 1 - Math.exp(-dt * (cycle ? 9 : 24))
+    const blend = auto ? 1 : 1 - Math.exp(-dt * (riding ? 9 : 24))
     velX += (dx - velX) * blend
     velZ += (dz - velZ) * blend
     const px = x,
@@ -315,12 +367,13 @@ export function createWorld(opt, callbacks) {
     const heading = Math.atan2(velX, velZ)
     const clear = (u, v) => {
       if (!street.free(u, v)) return false
-      if (cycle && !gear.clearance(u, v, heading)) return false
+      if (riding && !gear.clearance(u, v, heading)) return false
       if (auto) return true
-      for (const o of [...people, gear.bike]) {
+      for (const o of [...people, gear.bike, gear.motor]) {
         if (o.active) continue
         const dist = Math.hypot(o.x - u, o.z - v)
-        if (dist < (o === gear.bike ? 0.61 : cycle ? 0.86 : 0.46) && dist < distance(o)) return false
+        const isVeh = o === gear.bike || o === gear.motor
+        if (dist < (isVeh ? 0.64 : riding ? 0.86 : 0.46) && dist < distance(o)) return false
       }
       return true
     }
@@ -328,7 +381,7 @@ export function createWorld(opt, callbacks) {
     if (clear(x, z + velZ * dt)) z += velZ * dt
     if (auto && !path.length) velX = velZ = 0
     const d = Math.hypot(x - px, z - pz)
-    if (auto && cycle && d < 0.00001 && Math.hypot(dx, dz) > 0.02) {
+    if (auto && riding && d < 0.00001 && Math.hypot(dx, dz) > 0.02) {
       path = []
       hint.textContent = translate(['Jalur sempit. Turun dulu, yuk!', 'Narrow path. Dismount first.']) + ' ×'
       hint.hidden = false
@@ -338,6 +391,14 @@ export function createWorld(opt, callbacks) {
     if (walking > 0.79) {
       walking = 0
       callbacks.step()
+    }
+    dustDist += d
+    const dustGap = motor ? 0.34 : cycle ? 0.44 : 0.52
+    if (d > 0.008 && dustDist > dustGap) {
+      dustDist = 0
+      const bx = x - Math.sin(yaw) * (riding ? 0.48 : 0.2)
+      const bz = z - Math.cos(yaw) * (riding ? 0.48 : 0.2)
+      spawnDust(bx, player.root.position.y, bz, -Math.sin(yaw) * 0.45, -Math.cos(yaw) * 0.45, motor ? 0.56 : cycle ? 0.46 : 0.36)
     }
     const bridge = [16, 25, 35].some((a) => Math.abs(a - x) < 0.92)
     player.root.position.set(
@@ -350,10 +411,11 @@ export function createWorld(opt, callbacks) {
     if (near && d < 0.002) {
       const a = Math.atan2(near.x - x, near.z - z) - yaw
       state.lookAt = Math.sin(a)
-      if (!state.mood && !gear.cat.active && !cycle && !state.item) state.mood = 'curious'
+      if (!state.mood && !gear.cat.active && !riding && !state.item) state.mood = 'curious'
     }
     if (gear.cat.from && !gear.cat.active) state.mood = 'sad'
     state.camAz = Math.atan2(cam.position.x - x, cam.position.z - z)
+    state.night = curNight
     player.animate(t, dt, d / dt, yaw, state)
     if (auto) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
@@ -367,8 +429,7 @@ export function createWorld(opt, callbacks) {
         const goal = n.origin + Math.sin(t * 0.98 + i) * 0.87
         n.x += T.MathUtils.clamp(goal - n.x, -dt * 0.85, dt * 0.85)
       }
-      n.rig.root.visible = rig.filming || distance(n) < (quality === 'low' ? 15 : 22)
-      if (!n.rig.root.visible) continue
+      n.rig.root.visible = true
       n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)
       const speed = Math.abs(n.x - prev) / dt
       const nearPlayer = distance(n) < 3.2
@@ -388,6 +449,7 @@ export function createWorld(opt, callbacks) {
           lookAt: nearPlayer ? Math.sin(Math.atan2(x - n.x, z - n.z) - n.rig.root.rotation.y) : undefined,
           mood: talking === n ? 'happy' : distance(n) < 2.4 ? ['shy', 'curious', 'happy'][i % 3] : undefined,
           camAz: Math.atan2(cam.position.x - n.x, cam.position.z - n.z),
+          night: curNight,
         },
       )
     }
@@ -409,9 +471,38 @@ export function createWorld(opt, callbacks) {
       if (rig.shot === 2 && u < 0.065) memory.greet()
       memory.animate(t, dt, speed, turn, { camAz: Math.atan2(cam.position.x - px, cam.position.z - pz) })
     }
-    const night = sky.update(cam, z, rig.night, quality, t)
+    // Animate footstep & vehicle dust puffs
+    for (let i = 0; i < DUST_N; i++) {
+      const p = dustPool[i]
+      if (p.life > 0) {
+        p.life = Math.max(0, p.life - dt)
+        const u = 1 - p.life / p.max
+        p.x += p.vx * dt
+        p.y += p.vy * dt * (1 - u * 0.5)
+        p.z += p.vz * dt
+        const sc = p.sc * (0.65 + u * 1.1) * Math.sin((1 - u) * Math.PI * 0.85)
+        dustObj.position.set(p.x, p.y, p.z)
+        dustObj.quaternion.copy(cam.quaternion)
+        dustObj.scale.setScalar(Math.max(0.001, sc))
+      } else {
+        dustObj.position.set(0, -20, 0)
+        dustObj.scale.setScalar(0.001)
+      }
+      dustObj.updateMatrix()
+      dustMesh.setMatrixAt(i, dustObj.matrix)
+    }
+    dustMesh.instanceMatrix.needsUpdate = true
+
+    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position)
+    curNight = night
     focus()
-    $('#place').dataset.time = night > 0.55 ? '18.25' : '16.45'
+    const clockMap = { morning: '07.30', noon: '12.15', evening: '16.45', night: '19.30' }
+    placeEl.dataset.time =
+      opt.timeOfDay && opt.timeOfDay !== 'auto'
+        ? clockMap[opt.timeOfDay] || '16.45'
+        : night > 0.55
+          ? '19.30'
+          : '16.45'
     if (near && !rig.clean && !rig.filming) {
       const v = project(near),
         w = prompt.offsetWidth / 2 + 6

@@ -14,6 +14,7 @@ const defaults = {
   sensitivity: 0.5,
   lang: 'id',
   quality: 'mid',
+  timeOfDay: 'auto',
   master: 0.75,
   ambient: 0.6,
   effects: 0.8,
@@ -35,6 +36,8 @@ for (const k in defaults) {
         ? ['third', 'close', 'wide', 'cinema'].includes(v)
         : k === 'quality'
           ? ['low', 'mid', 'high'].includes(v)
+          : k === 'timeOfDay'
+            ? ['auto', 'morning', 'noon', 'evening', 'night'].includes(v)
           : Number.isFinite(v) && v >= 0 && v <= 1
   )
     opt[k] = v

@@ -36,9 +36,9 @@ export function evening(scene, renderer) {
   hills.repeat.set(3, 1)
   hills.offset.x = 0.21
   scene.background = new T.Color(0x729ec5)
-  scene.fog = new T.FogExp2(0xffcfa0, 0.02)
-  const hemi = new T.HemisphereLight(0xfff0dc, 0xb89684, 1.45)
-  const sun = new T.DirectionalLight(0xffc978, 3.15)
+  scene.fog = new T.FogExp2(0xffcfa0, 0.017)
+  const hemi = new T.HemisphereLight(0xfff5e8, 0xc7a794, 1.65)
+  const sun = new T.DirectionalLight(0xffd28c, 3.1)
   sun.position.set(38, 29, 42)
   sun.target.position.set(6, 0, 13)
   sun.castShadow = true
@@ -48,6 +48,11 @@ export function evening(scene, renderer) {
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   scene.add(sky, hemi, sun, sun.target)
+
+  // Soft warm follow-light around hero so characters & faces stay crisp and well-lit even at night
+  const heroLight = new T.PointLight(0xffe4b8, 0, 8.5, 1.45)
+  heroLight.castShadow = false
+  scene.add(heroLight)
 
   const glow = paint(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
@@ -70,12 +75,12 @@ export function evening(scene, renderer) {
     c.fillRect(0, 0, 64, 64)
   })
 
-  // Controlled warm-dominant 2005 Indonesian night market bulb palette
+  // Festive warm-dominant 2005 Indonesian night market bulb palette
   const warmPalette = [0xffe7a8, 0xffcc70, 0xffb852, 0xfff2cc, 0xffd784]
   function festoonColor(idx) {
-    if (idx % 11 === 0) return 0xff8254 // restrained warm red-orange
-    if (idx % 17 === 0) return 0xc6f0e4 // occasional muted aged fluorescent tint
-    if (idx % 23 === 0) return 0xffa6c0 // sparse warm pink decorative accent
+    if (idx % 11 === 0) return 0xff8254 // warm red-orange
+    if (idx % 17 === 0) return 0xc6f0e4 // nostalgic teal-white glow
+    if (idx % 23 === 0) return 0xffa6c0 // warm pink festive accent
     return warmPalette[idx % warmPalette.length]
   }
 
@@ -98,7 +103,7 @@ export function evening(scene, renderer) {
     }
   }
 
-  // A1. Main stall-front festoon string (z = 26.91)
+  // A1. Main Pasar Malam stall-front festoon string (z = 26.91)
   for (let i = 0; i < 27; i++) {
     const bx = -6 + i * 0.46
     const by = 3.4 - 0.79 * Math.abs(Math.sin((i * pi) / 13))
@@ -110,7 +115,6 @@ export function evening(scene, renderer) {
   for (const x of [-5.6, 5.6]) {
     pole(lamp, wood, [x, 0, 30.86], [x, 4.18, 30.86], 0.1)
     box(lamp, dark, x, 0.22, 30.86, 0.24, 0.44, 0.24, 0.04)
-    // Cross-brace at top of entrance pole
     pole(lamp, dark, [x, 3.45, 30.86], [x - Math.sign(x) * 0.52, 4.05, 30.86], 0.045)
     for (let i = 0; i < 13; i++) {
       const pt = (j) => [(x * j) / 6.5 - x, 3.98 - 0.74 * Math.sin((j * pi) / 13), 30.86]
@@ -119,7 +123,6 @@ export function evening(scene, renderer) {
           p1 = pt(i + 1)
         pole(lamp, ink, p0, p1, 0.018)
         bulb(p0[0], p0[1], p0[2], festoonColor(i + 5), 1.0)
-        // Festive paper pennants hanging from the entrance wire
         if (i > 0 && i < 12) {
           const mx = (p0[0] + p1[0]) * 0.5
           const my = (p0[1] + p1[1]) * 0.5 - 0.14
@@ -128,14 +131,13 @@ export function evening(scene, renderer) {
       }
     }
   }
-  // Overhead hand-painted entrance banner high above clearance (y = 3.74)
   sign(lamp, '★  PASAR MALAM MELATI  ★', 0, 3.74, 30.86, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
   for (const s of [-1, 1]) {
     pole(lamp, ink, [s * 2.18, 4.02, 30.86], [s * 2.18, 3.55, 30.86], 0.016)
     bulb(s * 2.24, 3.74, 30.94, 0xffd272, 0.85, false)
   }
 
-  // A3. Diagonal cross-lane festoon strings (creates perspective canopy depth from entrance to stalls)
+  // A3. Diagonal cross-lane festoon strings over Pasar Malam
   for (const s of [-1, 1]) {
     const steps = 9
     const pt = (j) => {
@@ -154,7 +156,7 @@ export function evening(scene, renderer) {
     }
   }
 
-  // A4. Mid-aisle festoon string (z = 28.9)
+  // A4. Mid-aisle festoon string over Pasar Malam (z = 28.9)
   for (let i = 0; i < 12; i++) {
     const pt = (j) => [-5.5 + (j / 12) * 11, 3.62 - 0.42 * Math.sin((j * pi) / 12), 28.9]
     const p0 = pt(i),
@@ -163,13 +165,74 @@ export function evening(scene, renderer) {
     if (i > 0) bulb(p0[0], p0[1], p0[2], festoonColor(i + 9), 0.95, i % 2 === 1)
   }
 
+  // A5. ARENA CERIA Festive Lights, Banners, Pennants & Hanging Lanterns (x = 7.4..19.6, z = 25..30.86)
+  for (const ax of [7.4, 19.6]) {
+    pole(lamp, wood, [ax, 0, 30.86], [ax, 4.18, 30.86], 0.1)
+    box(lamp, dark, ax, 0.22, 30.86, 0.24, 0.44, 0.24, 0.04)
+    pole(lamp, dark, [ax, 3.45, 30.86], [ax + (ax < 13 ? 0.52 : -0.52), 4.05, 30.86], 0.045)
+    // Rear anchor poles near Arena Ceria booths
+    pole(lamp, wood, [ax, 0, 26.85], [ax, 3.85, 26.85], 0.09)
+  }
+  // Front entrance festoon string + colorful pennants across Arena Ceria (z = 30.86)
+  for (let i = 0; i < 14; i++) {
+    const pt = (j) => [7.4 + (j / 14) * 12.2, 3.98 - 0.68 * Math.sin((j * pi) / 14), 30.86]
+    const p0 = pt(i),
+      p1 = pt(i + 1)
+    pole(lamp, ink, p0, p1, 0.018)
+    bulb(p0[0], p0[1], p0[2], festoonColor(i + 2), 1.05)
+    if (i > 0 && i < 13) {
+      const mx = (p0[0] + p1[0]) * 0.5
+      const my = (p0[1] + p1[1]) * 0.5 - 0.14
+      cyl(lamp, pennantColors[(i + 2) % pennantColors.length], mx, my, 30.86, 0.22, 0.25, 0.04, 3).rotation.x = pi
+    }
+  }
+  // Illuminated overhead banner for Arena Ceria
+  sign(lamp, '★  ARENA CERIA  ★', 13.5, 3.74, 30.86, 3.8, 0.54, 0x1e5c56, 0xfff1c6)
+  for (const s of [-1, 1]) {
+    pole(lamp, ink, [13.5 + s * 1.88, 4.0, 30.86], [13.5 + s * 1.88, 3.55, 30.86], 0.016)
+    bulb(13.5 + s * 1.94, 3.74, 30.94, 0xffd272, 0.85, false)
+  }
+  // Mid-aisle & booth-front festoon strings across Arena Ceria (z = 28.9 & z = 26.91)
+  for (const fz of [28.9, 26.91]) {
+    for (let i = 0; i < 14; i++) {
+      const pt = (j) => [7.4 + (j / 14) * 12.2, (fz > 28 ? 3.65 : 3.45) - 0.48 * Math.sin((j * pi) / 14), fz]
+      const p0 = pt(i),
+        p1 = pt(i + 1)
+      pole(lamp, ink, p0, p1, 0.014)
+      if (i > 0) bulb(p0[0], p0[1], p0[2], festoonColor(i * 2 + (fz > 28 ? 4 : 11)), 1.0, i % 2 === 0)
+    }
+  }
+  // Diagonal festive canopy strings & hanging red-gold lanterns across Arena Ceria
+  for (const sx of [7.5, 19.5]) {
+    const steps = 8
+    const pt = (j) => {
+      const u = j / steps
+      return [
+        T.MathUtils.lerp(sx, 13.5, u),
+        T.MathUtils.lerp(3.9, 3.4, u) - 0.32 * Math.sin(u * pi),
+        T.MathUtils.lerp(30.86, 26.91, u),
+      ]
+    }
+    for (let i = 0; i < steps; i++) {
+      const p0 = pt(i),
+        p1 = pt(i + 1)
+      pole(lamp, ink, p0, p1, 0.014)
+      if (i > 0) bulb(p0[0], p0[1], p0[2], festoonColor(i * 3 + 5), 0.9, i % 2 === 1)
+    }
+  }
+  for (const lx of [9.0, 12.0, 15.0, 18.0]) {
+    ball(lamp, lx % 2 === 0 ? 0xe05832 : 0xe8a428, lx, 2.72, 26.91, 0.3, 0.42, 0.3)
+    cyl(lamp, 0x5c2b1e, lx, 2.5, 26.91, 0.16, 0.06)
+    cyl(lamp, 0x5c2b1e, lx, 2.94, 26.91, 0.15, 0.05)
+    pole(lamp, ink, [lx, 2.94, 26.91], [lx, 3.35, 26.91], 0.014)
+    bulb(lx, 2.72, 26.98, 0xffd270, 1.15, true)
+  }
+
   // B. Game stall interior hanging bulbs & fascia warm accents (4 stalls at z = 26)
   for (const [idx, sx] of [-4.5, -1.5, 1.5, 4.5].entries()) {
-    // Interior bare bulb hanging under stall canopy
     pole(lamp, ink, [sx, 2.52, 25.92], [sx, 2.16, 25.92], 0.011)
-    cyl(lamp, dark, sx, 2.21, 25.92, 0.14, 0.06, 0.35, 8) // enamel lampshade cone
+    cyl(lamp, dark, sx, 2.21, 25.92, 0.14, 0.06, 0.35, 8)
     bulb(sx, 2.13, 25.92, idx === 3 ? 0xcff5ea : 0xffe096, 1.15, true)
-    // Two fascia corner accent bulbs framing each game sign
     for (const side of [-1, 1]) {
       bulb(sx + side * 1.12, 2.38, 26.74, idx % 2 ? 0xffcf74 : 0xffe8b0, 0.65, false)
     }
@@ -184,61 +247,52 @@ export function evening(scene, renderer) {
       bulb(x, 2.43, z, 0xffe4a0, 1.0)
     }
 
-  // D. Food counters behind the game stalls (z = 23) — rich Indonesian Pasar Malam kuliner row
+  // D. Food counters behind the game stalls (z = 23)
   const foodMeta = [
     { x: -4.1, name: 'MARTABAK', accent: 0x8f3326, tubeCol: 0xffe09c, trim: yellow },
     { x: 0, name: 'SATE AYAM', accent: 0x743329, tubeCol: 0xffd082, trim: red },
     { x: 4.1, name: 'ES CAMPUR', accent: 0x265c58, tubeCol: 0xc4f2e6, trim: teal },
   ]
   for (const { x, name, accent, tubeCol, trim } of foodMeta) {
-    // Structural timber posts + corner braces
     for (const s of [-1, 1]) {
       pole(lamp, wood, [x + s * 1.82, 0, 23], [x + s * 1.82, 2.96, 23], 0.095)
       pole(lamp, dark, [x + s * 1.82, 0, 22.15], [x + s * 1.82, 2.66, 22.15], 0.085)
       pole(lamp, wood, [x + s * 1.82, 2.32, 23], [x + s * 1.32, 2.86, 23], 0.055)
     }
-    // Sloped corrugated roof with fascia trim
     box(lamp, accent, x, 2.92, 22.72, 4.08, 0.1, 2.34).rotation.x = 0.14
     box(lamp, trim, x, 2.74, 23.82, 4.08, 0.14, 0.07)
-    // Back tarpaulin / wooden plank backdrop wall so counters have real depth
     box(lamp, 0x4b3328, x, 1.38, 22.12, 3.74, 2.54, 0.08)
-    box(lamp, wood, x, 1.48, 22.24, 3.46, 0.07, 0.32) // rear stock shelf
-    box(lamp, wood, x, 2.02, 22.24, 3.46, 0.07, 0.28) // upper shelf
-    // Stock on rear shelves (jars, bottles, stacked containers)
+    box(lamp, wood, x, 1.48, 22.24, 3.46, 0.07, 0.32)
+    box(lamp, wood, x, 2.02, 22.24, 3.46, 0.07, 0.28)
     for (let k = -3; k <= 3; k++) {
       const sx = x + k * 0.44
       if (k % 2 === 0) jar(lamp, sx, 1.52, 22.24, k < 0 ? 0xe9bb75 : 0xd66845, red, 0.26, 0.16)
       else bottle(lamp, sx, 1.52, 22.24, k > 0 ? 0x2c6e58 : 0x5c3626, 0.28)
       if (Math.abs(k) <= 2) box(lamp, k % 2 ? 0xd9a86c : 0xc2543a, sx, 2.16, 22.24, 0.28, 0.22, 0.2, 0.04)
     }
-    // Counter base with slatted wood front & overhanging tabletop
     box(lamp, wood, x, 0.49, 23, 3.76, 0.98, 0.78)
     for (let k = -4; k <= 4; k++) box(lamp, dark, x + k * 0.41, 0.49, 23.4, 0.04, 0.94, 0.03)
     box(lamp, light, x, 1.0, 23.02, 3.88, 0.09, 0.88, 0.03)
-    // Under-counter crates & bucket
     crate(lamp, x - 1.35, 0.02, 22.55, trim, 0.44, 0.3, 0.34)
     bucket(lamp, x + 1.38, 0, 22.55, blue, 0.92)
-    // Stall-specific hero cooking/display props on the counter
     if (x < 0) {
-      // Martabak: glass etalase cabinet + round iron loyang griddle + condiment bottles
       box(lamp, 0xdfe8df, x - 0.85, 1.34, 23.02, 1.25, 0.62, 0.56, 0.03)
       box(lamp, dark, x - 0.85, 1.65, 23.02, 1.29, 0.05, 0.6)
-      cyl(lamp, ink, x + 0.55, 1.1, 23.0, 0.62, 0.1, 1, 14) // loyang pan
-      cyl(lamp, 0xf2b857, x + 0.55, 1.16, 23.0, 0.52, 0.04, 1, 12) // martabak batter
+      cyl(lamp, ink, x + 0.55, 1.1, 23.0, 0.62, 0.1, 1, 14)
+      cyl(lamp, 0xf2b857, x + 0.55, 1.16, 23.0, 0.52, 0.04, 1, 12)
       for (let b = 0; b < 3; b++) bottle(lamp, x + 1.15 + b * 0.14, 1.05, 23.1, [red, 0x4c2b1e, yellow][b], 0.25)
     } else if (x === 0) {
-      // Sate Ayam: long charcoal grill (panggangan) + glowing ember bed + bowl stacks + fan
       box(lamp, ink, x - 0.25, 1.16, 23.02, 1.68, 0.22, 0.46)
-      box(lamp, 0xff6b28, x - 0.25, 1.28, 23.02, 1.54, 0.04, 0.36) // hot embers
-      for (let s = -3; s <= 3; s++) pole(lamp, 0xc97b42, [x - 0.25 + s * 0.2, 1.32, 22.84], [x - 0.25 + s * 0.2, 1.32, 23.2], 0.022)
+      box(lamp, 0xff6b28, x - 0.25, 1.28, 23.02, 1.54, 0.04, 0.36)
+      for (let s = -3; s <= 3; s++)
+        pole(lamp, 0xc97b42, [x - 0.25 + s * 0.2, 1.32, 22.84], [x - 0.25 + s * 0.2, 1.32, 23.2], 0.022)
       for (let j = 0; j < 3; j++) {
         cyl(lamp, white, x + 1.05, 1.1 + j * 0.09, 23.04, 0.24, 0.08, 1.18, 10)
         cyl(lamp, red, x + 1.05, 1.1 + j * 0.09, 23.04, 0.245, 0.025, 1.15, 10)
       }
-      jar(lamp, x - 1.35, 1.05, 23.08, 0x8b4a2b, yellow, 0.26, 0.2) // bumbu kacang
+      jar(lamp, x - 1.35, 1.05, 23.08, 0x8b4a2b, yellow, 0.26, 0.2)
     } else {
-      // Es Campur: colorful syrup bottles + insulated ice box + fruit bowls
-      box(lamp, blue, x - 1.05, 1.24, 23.0, 0.82, 0.42, 0.52, 0.05) // thermos ice box
+      box(lamp, blue, x - 1.05, 1.24, 23.0, 0.82, 0.42, 0.52, 0.05)
       box(lamp, white, x - 1.05, 1.46, 23.0, 0.85, 0.06, 0.55, 0.03)
       for (let j = 0; j < 5; j++) {
         bottle(lamp, x - 0.35 + j * 0.19, 1.05, 22.92, [red, 0x3ba65c, yellow, 0xe85a8a, 0xf29636][j], 0.32)
@@ -248,7 +302,6 @@ export function evening(scene, renderer) {
         ball(lamp, [0xe85a8a, 0x62b85e, 0xf7c948][j], x + 0.8 + j * 0.28, 1.2, 23.12, 0.16, 0.08, 0.16, 7)
       }
     }
-    // Hanging warm glowing lanterns (2 per food counter)
     for (const s of [-1, 1]) {
       const lx = x + s * 1.48
       ball(lamp, 0xd8532a, lx, 2.11, 23.42, 0.34, 0.48, 0.34)
@@ -257,7 +310,6 @@ export function evening(scene, renderer) {
       pole(lamp, ink, [lx, 2.34, 23.42], [lx, 2.84, 23.42], 0.016)
       bulb(lx, 2.11, 23.46, 0xff9248, 0.85, false)
     }
-    // Under-canopy tube light fixture (TL lamp)
     box(lamp, white, x, 2.66, 23.22, 1.45, 0.065, 0.08)
     bulb(x - 0.45, 2.62, 23.28, tubeCol, 0.9, false)
     bulb(x + 0.45, 2.62, 23.28, tubeCol, 0.9, false)
@@ -266,7 +318,6 @@ export function evening(scene, renderer) {
   }
   bake(lamp)
 
-  // Additive glow point sprites with per-bulb warm/accent vertex colors
   const lamps = new T.BufferGeometry()
   lamps.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3))
   lamps.setAttribute('color', new T.Float32BufferAttribute(bulbColors, 3))
@@ -283,7 +334,6 @@ export function evening(scene, renderer) {
   )
   scene.add(lights)
 
-  // Instanced emissive glass bulbs with per-instance colors
   const bulbCount = bulbs.length / 3
   const glass = new T.InstancedMesh(
     new T.SphereGeometry(0.063, 8, 5),
@@ -326,7 +376,7 @@ export function evening(scene, renderer) {
   if (pools.instanceColor) pools.instanceColor.needsUpdate = true
   scene.add(glass, pools)
 
-  // Rising food-counter steam wisps (1 InstancedMesh draw call, zero per-frame allocs)
+  // Rising food-counter steam wisps
   const steamCount = 16
   const steamGeo = new T.PlaneGeometry(0.48, 0.48)
   const steamMat = new T.MeshBasicMaterial({
@@ -338,7 +388,7 @@ export function evening(scene, renderer) {
   })
   const steam = new T.InstancedMesh(steamGeo, steamMat, steamCount)
   const steamSeeds = Array.from({ length: steamCount }, (_, i) => ({
-    x: (i < 10 ? -0.25 + ((i % 5) - 2) * 0.28 : -3.55 + ((i % 3) - 1) * 0.22),
+    x: i < 10 ? -0.25 + ((i % 5) - 2) * 0.28 : -3.55 + ((i % 3) - 1) * 0.22,
     z: 23.02 + ((i * 0.13) % 0.24) - 0.12,
     phase: (i * 0.618) % 1,
     speed: 0.26 + (i % 4) * 0.05,
@@ -347,10 +397,9 @@ export function evening(scene, renderer) {
   const steamObj = new T.Object3D()
   scene.add(steam)
 
-  // Shallow wet patches. Project multi-row virtual lamps below the road rather than
-  // rendering a second mirrored village on phones.
+  // Shallow wet reflections extending across both Pasar Malam and Arena Ceria
   const reflections = new T.Mesh(
-    new T.PlaneGeometry(14.6, 6.2),
+    new T.PlaneGeometry(26.5, 6.2),
     new T.ShaderMaterial({
       uniforms: { night: { value: 1 }, uTime: { value: 0 } },
       transparent: true,
@@ -366,40 +415,43 @@ export function evening(scene, renderer) {
       void main(){
         vec2 q=p.xz;
         float w=sin(q.x*4.+sin(q.y*12.))+cos(q.y*7.4+q.x*.71)+sin(q.x*13.-q.y*5.);
-        float wet=smoothstep(-1.15,.88,w)*smoothstep(0.,.65,7.2-abs(p.x))*smoothstep(0.,.6,3.0-abs(p.z-29.55));
+        float wet=smoothstep(-1.15,.88,w)*smoothstep(0.,.65,13.0-abs(p.x-6.8))*smoothstep(0.,.6,3.0-abs(p.z-29.55));
         vec3 v=normalize(cameraPosition-p);
         float r=sin(q.y*233.+w+uTime*.8)*.11+sin(q.x*31.-q.y*98.)*.048;
         vec2 lamp=q-v.xz*(2.98/max(.1,v.y));
         vec2 d1=vec2((fract((lamp.x+r)*1.087)-.5)*2.7,(lamp.y-26.91+r)*.43);
         vec2 d2=vec2((fract((lamp.x+r)*.78)-.5)*2.9,(lamp.y-28.9+r)*.48);
-        float a1=exp(-dot(d1,d1))*smoothstep(0.,1.,6.4-abs(lamp.x));
-        float a2=exp(-dot(d2,d2))*smoothstep(0.,1.,5.8-abs(lamp.x))*.72;
+        float a1=exp(-dot(d1,d1))*smoothstep(0.,1.,12.8-abs(lamp.x-6.8));
+        float a2=exp(-dot(d2,d2))*smoothstep(0.,1.,12.0-abs(lamp.x-6.8))*.72;
         float a=clamp(a1+a2,0.,1.35);
-        // Subtle warm tungsten dominant + faint teal/red market reflection tint on far right/left
         vec3 warmGlow=mix(vec3(1.68,.66,.16),vec3(.55,1.15,1.02),smoothstep(2.2,5.2,lamp.x)*.32);
         vec3 light=mix(vec3(.07,.06,.11),warmGlow,min(1.,a));
-        gl_FragColor=vec4(light,night*wet*.74);
+        gl_FragColor=vec4(light,night*wet*.72);
         #include <colorspace_fragment>
       }`,
     }),
   )
   reflections.rotation.x = -pi / 2
-  reflections.position.set(0, 0.013, 29.55)
+  reflections.position.set(6.8, 0.013, 29.55)
   scene.add(reflections)
 
   const puddle = new T.BufferGeometry()
   const v = [],
     c = []
-  for (let i = 0; i < 340; i++) {
-    const x = rnd() * 12.6 - 6.3,
+  for (let i = 0; i < 420; i++) {
+    const x = -6.3 + rnd() * 25.8,
       z = 26.9 + rnd() * 4.2
     const w = 0.03 + rnd() ** 3 * 0.58,
       d = rnd() * 0.072
     v.push(x - w, 0.032, z, x + w, 0.032, z, x, 0.032, z - d)
     const k = rnd() ** 2
-    const tealTint = x > 2.8 && i % 5 === 0
+    const tealTint = (x > 2.8 && x < 6.5) || (x > 11 && x < 16)
     for (let j = 0; j < 3; j++)
-      c.push(tealTint ? k * 0.42 : k, tealTint ? k * 0.85 : k * 0.48, tealTint ? k * 0.78 : k * 0.14)
+      c.push(
+        tealTint && i % 4 === 0 ? k * 0.42 : k,
+        tealTint && i % 4 === 0 ? k * 0.85 : k * 0.48,
+        tealTint && i % 4 === 0 ? k * 0.78 : k * 0.14,
+      )
   }
   puddle.setAttribute('position', new T.Float32BufferAttribute(v, 3))
   puddle.setAttribute('color', new T.Float32BufferAttribute(c, 3))
@@ -415,30 +467,89 @@ export function evening(scene, renderer) {
   )
   scene.add(glints)
 
-  // Hybrid representative real-time PointLights (6 total, 0 shadow-casting, quality-budgeted)
-  // [x, y, z, color, dist, decay, minQuality(0=low,1=mid,2=high), basePower, phase]
+  // Real-time PointLights including festive Arena Ceria illumination
   const lanternDefs = [
-    [-4.3, 2.35, 27.3, 0xffac52, 9.5, 1.6, 0, 14.5, 0.0], // West market booths (Pancing/Gelang)
-    [4.3, 2.35, 27.3, 0xffaa4d, 9.5, 1.6, 0, 14.5, 1.9], // East market booths (Kaleng/Ping Pong)
-    [14, 2.3, 1.15, 0xffb35c, 8.5, 1.6, 0, 3.4, 3.1], // Warung Bu Sari porch (always active)
-    [-14, 2.35, 1.0, 0xffb052, 8.8, 1.6, 1, 3.8, 1.4], // Pos Ronda warm hanging bulb glow
-    [0, 2.65, 27.65, 0xffc472, 10.2, 1.55, 1, 13.5, 0.8], // Central aisle hero fill & NPC rim
-    [-2.0, 2.25, 23.65, 0xff9844, 8.6, 1.65, 1, 12.0, 2.4], // Martabak & Sate Ayam warm glow
-    [4.0, 2.25, 23.65, 0xc4f0e2, 8.2, 1.65, 2, 10.5, 4.2], // Es Campur aged fluorescent accent
+    [-4.3, 2.35, 27.3, 0xffac52, 9.8, 1.55, 0, 15.0, 0.0], // West market booths
+    [4.3, 2.35, 27.3, 0xffaa4d, 9.8, 1.55, 0, 15.0, 1.9], // East market booths
+    [10.8, 2.55, 27.8, 0xffbc5e, 10.5, 1.5, 0, 15.0, 1.1], // Arena Ceria west festive glow
+    [16.8, 2.55, 27.8, 0xffb254, 10.5, 1.5, 0, 15.0, 2.7], // Arena Ceria east festive glow
+    [14, 2.3, 1.15, 0xffb35c, 8.8, 1.55, 0, 3.8, 3.1], // Warung Bu Sari porch
+    [-14, 2.35, 1.0, 0xffb052, 8.8, 1.55, 1, 4.0, 1.4], // Pos Ronda warm bulb
+    [0, 2.65, 27.65, 0xffc472, 10.4, 1.5, 1, 14.0, 0.8], // Central Pasar Malam aisle
+    [-2.0, 2.25, 23.65, 0xff9844, 8.8, 1.6, 1, 12.5, 2.4], // Martabak & Sate Ayam
+    [4.0, 2.25, 23.65, 0xc4f0e2, 8.4, 1.6, 2, 11.0, 4.2], // Es Campur fluorescent
   ]
   const lanterns = lanternDefs.map(([x, y, z, color, dist, decay, minQ, power, phase]) => {
     const lightObj = new T.PointLight(color, 0, dist, decay)
     lightObj.position.set(x, y, z)
     lightObj.castShadow = false
     scene.add(lightObj)
-    return { light: lightObj, minQ, power, phase, isAlwaysWarm: (y === 2.3 && x === 14) || (y === 2.35 && x === -14) }
+    return {
+      light: lightObj,
+      minQ,
+      power,
+      phase,
+      isAlwaysWarm: (y === 2.3 && x === 14) || (y === 2.35 && x === -14),
+    }
   })
 
-  const dusk = new T.Color(0xb5c4ff),
-    day = new T.Color(0xffcfa0),
-    night = new T.Color(0x4b4266)
+  // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
+  const PRESETS = {
+    morning: {
+      skyRgb: [1.02, 1.05, 1.08],
+      bg: new T.Color(0x96cef2),
+      fog: new T.Color(0xfff0d8),
+      fogDensity: 0.011,
+      hemiSky: new T.Color(0xfffbf2),
+      hemiGround: new T.Color(0xc8b29b),
+      hemiI: 1.82,
+      sunCol: new T.Color(0xffe5b8),
+      sunI: 3.15,
+      sunPos: [44, 28, 34],
+      nightAmt: 0.05,
+    },
+    noon: {
+      skyRgb: [1.06, 1.08, 1.12],
+      bg: new T.Color(0x78bff5),
+      fog: new T.Color(0xe6f2ff),
+      fogDensity: 0.0085,
+      hemiSky: new T.Color(0xffffff),
+      hemiGround: new T.Color(0xd1bfa8),
+      hemiI: 1.92,
+      sunCol: new T.Color(0xfff5de),
+      sunI: 3.35,
+      sunPos: [18, 52, 24],
+      nightAmt: 0.0,
+    },
+    evening: {
+      skyRgb: [1.0, 0.96, 0.92],
+      bg: new T.Color(0x88acd0),
+      fog: new T.Color(0xffd6ac),
+      fogDensity: 0.0155,
+      hemiSky: new T.Color(0xfff7ec),
+      hemiGround: new T.Color(0xc9a38c),
+      hemiI: 1.72,
+      sunCol: new T.Color(0xffcf84),
+      sunI: 3.0,
+      sunPos: [38, 29, 42],
+      nightAmt: 0.16,
+    },
+    night: {
+      skyRgb: [0.46, 0.44, 0.62],
+      bg: new T.Color(0x3a476e),
+      fog: new T.Color(0x5a587e),
+      fogDensity: 0.014,
+      hemiSky: new T.Color(0xc8d6ff),
+      hemiGround: new T.Color(0x7d6c7a),
+      hemiI: 1.24,
+      sunCol: new T.Color(0xbfd4ff),
+      sunI: 0.92,
+      sunPos: [-28, 36, 32],
+      nightAmt: 1.0,
+    },
+  }
 
-  // Floating golden HD-2D fireflies & sunset motes along the village lane & Pasar Malam
+  // Floating golden HD-2D fireflies & sunset motes
   const fireflyCount = 48
   const ffBase = []
   const ffPos = new Float32Array(fireflyCount * 3)
@@ -465,22 +576,91 @@ export function evening(scene, renderer) {
   const fireflies = new T.Points(ffGeo, ffMat)
   scene.add(fireflies)
 
+  const curFog = new T.Color()
+  const curBg = new T.Color()
+  const curHemiSky = new T.Color()
+  const curHemiGnd = new T.Color()
+  const curSunCol = new T.Color()
+
   return {
     sun,
     lanterns,
-    update(cam, z, override, quality = 'mid', t = 0) {
+    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null) {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
-      const k = override === null ? T.MathUtils.smoothstep(z, 18.7, 26) : Number(override)
+      let k = 0
+      let r = 1,
+        g = 1,
+        b = 1
+      let fogD = 0.015
+
+      if (override !== null && override !== undefined) {
+        k = Number(override)
+        const a = PRESETS.evening,
+          c2 = PRESETS.night
+        r = T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], k)
+        g = T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], k)
+        b = T.MathUtils.lerp(a.skyRgb[2], c2.skyRgb[2], k)
+        curBg.copy(a.bg).lerp(c2.bg, k)
+        curFog.copy(a.fog).lerp(c2.fog, k)
+        fogD = T.MathUtils.lerp(a.fogDensity, c2.fogDensity, k)
+        curHemiSky.copy(a.hemiSky).lerp(c2.hemiSky, k)
+        curHemiGnd.copy(a.hemiGround).lerp(c2.hemiGround, k)
+        hemi.intensity = T.MathUtils.lerp(a.hemiI, c2.hemiI, k)
+        curSunCol.copy(a.sunCol).lerp(c2.sunCol, k)
+        sun.intensity = T.MathUtils.lerp(a.sunI, c2.sunI, k)
+        sun.position.set(38, 29, 42)
+      } else if (timeOfDay && timeOfDay !== 'auto' && PRESETS[timeOfDay]) {
+        const p = PRESETS[timeOfDay]
+        k = p.nightAmt
+        ;[r, g, b] = p.skyRgb
+        curBg.copy(p.bg)
+        curFog.copy(p.fog)
+        fogD = p.fogDensity
+        curHemiSky.copy(p.hemiSky)
+        curHemiGnd.copy(p.hemiGround)
+        hemi.intensity = p.hemiI
+        curSunCol.copy(p.sunCol)
+        sun.intensity = p.sunI
+        sun.position.set(p.sunPos[0], p.sunPos[1], p.sunPos[2])
+      } else {
+        // Default Auto mode: bright warm afternoon in village, festive lit twilight at Pasar Malam & Arena Ceria
+        k = T.MathUtils.smoothstep(z, 18.7, 26)
+        const a = PRESETS.evening,
+          c2 = PRESETS.night
+        r = T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], k)
+        g = T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], k)
+        b = T.MathUtils.lerp(a.skyRgb[2], c2.skyRgb[2], k)
+        curBg.copy(a.bg).lerp(c2.bg, k)
+        curFog.copy(a.fog).lerp(c2.fog, k)
+        fogD = T.MathUtils.lerp(a.fogDensity, c2.fogDensity, k)
+        curHemiSky.copy(a.hemiSky).lerp(c2.hemiSky, k)
+        curHemiGnd.copy(a.hemiGround).lerp(c2.hemiGround, k)
+        hemi.intensity = T.MathUtils.lerp(a.hemiI, c2.hemiI, k)
+        curSunCol.copy(a.sunCol).lerp(c2.sunCol, k)
+        sun.intensity = T.MathUtils.lerp(a.sunI, c2.sunI, k)
+        sun.position.set(38, 29, 42)
+      }
+
       sky.position.copy(cam.position)
       sky.position.y += 38
-      sky.material.color.setRGB(1 - 0.77 * k, 1 - 0.85 * k, 1 - 0.72 * k)
-      scene.background.set(0x729ec5).multiply(sky.material.color)
-      scene.fog.color.copy(day).lerp(night, k)
-      hemi.color.set(0xfffaf5).lerp(dusk, k)
-      hemi.intensity = 1.61 - k * 0.72
-      sun.intensity = 2.76 - 2.36 * k
+      sky.material.color.setRGB(r, g, b)
+      scene.background.copy(curBg)
+      scene.fog.color.copy(curFog)
+      scene.fog.density = fogD
+      hemi.color.copy(curHemiSky)
+      hemi.groundColor.copy(curHemiGnd)
+      sun.color.copy(curSunCol)
 
-      // Gentle, non-distracting organic drift on real lights; respect quality budget
+      // Hero follow fill-light keeps characters bright & readable in twilight/night
+      if (heroPos) {
+        heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
+        heroLight.intensity = 0.65 + k * 4.8
+      } else {
+        heroLight.intensity = 0
+      }
+
+      // Festive market & Arena Ceria lights stay softly glowing even in late afternoon, bright at night
+      const lampK = Math.max(k, timeOfDay === 'evening' || timeOfDay === 'auto' ? 0.35 : 0.12)
       for (const item of lanterns) {
         if (q < item.minQ) {
           item.light.intensity = 0
@@ -488,21 +668,20 @@ export function evening(scene, renderer) {
         }
         const drift = 1 + 0.035 * Math.sin(t * 1.45 + item.phase) + 0.018 * Math.sin(t * 3.7 + item.phase * 2.1)
         item.light.intensity = item.isAlwaysWarm
-          ? (item.power + 4.8 * k) * drift
-          : item.power * k * drift
+          ? (item.power + 4.8 * lampK) * drift
+          : item.power * lampK * drift
       }
 
-      lights.material.opacity = 0.16 + k * 0.84
-      pools.material.opacity = (q === 0 ? 0.02 + k * 0.14 : 0.03 + k * 0.25)
+      lights.material.opacity = 0.24 + lampK * 0.76
+      pools.material.opacity = q === 0 ? 0.03 + lampK * 0.16 : 0.05 + lampK * 0.27
       glints.material.opacity = q === 0 ? 0.01 + 0.18 * k : 0.02 + 0.38 * k
       reflections.material.uniforms.night.value = k
       reflections.material.uniforms.uTime.value = t
 
-      // Update food steam only when near market and quality > low
-      const showSteam = q > 0 && cam.position.distanceToSquared(lanterns[3].light.position) < 520
+      const showSteam = q > 0 && cam.position.distanceToSquared(lanterns[6].light.position) < 580
       steam.visible = showSteam
       if (showSteam) {
-        steamMat.opacity = (0.14 + 0.24 * k) * (q === 2 ? 1 : 0.75)
+        steamMat.opacity = (0.14 + 0.24 * lampK) * (q === 2 ? 1 : 0.75)
         for (let i = 0; i < steamCount; i++) {
           const s = steamSeeds[i]
           const u = (s.phase + t * s.speed) % 1
@@ -520,9 +699,10 @@ export function evening(scene, renderer) {
         }
         steam.instanceMatrix.needsUpdate = true
       }
-      // Gentle golden firefly drift (HD-2D atmospheric particles)
-      fireflies.visible = q > 0
-      if (q > 0) {
+
+      // Gentle golden firefly drift (hidden at bright noon, glowing at sunset & night)
+      fireflies.visible = q > 0 && timeOfDay !== 'noon'
+      if (fireflies.visible) {
         const arr = ffGeo.attributes.position.array
         for (let i = 0; i < fireflyCount; i++) {
           const [bx, by, bz, ph, sp] = ffBase[i]
@@ -531,7 +711,7 @@ export function evening(scene, renderer) {
           arr[i * 3 + 2] = bz + Math.cos(t * sp * 0.9 + ph) * 0.42
         }
         ffGeo.attributes.position.needsUpdate = true
-        ffMat.opacity = (0.52 + 0.36 * k) * (0.82 + 0.18 * Math.sin(t * 2.4))
+        ffMat.opacity = (0.45 + 0.42 * lampK) * (0.82 + 0.18 * Math.sin(t * 2.4))
       }
       return k
     },

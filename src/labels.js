@@ -1,6 +1,8 @@
 export const labels = {
   bike: ['Naik sepeda', 'Ride bicycle'],
   bikeOff: ['Turun sepeda', 'Dismount'],
+  motor: ['Naik motor', 'Ride scooter'],
+  motorOff: ['Turun motor', 'Park scooter'],
   cat: ['Gendong kucing', 'Pick up cat'],
   catOff: ['Turunkan kucing', 'Put cat down'],
   avatar: ['Ubah avatar', 'Edit avatar'],
@@ -30,6 +32,12 @@ export const labels = {
   full: ['Layar penuh', 'Fullscreen'],
   lang: ['Bahasa', 'Language'],
   quality: ['Grafis', 'Graphics'],
+  timeOfDay: ['Waktu', 'Time of Day'],
+  auto: ['Otomatis', 'Auto'],
+  morning: ['Pagi · 07.30', 'Morning · 07:30'],
+  noon: ['Siang · 12.15', 'Noon · 12:15'],
+  evening: ['Sore · 16.45', 'Sunset · 16:45'],
+  night: ['Malam · 19.30', 'Night · 19:30'],
   low: ['Hemat', 'Low'],
   mid: ['Sedang', 'Medium'],
   high: ['Tinggi', 'High'],
@@ -49,10 +57,10 @@ export const labels = {
   later: ['Nanti aja', 'Maybe later'],
   talk: ['Ngobrol', 'Talk'],
   play: ['Main', 'Play'],
-  hint: ['WASD Jalan   ·   E Interaksi   ·   C Kamera', 'WASD Move   ·   E Interact   ·   C Camera'],
+  hint: ['WASD Jalan   ·   E Interaksi   ·   C Kamera   ·   Ketuk Jam = Ubah Waktu', 'WASD Move   ·   E Interact   ·   C Camera   ·   Tap Clock = Time'],
   touch: [
-    'Analog untuk jalan · Geser layar untuk melihat',
-    'Drag the stick to walk. Push all the way to run.',
+    'Analog untuk jalan · Geser layar untuk melihat · Ketuk jam untuk ubah waktu',
+    'Drag stick to walk · Swipe to look · Tap clock to change time',
   ],
   none: ['Permainan tidak ditemukan', 'No games found'],
   walk: ['Jalan ke sini', 'Walk here'],
@@ -72,7 +80,7 @@ export const labels = {
 }
 export const residents = [
   [
-    'Dika',
+    'Bima',
     'kelereng',
     -2,
     2,

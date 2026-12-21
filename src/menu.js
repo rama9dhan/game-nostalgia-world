@@ -1,6 +1,7 @@
 import {
   createElement,
   Bike,
+  Gauge,
   Cat,
   Shirt,
   Compass,
@@ -32,6 +33,7 @@ import { games, zones } from './registry.js'
 import { labels } from './labels.js'
 export const icons = {
   bike: Bike,
+  motor: Gauge,
   cat: Cat,
   avatar: Shirt,
   explore: Compass,
@@ -75,7 +77,7 @@ export function menu(opt) {
     btn,
     panel,
     title: (saved) =>
-      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v0.5.1 · HD-2D</small></div>`,
+      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v0.6 · HD-2D</small></div>`,
     settings: () =>
       panel(
         'settings',
@@ -86,6 +88,10 @@ export function menu(opt) {
           select(
             'quality',
             ['low', 'mid', 'high'].map((v) => [v, v]),
+          ) +
+          select(
+            'timeOfDay',
+            ['auto', 'morning', 'noon', 'evening', 'night'].map((v) => [v, v]),
           ) +
           ['master', 'music', 'effects', 'ambient']
             .map(

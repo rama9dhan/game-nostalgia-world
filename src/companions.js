@@ -15,6 +15,7 @@ import {
   white,
   yellow,
   dark,
+  blue,
 } from './art.js'
 import { valid } from './motion.js'
 
@@ -98,6 +99,46 @@ function bicycle(parent) {
   bake(root, false)
   return { root, wheels, pedals }
 }
+
+// Retro 2005 Indonesian scooter / motor bebek parked in the village (matches hero-motor.webp)
+function scooter(parent) {
+  const root = group(parent)
+  const navy = 0x243b5c
+  const cream = 0xf0e4ce
+  const chrome = 0xd8dce0
+  const wheels = []
+  for (const z of [-0.52, 0.52]) {
+    const wheel = group(root, 0, 0.24, z)
+    hoop(wheel, 0x222024, 0, 0, 0, 0.22, 0.065, true).rotation.y = pi / 2
+    hoop(wheel, chrome, 0, 0, 0, 0.14, 0.026, true).rotation.y = pi / 2
+    cyl(wheel, ink, 0, 0, 0, 0.09, 0.12, 1, 10).rotation.z = pi / 2
+    bake(wheel, false)
+    wheels.push(wheel)
+  }
+  // Footboard & main body cowl
+  box(root, cream, 0, 0.26, 0.04, 0.36, 0.08, 0.62, 0.04)
+  box(root, navy, 0, 0.52, -0.34, 0.38, 0.42, 0.68, 0.08)
+  box(root, cream, 0, 0.56, 0.44, 0.38, 0.62, 0.16, 0.06) // front leg shield
+  box(root, navy, 0, 0.58, 0.48, 0.3, 0.56, 0.1, 0.05) // front accent apron
+  // Leather saddle seat
+  box(root, 0x5c3622, 0, 0.78, -0.26, 0.34, 0.13, 0.58, 0.06)
+  // Steering column, handlebars & glowing round retro headlight
+  pole(root, chrome, [0, 0.78, 0.42], [0, 1.04, 0.38], 0.036)
+  box(root, navy, 0, 1.04, 0.38, 0.32, 0.14, 0.18, 0.05)
+  ball(root, 0xfff0b3, 0, 1.04, 0.49, 0.14, 0.14, 0.08, 12) // headlight
+  for (const s of [-1, 1]) {
+    pole(root, ink, [s * 0.15, 1.05, 0.36], [s * 0.32, 1.05, 0.31], 0.026) // grips
+    pole(root, chrome, [s * 0.14, 1.1, 0.38], [s * 0.22, 1.24, 0.38], 0.01) // mirror stem
+    ball(root, chrome, s * 0.23, 1.26, 0.38, 0.07, 0.07, 0.03, 8) // round mirror
+  }
+  // Rear taillight, exhaust pipe & chrome rack
+  box(root, red, 0, 0.62, -0.69, 0.14, 0.1, 0.06, 0.02)
+  pole(root, chrome, [0.2, 0.26, -0.15], [0.22, 0.34, -0.68], 0.038)
+  shadow(root, 0, 0, 0.62, 1.85)
+  bake(root, false)
+  return { root, wheels }
+}
+
 function kitten(parent) {
   const root = group(parent)
   const fur = 0xd57b38
@@ -183,12 +224,16 @@ function kitten(parent) {
   bake(root, false)
   return { root, head, tail, shade }
 }
+
 export function companions(parent, street) {
   const cycle = bicycle(parent),
+    vespa = scooter(parent),
     kittenRig = kitten(parent)
   const bike = { id: 'bike', kind: 'bike', title: ['Sepeda', 'Bicycle'], start: [3.51, 0.25], rig: cycle }
+  const motor = { id: 'motor', kind: 'motor', title: ['Motor', 'Scooter'], start: [6.8, 2.2], rig: vespa }
   const cat = { id: 'cat', kind: 'cat', title: ['Kucing', 'Cat'], start: [2.24, 1.96], rig: kittenRig }
-  const items = [bike, cat]
+  const items = [bike, motor, cat]
+  const isVehicle = (it) => it === bike || it === motor
   let crank = 0,
     roll = 0,
     time = 0,
@@ -196,10 +241,11 @@ export function companions(parent, street) {
   function state() {
     return {
       bike: bike.active,
+      motor: motor.active,
       cat: cat.active,
       crank,
       stoop,
-      pet: cat.active && !bike.active ? Math.max(0, Math.sin(time * 1.94)) ** 8 : 0,
+      pet: cat.active && !bike.active && !motor.active ? Math.max(0, Math.sin(time * 1.94)) ** 8 : 0,
     }
   }
   function restore(data) {
@@ -210,9 +256,10 @@ export function companions(parent, street) {
       const use = valid(saved) && street.free(saved.x, saved.z)
       item.x = use ? saved.x : item.start[0]
       item.z = use ? saved.z : item.start[1]
-      item.yaw = use ? saved.yaw : item === bike ? 1.35 : -0.96
+      item.yaw = use ? saved.yaw : item === bike ? 1.35 : item === motor ? 1.5 : -0.96
       item.active = use && !!saved.active
     }
+    if (bike.active && motor.active) motor.active = false
   }
   function save() {
     return Object.fromEntries(items.map(({ id, x, z, yaw, active }) => [id, { x, z, yaw, active }]))
@@ -225,51 +272,59 @@ export function companions(parent, street) {
     item.from = { at: time, pos: model.position.clone(), angle: model.rotation.y }
   }
   function toggle(item, x, z, yaw) {
+    const veh = isVehicle(item)
     if (item.active) {
       let found = false
       for (const a of [pi / 2, -pi / 2, 0, pi, 0.75, -0.75, 2.35, -2.35]) {
-        const len = item === bike && Math.abs(Math.sin(a)) < 0.5 ? 1.24 : 0.92
+        const len = veh && Math.abs(Math.sin(a)) < 0.5 ? 1.24 : 0.92
         const u = x + Math.sin(yaw + a) * len,
           v = z + Math.cos(yaw + a) * len
-        if (!(item === bike ? clearance(u, v, yaw) : street.free(u, v))) continue
+        if (!(veh ? clearance(u, v, yaw) : street.free(u, v))) continue
         if (items.some((q) => q !== item && !q.active && Math.hypot(q.x - u, q.z - v) < 0.82)) continue
         Object.assign(item, { x: u, z: v, yaw: yaw + (item === cat ? pi : 0) })
         found = true
         break
       }
       if (!found) return false
-    } else if (item === bike && !clearance(x, z, yaw)) return false
+    } else {
+      // Cannot mount second vehicle while already riding another
+      if (veh && (bike.active || motor.active)) return false
+      if (veh && !clearance(x, z, yaw)) return false
+    }
     transfer(item)
-    if (item === bike && cat.active) transfer(cat)
+    if (veh && cat.active) transfer(cat)
     item.active = !item.active
     return true
   }
   function update(t, hero, delta, isFilm) {
     time = t
     stoop = 0
-    if (bike.active) {
+    const riding = bike.active || motor.active
+    if (riding) {
       crank += delta * 2.32
       roll += delta / 0.299
     }
     const yaw = hero.rotation.y
     for (const item of items) {
       const c = item === cat,
+        veh = isVehicle(item),
         held = item.active
       const model = item.rig.root
-      model.visible = !(held && isFilm)
+      // Hide 3D bike/scooter while mounted because hero-bike.webp & hero-motor.webp draw rider + vehicle seamlessly!
+      model.visible = veh ? !held : !(held && isFilm)
       if (held) {
         item.x = hero.position.x
         item.z = hero.position.z
         item.yaw = yaw
-        const off = c ? (bike.active ? 0.556 : 0.303) : 0
+        const off = c ? (riding ? 0.52 : 0.303) : 0
         model.position.copy(hero.position)
         model.position.x += Math.sin(yaw) * off
         model.position.z += Math.cos(yaw) * off
-        model.position.y += c ? (bike.active ? 0.831 : 0.773) + 0.009 * Math.sin(t * 5) : 0
+        model.position.y += c ? (riding ? 0.86 : 0.773) + 0.009 * Math.sin(t * 5) : 0
       } else {
         model.position.set(item.x, 0, item.z)
       }
-      model.rotation.y = item.yaw + (held && c ? (bike.active ? -0.29 : -1.36) : 0)
+      model.rotation.y = item.yaw + (held && c ? (riding ? -0.29 : -1.36) : 0)
       if (item.from) {
         const { pos, angle, at } = item.from
         const v = Math.min(1, (t - at) / 0.59),
@@ -281,7 +336,7 @@ export function companions(parent, street) {
           model.rotation.y += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - u)
           if (c) {
             model.position.y += Math.sin(pi * u) * 0.094
-            if (!bike.active) stoop = Math.sin(pi * u)
+            if (!riding) stoop = Math.sin(pi * u)
           }
         }
       }
@@ -293,13 +348,13 @@ export function companions(parent, street) {
       0.074 * Math.cos(t * 2.4),
     )
     kittenRig.tail.rotation.y = Math.sin(t * 2) * (cat.active ? 0.24 : 0.67)
-    // Sweep away from the handlebar, keeping the tuft clear of the rider's chin.
-    kittenRig.tail.rotation.z = cat.active && bike.active ? -0.59 : 0
+    kittenRig.tail.rotation.z = cat.active && riding ? -0.59 : 0
     for (const wheel of cycle.wheels) wheel.rotation.x = roll
+    for (const wheel of vespa.wheels) wheel.rotation.x = roll
     for (const { s, link, pedal } of cycle.pedals) {
       link.rotation.x = crank + (s < 0 ? pi : 0)
       pedal.rotation.x = -link.rotation.x
     }
   }
-  return { items, save, restore, state, update, toggle, clearance, bike, cat }
+  return { items, save, restore, state, update, toggle, clearance, bike, motor, cat }
 }

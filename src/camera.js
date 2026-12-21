@@ -2,7 +2,7 @@ import * as T from 'three'
 import { icon, menu } from './menu.js'
 
 const modes = {
-  third: [4.06, 0.145, 1.24, 48],
+  third: [5.45, 0.24, 1.15, 49],
   close: [2.36, 0.115, 1.28, 44],
   wide: [8.8, 0.72, 0.75, 52],
   cinema: [4.83, 0.095, 1.34, 37],
@@ -21,8 +21,8 @@ const shots = [
     [20.7, 1.81, 5.77],
     [21.6, 1.64, 6.18],
     [26, 1.25, 7.92],
-    'Di jembatan, kedengaran suara Dika. “Ke pasar, yuk!”',
-    'At the bridge I heard Dika call, “Race you to the fair!”',
+    'Di jembatan, kedengaran suara Bima. “Ke pasar, yuk!”',
+    'At the bridge I heard Bima call, “Race you to the fair!”',
   ],
   [
     [5.1, 1.65, 31.5],
@@ -226,7 +226,7 @@ export function cameraRig(cam, hud, opt, solids, save) {
         const y = npc.rig.root.scale.x * 1.36 + npc.rig.root.position.y
         origin.set(npc.x, y - 0.25, npc.z)
         dir.set(Math.sin(facing + 0.18), 0.17, Math.cos(facing + 0.18)).normalize()
-        let reach = wide ? 1.72 : 2.1
+        let reach = wide ? 2.65 : 3.25
         for (const box of solids)
           if (ray.intersectBox(box, hit))
             reach = Math.min(reach, Math.max(0.48, hit.distanceTo(origin) - 0.14))
