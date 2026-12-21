@@ -27,8 +27,6 @@ import {
   Footprints,
   MessageCircle,
   ArrowLeft,
-  BookOpen,
-  Sparkles,
 } from 'lucide'
 import { games, zones } from './registry.js'
 import { labels } from './labels.js'
@@ -60,8 +58,6 @@ export const icons = {
   go: Footprints,
   talk: MessageCircle,
   back: ArrowLeft,
-  journal: BookOpen,
-  story: Sparkles,
 }
 export const icon = (k) => (icons[k] ? createElement(icons[k], { 'stroke-width': 2.6 }).outerHTML : '')
 const logo = `<div class="mark"><div class="chapter"><i></i>KAMPUNG MELATI &nbsp;·&nbsp; 2005</div><h1>Game<br><em>Nostalgia</em></h1><div class="worldname">WORLD</div></div>`
@@ -79,7 +75,7 @@ export function menu(opt) {
     btn,
     panel,
     title: (saved) =>
-      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v0.4 · Arsip Senja</small></div>`,
+      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v0.4</small></div>`,
     settings: () =>
       panel(
         'settings',

@@ -69,7 +69,6 @@ export const labels = {
     'Start by the shop? This replaces your saved position.',
   ],
   ok: ['Mulai', 'Start'],
-  journal: ['Jurnal Mimpi', 'Dream Journal'],
 }
 export const residents = [
   [

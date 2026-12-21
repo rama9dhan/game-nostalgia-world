@@ -3,13 +3,12 @@ import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
 import './melati.css'
 import './album.css'
-import { menu, icon } from './menu.js'
+import { menu } from './menu.js'
 import { wardrobe, appearance, outfits } from './wardrobe.js'
 import { launch, leave, playing, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
 import { valid } from './motion.js'
-import { journalPanel, storyDialog } from './story.js'
 const defaults = {
   camera: 'third',
   sensitivity: 0.5,
@@ -47,9 +46,6 @@ data = {
   position: data.position,
   visited: Array.isArray(data.visited) ? data.visited : [],
   recent: Array.isArray(data.recent) ? data.recent : [],
-  story: {
-    found: Array.isArray(data.story?.found) ? [...data.story.found] : [],
-  },
 }
 if (!valid(data.position)) data.position = null
 const sound = audio(opt)
@@ -58,7 +54,6 @@ let stack = ['title'],
   world,
   active = false,
   target,
-  storyBeat = 0,
   avatarYaw = 0,
   avatarPitch = 0,
   avatarZoom = 1,
@@ -84,11 +79,11 @@ const renderAvatar = () => {
 }
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
-  if (active && ['dialog', 'story'].includes(screen()) && !document.hidden && !playing()) world.resume(target)
+  if (active && screen() === 'dialog' && !document.hidden && !playing()) world.resume(target)
   else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
-  if (active && !playing() && !document.hidden && ['world', 'dialog', 'story'].includes(screen())) sound.start()
+  if (active && !playing() && !document.hidden && ['world', 'dialog'].includes(screen())) sound.start()
   else sound.stop()
 }
 function refresh() {
@@ -100,9 +95,6 @@ function refresh() {
     case 'map':
       html += panel('map', mapPanel(world, instant, t))
       break
-    case 'journal':
-      html += panel('journal', journalPanel(t, data.story, btn, icon))
-      break
     case 'dialog':
       html +=
         '<section class="shade conversation"><article><h2>' +
@@ -113,9 +105,6 @@ function refresh() {
         btn('go', 'gold') +
         btn('later') +
         '</article></section>'
-      break
-    case 'story':
-      html += storyDialog(t, target, storyBeat, !data.story.found.includes(target.id), btn)
       break
     case 'avatar':
       html += wardrobe(t, opt.avatar)
@@ -131,7 +120,6 @@ function refresh() {
         'pause',
         '<div class="column">' +
           btn('continue', 'wide gold') +
-          btn('journal', 'wide') +
           btn('avatar', 'wide') +
           btn('quick', 'wide') +
           btn('settings', 'wide') +
@@ -217,10 +205,7 @@ app.onchange = (e) => {
   if (!k || !(k in defaults)) return
   opt[k] = typeof opt[k] === 'string' ? e.target.value : Number(e.target.value)
   save()
-  if (k === 'lang') {
-    world?.syncStory(data.story)
-    refresh()
-  }
+  if (k === 'lang') refresh()
 }
 addEventListener('resize', () => {
   if (screen() === 'avatar')
@@ -294,10 +279,6 @@ app.onclick = (e) => {
   if (!b || playing()) return
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
   if (b.dataset.pin) return selectPin(world, b.dataset.pin, menu(opt).t)
-  if (b.dataset.storyWalk) {
-    if (world.walk(b.dataset.storyWalk, false)) back()
-    return
-  }
   if (b.dataset.route || b.dataset.object) {
     instant = document.querySelector('#jump').checked
     if (world.walk(b.dataset.route || b.dataset.object, instant)) back()
@@ -307,18 +288,6 @@ app.onclick = (e) => {
   if (b.dataset.game) return startGame(b.dataset.game)
   const k = b.dataset.act
   switch (k) {
-    case 'story-next':
-      storyBeat++
-      refresh()
-      break
-    case 'story-finish':
-      if (target?.id && !data.story.found.includes(target.id)) {
-        data.story.found.push(target.id)
-        world?.syncStory(data.story)
-        save()
-      }
-      back()
-      break
     case 'sound':
       if (opt.master) {
         remembered = opt.master
@@ -392,10 +361,7 @@ async function begin(k) {
     world ??= mod.createWorld(opt, {
       use(o) {
         target = o
-        if (o.kind === 'story') {
-          storyBeat = 0
-          open('story')
-        } else if (o.name) open('dialog')
+        if (o.name) open('dialog')
         else startGame(o.id)
       },
       visit(id) {
@@ -411,7 +377,6 @@ async function begin(k) {
     stack = ['world']
     warm()
     world.start(k === 'continue' ? data.position : null)
-    world.syncStory(data.story)
     refresh()
     save()
   } catch (e) {
