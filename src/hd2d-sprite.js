@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { group, shadow } from './art.js'
-import { appearance, outfits } from './wardrobe.js'
+import { appearance, outfits, complexions, hairColors } from './wardrobe.js'
 
 const COLS = 3 // 0: left step, 1: idle, 2: right step
 const ROWS = 4 // 0: front (S), 1: left (W), 2: right (E), 3: back (N)
@@ -25,7 +25,6 @@ const SHEET_KEYS = [
   'npc-mbakani',
 ]
 
-// Shared loaded sprite sheet images (preloaded via loadSprites() during loadArt())
 const sheetImages = new Map()
 const baseTextures = new Map()
 const emoteTextures = new Map()
@@ -40,8 +39,7 @@ function makeFallbackCanvas() {
 
 function configureTex(tex) {
   tex.colorSpace = T.SRGBColorSpace
-  // LinearFilter on high-res 256x288/288x288 cells keeps sprites crisp and eliminates blocky pixelation
-  tex.magFilter = T.LinearFilter
+  tex.magFilter = T.NearestFilter
   tex.minFilter = T.LinearFilter
   tex.anisotropy = 4
   tex.generateMipmaps = false
@@ -90,7 +88,296 @@ function getSheetTexture(key) {
   return tex
 }
 
-// Cute HD-2D floating pixel-art expression emote bubbles
+function hexToRgb(hex) {
+  return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
+}
+
+function rgbStr(hex) {
+  return '#' + hex.toString(16).padStart(6, '0')
+}
+
+// Dynamic Pixel-Art Avatar Compositor: visibly applies Skin, Hair color, Outfit colors,
+// Expressions (all 9), Hair accents, Hats/Hijab, Glasses, Bottoms, and Bag onto the 12-frame sprite sheet!
+function composeHeroSheet(baseImg, ward, isDiag = false) {
+  if (typeof document === 'undefined' || !baseImg || !baseImg.width) return baseImg
+  const W = baseImg.width || 768
+  const H = baseImg.height || 1152
+  const cw = Math.floor(W / COLS)
+  const ch = Math.floor(H / ROWS)
+  const cv = document.createElement('canvas')
+  cv.width = W
+  cv.height = H
+  const ctx = cv.getContext('2d', { willReadFrequently: true })
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(baseImg, 0, 0, W, H)
+
+  const skinChanged = ward.skin !== 0
+  const hairColChanged = ward.hairColor !== 0
+  const primaryChanged = ward.tint[0] !== outfits[0][0]
+  const accentChanged = ward.tint[1] !== outfits[0][1]
+  const bottomChanged = ward.tint[2] !== outfits[0][2]
+  const hijabTint = ward.hat === 5 ? 0xf2e4c8 : ward.hat === 6 ? 0x2a3b5c : ward.hat === 4 ? ward.tint[0] : null
+
+  // 1. Pixel-level luminance-preserving palette remap (Skin, Hair, Outfit Primary/Accent/Bottoms, Hijab)
+  if (skinChanged || hairColChanged || primaryChanged || accentChanged || bottomChanged || hijabTint !== null) {
+    const id = ctx.getImageData(0, 0, W, H)
+    const d = id.data
+    const [sr, sg, sb] = hexToRgb(complexions[ward.skin] || complexions[0])
+    const [hr, hg, hb] = hexToRgb(hairColors[ward.hairColor] || hairColors[0])
+    const [pr, pg, pb] = hexToRgb(ward.tint[0])
+    const [ar, ag, ab] = hexToRgb(ward.tint[1])
+    const [br, bg, bb] = hexToRgb(ward.tint[2])
+    const [jr, jg, jb] = hijabTint !== null ? hexToRgb(hijabTint) : [0, 0, 0]
+
+    for (let y = 0; y < H; y++) {
+      const cy = (y % ch) / ch
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4
+        const a = d[i + 3]
+        if (a < 40) continue
+        const r = d[i], g = d[i + 1], b = d[i + 2]
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+        if (lum < 0.11) continue // keep crisp dark pixel outlines untouched!
+
+        // Teal hoodie primary color
+        if (primaryChanged && g > r + 14 && b > r + 8 && cy > 0.36 && cy < 0.78) {
+          const k = Math.min(1.35, Math.max(0.45, lum / 0.42))
+          d[i] = Math.min(255, pr * k)
+          d[i + 1] = Math.min(255, pg * k)
+          d[i + 2] = Math.min(255, pb * k)
+          continue
+        }
+        // Yellow hood trim / accent
+        if (accentChanged && r > 175 && g > 120 && b < 95 && r - b > 85 && cy > 0.34 && cy < 0.62) {
+          const k = Math.min(1.25, Math.max(0.55, lum / 0.72))
+          d[i] = Math.min(255, ar * k)
+          d[i + 1] = Math.min(255, ag * k)
+          d[i + 2] = Math.min(255, ab * k)
+          continue
+        }
+        // Navy shorts / pleated skirt bottoms
+        if (bottomChanged && b > r + 10 && b >= g && lum < 0.42 && cy > 0.58 && cy < 0.84) {
+          const k = Math.min(1.35, Math.max(0.45, lum / 0.28))
+          d[i] = Math.min(255, br * k)
+          d[i + 1] = Math.min(255, bg * k)
+          d[i + 2] = Math.min(255, bb * k)
+          continue
+        }
+        // Warm skin tone (face, arms, legs)
+        if (skinChanged && r > 135 && g > 75 && b > 45 && r > g + 16 && g > b + 6 && r - b > 38 && r - b < 135) {
+          const k = Math.min(1.22, Math.max(0.58, lum / 0.66))
+          d[i] = Math.min(255, sr * k)
+          d[i + 1] = Math.min(255, sg * k)
+          d[i + 2] = Math.min(255, sb * k)
+          continue
+        }
+        // Hijab cloth remap (top half of hero-hijab)
+        if (hijabTint !== null && cy < 0.5 && lum > 0.25 && (b > r + 4 || g > r + 4 || (r > 180 && g > 170 && b > 155))) {
+          const k = Math.min(1.25, Math.max(0.55, lum / 0.55))
+          d[i] = Math.min(255, jr * k)
+          d[i + 1] = Math.min(255, jg * k)
+          d[i + 2] = Math.min(255, jb * k)
+          continue
+        }
+        // Hair color remap (upper head band)
+        if (hairColChanged && hijabTint === null && cy < 0.44 && r >= g - 4 && g >= b - 4 && lum >= 0.12 && lum < 0.44 && r - b < 60) {
+          const k = Math.min(1.45, Math.max(0.5, lum / 0.24))
+          d[i] = Math.min(255, hr * k)
+          d[i + 1] = Math.min(255, hg * k)
+          d[i + 2] = Math.min(255, hb * k)
+        }
+      }
+    }
+    ctx.putImageData(id, 0, 0)
+  }
+
+  // 2. Crisp Pixel-Art Overlays per cell (Expressions, Hair accents, Hats, Glasses, Long Bottoms, Backpack)
+  const hairHex = rgbStr(hairColors[ward.hairColor] || hairColors[0])
+  const bottomHex = rgbStr(ward.tint[2])
+  const accentHex = rgbStr(ward.tint[1])
+  const p = 6 // pixel block unit matching sprite resolution
+
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      const ox = col * cw
+      const oy = row * ch
+      const cx = ox + Math.floor(cw * 0.5)
+      const isFront = !isDiag && row === 0
+      const isLeft = !isDiag && row === 1
+      const isRight = !isDiag && row === 2
+      const isBack = !isDiag && row === 3
+
+      // A. Facial Expressions on front row (visibly changes eyes/brows/blush/mouth!)
+      if (isFront && ward.expr !== 0) {
+        const faceY = oy + Math.floor(ch * 0.355)
+        const eyeY = oy + Math.floor(ch * 0.305)
+        if (ward.expr === 1) {
+          // Tenang (Neutral calm flat mouth)
+          ctx.fillStyle = '#5c2d1e'
+          ctx.fillRect(cx - p, faceY + p, p * 2, Math.floor(p * 0.6))
+        } else if (ward.expr === 2) {
+          // Penasaran (Curious raised brow + small o)
+          ctx.fillStyle = '#301a14'
+          ctx.fillRect(cx - p * 4, eyeY - p * 2, p * 2, Math.floor(p * 0.7))
+          ctx.fillRect(cx + p * 2, eyeY - p * 3, p * 2, Math.floor(p * 0.7))
+          ctx.fillStyle = '#7a3324'
+          ctx.fillRect(cx - Math.floor(p * 0.5), faceY + p, p, p)
+        } else if (ward.expr === 3) {
+          // Malu-malu (Shy rosy blush cheeks + tiny smile)
+          ctx.fillStyle = 'rgba(238, 102, 128, 0.78)'
+          ctx.fillRect(cx - p * 5, faceY - Math.floor(p * 0.4), p * 2, p)
+          ctx.fillRect(cx + p * 3, faceY - Math.floor(p * 0.4), p * 2, p)
+        } else if (ward.expr === 4) {
+          // Fokus (Focused angled eyebrows)
+          ctx.fillStyle = '#2b1610'
+          ctx.fillRect(cx - p * 4, eyeY - p * 2, p * 2, p)
+          ctx.fillRect(cx + p * 2, eyeY - p * 2, p * 2, p)
+          ctx.fillRect(cx - p, faceY + p, p * 2, Math.floor(p * 0.65))
+        } else if (ward.expr === 5) {
+          // Terkejut (Surprised open O mouth + high brows)
+          ctx.fillStyle = '#8c2820'
+          ctx.fillRect(cx - p, faceY, p * 2, p * 2)
+          ctx.fillStyle = '#f28b82'
+          ctx.fillRect(cx - Math.floor(p * 0.5), faceY + Math.floor(p * 0.5), p, p)
+        } else if (ward.expr === 6) {
+          // Sendu (Wistful slanted brows + small frown)
+          ctx.fillStyle = '#5c2d1e'
+          ctx.fillRect(cx - p, faceY + p * 1.4, p * 2, Math.floor(p * 0.6))
+          ctx.fillStyle = '#3b241c'
+          ctx.fillRect(cx - p * 4, eyeY - p * 2.2, p * 2, Math.floor(p * 0.7))
+          ctx.fillRect(cx + p * 2, eyeY - p * 2.2, p * 2, Math.floor(p * 0.7))
+        } else if (ward.expr === 7) {
+          // Senyum lebar (Big beaming white-tooth grin + rosy cheeks!)
+          ctx.fillStyle = 'rgba(242, 118, 118, 0.6)'
+          ctx.fillRect(cx - p * 5, faceY - Math.floor(p * 0.5), p * 2, p)
+          ctx.fillRect(cx + p * 3, faceY - Math.floor(p * 0.5), p * 2, p)
+          ctx.fillStyle = '#7a251c'
+          ctx.fillRect(cx - p * 2, faceY, p * 4, p * 2)
+          ctx.fillStyle = '#ffffff'
+          ctx.fillRect(cx - p * 1.5, faceY + 2, p * 3, Math.floor(p * 0.9))
+        } else if (ward.expr === 8) {
+          // Kedip ceria (Cheerful wink + bright smile!)
+          ctx.fillStyle = rgbStr(complexions[ward.skin] || complexions[0])
+          ctx.fillRect(cx + p * 1.2, eyeY - p, p * 3.2, p * 2.8)
+          ctx.fillStyle = '#2d1812'
+          ctx.fillRect(cx + p * 1.5, eyeY + Math.floor(p * 0.4), p * 2.5, Math.floor(p * 0.8))
+          ctx.fillStyle = '#a63428'
+          ctx.fillRect(cx - p, faceY + Math.floor(p * 0.4), p * 2, p)
+        }
+      }
+
+      // B. Hair style silhouette accents (Pigtails, High Bun, Ponytail) when not wearing hijab
+      if (ward.hat < 4 || ward.hat > 6) {
+        const topY = oy + Math.floor(ch * 0.14)
+        ctx.fillStyle = hairHex
+        ctx.strokeStyle = '#1e1210'
+        ctx.lineWidth = 3
+        if (ward.hair === 2 && (isFront || isBack)) {
+          // Kuncir dua (Pigtails)
+          for (const s of [-1, 1]) {
+            ctx.fillRect(cx + s * p * 7.5 - p * 1.5, topY + p * 5, p * 3, p * 7)
+            ctx.fillStyle = accentHex
+            ctx.fillRect(cx + s * p * 7 - p, topY + p * 4.5, p * 2, p)
+            ctx.fillStyle = hairHex
+          }
+        } else if (ward.hair === 3) {
+          // Cepol tinggi (High bun on top of head)
+          ctx.beginPath()
+          ctx.arc(cx, topY - p, p * 2.6, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.stroke()
+        } else if (ward.hair === 6 && (isLeft || isRight || isBack)) {
+          // Kuncir kuda (Ponytail behind head)
+          const dir = isLeft ? 1 : isRight ? -1 : 0
+          ctx.fillRect(cx + dir * p * 6 - p * 1.5, topY + p * 4, p * 3.2, p * 8)
+        }
+      }
+
+      // C. Glasses (Round, Brass, Cat-eye) on Front / Side rows
+      if (ward.glasses > 0 && !isBack) {
+        const gy = oy + Math.floor(ch * 0.305)
+        ctx.strokeStyle = ward.glasses === 2 ? '#c9932c' : ward.glasses === 3 ? '#9e2a4b' : '#242028'
+        ctx.lineWidth = 3.5
+        if (isFront) {
+          ctx.strokeRect(cx - p * 4.6, gy - p * 0.8, p * 3.4, p * 2.5)
+          ctx.strokeRect(cx + p * 1.2, gy - p * 0.8, p * 3.4, p * 2.5)
+          ctx.beginPath()
+          ctx.moveTo(cx - p * 1.2, gy + p * 0.3)
+          ctx.lineTo(cx + p * 1.2, gy + p * 0.3)
+          ctx.stroke()
+        } else if (isLeft || isRight) {
+          const sx = isLeft ? cx - p * 4.2 : cx + p * 1.2
+          ctx.strokeRect(sx, gy - p * 0.8, p * 3.0, p * 2.5)
+        }
+      }
+
+      // D. Headwear (Red Cap, Blue Cap, Peci, Hair Ribbon, Jasmine Crown)
+      if (ward.hat > 0 && (ward.hat < 4 || ward.hat > 6)) {
+        const hy = oy + Math.floor(ch * 0.13)
+        if (ward.hat === 1 || ward.hat === 2) {
+          // Topi merah / biru
+          const capCol = ward.hat === 1 ? '#c9382b' : '#2a5ea8'
+          ctx.fillStyle = capCol
+          ctx.fillRect(cx - p * 6.5, hy, p * 13, p * 3.5)
+          ctx.fillStyle = '#1c1210'
+          ctx.fillRect(cx - p * 7.2, hy + p * 3, p * 14.4, p * 0.9)
+          ctx.fillStyle = capCol
+          const brimX = isLeft ? cx - p * 8.5 : isRight ? cx - p * 1.5 : cx - p * 5
+          ctx.fillRect(brimX, hy + p * 2.8, p * 10, p * 1.2)
+        } else if (ward.hat === 3) {
+          // Peci hitam tradisional
+          ctx.fillStyle = '#1f1d24'
+          ctx.fillRect(cx - p * 5.8, hy - p * 0.5, p * 11.6, p * 4.2)
+          ctx.fillStyle = '#474352'
+          ctx.fillRect(cx - p * 5.2, hy, p * 10.4, p * 0.8)
+        } else if (ward.hat === 7) {
+          // Pita rambut
+          ctx.fillStyle = '#e0486c'
+          ctx.fillRect(cx - p * 4.2, hy + p * 0.5, p * 3.4, p * 2.2)
+          ctx.fillRect(cx + p * 0.8, hy + p * 0.5, p * 3.4, p * 2.2)
+          ctx.fillStyle = '#ff9bb3'
+          ctx.fillRect(cx - p * 0.8, hy + p * 0.9, p * 1.6, p * 1.4)
+        } else if (ward.hat === 8) {
+          // Bando melati
+          ctx.fillStyle = '#fffdf5'
+          for (let k = -4; k <= 4; k += 2) {
+            ctx.beginPath()
+            ctx.arc(cx + k * p * 1.2, hy + p * 2.2, p * 1.05, 0, Math.PI * 2)
+            ctx.fill()
+          }
+          ctx.fillStyle = '#5da843'
+          ctx.fillRect(cx - p * 5, hy + p * 2.8, p * 10, p * 0.7)
+        }
+      }
+
+      // E. Long Pants / Long Skirt extension (when bottom === 2 or 4)
+      if (ward.bottom === 2 || ward.bottom === 4) {
+        const by = oy + Math.floor(ch * 0.76)
+        ctx.fillStyle = bottomHex
+        if (ward.bottom === 4) {
+          ctx.fillRect(cx - p * 4.5, by, p * 9, p * 4.5)
+        } else {
+          ctx.fillRect(cx - p * 3.8, by, p * 2.8, p * 4.5)
+          ctx.fillRect(cx + p * 1.0, by, p * 2.8, p * 4.5)
+        }
+      }
+
+      // F. Mini Backpack (when bag === 2, visible on Back & Side rows)
+      if (ward.bag === 2 && (isBack || isLeft || isRight)) {
+        const by = oy + Math.floor(ch * 0.52)
+        const bx = isBack ? cx - p * 3.8 : isLeft ? cx + p * 2.2 : cx - p * 5.2
+        ctx.fillStyle = '#a85a32'
+        ctx.fillRect(bx, by, isBack ? p * 7.6 : p * 3.2, p * 6.5)
+        ctx.fillStyle = accentHex
+        ctx.fillRect(bx + 4, by + p * 3, (isBack ? p * 7.6 : p * 3.2) - 8, p * 2)
+      }
+    }
+  }
+
+  return cv
+}
+
+// Clean pixel-art speech/emote bubbles (ZERO pink hearts on NPCs!)
 const EMOTE_META = {
   happy: { bg: '#fff8e2', border: '#c47a2c', glyph: '☺', color: '#d96b1f' },
   greet: { bg: '#fff5d6', border: '#d48224', glyph: '★', color: '#e68a19' },
@@ -105,7 +392,7 @@ const EMOTE_META = {
 }
 
 function getEmoteTexture(kind) {
-  const key = EMOTE_META[kind] ? kind : 'happy'
+  const key = EMOTE_META[kind] ? kind : 'talk'
   if (emoteTextures.has(key)) return emoteTextures.get(key)
   if (typeof document === 'undefined') {
     const dummy = new T.Texture()
@@ -119,7 +406,6 @@ function getEmoteTexture(kind) {
   const ctx = cv.getContext('2d')
   ctx.clearRect(0, 0, 96, 96)
 
-  // Rounded speech bubble with small tail
   ctx.fillStyle = meta.bg
   ctx.strokeStyle = meta.border
   ctx.lineWidth = 6
@@ -128,7 +414,6 @@ function getEmoteTexture(kind) {
   ctx.fill()
   ctx.stroke()
 
-  // Speech tail
   ctx.beginPath()
   ctx.moveTo(40, 66)
   ctx.lineTo(48, 82)
@@ -136,11 +421,9 @@ function getEmoteTexture(kind) {
   ctx.closePath()
   ctx.fill()
   ctx.stroke()
-  // Cover inner stroke seam
   ctx.fillStyle = meta.bg
   ctx.fillRect(39, 61, 18, 8)
 
-  // Emote glyph
   ctx.fillStyle = meta.color
   ctx.font = '900 34px Nunito, system-ui, sans-serif'
   ctx.textAlign = 'center'
@@ -149,27 +432,24 @@ function getEmoteTexture(kind) {
 
   const tex = new T.CanvasTexture(cv)
   tex.colorSpace = T.SRGBColorSpace
-  tex.magFilter = T.LinearFilter
+  tex.magFilter = T.NearestFilter
   tex.minFilter = T.LinearFilter
   emoteTextures.set(key, tex)
   return tex
 }
 
-// 1-to-1 unique sprite sheet for every single Kampung Melati resident (indices 0..9)
 const NPC_MAP = [
-  { key: 'npc-bima', adult: false, expr: 'happy' }, // 0: Bima (kelereng)
-  { key: 'npc-busari', adult: true, expr: 'happy' }, // 1: Bu Sari (warung)
-  { key: 'npc-rani', adult: false, expr: 'greet' }, // 2: Rani (karung)
-  { key: 'npc-pakjaya', adult: true, expr: 'cool' }, // 3: Pak Jaya (pos ronda)
-  { key: 'npc-bulina', adult: true, expr: 'happy' }, // 4: Bu Lina (SD Tunas Jaya)
-  { key: 'npc-maseko', adult: true, expr: 'cool' }, // 5: Mas Eko (bengkel)
-  { key: 'npc-bagas', adult: false, expr: 'greet' }, // 6: Bagas (layangan)
-  { key: 'npc-nisa', adult: false, expr: 'talk' }, // 7: Nisa (ular tangga)
-  { key: 'npc-bangudin', adult: true, expr: 'happy' }, // 8: Bang Udin (pasar malam)
-  { key: 'npc-mbakani', adult: true, expr: 'greet' }, // 9: Mbak Ani (arena ceria)
+  { key: 'npc-bima', adult: false, expr: 'talk' }, // 0: Bima
+  { key: 'npc-busari', adult: true, expr: 'talk' }, // 1: Bu Sari
+  { key: 'npc-rani', adult: false, expr: 'talk' }, // 2: Rani
+  { key: 'npc-pakjaya', adult: true, expr: 'talk' }, // 3: Pak Jaya
+  { key: 'npc-bulina', adult: true, expr: 'talk' }, // 4: Bu Lina
+  { key: 'npc-maseko', adult: true, expr: 'talk' }, // 5: Mas Eko
+  { key: 'npc-bagas', adult: false, expr: 'talk' }, // 6: Bagas
+  { key: 'npc-nisa', adult: false, expr: 'talk' }, // 7: Nisa
+  { key: 'npc-bangudin', adult: true, expr: 'talk' }, // 8: Bang Udin
+  { key: 'npc-mbakani', adult: true, expr: 'talk' }, // 9: Mbak Ani
 ]
-
-const HERO_EXPR_EMOTE = ['happy', 'cool', 'curious', 'shy', 'greet', 'surprised']
 
 export const NPC_SHEETS = NPC_MAP.map((n) => n.key)
 
@@ -179,31 +459,30 @@ export function hd2dActor(scene, look = -1, config) {
 
   let baseKey = 'hero-boy'
   let adult = false
-  let tintHex = 0xffffff
-  let defaultExpr = 'happy'
+  let isGirl = false
 
   if (player) {
     const hijab = ward.hat >= 4 && ward.hat <= 6
-    baseKey = hijab ? 'hero-hijab' : ward.gender === 1 ? 'hero-girl' : 'hero-boy'
-    defaultExpr = HERO_EXPR_EMOTE[ward.expr] || 'happy'
-    const isDefault = ward.suit === 0 && ward.tint.join(',') === outfits[0].join(',')
-    if (!isDefault) {
-      const c = new T.Color(ward.tint[0])
-      tintHex = new T.Color(0xffffff).lerp(c, 0.22).getHex()
-    }
+    isGirl = ward.gender === 1
+    baseKey = hijab ? 'hero-hijab' : isGirl ? 'hero-girl' : 'hero-boy'
   } else {
     const info = NPC_MAP[look] || NPC_MAP[0]
     baseKey = info.key
     adult = info.adult
-    defaultExpr = info.expr
   }
 
-  // Per-actor texture cache for fast mode/angle switching without recreating GPU textures
   const actorTex = new Map()
   const ensureTex = (k) => {
     let t = actorTex.get(k)
     if (!t) {
-      t = getSheetTexture(k)
+      if (player && (k === baseKey || k === 'hero-boy-diag')) {
+        const srcImg = sheetImages.get(k) || makeFallbackCanvas()
+        const composed = composeHeroSheet(srcImg, ward, k === 'hero-boy-diag')
+        t = new T.Texture(composed)
+        configureTex(t)
+      } else {
+        t = getSheetTexture(k)
+      }
       actorTex.set(k, t)
     }
     return t
@@ -213,18 +492,18 @@ export function hd2dActor(scene, look = -1, config) {
   let tex = ensureTex(baseKey)
 
   const root = group(scene)
-  const scaleH = player ? 1.88 : adult ? 2.1 : 1.78
-  const baseAspect = 256 / 288 // matches high-res 256x288 cell aspect ratio
+  // Slender petite feminine proportions for Girl avatar!
+  const scaleH = player ? (isGirl ? 1.82 : 1.88) : adult ? 2.1 : 1.78
+  const baseAspect = isGirl ? 242 / 288 : 256 / 288
   const scaleW = scaleH * baseAspect
 
-  // Soft grounded contact shadow
-  const shade = shadow(root, 0, 0, player ? 0.88 : adult ? 0.98 : 0.84, 0.58, 0.022)
+  const shade = shadow(root, 0, 0, player ? (isGirl ? 0.78 : 0.88) : adult ? 0.98 : 0.84, 0.56, 0.022)
 
   const geo = new T.PlaneGeometry(scaleW, scaleH)
   const mat = new T.MeshLambertMaterial({
     map: tex,
     emissiveMap: tex,
-    color: tintHex,
+    color: 0xffffff,
     alphaTest: 0.42,
     side: T.DoubleSide,
     emissive: new T.Color(0xffffff),
@@ -242,9 +521,9 @@ export function hd2dActor(scene, look = -1, config) {
   sprite.customDepthMaterial = depthMat
   root.add(sprite)
 
-  // Floating HD-2D expression emote badge above character's head
+  // Floating HD-2D chat/expression bubble
   const emoteMat = new T.MeshBasicMaterial({
-    map: getEmoteTexture(defaultExpr),
+    map: getEmoteTexture('talk'),
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
@@ -260,7 +539,7 @@ export function hd2dActor(scene, look = -1, config) {
   let walkCycle = 0
   let curCol = 1
   let curRow = 0
-  let curEmote = defaultExpr
+  let curEmote = 'talk'
   let emoteVis = 0
 
   function switchSheet(nextKey) {
@@ -283,7 +562,6 @@ export function hd2dActor(scene, look = -1, config) {
     tex.offset.set(col / COLS, (ROWS - 1 - row) / ROWS)
   }
 
-  // 4-step RPG walk sequence: left step -> neutral -> right step -> neutral
   const WALK_SEQ = [0, 1, 2, 1]
 
   function animate(t, dt, speed, yaw, state = {}) {
@@ -298,16 +576,13 @@ export function hd2dActor(scene, look = -1, config) {
     const sitting = player && !!state.sit && !riding
     root.userData.riding = riding
 
-    // Keep billboard facing camera around Y while preserving root.rotation.y for world/companions
     const camAz = Number.isFinite(state.camAz) ? state.camAz : 0
     sprite.rotation.y = camAz - root.rotation.y
     emoteMesh.rotation.y = sprite.rotation.y
 
-    // Camera-relative angle in [-PI, PI]
     const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
     const absRel = Math.abs(rel)
 
-    // Choose sprite sheet & facing row (8-direction outer view for Hero Boy on foot!)
     let targetKey = baseKey
     let row = 0
     if (ridingMotor) {
@@ -326,32 +601,31 @@ export function hd2dActor(scene, look = -1, config) {
       else if (absRel >= Math.PI * 0.72) row = 3
       else row = rel < 0 ? 1 : 2
     } else if (player && baseKey === 'hero-boy') {
-      // Smooth 8-direction rotation combining cardinal + diagonal 3/4 outer-view sheets
       const deg = (rel * 180) / Math.PI
       if (Math.abs(deg) <= 22.5) {
         targetKey = 'hero-boy'
-        row = 0 // Front (S)
+        row = 0
       } else if (Math.abs(deg) >= 157.5) {
         targetKey = 'hero-boy'
-        row = 3 // Back (N)
+        row = 3
       } else if (deg > 22.5 && deg < 67.5) {
         targetKey = 'hero-boy-diag'
-        row = 1 // Front-Right (SE)
+        row = 1
       } else if (deg >= 67.5 && deg <= 112.5) {
         targetKey = 'hero-boy'
-        row = 2 // Right (E)
+        row = 2
       } else if (deg > 112.5 && deg < 157.5) {
         targetKey = 'hero-boy-diag'
-        row = 3 // Back-Right (NE)
+        row = 3
       } else if (deg < -22.5 && deg > -67.5) {
         targetKey = 'hero-boy-diag'
-        row = 0 // Front-Left (SW)
+        row = 0
       } else if (deg <= -67.5 && deg >= -112.5) {
         targetKey = 'hero-boy'
-        row = 1 // Left (W)
+        row = 1
       } else {
         targetKey = 'hero-boy-diag'
-        row = 2 // Back-Left (NW)
+        row = 2
       }
     } else {
       if (absRel <= Math.PI * 0.28) row = 0
@@ -361,16 +635,15 @@ export function hd2dActor(scene, look = -1, config) {
 
     switchSheet(targetKey)
 
-    // Keep characters bright and crisp day or night (boost self-illumination gently at night)
     const nightAmt = Number.isFinite(state.night) ? state.night : 0
-    mat.emissiveIntensity = 0.44 + nightAmt * 0.18
+    mat.emissiveIntensity = 0.44 + nightAmt * 0.2
 
     if (wave > 0) wave = Math.max(0, wave - dt)
 
     const moving = speed > 0.14
     let col = 1
     let hopY = 0
-    let sx = riding ? 1.24 : 1 // Wider 288x288 aspect for bike & motor sheets
+    let sx = riding ? 1.24 : 1
     let sy = riding ? 1.06 : 1
 
     if (sitting) {
@@ -392,7 +665,6 @@ export function hd2dActor(scene, look = -1, config) {
       sy *= 1 + Math.sin(t * 2.2 + (look + 2)) * 0.011
     }
 
-    // Clean vertical placement (seated hero rests on top of cushion with zero chair clipping)
     const yOff = sitting ? 0.15 : ridingMotor ? 0.04 : ridingBike ? 0.04 : 0
     sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff
     sprite.scale.set(sx, sy, 1)
@@ -403,14 +675,15 @@ export function hd2dActor(scene, look = -1, config) {
     )
     setFrame(col, row)
 
-    // Expression emote badge state machine (gives every Hero & NPC lively visible expressions)
     let wantEmote = null
-    if (state.talk) wantEmote = 'talk'
-    else if (wave > 0) wantEmote = 'greet'
-    else if (state.mood) wantEmote = state.mood
-    else if (riding && moving) wantEmote = 'ride'
-    else if (sitting) wantEmote = 'sit'
-    else if (player && ward.expr > 0 && !moving && Math.sin(t * 0.65) > 0.72) wantEmote = defaultExpr
+    if (!player) {
+      if (state.talk || state.mood === 'talk') wantEmote = 'talk'
+      else if (wave > 0) wantEmote = 'talk'
+    } else {
+      if (wave > 0) wantEmote = 'greet'
+      else if (riding && moving) wantEmote = 'ride'
+      else if (sitting) wantEmote = 'sit'
+    }
 
     if (wantEmote && wantEmote !== curEmote) {
       curEmote = wantEmote

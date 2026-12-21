@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { loadSprites } from './hd2d-sprite.js'
+import { loadPixelProps } from './pixel-world.js'
 let seed = 2005
 export const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 export const pick = (a) => a[Math.floor(rnd() * a.length)]
@@ -27,7 +28,7 @@ export async function loadArt() {
     ...[
       [atlas, 'surfaces-hd2d'],
       [foliage, 'leaf-hd2d'],
-      [hills, 'sky-pixel'],
+      [hills, 'hills'],
     ].map(async ([tex, name]) => {
       if (tex.image) return
       const img = new Image()
@@ -35,12 +36,18 @@ export async function loadArt() {
       await img.decode()
       tex.image = img
       tex.colorSpace = T.SRGBColorSpace
-      tex.magFilter = T.NearestFilter
-      tex.minFilter = name === 'surfaces-hd2d' ? T.LinearMipmapNearestFilter : T.LinearFilter
-      if (name !== 'surfaces-hd2d') tex.generateMipmaps = false
+      if (name === 'hills') {
+        tex.magFilter = T.LinearFilter
+        tex.minFilter = T.LinearFilter
+      } else {
+        tex.magFilter = T.NearestFilter
+        tex.minFilter = name === 'surfaces-hd2d' ? T.LinearMipmapNearestFilter : T.LinearFilter
+        if (name !== 'surfaces-hd2d') tex.generateMipmaps = false
+      }
       tex.needsUpdate = true
     }),
     loadSprites(),
+    loadPixelProps(),
   ])
 }
 export const tile = (mesh, kind) => {

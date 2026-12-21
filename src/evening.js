@@ -339,6 +339,7 @@ export function evening(scene, renderer) {
     bulb(x, 2.02, 23.46, tubeCol, 1.1, true)
   }
   bake(lamp)
+  lamp.visible = false
 
   const lamps = new T.BufferGeometry()
   lamps.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3))
@@ -491,18 +492,18 @@ export function evening(scene, renderer) {
 
   // Real-time PointLights including festive Arena Ceria illumination
   const lanternDefs = [
-    [-4.8, 2.65, 27.6, 0xffbe6b, 15.5, 1.25, 0, 20.0, 0.0], // West market booths
-    [4.8, 2.65, 27.6, 0xffba66, 15.5, 1.25, 0, 20.0, 1.9], // East market booths
-    [10.8, 2.75, 28.0, 0xffc470, 16.0, 1.22, 0, 21.0, 1.1], // Arena Ceria west festive glow
-    [17.0, 2.75, 28.0, 0xffbc68, 16.0, 1.22, 0, 21.0, 2.7], // Arena Ceria east festive glow
-    [0.0, 2.95, 31.2, 0xffcb7a, 16.0, 1.22, 0, 18.5, 0.5], // Pasar Malam front entrance
-    [13.5, 2.95, 31.2, 0xffcb7a, 16.0, 1.22, 0, 18.5, 2.1], // Arena Ceria front entrance
-    [14, 2.3, 1.15, 0xffb35c, 9.5, 1.45, 0, 4.2, 3.1], // Warung Bu Sari porch
-    [-14, 2.35, 1.0, 0xffb052, 9.5, 1.45, 1, 4.4, 1.4], // Pos Ronda warm bulb
-    [0, 2.75, 27.65, 0xffce82, 15.5, 1.25, 1, 19.0, 0.8], // Central Pasar Malam aisle
-    [-2.5, 2.45, 23.65, 0xffad5c, 14.0, 1.3, 1, 17.0, 2.4], // Martabak & Sate Ayam
-    [4.2, 2.45, 23.65, 0xd4f7ec, 14.0, 1.3, 1, 16.0, 4.2], // Es Campur & rear walkway
-    [-8.0, 2.65, 27.8, 0xffbc66, 14.0, 1.3, 1, 16.0, 1.6], // West Pasar Malam flank
+    [-4.8, 2.65, 27.6, 0xffd28e, 14.5, 1.4, 0, 10.5, 0.0], // West market booths
+    [4.8, 2.65, 27.6, 0xffcf88, 14.5, 1.4, 0, 10.5, 1.9], // East market booths
+    [10.8, 2.75, 28.0, 0xffd694, 15.0, 1.4, 0, 11.0, 1.1], // Arena Ceria west festive glow
+    [17.0, 2.75, 28.0, 0xffd08c, 15.0, 1.4, 0, 11.0, 2.7], // Arena Ceria east festive glow
+    [0.0, 2.95, 31.2, 0xffdca0, 15.0, 1.4, 0, 9.5, 0.5], // Pasar Malam front entrance
+    [13.5, 2.95, 31.2, 0xffdca0, 15.0, 1.4, 0, 9.5, 2.1], // Arena Ceria front entrance
+    [14, 2.3, 1.15, 0xffcb82, 9.5, 1.5, 0, 3.2, 3.1], // Warung Bu Sari porch
+    [-14, 2.35, 1.0, 0xffc87d, 9.5, 1.5, 1, 3.2, 1.4], // Pos Ronda warm bulb
+    [0, 2.75, 27.65, 0xffdca4, 14.5, 1.4, 1, 10.0, 0.8], // Central Pasar Malam aisle
+    [-2.5, 2.45, 23.65, 0xffc57a, 13.5, 1.45, 1, 9.2, 2.4], // Martabak & Sate Ayam
+    [4.2, 2.45, 23.65, 0xd8f5ec, 13.5, 1.45, 1, 8.8, 4.2], // Es Campur & rear walkway
+    [-8.0, 2.65, 27.8, 0xffcf8a, 13.5, 1.45, 1, 8.8, 1.6], // West Pasar Malam flank
   ]
   const lanterns = lanternDefs.map(([x, y, z, color, dist, decay, minQ, power, phase]) => {
     const lightObj = new T.PointLight(color, 0, dist, decay)
@@ -521,54 +522,58 @@ export function evening(scene, renderer) {
   // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
   const PRESETS = {
     morning: {
-      skyRgb: [1.04, 1.06, 1.08],
-      bg: new T.Color(0x7ec8f8),
-      fog: new T.Color(0xeef6ff),
+      // Crisp fresh morning daylight (cool-neutral tint cancels any warm orange cast!)
+      skyRgb: [0.84, 1.02, 1.22],
+      bg: new T.Color(0x88ccf8),
+      fog: new T.Color(0xdeeffc),
       fogDensity: 0.0075,
-      hemiSky: new T.Color(0xffffff),
-      hemiGround: new T.Color(0xd8c3a8),
-      hemiI: 2.08,
-      sunCol: new T.Color(0xfff2d6),
-      sunI: 3.55,
+      hemiSky: new T.Color(0xe6f4ff),
+      hemiGround: new T.Color(0xa8bca8),
+      hemiI: 1.85,
+      sunCol: new T.Color(0xf7fbff),
+      sunI: 2.75,
       sunPos: [44, 34, 34],
       nightAmt: 0.0,
     },
     noon: {
-      skyRgb: [1.08, 1.1, 1.12],
-      bg: new T.Color(0x5cb6f5),
-      fog: new T.Color(0xe4f3ff),
-      fogDensity: 0.006,
-      hemiSky: new T.Color(0xffffff),
-      hemiGround: new T.Color(0xdfd0ba),
-      hemiI: 2.22,
-      sunCol: new T.Color(0xfffaf0),
-      sunI: 3.75,
+      // Clear bright tropical midday (pure crisp daylight, zero orange!)
+      skyRgb: [0.78, 1.04, 1.28],
+      bg: new T.Color(0x64baf5),
+      fog: new T.Color(0xd8eeff),
+      fogDensity: 0.0055,
+      hemiSky: new T.Color(0xf0f8ff),
+      hemiGround: new T.Color(0xb8c8b0),
+      hemiI: 2.0,
+      sunCol: new T.Color(0xffffff),
+      sunI: 3.05,
       sunPos: [18, 54, 24],
       nightAmt: 0.0,
     },
     evening: {
-      skyRgb: [1.08, 0.86, 0.72],
-      bg: new T.Color(0xd99262),
-      fog: new T.Color(0xffd2a6),
-      fogDensity: 0.012,
-      hemiSky: new T.Color(0xfff2df),
-      hemiGround: new T.Color(0xcfa58a),
-      hemiI: 1.85,
-      sunCol: new T.Color(0xffca7a),
-      sunI: 3.15,
+      // Warm nostalgic golden-hour sunset
+      skyRgb: [1.05, 0.88, 0.76],
+      bg: new T.Color(0xd49468),
+      fog: new T.Color(0xf5caa0),
+      fogDensity: 0.011,
+      hemiSky: new T.Color(0xffebd4),
+      hemiGround: new T.Color(0xb8927c),
+      hemiI: 1.65,
+      sunCol: new T.Color(0xffc982),
+      sunI: 2.75,
       sunPos: [38, 29, 42],
-      nightAmt: 0.18,
+      nightAmt: 0.22,
     },
     night: {
-      skyRgb: [0.48, 0.52, 0.72],
-      bg: new T.Color(0x3a4d7a),
-      fog: new T.Color(0x5b648f),
-      fogDensity: 0.011,
-      hemiSky: new T.Color(0xd4e2ff),
-      hemiGround: new T.Color(0x8e7c8a),
-      hemiI: 1.56,
-      sunCol: new T.Color(0xcce0ff),
-      sunI: 1.22,
+      // Calm, clear, balanced twilight night (NOT garish/ngejreng, clearly readable!)
+      skyRgb: [0.34, 0.42, 0.64],
+      bg: new T.Color(0x283659),
+      fog: new T.Color(0x3f4c70),
+      fogDensity: 0.01,
+      hemiSky: new T.Color(0xaec4eb),
+      hemiGround: new T.Color(0x646278),
+      hemiI: 1.28,
+      sunCol: new T.Color(0xb4ccf5),
+      sunI: 0.86,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
@@ -679,13 +684,13 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = 0.8 + k * 5.6
+        heroLight.intensity = 0.25 + k * 2.4
       } else {
         heroLight.intensity = 0
       }
 
       // Festive market & Arena Ceria lights stay softly glowing even in late afternoon, bright at night
-      const lampK = Math.max(k, timeOfDay === 'evening' || timeOfDay === 'auto' ? 0.35 : 0.12)
+      const lampK = Math.max(k * 0.85, timeOfDay === 'evening' ? 0.28 : 0.06)
       for (const item of lanterns) {
         if (q < item.minQ) {
           item.light.intensity = 0

@@ -9,6 +9,7 @@ import { loadArt, paint } from './art.js'
 export { loadArt }
 import { details } from './details.js'
 import { places } from './places.js'
+import { buildPixelWorld } from './pixel-world.js'
 import { companions } from './companions.js'
 import { warm } from './launcher.js'
 import { actor } from './actor.js'
@@ -71,10 +72,15 @@ export function createWorld(opt, callbacks) {
   const sky = evening(scene, renderer),
     sun = sky.sun
   terrain(scene)
-  garden(scene, street.block, hide, detail)
-  places(scene, street.block, hide)
-  const motion = details(scene, street.block)
-  motion.push(fields(scene, street.block, detail))
+  // Keep legacy 3D geometry hidden for exact collision boxes & routes, render 100% pure pixel-art sprite world instead!
+  const legacy3D = new T.Group()
+  legacy3D.visible = false
+  scene.add(legacy3D)
+  garden(legacy3D, street.block, hide, detail)
+  places(legacy3D, street.block, hide)
+  const motion = details(legacy3D, street.block)
+  motion.push(fields(legacy3D, street.block, detail))
+  const pixelWorld = buildPixelWorld(scene)
   const actors = new T.Group()
   scene.add(actors)
   // Lightweight pooled HD-2D footstep & vehicle dust puffs (1 InstancedMesh draw call)
@@ -406,7 +412,7 @@ export function createWorld(opt, callbacks) {
       bridge ? 0.1 * T.MathUtils.smoothstep(Math.min(z - 5.78, 8.71 - z), 0, 0.42) : 0,
       z,
     )
-    gear.update(t, player.root, d, false)
+    gear.update(t, player.root, d, false, rig.az, curNight)
     const state = { ...gear.state(), ...toys.pose(player.root, t, dt) }
     if (near && d < 0.002) {
       const a = Math.atan2(near.x - x, near.z - z) - yaw
@@ -455,7 +461,8 @@ export function createWorld(opt, callbacks) {
     }
     toys.draw(t, dt, player.root)
     rig.update(fx, fz, dt, player.root, talking)
-    gear.update(t, player.root, 0, rig.filming || !!talking)
+    gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight)
+    pixelWorld.update(rig.az, t, curNight)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
     memory.root.visible = rig.filming
@@ -600,6 +607,7 @@ export function createWorld(opt, callbacks) {
         new T.MeshLambertMaterial({ color: 0x7c5338 }),
       )
       plinth.position.y = -0.04
+      plinth.visible = false
       studio.add(key, rim, new T.HemisphereLight(0xfff6e5, 0xd9b89c, 1.85), plinth)
       const lens = new T.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 20)
       const isPortrait = innerHeight > innerWidth

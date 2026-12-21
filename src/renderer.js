@@ -74,15 +74,15 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
           float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
           float hi = smoothstep(0.72, 1.05, lum);
-          bloomSum = bAvg * hi * vec3(1.12, 0.96, 0.72) * 0.34 * uStrength;
+          bloomSum = bAvg * hi * vec3(1.0, 0.99, 0.97) * 0.16 * uStrength;
           col += bloomSum;
 
           // Warm HD-2D filmic contrast & subtle cozy diorama vignette
           col = mix(col, col * col * (3.0 - 2.0 * col), 0.14);
-          col *= vec3(1.03, 1.0, 0.95);
+          col *= vec3(1.0, 1.0, 1.0);
           vec2 d = (vUv - 0.5) * vec2(1.12, 1.0);
-          float vig = 1.0 - dot(d, d) * 0.34;
-          col *= clamp(vig, 0.72, 1.0);
+          float vig = 1.0 - dot(d, d) * 0.18;
+          col *= clamp(vig, 0.84, 1.0);
 
           gl_FragColor = vec4(col, 1.0);
         }`,

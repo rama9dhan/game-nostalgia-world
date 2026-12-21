@@ -88,29 +88,49 @@ export function input(el, interact, escape) {
     knob.style.transform = ''
   }
   function drag(e) {
-    if (e.pointerId !== ptr) return
-    const { x, y, width: w } = stick.getBoundingClientRect(),
-      a = e.clientX - x - w / 2,
+    if (e.pointerId !== ptr || !enabled) return
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      reset()
+      return
+    }
+    const { x, y, width: w } = stick.getBoundingClientRect()
+    if (!w) {
+      reset()
+      return
+    }
+    const a = e.clientX - x - w / 2,
       b = e.clientY - y - w / 2
     const len = Math.hypot(a, b),
       v = Math.min(1, len / (w * 0.38))
-    dx = v < 0.15 ? 0 : (v * a) / len
-    dz = v < 0.15 ? 0 : (v * b) / len
+    dx = v < 0.15 || !len ? 0 : (v * a) / len
+    dz = v < 0.15 || !len ? 0 : (v * b) / len
     knob.style.transform = 'translate(' + dx * w * 0.32 + 'px,' + dz * w * 0.32 + 'px)'
   }
   stick.onpointerdown = (e) => {
-    if (ptr !== null || !enabled) return
+    if (!enabled) return
+    if (ptr !== null && ptr !== e.pointerId) reset()
     ptr = e.pointerId
-    stick.setPointerCapture(ptr)
+    e.preventDefault()
+    try {
+      stick.setPointerCapture(ptr)
+    } catch {}
     drag(e)
   }
+  const release = (e) => {
+    if (ptr !== null && (e.pointerId === undefined || e.pointerId === ptr)) reset()
+  }
   stick.onpointermove = drag
-  stick.onlostpointercapture =
-    stick.onpointercancel =
-    stick.onpointerup =
-      (e) => {
-        if (e.pointerId === ptr) reset()
-      }
+  stick.onlostpointercapture = stick.onpointercancel = stick.onpointerup = release
+  addEventListener('pointermove', drag)
+  addEventListener('pointerup', release)
+  addEventListener('pointercancel', release)
+  addEventListener('touchend', (e) => {
+    if (ptr !== null && e.touches.length === 0) reset()
+  })
+  addEventListener('touchcancel', reset)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reset()
+  })
   addEventListener('keydown', (e) => {
     if (!enabled || e.altKey || e.metaKey || e.ctrlKey) return
     if (
