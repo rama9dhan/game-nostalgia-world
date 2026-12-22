@@ -131,9 +131,9 @@ export function mapPanel(world, instant, t) {
       })
       .join('')
   const help = carrying
-    ? t(['Taruh kelinci dulu.', 'Put down the bunny first.'])
+    ? t(['Berdiri dulu sebelum berpindah.', 'Stand up before moving.'])
     : gearBusy
-      ? t(['Turun dari sepeda dan taruh kucing dulu.', 'Dismount and put down the cat first.'])
+      ? t(['Taruh kucing dulu.', 'Put down the cat first.'])
       : ''
   const markers = locations(world)
     .map(({ id, x, z, title }) => {

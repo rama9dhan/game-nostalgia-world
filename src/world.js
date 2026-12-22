@@ -128,7 +128,7 @@ export function createWorld(opt, callbacks) {
     const held = toys.held
     loads.innerHTML = held
       ? '<button data-drop="prop">' +
-        translate(held.type === 'seat' ? ['Berdiri', 'Stand up'] : ['Taruh kelinci', 'Put down bunny']) +
+        translate(['Berdiri', 'Stand up']) +
         '</button>'
       : gear.items
           .filter((it) => it.active)
@@ -196,6 +196,15 @@ export function createWorld(opt, callbacks) {
     return { ...n, rig: r, origin: n.x, emote: em, greeted: false }
   })
   const pass = createPass(renderer, scene, cam, actors, () => quality)
+  // Reusable studio scene for 360-degree Wardrobe preview (avoids per-drag GPU allocations)
+  const studio = new T.Scene()
+  studio.background = new T.Color(0x3a4f46)
+  const studioKey = new T.DirectionalLight(0xfff4e4, 1.55)
+  studioKey.position.set(3, 5, 4)
+  const studioRim = new T.DirectionalLight(0xffe8bd, 0.55)
+  studioRim.position.set(-3, 3.2, -3.5)
+  studio.add(studioKey, studioRim, new T.HemisphereLight(0xf6f8fc, 0x9aa896, 1.05))
+  const studioLens = new T.PerspectiveCamera(36, 1, 0.05, 20)
 
   // Polaroid Photo Modal & Capture Engine (Kampung Melati · Nostalgia — zero year stamp!)
   const polaroidModal = document.createElement('div')
@@ -231,15 +240,7 @@ export function createWorld(opt, callbacks) {
     c.strokeStyle = 'rgba(90, 68, 46, 0.18)'
     c.lineWidth = 2
     c.strokeRect(pad, pad, pw, ph)
-    // Handwritten-feel Polaroid caption (no year!)
-    const zTitle = zone ? (opt.lang === 'en' ? zone.title[1] : zone.title[0]) : 'Kampung Melati'
-    c.fillStyle = '#4a3625'
-    c.font = 'bold 30px Georgia, serif'
-    c.textAlign = 'center'
-    c.fillText(zTitle, W / 2, H - 84)
-    c.fillStyle = '#9c7853'
-    c.font = 'italic 20px Georgia, serif'
-    c.fillText('Kampung Melati · Nostalgia', W / 2, H - 44)
+    // Clean Polaroid frame without caption text
 
     const url = cv.toDataURL('image/png')
     const { t: tr } = menu(opt)
@@ -769,28 +770,15 @@ export function createWorld(opt, callbacks) {
     gear: gear.items,
     props: toys.items,
     portrait(angle = 0, pitch = 0, zoom = 1) {
-      // Reuse this world's WebGL context, with a separate studio scene and camera.
-      const studio = new T.Scene()
-      studio.background = new T.Color(0x3a4f46)
-      const key = new T.DirectionalLight(0xfff4e4, 1.55)
-      key.position.set(3, 5, 4)
-      const rim = new T.DirectionalLight(0xffe8bd, 0.55)
-      rim.position.set(-3, 3.2, -3.5)
-      const plinth = new T.Mesh(
-        new T.CylinderGeometry(0.68, 0.74, 0.08, 24),
-        new T.MeshLambertMaterial({ color: 0x7c5338 }),
-      )
-      plinth.position.y = -0.04
-      plinth.visible = false
-      studio.add(key, rim, new T.HemisphereLight(0xf6f8fc, 0x9aa896, 1.05), plinth)
-      const lens = new T.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 20)
+      // Reuse persistent studio scene & camera (zero per-drag GPU leaks on mobile Safari)
+      studioLens.aspect = innerWidth / Math.max(1, innerHeight)
       const isPortrait = innerHeight > innerWidth
       const baseD = (isPortrait ? 5.65 : 3.27) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)
       const pRad = T.MathUtils.degToRad(T.MathUtils.clamp(pitch || 0, -24, 28))
       const targetY = 0.84
-      lens.position.set(0, targetY + 0.36 + Math.sin(pRad) * baseD * 0.68, Math.cos(pRad) * baseD)
-      lens.lookAt(0, targetY, 0)
-      lens.setViewOffset(
+      studioLens.position.set(0, targetY + 0.36 + Math.sin(pRad) * baseD * 0.68, Math.cos(pRad) * baseD)
+      studioLens.lookAt(0, targetY, 0)
+      studioLens.setViewOffset(
         innerWidth,
         innerHeight,
         isPortrait ? 0 : innerWidth * 0.205,
@@ -798,16 +786,17 @@ export function createWorld(opt, callbacks) {
         innerWidth,
         innerHeight,
       )
+      studioLens.updateProjectionMatrix()
       const model = memory.root
       studio.add(model)
       model.traverse((o) => o.layers.set(0))
       model.visible = true
       model.position.set(0, 0, 0)
       model.rotation.y = (angle * Math.PI) / 180
-      const mood = exprNames[opt.avatar?.expr] || 'happy'
+      const mood = exprNames[0] || 'happy'
       memory.animate(1, 0.6, 0, model.rotation.y, { mood, lookAt: 0, camAz: 0 })
       memory.animate(1.01, 0.6, 0, model.rotation.y, { mood, lookAt: 0, camAz: 0 })
-      renderer.render(studio, lens)
+      renderer.render(studio, studioLens)
       // Keep the preview separate from the scrolling form on composited mobile
       // canvases. Copy once per change, never allocate a second WebGL context.
       let frame = document.getElementById('dressing-room')
@@ -830,9 +819,11 @@ export function createWorld(opt, callbacks) {
         o.root.removeFromParent()
       }
       player = actor(actors, -1, config)
+      player.root.position.set(x, 0, z)
       player.root.rotation.y = yaw
       player.root.add(heroPoseSprite)
       memory = actor(actors, -1, config)
+      memory.root.visible = false
       for (const o of [player, memory]) o.root.traverse((m) => (m.layers.mask = actors.layers.mask))
     },
     position: pos,

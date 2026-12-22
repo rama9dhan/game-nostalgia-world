@@ -1,7 +1,5 @@
 import {
   createElement,
-  Bike,
-  Gauge,
   Cat,
   Shirt,
   Compass,
@@ -32,8 +30,6 @@ import {
 import { games, zones } from './registry.js'
 import { labels } from './labels.js'
 export const icons = {
-  bike: Bike,
-  motor: Gauge,
   cat: Cat,
   pet: Cat,
   avatar: Shirt,
@@ -78,7 +74,7 @@ export function menu(opt) {
     btn,
     panel,
     title: (saved) =>
-      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v2 · Cozy Nintendo 3D</small></div>`,
+      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v4 · Cozy Nintendo 3D</small></div>`,
     settings: () =>
       panel(
         'settings',
@@ -102,11 +98,14 @@ export function menu(opt) {
             .join('') +
           btn('reset', 'danger'),
       ),
-    quick: () =>
-      panel(
+    quick: (played = []) => {
+      const done = Array.isArray(played) ? played.filter((id) => games.some((g) => g.id === id)).length : 0
+      const prog = t([`${done} / ${games.length} permainan dicoba`, `${done} / ${games.length} games played`])
+      return panel(
         'quick',
-        `<div class="filters"><label>${icon('find')}<input id="query" placeholder="${t('find')}"></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
-      ),
+        `<div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" placeholder="${t('find')}"></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
+      )
+    },
     cards: (q, filter) =>
       games
         .filter(

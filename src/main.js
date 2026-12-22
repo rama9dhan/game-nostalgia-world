@@ -5,8 +5,8 @@ import './melati.css'
 import './album.css'
 import { menu } from './menu.js'
 import { npcReplies } from './labels.js'
-import { NPC_SHEETS } from './hd2d-sprite.js'
-import { wardrobe, appearance, outfits } from './wardrobe.js'
+import { NPC_SHEETS, ensureAllHeroesLoaded } from './hd2d-sprite.js'
+import { wardrobe, appearance, outfits, randomAppearance } from './wardrobe.js'
 import { launch, leave, playing, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
@@ -135,7 +135,7 @@ function refresh() {
       html += settings()
       break
     case 'quick':
-      html += quick()
+      html += quick(data.recent)
       break
     case 'pause':
       html += panel(
@@ -201,6 +201,12 @@ function open(k) {
       avatarYaw = 0
       avatarPitch = 0
       avatarZoom = 1
+      ensureAllHeroesLoaded().then(() => {
+        if (screen() === 'avatar' && world) {
+          world.customize(opt.avatar)
+          renderAvatar()
+        }
+      })
     }
     stack.push(k)
     refresh()
@@ -268,6 +274,27 @@ app.onchange = (e) => {
       app
         .querySelectorAll('[data-tint]')
         .forEach((el, i) => (el.value = '#' + opt.avatar.tint[i].toString(16).padStart(6, '0')))
+    }
+    // Keep mutually-exclusive headwear/hood/gender options coherent so every click visibly updates the avatar
+    if (dress === 'gender' && opt.avatar.gender === 0 && opt.avatar.hat >= 4) {
+      opt.avatar.hat = 0
+      const el = app.querySelector('[data-dress="hat"]')
+      if (el) el.value = '0'
+    } else if (dress === 'hat' && opt.avatar.hat > 0) {
+      if (opt.avatar.hood === 1) {
+        opt.avatar.hood = 0
+        const el = app.querySelector('[data-dress="hood"]')
+        if (el) el.value = '0'
+      }
+      if (opt.avatar.hat >= 4 && opt.avatar.hat <= 6 && opt.avatar.gender === 0) {
+        opt.avatar.gender = 1
+        const el = app.querySelector('[data-dress="gender"]')
+        if (el) el.value = '1'
+      }
+    } else if (dress === 'hood' && opt.avatar.hood === 1 && opt.avatar.hat > 0) {
+      opt.avatar.hat = 0
+      const el = app.querySelector('[data-dress="hat"]')
+      if (el) el.value = '0'
     }
     world.customize(opt.avatar)
     renderAvatar()
@@ -379,6 +406,18 @@ app.onclick = (e) => {
       break
     case 'go':
       startGame(target.id)
+      break
+    case 'random-avatar':
+      opt.avatar = randomAppearance()
+      world?.customize(opt.avatar)
+      save()
+      refresh()
+      break
+    case 'reset-avatar':
+      opt.avatar = appearance({})
+      world?.customize(opt.avatar)
+      save()
+      refresh()
       break
     case 'cancel-avatar':
       if (avatarBackup && world) {

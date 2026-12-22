@@ -73,7 +73,6 @@ export function companions(parent, street, onMeow = () => {}) {
   function state() {
     return {
       bike: false,
-      motor: false,
       cat: cat.active,
       crank: 0,
       stoop,

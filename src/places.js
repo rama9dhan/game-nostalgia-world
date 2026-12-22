@@ -127,7 +127,7 @@ function building(scene, v, block, hide) {
     const side = group(g, (s * w) / 2, 0, 0)
     side.rotation.y = (s * pi) / 2
     windowAt(side, 0, 1.66, 0)
-    for (let i = 0; i < 12; i++) box(side, wood, 0, 3.09 + i * 0.09, 0, 3.85 - i * 0.31, 0.09, 0.08)
+    for (let i = 0; i < 12; i++) box(side, wood, 0, 3.09 + i * 0.09, 0.025, 3.85 - i * 0.31, 0.09, 0.08)
     const lattice = group(g, s * w * 0.26, 1.65, -1.91)
     lattice.rotation.y = pi
     windowAt(lattice, 0, 0, 0)
@@ -147,7 +147,7 @@ function building(scene, v, block, hide) {
   tile(box(g, id === 'school' ? red : 0x897263, 0, 0.38, 0, w + 0.04, 0.76, 3.81), 4)
   box(g, 0xe5ba85, 0, 0.14, 0, w + 0.2, 0.28, 4)
   for (const s of [-1, 1]) {
-    box(g, wood, s * (w / 2 - 0.1), 1.6, 1.9, 0.2, 3.2, 0.21)
+    box(g, wood, s * (w / 2 - 0.04), 1.6, 1.95, 0.22, 3.2, 0.22)
     box(g, wood, s * (w / 2 - 0.1), 1.6, 3.74, 0.18, 3.2, 0.18)
     block(x + s * (w / 2 - 0.1), z - 0.43, 0.19, 0.19)
     const colPos = s * (w / 2 - 0.1)

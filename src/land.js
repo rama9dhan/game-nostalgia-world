@@ -425,18 +425,7 @@ export function garden(scene, block, hide, detail) {
     }
   }
   bakeCells(g)
-  for (let i = 0; i < 220; i++) {
-    const x = rnd() * 61 - 24,
-      z = rnd() * 42 - 7
-    if (x > 20 && z > 5 && z < 19) continue
-    if (
-      Math.abs(Math.abs(x) - 7) < 1.55 ||
-      Math.abs(((z + 13) % 13) - 4.7) < 1.66 ||
-      Math.abs(x - Math.round(x / 14) * 14) < 4.89
-    )
-      continue
-    leaves.add(x, 0.24, z, 0.82, 0.82, rnd() * 6, 0.26)
-  }
+  // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
   bananaGroves(scene)
   lushUndergrowth(scene)
@@ -478,22 +467,40 @@ function lushUndergrowth(scene) {
   const fMat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.78 })
   addWindSway(fMat, 0.05, 1.55)
 
+  const inRiver = (x, z) => x > 8.2 && z > 6.18 && z < 8.32
+  const onCrossRoad = (x, z) =>
+    Math.abs(Math.abs(x) - 7) < 1.55 ||
+    (z > 5.8 && z < 26.5 && (Math.abs(x - 24.5) < 1.35 || Math.abs(x - 34.5) < 1.35)) ||
+    (z > 5.5 && z < 8.9 && [16, 25, 35].some((bx) => Math.abs(x - bx) < 1.55))
+
   const fernSpots = []
-  for (let i = 0; i < 360; i++) {
-    const x = rnd() * 62 - 23
-    const z = rnd() * 40 - 6
-    if (x > 20.5 && z > 8.2 && z < 16.5) continue // keep inside rice paddies clear
-    const onMainLane = Math.abs(Math.abs(x) - 7) < 1.38 || Math.abs(((z + 13) % 13) - 4.75) < 1.48
-    if (onMainLane) continue
-    if (z > 25.5 && z < 32.0 && x > -6 && x < 19.5) continue // keep Pasar Malam center clear
-    fernSpots.push([x, z, 0.72 + rnd() * 0.78, rnd() * 6.28])
-  }
-  // Extra lush ferns hugging the stream banks & bridge approaches
-  for (let x = 9.5; x < 39; x += 1.15) {
-    if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.35)) continue
-    for (const side of [-1, 1]) {
-      fernSpots.push([x + rnd() * 0.4, 7.24 + side * (1.05 + rnd() * 0.35), 0.85 + rnd() * 0.65, rnd() * 6.28])
+  // Tidy emerald ferns lining horizontal & vertical road curbs only
+  for (const laneZ of [4.75, 17.75, 30.75]) {
+    for (let x = -20.5; x < 36.5; x += 2.35) {
+      for (const side of [-1, 1]) {
+        const fx = x + rnd() * 0.7
+        const fz = laneZ + side * (1.50 + rnd() * 0.14)
+        if (inRiver(fx, fz) || onCrossRoad(fx, fz)) continue
+        if (laneZ === 4.75 && side === 1 && fx > 8.4) continue // north bank has its own neat border
+        fernSpots.push([fx, fz, 0.56 + rnd() * 0.34, rnd() * 6.28])
+      }
     }
+  }
+  for (const laneX of [-7, 7]) {
+    for (let z = -5.5; z < 32.5; z += 2.5) {
+      if ([4.75, 17.75, 30.75].some((lz) => Math.abs(z - lz) < 1.85)) continue
+      for (const side of [-1, 1]) {
+        const fx = laneX + side * (1.48 + rnd() * 0.14)
+        const fz = z + rnd() * 0.6
+        if (inRiver(fx, fz)) continue
+        fernSpots.push([fx, fz, 0.54 + rnd() * 0.32, rnd() * 6.28])
+      }
+    }
+  }
+  // Neat ferns along dry south riverbank (strictly outside water & bridges)
+  for (let x = 9.6; x < 37.5; x += 1.65) {
+    if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.65)) continue
+    fernSpots.push([x + rnd() * 0.35, 8.38 + rnd() * 0.18, 0.68 + rnd() * 0.34, rnd() * 6.28])
   }
   const ferns = new T.InstancedMesh(fGeo, fMat, fernSpots.length)
   const o = new T.Object3D()
@@ -534,12 +541,28 @@ function lushUndergrowth(scene) {
   const dGeo = new T.PlaneGeometry(0.32, 0.38)
   dGeo.translate(0, 0.19, 0)
   const dSpots = []
-  for (let i = 0; i < 420; i++) {
-    const laneZ = [4.75, 17.75, 30.75][i % 3]
-    const x = rnd() * 58 - 21
-    const z = laneZ + (i % 2 ? 1 : -1) * (1.42 + rnd() * 0.95)
-    if (laneZ === 4.75 && z > 6.1 && [16, 25, 35].some((bx) => Math.abs(x - bx) < 1.25)) continue
-    dSpots.push([x, z, 0.7 + rnd() * 0.75, rnd() * pi])
+  // Crisp, manicured wildflower borders strictly hugging road curbs (never in river or yards!)
+  for (const laneZ of [4.75, 17.75, 30.75]) {
+    for (let x = -20.5; x < 36.8; x += 1.05) {
+      for (const side of [-1, 1]) {
+        const dx = x + rnd() * 0.55
+        const dz = laneZ + side * (1.42 + rnd() * 0.18)
+        if (inRiver(dx, dz) || onCrossRoad(dx, dz)) continue
+        if (laneZ === 4.75 && side === 1 && dx > 8.4) continue
+        if (rnd() < 0.78) dSpots.push([dx, dz, 0.68 + rnd() * 0.48, rnd() * pi])
+      }
+    }
+  }
+  for (const laneX of [-7, 7]) {
+    for (let z = -5.8; z < 32.5; z += 1.15) {
+      if ([4.75, 17.75, 30.75].some((lz) => Math.abs(z - lz) < 1.75)) continue
+      for (const side of [-1, 1]) {
+        const dx = laneX + side * (1.42 + rnd() * 0.16)
+        const dz = z + rnd() * 0.5
+        if (inRiver(dx, dz)) continue
+        if (rnd() < 0.74) dSpots.push([dx, dz, 0.66 + rnd() * 0.44, rnd() * pi])
+      }
+    }
   }
   const daisies = new T.InstancedMesh(dGeo, dMat, dSpots.length)
   const flowerTints = [0xffffff, 0xfff8dc, 0xffe482, 0xdceeff, 0xffd6e6]
@@ -559,7 +582,7 @@ function lushUndergrowth(scene) {
     const x = 9.5 + rnd() * 29
     const side = i % 2 ? 1 : -1
     if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.5)) continue
-    const z = 7.24 + side * (0.98 + rnd() * 0.32)
+    const z = side < 0 ? 6.24 + rnd() * 0.08 : 8.24 + rnd() * 0.22
     const r = 0.18 + rnd() * 0.24
     ball(stones, pick([0x686e60, 0x5c6655, 0x767465]), x, r * 0.36, z, r * 1.4, r * 0.85, r * 1.2, 7)
     ball(stones, 0x4d7835, x, r * 0.65, z, r * 1.1, r * 0.38, r * 0.95, 6)

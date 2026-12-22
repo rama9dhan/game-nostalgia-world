@@ -1,8 +1,4 @@
 export const labels = {
-  bike: ['Naik sepeda', 'Ride bicycle'],
-  bikeOff: ['Turun sepeda', 'Dismount'],
-  motor: ['Naik motor', 'Ride scooter'],
-  motorOff: ['Turun motor', 'Park scooter'],
   cat: ['Gendong kucing', 'Pick up cat'],
   catOff: ['Turunkan kucing', 'Put cat down'],
   avatar: ['Ubah avatar', 'Edit avatar'],

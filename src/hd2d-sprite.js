@@ -9,14 +9,10 @@ const HERO_ROWS = 8 // Heroes (48-frame): 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 
 const colsForKey = (k) => (k && k.startsWith('hero-') ? HERO_COLS : COLS)
 const rowsForKey = (k) => (k && k.startsWith('hero-') ? HERO_ROWS : ROWS)
 
+const HERO_KEYS = ['hero-boy', 'hero-girl', 'hero-hijab', 'hero-hoodup', 'hero-cat']
+
 const SHEET_KEYS = [
-  'hero-boy',
-  'hero-girl',
-  'hero-hijab',
-  'hero-bike',
-  'hero-motor',
-  'hero-cat',
-  'hero-hoodup',
+  ...HERO_KEYS,
   'npc-bima',
   'npc-busari',
   'npc-rani',
@@ -44,8 +40,10 @@ const SHEET_KEYS = [
 ]
 
 const sheetImages = new Map()
+const sheetLoading = new Map()
 const baseTextures = new Map()
 const liveTextures = new Map()
+const pendingCompositors = new Map()
 const emoteTextures = new Map()
 
 function makeFallbackCanvas(cols = COLS, rows = ROWS) {
@@ -72,41 +70,60 @@ function configureTex(tex, cols = COLS, rows = ROWS) {
 }
 
 async function loadOneSprite(key) {
-  if (sheetImages.has(key)) return
-  if (typeof Image === 'undefined') {
-    sheetImages.set(key, makeFallbackCanvas(colsForKey(key), rowsForKey(key)))
-    return
-  }
-  const img = new Image()
-  img.decoding = 'async'
-  img.src = '/sprites/' + key + '.webp'
-  try {
-    await img.decode()
-    sheetImages.set(key, img)
-    const existing = baseTextures.get(key)
-    if (existing) {
-      existing.image = img
-      existing.needsUpdate = true
+  if (sheetImages.has(key)) return sheetImages.get(key)
+  if (sheetLoading.has(key)) return sheetLoading.get(key)
+  const p = (async () => {
+    if (typeof Image === 'undefined') {
+      const fb = makeFallbackCanvas(colsForKey(key), rowsForKey(key))
+      sheetImages.set(key, fb)
+      return fb
     }
-    const clones = liveTextures.get(key)
-    if (clones) {
-      for (const t of clones) {
-        t.image = img
-        t.needsUpdate = true
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = '/sprites/' + key + '.webp'
+    try {
+      await img.decode()
+      sheetImages.set(key, img)
+      const existing = baseTextures.get(key)
+      if (existing) {
+        existing.image = img
+        existing.needsUpdate = true
       }
+      const clones = liveTextures.get(key)
+      if (clones) {
+        for (const t of clones) {
+          t.image = img
+          t.needsUpdate = true
+        }
+      }
+      const cbs = pendingCompositors.get(key)
+      if (cbs) {
+        pendingCompositors.delete(key)
+        for (const fn of cbs) fn(img)
+      }
+      return img
+    } catch {
+      const fb = makeFallbackCanvas(colsForKey(key), rowsForKey(key))
+      sheetImages.set(key, fb)
+      return fb
+    } finally {
+      sheetLoading.delete(key)
     }
-  } catch {
-    sheetImages.set(key, makeFallbackCanvas(colsForKey(key), rowsForKey(key)))
-  }
+  })()
+  sheetLoading.set(key, p)
+  return p
 }
 
 export async function loadSprites() {
-  // Only await primary hero before entering world for instant startup; stream remaining 30 sheets in background!
   const priority = ['hero-boy']
   const rest = SHEET_KEYS.filter((k) => !priority.includes(k))
   await Promise.all(priority.map(loadOneSprite))
-  // Fire-and-forget background streaming
+  // Stream all other hero models first, then NPCs in background
   Promise.all(rest.map(loadOneSprite))
+}
+
+export async function ensureAllHeroesLoaded() {
+  await Promise.all(HERO_KEYS.map(loadOneSprite))
 }
 
 function getSheetTexture(key) {
@@ -131,13 +148,30 @@ function hexToRgb(hex) {
   return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
 }
 
-function rgbStr(hex) {
-  return '#' + hex.toString(16).padStart(6, '0')
+function rgbToHsl(r, g, b) {
+  const rf = r / 255, gf = g / 255, bf = b / 255
+  const max = Math.max(rf, gf, bf), min = Math.min(rf, gf, bf)
+  const l = (max + min) * 0.5
+  if (max === min) return [0, 0, l]
+  const d = max - min
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  let h = 0
+  if (max === rf) h = (gf - bf) / d + (gf < bf ? 6 : 0)
+  else if (max === gf) h = (bf - rf) / d + 2
+  else h = (rf - gf) / d + 4
+  return [h * 60, s, l]
 }
 
-// Dynamic Pixel-Art Avatar Compositor: visibly applies Skin, Hair color, Outfit colors,
-// Expressions (all 9), Hair accents, Hats/Hijab, Glasses, Bottoms, and Bag onto the 12-frame sprite sheet!
-function composeHeroSheet(baseImg, ward, cols = HERO_COLS, rows = HERO_ROWS) {
+function tintPixel(d, i, tr, tg, tb, lum, refLum, minK = 0.42, maxK = 1.38) {
+  const k = Math.min(maxK, Math.max(minK, lum / refLum))
+  d[i] = Math.min(255, Math.round(tr * k))
+  d[i + 1] = Math.min(255, Math.round(tg * k))
+  d[i + 2] = Math.min(255, Math.round(tb * k))
+}
+
+// Cozy-3D Avatar Compositor: HSL-accurate palette remap (Skin, Hair, Outfit Primary/Accent/Bottoms, Hijab)
+// + smooth, anti-aliased 3D-shaded Glasses & Headwear across all 8 directions!
+function composeHeroSheet(baseImg, ward, sheetKey, cols = HERO_COLS, rows = HERO_ROWS) {
   if (typeof document === 'undefined' || !baseImg || !baseImg.width) return baseImg
   const W = baseImg.width || (cols === HERO_COLS ? 1152 : 768)
   const H = baseImg.height || (cols === HERO_COLS ? 1728 : rows * 288)
@@ -156,269 +190,303 @@ function composeHeroSheet(baseImg, ward, cols = HERO_COLS, rows = HERO_ROWS) {
   const primaryChanged = ward.tint[0] !== outfits[0][0]
   const accentChanged = ward.tint[1] !== outfits[0][1]
   const bottomChanged = ward.tint[2] !== outfits[0][2]
-  const hijabTint = ward.hat === 5 ? 0xf2e4c8 : ward.hat === 6 ? 0x2a3b5c : ward.hat === 4 ? ward.tint[0] : null
+  const isHijabModel = sheetKey === 'hero-hijab'
+  const isHoodModel = sheetKey === 'hero-hoodup'
+  const isCatModel = sheetKey === 'hero-cat'
+  const isGirlModel = sheetKey === 'hero-girl'
+  const hijabTint = isHijabModel
+    ? ward.hat === 5
+      ? 0xf2e4c8
+      : ward.hat === 6
+        ? 0x2a3b5c
+        : ward.tint[0]
+    : null
 
-  // 1. Pixel-level luminance-preserving palette remap (Skin, Hair, Outfit Primary/Accent/Bottoms, Hijab)
+  // 1. HSL-aware luminance-preserving palette remap
   if (skinChanged || hairColChanged || primaryChanged || accentChanged || bottomChanged || hijabTint !== null) {
     const id = ctx.getImageData(0, 0, W, H)
     if (id && id.data) {
-    const d = id.data
-    const [sr, sg, sb] = hexToRgb(complexions[ward.skin] || complexions[0])
-    const [hr, hg, hb] = hexToRgb(hairColors[ward.hairColor] || hairColors[0])
-    const [pr, pg, pb] = hexToRgb(ward.tint[0])
-    const [ar, ag, ab] = hexToRgb(ward.tint[1])
-    const [br, bg, bb] = hexToRgb(ward.tint[2])
-    const [jr, jg, jb] = hijabTint !== null ? hexToRgb(hijabTint) : [0, 0, 0]
+      const d = id.data
+      const [sr, sg, sb] = hexToRgb(complexions[ward.skin] || complexions[0])
+      const [hr, hg, hb] = hexToRgb(hairColors[ward.hairColor] || hairColors[0])
+      const [pr, pg, pb] = hexToRgb(ward.tint[0])
+      const [ar, ag, ab] = hexToRgb(ward.tint[1])
+      const [br, bg, bb] = hexToRgb(ward.tint[2])
+      const [jr, jg, jb] = hijabTint !== null ? hexToRgb(hijabTint) : [0, 0, 0]
 
-    for (let y = 0; y < H; y++) {
-      const cy = (y % ch) / ch
-      for (let x = 0; x < W; x++) {
-        const i = (y * W + x) * 4
-        const a = d[i + 3]
-        if (a < 40) continue
-        const r = d[i], g = d[i + 1], b = d[i + 2]
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-        if (lum < 0.11) continue // keep crisp dark pixel outlines untouched!
+      for (let y = 0; y < H; y++) {
+        const cy = (y % ch) / ch
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4
+          const a = d[i + 3]
+          if (a < 40) continue
+          const r = d[i], g = d[i + 1], b = d[i + 2]
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+          if (lum < 0.085) continue // keep deep eyes & crisp dark shading intact
 
-        // Teal hoodie primary color
-        if (primaryChanged && g > r + 14 && b > r + 8 && cy > 0.36 && cy < 0.78) {
-          const k = Math.min(1.35, Math.max(0.45, lum / 0.42))
-          d[i] = Math.min(255, pr * k)
-          d[i + 1] = Math.min(255, pg * k)
-          d[i + 2] = Math.min(255, pb * k)
-          continue
-        }
-        // Yellow hood trim / accent
-        if (accentChanged && r > 175 && g > 120 && b < 95 && r - b > 85 && cy > 0.34 && cy < 0.62) {
-          const k = Math.min(1.25, Math.max(0.55, lum / 0.72))
-          d[i] = Math.min(255, ar * k)
-          d[i + 1] = Math.min(255, ag * k)
-          d[i + 2] = Math.min(255, ab * k)
-          continue
-        }
-        // Navy shorts / pleated skirt bottoms
-        if (bottomChanged && b > r + 10 && b >= g && lum < 0.42 && cy > 0.58 && cy < 0.84) {
-          const k = Math.min(1.35, Math.max(0.45, lum / 0.28))
-          d[i] = Math.min(255, br * k)
-          d[i + 1] = Math.min(255, bg * k)
-          d[i + 2] = Math.min(255, bb * k)
-          continue
-        }
-        // Warm skin tone (face, arms, legs)
-        if (skinChanged && r > 135 && g > 75 && b > 45 && r > g + 16 && g > b + 6 && r - b > 38 && r - b < 135) {
-          const k = Math.min(1.22, Math.max(0.58, lum / 0.66))
-          d[i] = Math.min(255, sr * k)
-          d[i + 1] = Math.min(255, sg * k)
-          d[i + 2] = Math.min(255, sb * k)
-          continue
-        }
-        // Hijab cloth remap (top half of hero-hijab)
-        if (hijabTint !== null && cy < 0.5 && lum > 0.25 && (b > r + 4 || g > r + 4 || (r > 180 && g > 170 && b > 155))) {
-          const k = Math.min(1.25, Math.max(0.55, lum / 0.55))
-          d[i] = Math.min(255, jr * k)
-          d[i + 1] = Math.min(255, jg * k)
-          d[i + 2] = Math.min(255, jb * k)
-          continue
-        }
-        // Hair color remap (upper head band)
-        if (hairColChanged && hijabTint === null && cy < 0.44 && r >= g - 4 && g >= b - 4 && lum >= 0.12 && lum < 0.44 && r - b < 60) {
-          const k = Math.min(1.45, Math.max(0.5, lum / 0.24))
-          d[i] = Math.min(255, hr * k)
-          d[i + 1] = Math.min(255, hg * k)
-          d[i + 2] = Math.min(255, hb * k)
+          const [h, s, l] = rgbToHsl(r, g, b)
+          const cxNorm = (x % cw) / cw
+
+          // A. Primary Outfit (Teal hoodie/top on all 5 hero sheets)
+          if (primaryChanged && h >= 145 && h <= 205 && s >= 0.14 && l >= 0.18 && l <= 0.78 && cy > 0.36 && cy < 0.80) {
+            tintPixel(d, i, pr, pg, pb, lum, 0.44, 0.42, 1.4)
+            continue
+          }
+
+          // B. Yellow Accent / Hood Trim / Full Hood (on hero-hoodup, hood spans cy 0.06..0.46)
+          const accentMinY = isHoodModel ? 0.06 : 0.33
+          if (
+            accentChanged &&
+            h >= 33 &&
+            h <= 64 &&
+            s >= 0.30 &&
+            l >= 0.28 &&
+            l <= 0.88 &&
+            cy > accentMinY &&
+            cy < 0.62 &&
+            !(isCatModel && cy > 0.42 && cxNorm > 0.30 && cxNorm < 0.70)
+          ) {
+            tintPixel(d, i, ar, ag, ab, lum, 0.66, 0.48, 1.32)
+            continue
+          }
+
+          // C. Bottoms (Navy shorts / pleated skirt)
+          if (bottomChanged && h >= 198 && h <= 260 && s >= 0.08 && l >= 0.10 && l <= 0.46 && cy > 0.57 && cy < 0.86) {
+            tintPixel(d, i, br, bg, bb, lum, 0.27, 0.42, 1.45)
+            continue
+          }
+
+          // D. Hijab cloth remap (hero-hijab head & neck wrap, preserving face oval)
+          if (hijabTint !== null && cy >= 0.06 && cy <= 0.52) {
+            const inFace = cy > 0.22 && cy < 0.43 && cxNorm > 0.34 && cxNorm < 0.66 && h >= 8 && h <= 30 && s > 0.28 && l > 0.42
+            if (!inFace && ((h >= 24 && h <= 58 && l > 0.38 && s < 0.50) || (s < 0.22 && l > 0.44) || (h >= 150 && h <= 230 && l > 0.24))) {
+              tintPixel(d, i, jr, jg, jb, lum, 0.64, 0.48, 1.28)
+              continue
+            }
+          }
+
+          // E. Warm Skin Tone (face, ears, hands, legs — never touching orange cat fur!)
+          const onCatFur = isCatModel && cy > 0.41 && cy < 0.69 && cxNorm > 0.28 && cxNorm < 0.72 && h > 23 && s > 0.52
+          if (skinChanged && !onCatFur && h >= 8 && h <= 34 && s >= 0.22 && s <= 0.78 && l >= 0.44 && l <= 0.88 && cy > 0.18 && cy < 0.88) {
+            tintPixel(d, i, sr, sg, sb, lum, 0.66, 0.55, 1.24)
+            continue
+          }
+
+          // F. Hair Color (warm brown hair on boy, girl, hoodup, cat; never touching dark eye pupils)
+          const hairMaxY = isGirlModel ? 0.56 : 0.45
+          if (hairColChanged && !isHijabModel && cy >= 0.06 && cy <= hairMaxY) {
+            const isEyeZone = cy > 0.27 && cy < 0.37 && cxNorm > 0.35 && cxNorm < 0.65 && l < 0.16 && s < 0.22
+            if (!isEyeZone && h >= 0 && h <= 42 && s >= 0.10 && s <= 0.66 && l >= 0.095 && l <= 0.37) {
+              tintPixel(d, i, hr, hg, hb, lum, 0.22, 0.45, 1.55)
+            }
+          }
         }
       }
-    }
-    ctx.putImageData(id, 0, 0)
+      ctx.putImageData(id, 0, 0)
     }
   }
 
-  // 2. Crisp Pixel-Art Overlays per cell (Expressions, Hair accents, Hats, Glasses, Long Bottoms, Backpack)
-  const hairHex = rgbStr(hairColors[ward.hairColor] || hairColors[0])
-  const bottomHex = rgbStr(ward.tint[2])
-  const accentHex = rgbStr(ward.tint[1])
-  const p = 6 // pixel block unit matching sprite resolution
+  // 2. Smooth 3D-shaded Accessories per cell (Glasses & Headwear — zero flat black blobs!)
+  const needGlasses = ward.glasses > 0
+  const needHat = ward.hat > 0 && (ward.hat < 4 || ward.hat > 6) && !isHoodModel && !isHijabModel
+  if (!needGlasses && !needHat) return cv
 
+  const u = cw / 32 // ~6px scale unit for 192x216 cell
   for (let row = 0; row < rows; row++) {
+    // 8-direction angles: 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
+    const isFront = row === 0
+    const isFL = rows === 8 && row === 1
+    const isFR = rows === 8 && row === 7
+    const isLeft = rows === 8 ? row === 2 : row === 1
+    const isRight = rows === 8 ? row === 6 : row === 2
+    const isBack = rows === 8 ? row === 4 : row === 3
+    const isBL = rows === 8 && row === 3
+    const isBR = rows === 8 && row === 5
+
     for (let col = 0; col < cols; col++) {
       const ox = col * cw
       const oy = row * ch
-      const cx = ox + Math.floor(cw * 0.5)
-      const isFront = row === 0
-      const isLeft = rows === 8 ? row === 2 : row === 1
-      const isRight = rows === 8 ? row === 6 : row === 2
-      const isBack = rows === 8 ? row === 4 : row === 3
+      const cx = ox + cw * 0.5
+      // Subtle bounce alignment on walk frames
+      const bounceY = col === 2 || col === 5 ? 2 : col === 3 ? -2 : 0
 
-      // A. Facial Expressions on front row (visibly changes eyes/brows/blush/mouth!)
-      if (isFront && ward.expr !== 0) {
-        const faceY = oy + Math.floor(ch * 0.355)
-        const eyeY = oy + Math.floor(ch * 0.305)
-        if (ward.expr === 1) {
-          // Tenang (Neutral calm flat mouth)
-          ctx.fillStyle = '#5c2d1e'
-          ctx.fillRect(cx - p, faceY + p, p * 2, Math.floor(p * 0.6))
-        } else if (ward.expr === 2) {
-          // Penasaran (Curious raised brow + small o)
-          ctx.fillStyle = '#301a14'
-          ctx.fillRect(cx - p * 4, eyeY - p * 2, p * 2, Math.floor(p * 0.7))
-          ctx.fillRect(cx + p * 2, eyeY - p * 3, p * 2, Math.floor(p * 0.7))
-          ctx.fillStyle = '#7a3324'
-          ctx.fillRect(cx - Math.floor(p * 0.5), faceY + p, p, p)
-        } else if (ward.expr === 3) {
-          // Malu-malu (Shy rosy blush cheeks + tiny smile)
-          ctx.fillStyle = 'rgba(238, 102, 128, 0.78)'
-          ctx.fillRect(cx - p * 5, faceY - Math.floor(p * 0.4), p * 2, p)
-          ctx.fillRect(cx + p * 3, faceY - Math.floor(p * 0.4), p * 2, p)
-        } else if (ward.expr === 4) {
-          // Fokus (Focused angled eyebrows)
-          ctx.fillStyle = '#2b1610'
-          ctx.fillRect(cx - p * 4, eyeY - p * 2, p * 2, p)
-          ctx.fillRect(cx + p * 2, eyeY - p * 2, p * 2, p)
-          ctx.fillRect(cx - p, faceY + p, p * 2, Math.floor(p * 0.65))
-        } else if (ward.expr === 5) {
-          // Terkejut (Cute small surprised 'o' mouth + slightly raised brows)
-          ctx.fillStyle = '#2d1812'
-          ctx.fillRect(cx - p * 4, eyeY - p * 2.4, p * 2, Math.floor(p * 0.65))
-          ctx.fillRect(cx + p * 2, eyeY - p * 2.4, p * 2, Math.floor(p * 0.65))
-          ctx.fillStyle = '#5c261c'
-          ctx.beginPath()
-          ctx.arc(cx, faceY + Math.floor(p * 1.1), Math.floor(p * 0.72), 0, Math.PI * 2)
-          ctx.fill()
-          ctx.fillStyle = '#d97b70'
-          ctx.beginPath()
-          ctx.arc(cx, faceY + Math.floor(p * 1.25), Math.floor(p * 0.36), 0, Math.PI * 2)
-          ctx.fill()
-        } else if (ward.expr === 6) {
-          // Sendu (Wistful slanted brows + small frown)
-          ctx.fillStyle = '#5c2d1e'
-          ctx.fillRect(cx - p, faceY + p * 1.4, p * 2, Math.floor(p * 0.6))
-          ctx.fillStyle = '#3b241c'
-          ctx.fillRect(cx - p * 4, eyeY - p * 2.2, p * 2, Math.floor(p * 0.7))
-          ctx.fillRect(cx + p * 2, eyeY - p * 2.2, p * 2, Math.floor(p * 0.7))
-        } else if (ward.expr === 7) {
-          // Senyum lebar (Big beaming white-tooth grin + rosy cheeks!)
-          ctx.fillStyle = 'rgba(242, 118, 118, 0.6)'
-          ctx.fillRect(cx - p * 5, faceY - Math.floor(p * 0.5), p * 2, p)
-          ctx.fillRect(cx + p * 3, faceY - Math.floor(p * 0.5), p * 2, p)
-          ctx.fillStyle = '#7a251c'
-          ctx.fillRect(cx - p * 2, faceY, p * 4, p * 2)
-          ctx.fillStyle = '#ffffff'
-          ctx.fillRect(cx - p * 1.5, faceY + 2, p * 3, Math.floor(p * 0.9))
-        } else if (ward.expr === 8) {
-          // Kedip ceria (Cheerful wink + bright smile!)
-          ctx.fillStyle = rgbStr(complexions[ward.skin] || complexions[0])
-          ctx.fillRect(cx + p * 1.2, eyeY - p, p * 3.2, p * 2.8)
-          ctx.fillStyle = '#2d1812'
-          ctx.fillRect(cx + p * 1.5, eyeY + Math.floor(p * 0.4), p * 2.5, Math.floor(p * 0.8))
-          ctx.fillStyle = '#a63428'
-          ctx.fillRect(cx - p, faceY + Math.floor(p * 0.4), p * 2, p)
-        }
-      }
+      // A. Smooth Shaded Glasses (Round, Brass, Cat-eye) on Front / Front-Diagonal / Side rows
+      if (needGlasses && !isBack && !isBL && !isBR) {
+        const gy = oy + ch * 0.322 + bounceY
+        const frameCol = ward.glasses === 2 ? '#c78c28' : ward.glasses === 3 ? '#9a2748' : '#2c2630'
+        const hiCol = ward.glasses === 2 ? '#f7d67e' : ward.glasses === 3 ? '#e26a8d' : '#6c6475'
+        ctx.save()
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
 
-      // B. Hair style silhouette accents (Pigtails, High Bun, Ponytail) when not wearing hijab
-      if ((ward.hat < 4 || ward.hat > 6) && ward.hood !== 1) {
-        const topY = oy + Math.floor(ch * 0.14)
-        ctx.fillStyle = hairHex
-        ctx.strokeStyle = '#1e1210'
-        ctx.lineWidth = 3
-        if (ward.hair === 2 && (isFront || isBack)) {
-          // Kuncir dua (Pigtails)
-          for (const s of [-1, 1]) {
-            ctx.fillRect(cx + s * p * 7.5 - p * 1.5, topY + p * 5, p * 3, p * 7)
-            ctx.fillStyle = accentHex
-            ctx.fillRect(cx + s * p * 7 - p, topY + p * 4.5, p * 2, p)
-            ctx.fillStyle = hairHex
-          }
-        } else if (ward.hair === 3) {
-          // Cepol tinggi (High bun on top of head)
+        const drawLens = (lx, ly, rx, ry, catTilt = 0) => {
+          // Subtle glass tint + highlight
+          ctx.fillStyle = 'rgba(235, 248, 255, 0.24)'
           ctx.beginPath()
-          ctx.arc(cx, topY - p, p * 2.6, 0, Math.PI * 2)
+          ctx.ellipse(lx, ly, rx, ry, catTilt, 0, Math.PI * 2)
           ctx.fill()
+          // Rim shadow + frame
+          ctx.strokeStyle = frameCol
+          ctx.lineWidth = u * 0.52
           ctx.stroke()
-        } else if (ward.hair === 6 && (isLeft || isRight || isBack)) {
-          // Kuncir kuda (Ponytail behind head)
-          const dir = isLeft ? 1 : isRight ? -1 : 0
-          ctx.fillRect(cx + dir * p * 6 - p * 1.5, topY + p * 4, p * 3.2, p * 8)
-        }
-      }
-
-      // C. Glasses (Round, Brass, Cat-eye) on Front / Side rows
-      if (ward.glasses > 0 && !isBack) {
-        const gy = oy + Math.floor(ch * 0.305)
-        ctx.strokeStyle = ward.glasses === 2 ? '#c9932c' : ward.glasses === 3 ? '#9e2a4b' : '#242028'
-        ctx.lineWidth = 3.5
-        if (isFront) {
-          ctx.strokeRect(cx - p * 4.6, gy - p * 0.8, p * 3.4, p * 2.5)
-          ctx.strokeRect(cx + p * 1.2, gy - p * 0.8, p * 3.4, p * 2.5)
+          // Specular gleam
+          ctx.strokeStyle = 'rgba(255,255,255,0.65)'
+          ctx.lineWidth = u * 0.24
           ctx.beginPath()
-          ctx.moveTo(cx - p * 1.2, gy + p * 0.3)
-          ctx.lineTo(cx + p * 1.2, gy + p * 0.3)
+          ctx.arc(lx - rx * 0.28, ly - ry * 0.25, rx * 0.32, Math.PI * 1.05, Math.PI * 1.55)
+          ctx.stroke()
+          // Subtle rim highlight
+          ctx.strokeStyle = hiCol
+          ctx.lineWidth = u * 0.16
+          ctx.beginPath()
+          ctx.ellipse(lx, ly - u * 0.08, rx * 0.94, ry * 0.94, catTilt, Math.PI * 1.15, Math.PI * 1.85)
+          ctx.stroke()
+        }
+
+        if (isFront) {
+          const rx = ward.glasses === 3 ? u * 1.75 : u * 1.65
+          const ry = ward.glasses === 3 ? u * 1.35 : u * 1.5
+          const tilt = ward.glasses === 3 ? 0.18 : 0
+          drawLens(cx - u * 2.35, gy, rx, ry, -tilt)
+          drawLens(cx + u * 2.35, gy, rx, ry, tilt)
+          ctx.strokeStyle = frameCol
+          ctx.lineWidth = u * 0.45
+          ctx.beginPath()
+          ctx.moveTo(cx - u * 0.72, gy - u * 0.15)
+          ctx.quadraticCurveTo(cx, gy - u * 0.42, cx + u * 0.72, gy - u * 0.15)
+          ctx.stroke()
+        } else if (isFL || isFR) {
+          const dir = isFL ? -1 : 1
+          const nearX = cx + dir * u * 1.35
+          const farX = cx - dir * u * 2.15
+          drawLens(farX, gy, u * 1.25, u * 1.42, 0)
+          drawLens(nearX, gy, u * 1.55, u * 1.48, 0)
+          ctx.strokeStyle = frameCol
+          ctx.lineWidth = u * 0.42
+          ctx.beginPath()
+          ctx.moveTo(farX + dir * u * 1.2, gy - u * 0.1)
+          ctx.lineTo(nearX - dir * u * 1.45, gy - u * 0.1)
           ctx.stroke()
         } else if (isLeft || isRight) {
-          const sx = isLeft ? cx - p * 4.2 : cx + p * 1.2
-          ctx.strokeRect(sx, gy - p * 0.8, p * 3.0, p * 2.5)
+          const dir = isLeft ? -1 : 1
+          drawLens(cx + dir * u * 2.55, gy, u * 1.05, u * 1.45, 0)
+          // Temple arm going toward ear
+          ctx.strokeStyle = frameCol
+          ctx.lineWidth = u * 0.44
+          ctx.beginPath()
+          ctx.moveTo(cx + dir * u * 1.5, gy - u * 0.1)
+          ctx.lineTo(cx - dir * u * 1.4, gy - u * 0.25)
+          ctx.stroke()
         }
+        ctx.restore()
       }
 
-      // D. Headwear (Red Cap, Blue Cap, Peci, Hair Ribbon, Jasmine Crown)
-      if (ward.hat > 0 && (ward.hat < 4 || ward.hat > 6) && ward.hood !== 1) {
-        const hy = oy + Math.floor(ch * 0.13)
+      // B. Smooth 3D-shaded Headwear (Topi Merah, Topi Biru, Peci, Pita Rambut, Bando Melati)
+      if (needHat) {
+        const hy = oy + ch * 0.165 + bounceY
+        ctx.save()
         if (ward.hat === 1 || ward.hat === 2) {
-          // Topi merah / biru
-          const capCol = ward.hat === 1 ? '#c9382b' : '#2a5ea8'
-          ctx.fillStyle = capCol
-          ctx.fillRect(cx - p * 6.5, hy, p * 13, p * 3.5)
-          ctx.fillStyle = '#1c1210'
-          ctx.fillRect(cx - p * 7.2, hy + p * 3, p * 14.4, p * 0.9)
-          ctx.fillStyle = capCol
-          const brimX = isLeft ? cx - p * 8.5 : isRight ? cx - p * 1.5 : cx - p * 5
-          ctx.fillRect(brimX, hy + p * 2.8, p * 10, p * 1.2)
-        } else if (ward.hat === 3) {
-          // Peci hitam tradisional
-          ctx.fillStyle = '#1f1d24'
-          ctx.fillRect(cx - p * 5.8, hy - p * 0.5, p * 11.6, p * 4.2)
-          ctx.fillStyle = '#474352'
-          ctx.fillRect(cx - p * 5.2, hy, p * 10.4, p * 0.8)
-        } else if (ward.hat === 7) {
-          // Pita rambut
-          ctx.fillStyle = '#e0486c'
-          ctx.fillRect(cx - p * 4.2, hy + p * 0.5, p * 3.4, p * 2.2)
-          ctx.fillRect(cx + p * 0.8, hy + p * 0.5, p * 3.4, p * 2.2)
-          ctx.fillStyle = '#ff9bb3'
-          ctx.fillRect(cx - p * 0.8, hy + p * 0.9, p * 1.6, p * 1.4)
-        } else if (ward.hat === 8) {
-          // Bando melati
-          ctx.fillStyle = '#fffdf5'
-          for (let k = -4; k <= 4; k += 2) {
+          // Cozy curved baseball cap with soft shading & directional brim
+          const topCol = ward.hat === 1 ? '#e04838' : '#3a75c4'
+          const midCol = ward.hat === 1 ? '#b82c20' : '#245294'
+          const darkCol = ward.hat === 1 ? '#7d1b13' : '#163563'
+          const grad = ctx.createRadialGradient(cx - u * 1.5, hy - u * 1.2, u * 0.6, cx, hy + u * 0.6, u * 7)
+          grad.addColorStop(0, topCol)
+          grad.addColorStop(0.65, midCol)
+          grad.addColorStop(1, darkCol)
+          // Dome
+          ctx.fillStyle = grad
+          ctx.beginPath()
+          ctx.ellipse(cx, hy + u * 0.9, u * 5.6, u * 3.1, 0, Math.PI, Math.PI * 2)
+          ctx.closePath()
+          ctx.fill()
+          // Top button
+          ctx.fillStyle = topCol
+          ctx.beginPath()
+          ctx.arc(cx, hy - u * 2.1, u * 0.55, 0, Math.PI * 2)
+          ctx.fill()
+          // Directional brim
+          let brimShift = 0
+          if (isLeft || isFL) brimShift = -u * 2.4
+          else if (isRight || isFR) brimShift = u * 2.4
+          else if (isBL) brimShift = -u * 1.6
+          else if (isBR) brimShift = u * 1.6
+          if (!isBack) {
+            ctx.fillStyle = darkCol
             ctx.beginPath()
-            ctx.arc(cx + k * p * 1.2, hy + p * 2.2, p * 1.05, 0, Math.PI * 2)
+            ctx.ellipse(cx + brimShift, hy + u * 1.15, u * 5.2, u * 1.05, 0, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.fillStyle = midCol
+            ctx.beginPath()
+            ctx.ellipse(cx + brimShift, hy + u * 0.95, u * 5.0, u * 0.85, 0, 0, Math.PI * 2)
+            ctx.fill()
+          } else {
+            ctx.fillStyle = darkCol
+            ctx.beginPath()
+            ctx.roundRect(cx - u * 5.5, hy + u * 0.45, u * 11, u * 0.95, u * 0.45)
             ctx.fill()
           }
-          ctx.fillStyle = '#5da843'
-          ctx.fillRect(cx - p * 5, hy + p * 2.8, p * 10, p * 0.7)
+        } else if (ward.hat === 3) {
+          // Traditional soft velvet Peci Hitam
+          const grad = ctx.createLinearGradient(cx - u * 5, hy, cx + u * 5, hy)
+          grad.addColorStop(0, '#16151c')
+          grad.addColorStop(0.38, '#363342')
+          grad.addColorStop(0.72, '#22202b')
+          grad.addColorStop(1, '#121117')
+          ctx.fillStyle = grad
+          ctx.beginPath()
+          ctx.roundRect(cx - u * 5.1, hy - u * 1.8, u * 10.2, u * 3.2, [u * 1.1, u * 1.1, u * 0.5, u * 0.5])
+          ctx.fill()
+          // Subtle velvet sheen line
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)'
+          ctx.lineWidth = u * 0.28
+          ctx.beginPath()
+          ctx.moveTo(cx - u * 4.2, hy - u * 1.1)
+          ctx.lineTo(cx + u * 4.2, hy - u * 1.1)
+          ctx.stroke()
+        } else if (ward.hat === 7) {
+          // Cute shaded hair bow (Pita rambut)
+          const bx = isLeft ? cx - u * 1.2 : isRight ? cx + u * 1.2 : cx
+          const by = hy + u * 0.2
+          ctx.fillStyle = '#d93d64'
+          ctx.beginPath()
+          ctx.ellipse(bx - u * 2.1, by, u * 2.0, u * 1.2, -0.22, 0, Math.PI * 2)
+          ctx.ellipse(bx + u * 2.1, by, u * 2.0, u * 1.2, 0.22, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = '#ff85a3'
+          ctx.beginPath()
+          ctx.ellipse(bx - u * 2.1, by - u * 0.25, u * 1.1, u * 0.48, -0.22, 0, Math.PI * 2)
+          ctx.ellipse(bx + u * 2.1, by - u * 0.25, u * 1.1, u * 0.48, 0.22, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = '#b8254a'
+          ctx.beginPath()
+          ctx.arc(bx, by, u * 0.9, 0, Math.PI * 2)
+          ctx.fill()
+        } else if (ward.hat === 8) {
+          // Delicate Jasmine Flower Crown (Bando melati)
+          const by = hy + u * 0.95
+          ctx.strokeStyle = '#4c8f36'
+          ctx.lineWidth = u * 0.65
+          ctx.beginPath()
+          ctx.ellipse(cx, by + u * 0.35, u * 5.2, u * 1.0, 0, Math.PI * 1.05, Math.PI * 1.95)
+          ctx.stroke()
+          for (let k = -2; k <= 2; k++) {
+            const fx = cx + k * u * 2.15
+            const fy = by - Math.cos((k / 2.6) * Math.PI * 0.5) * u * 0.65
+            ctx.fillStyle = '#fffdf4'
+            for (let pIdx = 0; pIdx < 5; pIdx++) {
+              const a = (pIdx * Math.PI * 2) / 5
+              ctx.beginPath()
+              ctx.arc(fx + Math.cos(a) * u * 0.48, fy + Math.sin(a) * u * 0.48, u * 0.46, 0, Math.PI * 2)
+              ctx.fill()
+            }
+            ctx.fillStyle = '#f5c23b'
+            ctx.beginPath()
+            ctx.arc(fx, fy, u * 0.35, 0, Math.PI * 2)
+            ctx.fill()
+          }
         }
-      }
-
-      // E. Long Pants / Long Skirt extension (when bottom === 2 or 4)
-      if (ward.bottom === 2 || ward.bottom === 4) {
-        const by = oy + Math.floor(ch * 0.76)
-        ctx.fillStyle = bottomHex
-        if (ward.bottom === 4) {
-          ctx.fillRect(cx - p * 4.5, by, p * 9, p * 4.5)
-        } else {
-          ctx.fillRect(cx - p * 3.8, by, p * 2.8, p * 4.5)
-          ctx.fillRect(cx + p * 1.0, by, p * 2.8, p * 4.5)
-        }
-      }
-
-      // F. Mini Backpack (when bag === 2, visible on Back & Side rows)
-      if (ward.bag === 2 && (isBack || isLeft || isRight)) {
-        const by = oy + Math.floor(ch * 0.52)
-        const bx = isBack ? cx - p * 3.8 : isLeft ? cx + p * 2.2 : cx - p * 5.2
-        ctx.fillStyle = '#a85a32'
-        ctx.fillRect(bx, by, isBack ? p * 7.6 : p * 3.2, p * 6.5)
-        ctx.fillStyle = accentHex
-        ctx.fillRect(bx + 4, by + p * 3, (isBack ? p * 7.6 : p * 3.2) - 8, p * 2)
+        ctx.restore()
       }
     }
   }
@@ -535,17 +603,28 @@ export function hd2dActor(scene, look = -1, config) {
     adult = info.adult
   }
 
+  let disposed = false
   const actorTex = new Map()
   const ensureTex = (k) => {
     let t = actorTex.get(k)
     if (!t) {
-      if (player && k === baseKey) {
+      if (player && (k === baseKey || k === 'hero-cat')) {
         const cols = colsForKey(k)
         const rows = rowsForKey(k)
-        const srcImg = sheetImages.get(k) || makeFallbackCanvas(cols, rows)
-        const composed = composeHeroSheet(srcImg, ward, cols, rows)
+        const loaded = sheetImages.get(k)
+        const srcImg = loaded || makeFallbackCanvas(cols, rows)
+        const composed = loaded ? composeHeroSheet(srcImg, ward, k, cols, rows) : srcImg
         t = new T.Texture(composed)
         configureTex(t, cols, rows)
+        if (!loaded) {
+          if (!pendingCompositors.has(k)) pendingCompositors.set(k, [])
+          pendingCompositors.get(k).push((img) => {
+            if (disposed) return
+            t.image = composeHeroSheet(img, ward, k, cols, rows)
+            t.needsUpdate = true
+          })
+          loadOneSprite(k)
+        }
       } else {
         t = getSheetTexture(k)
       }
@@ -558,7 +637,6 @@ export function hd2dActor(scene, look = -1, config) {
   let tex = ensureTex(baseKey)
 
   const root = group(scene)
-  // Slender petite feminine proportions for Girl avatar!
   const scaleH = player ? (isGirl ? 1.82 : 1.88) : adult ? 2.1 : 1.78
   const baseAspect = isGirl ? 242 / 288 : 256 / 288
   const scaleW = scaleH * baseAspect
@@ -587,7 +665,6 @@ export function hd2dActor(scene, look = -1, config) {
   sprite.customDepthMaterial = depthMat
   root.add(sprite)
 
-  // Floating HD-2D chat/expression bubble
   const emoteMat = new T.MeshBasicMaterial({
     map: getEmoteTexture('talk'),
     transparent: true,
@@ -642,12 +719,9 @@ export function hd2dActor(scene, look = -1, config) {
       root.rotation.y += da * Math.min(1, dt * 14)
     }
 
-    const ridingBike = player && !!state.bike
-    const ridingMotor = player && !!state.motor
-    const riding = ridingBike || ridingMotor
-    const sitting = player && !!state.sit && !riding
-    const carryingCat = player && !!state.cat && !riding && !sitting
-    root.userData.riding = riding
+    const sitting = player && !!state.sit
+    const carryingCat = player && !!state.cat && !sitting
+    root.userData.riding = false
 
     const camAz = Number.isFinite(state.camAz) ? state.camAz : 0
     sprite.rotation.y = camAz - root.rotation.y
@@ -656,15 +730,11 @@ export function hd2dActor(scene, look = -1, config) {
     const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
     const absRel = Math.abs(rel)
 
-    let targetKey = baseKey
-    if (ridingMotor) targetKey = 'hero-motor'
-    else if (ridingBike) targetKey = 'hero-bike'
-    else if (carryingCat) targetKey = 'hero-cat'
+    const targetKey = carryingCat ? 'hero-cat' : baseKey
 
     const activeRows = rowsForKey(targetKey)
     let row = 0
     if (activeRows === 8) {
-      // Smooth 24-frame 8-direction rotation: 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
       row = ((Math.round((-rel / (Math.PI * 2)) * 8) % 8) + 8) % 8
     } else {
       if (absRel <= Math.PI * 0.28) row = 0
@@ -684,10 +754,8 @@ export function hd2dActor(scene, look = -1, config) {
     const moving = speed > 0.14
     let col = idleCol
     let hopY = 0
-    let sx = riding ? 1.24 : 1
-    let sy = riding ? 1.06 : 1
-
-    // Disney 12 Principles: Squash & Stretch, Arcs, Follow-Through, Overlapping Action, Slow-In/Slow-Out
+    let sx = 1
+    let sy = 1
     let targetLean = 0
 
     if (sitting) {
@@ -697,15 +765,14 @@ export function hd2dActor(scene, look = -1, config) {
       sy *= 0.96 + br * 0.012
     } else if (moving) {
       if (activeCols === HERO_COLS) {
-        const rate = ridingMotor ? 13.0 : ridingBike ? 11.5 : Math.min(14.5, 7.6 + speed * 2.1)
+        const rate = Math.min(14.5, 7.6 + speed * 2.1)
         walkCycle += dt * rate
         col = HERO_WALK_SEQ[Math.floor(walkCycle) % 6]
         const phase = (walkCycle / 6) * Math.PI * 2
-        // Subtle secondary bounce complementing the baked 6-frame Disney squash/stretch poses
-        hopY = Math.abs(Math.sin(phase)) * (ridingMotor ? 0.018 : ridingBike ? 0.024 : 0.042)
+        hopY = Math.abs(Math.sin(phase)) * 0.042
         const sq = Math.cos(phase * 2)
-        sx *= 1 + sq * (riding ? 0.014 : 0.022)
-        sy *= 1 - sq * (riding ? 0.012 : 0.020)
+        sx *= 1 + sq * 0.022
+        sy *= 1 - sq * 0.020
       } else {
         const rate = Math.min(11.5, 5.6 + speed * 1.48)
         walkCycle += dt * rate
@@ -728,26 +795,23 @@ export function hd2dActor(scene, look = -1, config) {
       targetLean = bounce * 0.032
     } else {
       col = idleCol
-      // Organic slow-in/slow-out breathing with volume preservation
       const br = Math.sin(t * 2.2 + (look + 2))
       sx *= 1 - br * 0.008
       sy *= 1 + br * 0.014
     }
 
-    // Smooth spring-like damping (Slow-In / Slow-Out)
     const damp = Math.min(1, dt * 16)
     curSx += (sx - curSx) * damp
     curSy += (sy - curSy) * damp
     curLean += (targetLean - curLean) * Math.min(1, dt * 12)
 
-    const yOff = sitting ? 0.15 : ridingMotor ? 0.04 : ridingBike ? 0.04 : 0
-    // Keep feet planted while squashing/stretching around bottom pivot
+    const yOff = sitting ? 0.15 : 0
     const squashOffset = (curSy - 1) * scaleH * 0.45
     sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff + squashOffset
     sprite.scale.set(curSx, curSy, 1)
     sprite.rotation.z = curLean
     const shScale = Math.max(0.45, 1 - hopY * 1.15)
-    shade.scale.set((riding ? 1.35 : 1) * shScale, 1, (riding ? 1.35 : 1) * shScale)
+    shade.scale.set(shScale, 1, shScale)
     setFrame(col, row)
 
     let wantEmote = null
@@ -756,7 +820,6 @@ export function hd2dActor(scene, look = -1, config) {
       else if (wave > 0) wantEmote = 'talk'
     } else {
       if (wave > 0) wantEmote = 'greet'
-      else if (riding && moving) wantEmote = 'ride'
       else if (sitting) wantEmote = 'sit'
     }
 
@@ -784,6 +847,7 @@ export function hd2dActor(scene, look = -1, config) {
     },
     animate,
     dispose() {
+      disposed = true
       geo.dispose()
       mat.dispose()
       depthMat.dispose()

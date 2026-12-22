@@ -22,7 +22,6 @@ import { MathUtils as M } from 'three'
 // World anchors. The game zones keep their own actions and save namespace.
 const definitions = [
   ['football', 'kick', 1.96, 15.68, 'Tendang bola', 'Kick ball'],
-  ['bunny', 'carry', 14.28, 14.55, 'Angkat kelinci kain', 'Hold rag bunny'],
   ['wind', 'spin', 11.1, 14.5, 'Putar kincir', 'Spin pinwheel'],
   ['chime', 'bell', -18.13, 13.68, 'Bunyikan bel', 'Ring school bell'],
   ['kite', 'fly', 4.63, 10.75, 'Terbangkan layangan', 'Fly kite'],
@@ -48,23 +47,6 @@ function build(parent, o) {
     }
     part.position.y = 0.17
     shadow(g, 0, 0, 0.44)
-  }
-  if (type === 'carry') {
-    const cream = 0xf7c991
-    ball(part, cream, 0, -0.034, 0, 0.266, 0.276, 0.208)
-    ball(part, white, 0, -0.045, 0.06, 0.197, 0.204, 0.133)
-    ball(part, cream, 0, 0.127, 0, 0.31, 0.254, 0.254, 16)
-    for (const s of [-1, 1]) {
-      ball(part, cream, 0.079 * s, 0.277, 0, 0.09, 0.23, 0.08).rotation.z = -s * 0.24
-      ball(part, 0xf59c83, 0.079 * s, 0.277, 0.021, 0.064, 0.173, 0.054).rotation.z = -s * 0.24
-      ball(part, ink, 0.057 * s, 0.142, 0.115, 0.031)
-      ball(part, white, 0.081 * s, -0.122, 0.064, 0.095, 0.103, 0.132)
-      ball(part, cream, 0.124 * s, -0.004, 0.025, 0.084, 0.156, 0.087).rotation.z = s * 0.47
-    }
-    ball(part, red, 0, 0.102, 0.128, 0.041, 0.03, 0.02)
-    hoop(part, red, 0, 0.036, 0, 0.092, 0.023)
-    part.position.y = 0.174
-    o.shade = shadow(g, 0, 0, 0.56)
   }
   if (['bell', 'switch', 'spin'].includes(type)) {
     const h = type === 'spin' ? 1.03 : 1.53

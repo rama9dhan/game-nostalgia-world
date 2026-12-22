@@ -634,29 +634,7 @@ article.quick {
     0 9px 18px #2a1c0e22;
   gap: 0;
 }
-#cards button::before {
-  position: absolute;
-  content: '';
-  background: radial-gradient(circle at 34% 30%, white, #c44a2d 36%, #6e1c0e);
-  top: -6px;
-  left: calc(50% - 7px);
-  height: 14px;
-  width: 14px;
-  border-radius: 50%;
-  box-shadow: 2px 4px 5px #2012065c;
-}
-#cards button:nth-child(3n)::before {
-  background: radial-gradient(circle at 34% 30%, white, #355e7a 36%, #1e3546);
-}
-#cards button:nth-child(3n + 1)::before {
-  width: 40%;
-  height: 16px;
-  border-radius: 1px;
-  left: 30%;
-  background: repeating-linear-gradient(90deg, #fff9d18c 0 4px, #d6c18b99 4px 8px);
-  transform: rotate(-4deg);
-  box-shadow: 0 1px 2px #20120638;
-}
+/* Clean game cards without pushpin circles or tape stickers */
 #cards img {
   width: 100%;
   aspect-ratio: 1;
@@ -950,4 +928,35 @@ article.avatar {
 #iris.on {
   opacity: 1;
   pointer-events: auto;
+}
+
+.av-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.av-tools button {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 8px;
+  background: #f5ebd4;
+  color: #38241c;
+  border: 1.5px solid #865b3a;
+  cursor: pointer;
+}
+.av-tools button:hover {
+  background: #ffefc8;
+}
+.quick-progress {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: #f6e5bf;
+  color: #38241c;
+  border: 1px solid #c3a880;
 }

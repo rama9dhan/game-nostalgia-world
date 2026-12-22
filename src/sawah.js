@@ -100,7 +100,7 @@ export function fields(scene, block, detail) {
           ),
           3,
         )
-        if (rnd() < 0.35) plant(g, x + 0.22, 7.24 + side * 1.02)
+        if (rnd() < 0.28) plant(g, x + 0.22, side < 0 ? 6.20 : 8.28)
       }
     }
   }
@@ -260,19 +260,44 @@ export function fields(scene, block, detail) {
     }
   }
   bakeCells(g)
-  // Clumps of grass at the edges of the road.
-  const blades = new T.InstancedMesh(geometry, straw, 1500)
+  // Tidy clumps of grass strictly lining the road edges (zero in river, bridges, or cross-streets)
+  const bladeSpots = []
+  const badBlade = (bx, bz) =>
+    (bx > 8.2 && bz > 6.16 && bz < 8.32) ||
+    (bz > 5.5 && bz < 8.9 && [16, 25, 35].some((x) => Math.abs(bx - x) < 1.55)) ||
+    Math.abs(Math.abs(bx) - 7) < 1.48 ||
+    (bz > 5.8 && bz < 26.5 && (Math.abs(bx - 24.5) < 1.35 || Math.abs(bx - 34.5) < 1.35))
+  for (const lz of [4.75, 17.75, 30.75]) {
+    for (let x = -20.8; x < 37.0; x += 0.38) {
+      for (const side of [-1, 1]) {
+        const bx = x + rnd() * 0.25
+        const bz = lz + side * (1.38 + rnd() * 0.20)
+        if (badBlade(bx, bz)) continue
+        if (lz === 4.75 && side === 1 && bx > 8.4) continue
+        bladeSpots.push([bx, bz, 0.14 + rnd() * 0.28, rnd() * 6])
+      }
+    }
+  }
+  for (const lx of [-7, 7]) {
+    for (let z = -6.0; z < 32.8; z += 0.42) {
+      if ([4.75, 17.75, 30.75].some((lz) => Math.abs(z - lz) < 1.65)) continue
+      for (const side of [-1, 1]) {
+        const bx = lx + side * (1.38 + rnd() * 0.18)
+        const bz = z + rnd() * 0.24
+        if (bx > 8.2 && bz > 6.16 && bz < 8.32) continue
+        bladeSpots.push([bx, bz, 0.14 + rnd() * 0.26, rnd() * 6])
+      }
+    }
+  }
+  const blades = new T.InstancedMesh(geometry, straw, bladeSpots.length)
   const obj = new T.Object3D()
-  for (let i = 0; i < 1500; i++) {
-    const z = [4.75, 17.75, 30.75][i % 3]
-    obj.position.set(rnd() * 58 - 21, 0, z + (i % 2 ? 1 : -1) * (1.44 + rnd() * 0.57))
-    const crossing =
-      z === 4.75 && obj.position.z > 5.9 && [16, 25, 35].some((x) => Math.abs(obj.position.x - x) < 1.1)
-    obj.scale.set(1, crossing ? 0.003 : 0.09 + rnd() * 0.38, 1)
-    obj.rotation.y = rnd() * 6
+  bladeSpots.forEach(([bx, bz, sy, ry], i) => {
+    obj.position.set(bx, 0, bz)
+    obj.scale.set(1, sy, 1)
+    obj.rotation.y = ry
     obj.updateMatrix()
     blades.setMatrixAt(i, obj.matrix)
-  }
+  })
   scene.add(blades)
   detail.push(blades)
   return (t, cam, low) => {

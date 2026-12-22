@@ -283,7 +283,7 @@ export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
       a.strokeRect(14, 14, W - 28, H - 28)
     }
     a.globalAlpha = 1
-    a.font = '900 ' + Math.round(H * 0.56) + 'px "Titan One", Maru, Nunito, system-ui, sans-serif'
+    a.font = '800 ' + Math.round(H * 0.50) + 'px Nunito, "Segoe UI", system-ui, -apple-system, sans-serif'
     a.textAlign = 'center'
     a.textBaseline = 'middle'
     a.fillStyle = 'rgba(24,14,10,0.34)'
