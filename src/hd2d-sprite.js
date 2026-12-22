@@ -3,7 +3,9 @@ import { group, shadow } from './art.js'
 import { appearance, outfits, complexions, hairColors } from './wardrobe.js'
 
 const COLS = 3 // 0: left step, 1: idle, 2: right step
-const ROWS = 4 // 0: front (S), 1: left (W), 2: right (E), 3: back (N)
+const ROWS = 4 // NPCs: 0: front (S), 1: left (W), 2: right (E), 3: back (N)
+const HERO_ROWS = 8 // Heroes (24-frame): 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
+const rowsForKey = (k) => (k && k.startsWith('hero-') ? HERO_ROWS : ROWS)
 
 const SHEET_KEYS = [
   'hero-boy',
@@ -13,7 +15,6 @@ const SHEET_KEYS = [
   'hero-motor',
   'hero-cat',
   'hero-hoodup',
-  'hero-jump',
   'npc-bima',
   'npc-busari',
   'npc-rani',
@@ -44,22 +45,23 @@ const sheetImages = new Map()
 const baseTextures = new Map()
 const emoteTextures = new Map()
 
-function makeFallbackCanvas() {
-  if (typeof document === 'undefined') return { width: 768, height: 1152 }
+function makeFallbackCanvas(rows = ROWS) {
+  const h = rows * 288
+  if (typeof document === 'undefined') return { width: 768, height: h }
   const cv = document.createElement('canvas')
   cv.width = 768
-  cv.height = 1152
+  cv.height = h
   return cv
 }
 
-function configureTex(tex) {
+function configureTex(tex, rows = ROWS) {
   tex.colorSpace = T.SRGBColorSpace
   tex.magFilter = T.LinearFilter
   tex.minFilter = T.LinearFilter
   tex.anisotropy = 8
   tex.generateMipmaps = false
-  tex.repeat.set(1 / COLS, 1 / ROWS)
-  tex.offset.set(1 / COLS, (ROWS - 1) / ROWS)
+  tex.repeat.set(1 / COLS, 1 / rows)
+  tex.offset.set(1 / COLS, (rows - 1) / rows)
   tex.needsUpdate = true
   return tex
 }
@@ -90,16 +92,17 @@ export async function loadSprites() {
 }
 
 function getSheetTexture(key) {
+  const rows = rowsForKey(key)
   let base = baseTextures.get(key)
   if (!base) {
-    const img = sheetImages.get(key) || makeFallbackCanvas()
+    const img = sheetImages.get(key) || makeFallbackCanvas(rows)
     base = new T.Texture(img)
-    configureTex(base)
+    configureTex(base, rows)
     baseTextures.set(key, base)
   }
   const tex = base.clone()
   tex.image = base.image
-  configureTex(tex)
+  configureTex(tex, rows)
   return tex
 }
 
@@ -113,12 +116,12 @@ function rgbStr(hex) {
 
 // Dynamic Pixel-Art Avatar Compositor: visibly applies Skin, Hair color, Outfit colors,
 // Expressions (all 9), Hair accents, Hats/Hijab, Glasses, Bottoms, and Bag onto the 12-frame sprite sheet!
-function composeHeroSheet(baseImg, ward, isDiag = false) {
+function composeHeroSheet(baseImg, ward, rows = HERO_ROWS) {
   if (typeof document === 'undefined' || !baseImg || !baseImg.width) return baseImg
   const W = baseImg.width || 768
-  const H = baseImg.height || 1152
+  const H = baseImg.height || rows * 288
   const cw = Math.floor(W / COLS)
-  const ch = Math.floor(H / ROWS)
+  const ch = Math.floor(H / rows)
   const cv = document.createElement('canvas')
   cv.width = W
   cv.height = H
@@ -215,15 +218,15 @@ function composeHeroSheet(baseImg, ward, isDiag = false) {
   const accentHex = rgbStr(ward.tint[1])
   const p = 6 // pixel block unit matching sprite resolution
 
-  for (let row = 0; row < ROWS; row++) {
+  for (let row = 0; row < rows; row++) {
     for (let col = 0; col < COLS; col++) {
       const ox = col * cw
       const oy = row * ch
       const cx = ox + Math.floor(cw * 0.5)
-      const isFront = !isDiag && row === 0
-      const isLeft = !isDiag && row === 1
-      const isRight = !isDiag && row === 2
-      const isBack = !isDiag && row === 3
+      const isFront = row === 0
+      const isLeft = rows === 8 ? row === 2 : row === 1
+      const isRight = rows === 8 ? row === 6 : row === 2
+      const isBack = rows === 8 ? row === 4 : row === 3
 
       // A. Facial Expressions on front row (visibly changes eyes/brows/blush/mouth!)
       if (isFront && ward.expr !== 0) {
@@ -515,11 +518,12 @@ export function hd2dActor(scene, look = -1, config) {
   const ensureTex = (k) => {
     let t = actorTex.get(k)
     if (!t) {
-      if (player && (k === baseKey || k === 'hero-jump')) {
-        const srcImg = sheetImages.get(k) || makeFallbackCanvas()
-        const composed = composeHeroSheet(srcImg, ward, false)
+      if (player && k === baseKey) {
+        const rows = rowsForKey(k)
+        const srcImg = sheetImages.get(k) || makeFallbackCanvas(rows)
+        const composed = composeHeroSheet(srcImg, ward, rows)
         t = new T.Texture(composed)
-        configureTex(t)
+        configureTex(t, rows)
       } else {
         t = getSheetTexture(k)
       }
@@ -584,8 +588,6 @@ export function hd2dActor(scene, look = -1, config) {
   let curSx = 1
   let curSy = 1
   let curLean = 0
-  let wasAir = false
-  let landSquash = 0
 
   function switchSheet(nextKey) {
     if (nextKey === activeKey) return
@@ -604,7 +606,8 @@ export function hd2dActor(scene, look = -1, config) {
     if (col === curCol && row === curRow) return
     curCol = col
     curRow = row
-    tex.offset.set(col / COLS, (ROWS - 1 - row) / ROWS)
+    const rows = rowsForKey(activeKey)
+    tex.offset.set(col / COLS, (rows - 1 - row) / rows)
   }
 
   const WALK_SEQ = [0, 1, 2, 1]
@@ -620,9 +623,6 @@ export function hd2dActor(scene, look = -1, config) {
     const riding = ridingBike || ridingMotor
     const sitting = player && !!state.sit && !riding
     const carryingCat = player && !!state.cat && !riding && !sitting
-    const jumping = player && !!state.jump && !riding && !sitting
-    const jumpY = player && Number.isFinite(state.jumpY) ? Math.max(0, state.jumpY) : 0
-    const jumpVy = player && Number.isFinite(state.jumpVy) ? state.jumpVy : 0
     root.userData.riding = riding
 
     const camAz = Number.isFinite(state.camAz) ? state.camAz : 0
@@ -633,37 +633,15 @@ export function hd2dActor(scene, look = -1, config) {
     const absRel = Math.abs(rel)
 
     let targetKey = baseKey
+    if (ridingMotor) targetKey = 'hero-motor'
+    else if (ridingBike) targetKey = 'hero-bike'
+    else if (carryingCat) targetKey = 'hero-cat'
+
+    const activeRows = rowsForKey(targetKey)
     let row = 0
-    if (ridingMotor) {
-      targetKey = 'hero-motor'
-      if (absRel <= Math.PI * 0.28) row = 0
-      else if (absRel >= Math.PI * 0.72) row = 3
-      else row = rel < 0 ? 1 : 2
-    } else if (ridingBike) {
-      targetKey = 'hero-bike'
-      if (absRel <= Math.PI * 0.28) row = 0
-      else if (absRel >= Math.PI * 0.72) row = 3
-      else row = rel < 0 ? 1 : 2
-    } else if (sitting) {
-      targetKey = baseKey
-      if (absRel <= Math.PI * 0.28) row = 0
-      else if (absRel >= Math.PI * 0.72) row = 3
-      else row = rel < 0 ? 1 : 2
-    } else if (carryingCat) {
-      targetKey = 'hero-cat'
-      if (absRel <= Math.PI * 0.28) row = 0
-      else if (absRel >= Math.PI * 0.72) row = 3
-      else row = rel < 0 ? 1 : 2
-    } else if (jumping) {
-      targetKey = 'hero-jump'
-      if (absRel <= Math.PI * 0.28) row = 0
-      else if (absRel >= Math.PI * 0.72) row = 3
-      else row = rel < 0 ? 1 : 2
-    } else if (player && baseKey === 'hero-boy') {
-      targetKey = 'hero-boy'
-      if (absRel <= Math.PI * 0.28) row = 0
-      else if (absRel >= Math.PI * 0.72) row = 3
-      else row = rel < 0 ? 1 : 2
+    if (activeRows === 8) {
+      // Smooth 24-frame 8-direction rotation: 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
+      row = ((Math.round((-rel / (Math.PI * 2)) * 8) % 8) + 8) % 8
     } else {
       if (absRel <= Math.PI * 0.28) row = 0
       else if (absRel >= Math.PI * 0.72) row = 3
@@ -683,31 +661,14 @@ export function hd2dActor(scene, look = -1, config) {
     let sx = riding ? 1.24 : 1
     let sy = riding ? 1.06 : 1
 
-    // Disney 12 Principles: Anticipation, Squash & Stretch, Arcs, Follow-Through, Slow-In/Slow-Out
+    // Disney 12 Principles: Squash & Stretch, Arcs, Follow-Through, Slow-In/Slow-Out
     let targetLean = 0
-    if (wasAir && !jumping) landSquash = 0.22
-    wasAir = jumping
-    if (landSquash > 0) landSquash = Math.max(0, landSquash - dt)
 
     if (sitting) {
       col = 1
       const br = Math.sin(t * 2.1)
       sx *= 1 - br * 0.008
       sy *= 0.96 + br * 0.012
-    } else if (jumping && !carryingCat) {
-      // Anticipation crouch (col 0) -> Stretch & joyful apex (col 1) -> Landing reach (col 2)
-      col = jumpVy > 2.4 ? 0 : jumpVy < -2.2 ? 2 : 1
-      if (col === 0) {
-        sx *= 1.08
-        sy *= 0.92
-      } else if (col === 1) {
-        sx *= 0.93
-        sy *= 1.08
-      } else {
-        sx *= 1.04
-        sy *= 0.96
-      }
-      targetLean = (row === 1 ? 0.05 : row === 2 ? -0.05 : 0)
     } else if (moving) {
       const rate = ridingMotor ? 11.5 : ridingBike ? 10 : Math.min(11.5, 5.6 + speed * 1.48)
       walkCycle += dt * rate
@@ -719,7 +680,9 @@ export function hd2dActor(scene, look = -1, config) {
       sx *= 1 + sq * (riding ? 0.018 : 0.032)
       sy *= 1 - sq * (riding ? 0.016 : 0.030)
       // Follow-through rhythmic lean into stride/direction
-      targetLean = (row === 1 ? 0.045 : row === 2 ? -0.045 : stride * 0.032)
+      const facingLeft = activeRows === 8 ? (row >= 1 && row <= 3) : row === 1
+      const facingRight = activeRows === 8 ? (row >= 5 && row <= 7) : row === 2
+      targetLean = facingLeft ? 0.045 : facingRight ? -0.045 : stride * 0.032
     } else if (wave > 0 || state.talk) {
       col = 1
       const bounce = Math.sin(t * 7.2)
@@ -735,13 +698,6 @@ export function hd2dActor(scene, look = -1, config) {
       sy *= 1 + br * 0.014
     }
 
-    // Impact landing squash & stretch overshoot (Follow-through)
-    if (landSquash > 0) {
-      const k = Math.sin((landSquash / 0.22) * Math.PI)
-      sx *= 1 + k * 0.14
-      sy *= 1 - k * 0.13
-    }
-
     // Smooth spring-like damping (Slow-In / Slow-Out)
     const damp = Math.min(1, dt * 16)
     curSx += (sx - curSx) * damp
@@ -751,10 +707,10 @@ export function hd2dActor(scene, look = -1, config) {
     const yOff = sitting ? 0.15 : ridingMotor ? 0.04 : ridingBike ? 0.04 : 0
     // Keep feet planted while squashing/stretching around bottom pivot
     const squashOffset = (curSy - 1) * scaleH * 0.45
-    sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff + jumpY + squashOffset
+    sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff + squashOffset
     sprite.scale.set(curSx, curSy, 1)
     sprite.rotation.z = curLean
-    const shScale = Math.max(0.45, 1 - (hopY + jumpY * 0.36) * 1.15)
+    const shScale = Math.max(0.45, 1 - hopY * 1.15)
     shade.scale.set((riding ? 1.35 : 1) * shScale, 1, (riding ? 1.35 : 1) * shScale)
     setFrame(col, row)
 

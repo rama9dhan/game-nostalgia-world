@@ -8,7 +8,7 @@
 }
 .cover {
   background:
-    url(/melati-ghibli.webp) center center / cover no-repeat,
+    url(/melati-cozy3d.webp) center center / cover no-repeat,
     linear-gradient(180deg, #62b3e4 0%, #64b5e4 52%, #a8c796 76%, #7d6746 100%);
 }
 .stack {
@@ -154,32 +154,6 @@ article {
   border: 1px solid #fffb;
   opacity: 0.72;
 }
-#hud #jump {
-  position: absolute;
-  right: calc(max(6vw, env(safe-area-inset-right)) + 88px);
-  bottom: max(6dvh, env(safe-area-inset-bottom), 18px);
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-  min-height: 58px;
-  border-radius: 50%;
-  font-size: 24px;
-  font-weight: 900;
-  background: rgba(34, 48, 42, 0.82);
-  color: #fff6dc;
-  border: 2px solid #ffe4a0cc;
-  display: grid;
-  place-items: center;
-  touch-action: manipulation;
-}
-#hud #jump:active {
-  transform: scale(0.92);
-  background: #ffdb97;
-  color: #392a18;
-}
-#hud #jump:disabled {
-  opacity: 0.36;
-}
 #stick {
   background: #15181240;
   border: 1px solid #fff7dcbd;
@@ -303,7 +277,7 @@ article {
 @media (max-aspect-ratio: 1/1) {
   .cover {
     background:
-      url(/melati-ghibli.webp) center center / cover no-repeat,
+      url(/melati-cozy3d.webp) center center / cover no-repeat,
       linear-gradient(180deg, #62b3e4 0%, #64b5e4 58%, #9ac088 86%, #7d6746 100%);
     }
   .stack {
@@ -559,14 +533,6 @@ article {
     height: 114px;
     left: 8px;
     bottom: calc(100% - 2px);
-  }
-  #hud #jump {
-    right: calc(max(6vw, env(safe-area-inset-right)) + 76px);
-    width: 52px;
-    height: 52px;
-    min-width: 52px;
-    min-height: 52px;
-    font-size: 21px;
   }
 }
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) {
