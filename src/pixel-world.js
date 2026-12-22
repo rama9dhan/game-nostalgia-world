@@ -2,18 +2,6 @@ import * as T from 'three'
 import { group, shadow } from './art.js'
 
 const PROP_KEYS = [
-  'tree-mango',
-  'tree-palm',
-  'bush-flower',
-  'fence-bamboo',
-  'bldg-rumah',
-  'bldg-warung',
-  'bldg-posronda',
-  'bldg-school',
-  'bldg-toko',
-  'bldg-booth',
-  'bldg-gerobak',
-  'prop-lamp-bench',
   'cat-orange',
   'cat-calico',
   'cat-tuxedo',
@@ -62,13 +50,13 @@ async function loadOneProp(key) {
     propImages.set(key, img)
     const existing = propTextures.get(key)
     if (existing) {
-      existing.image = img
+      existing.source = new T.Source(img)
       existing.needsUpdate = true
     }
     const clones = livePropTextures.get(key)
     if (clones) {
       for (const t of clones) {
-        t.image = img
+        t.source = new T.Source(img)
         t.needsUpdate = true
       }
     }
@@ -78,10 +66,8 @@ async function loadOneProp(key) {
 }
 
 export async function loadPixelProps() {
-  const priority = ['cat-orange']
-  const rest = PROP_KEYS.filter((k) => !priority.includes(k))
-  await Promise.all(priority.map(loadOneProp))
-  Promise.all(rest.map(loadOneProp))
+  // Preload all 4 cat sprite sheets (~230 KB total) before world creation so every village cat renders immediately
+  await Promise.all(PROP_KEYS.map(loadOneProp))
 }
 
 export function getPropTexture(key, clone = false) {
@@ -93,17 +79,7 @@ export function getPropTexture(key, clone = false) {
     propTextures.set(key, base)
   }
   if (!clone) return base
-  const t = base.clone()
-  t.image = base.image
-  t.magFilter = T.LinearFilter
-  t.minFilter = T.LinearFilter
-  t.colorSpace = T.SRGBColorSpace
-  t.generateMipmaps = false
-  if (isStrip) {
-    t.repeat.set(0.25, 1)
-    t.offset.set(0, 0)
-  }
-  t.needsUpdate = true
+  const t = makePropTex(base.image, isStrip)
   if (!livePropTextures.has(key)) livePropTextures.set(key, [])
   livePropTextures.get(key).push(t)
   return t
@@ -124,9 +100,15 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
     alphaTest: 0.56,
     side: T.DoubleSide,
   })
+  const depthMat = new T.MeshDepthMaterial({
+    depthPacking: T.RGBADepthPacking,
+    map: tex,
+    alphaTest: 0.56,
+  })
   const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)
   mesh.position.y = scaleH * 0.5 - 0.03
   mesh.castShadow = true
+  mesh.customDepthMaterial = depthMat
   root.add(mesh)
   const shade = shadow(root, 0, 0, shadeW, shadeD, 0.022)
   let curCol = -1

@@ -86,13 +86,13 @@ async function loadOneSprite(key) {
       sheetImages.set(key, img)
       const existing = baseTextures.get(key)
       if (existing) {
-        existing.image = img
+        existing.source = new T.Source(img)
         existing.needsUpdate = true
       }
       const clones = liveTextures.get(key)
       if (clones) {
         for (const t of clones) {
-          t.image = img
+          t.source = new T.Source(img)
           t.needsUpdate = true
         }
       }
@@ -136,8 +136,7 @@ function getSheetTexture(key) {
     configureTex(base, cols, rows)
     baseTextures.set(key, base)
   }
-  const tex = base.clone()
-  tex.image = base.image
+  const tex = new T.Texture(base.image)
   configureTex(tex, cols, rows)
   if (!liveTextures.has(key)) liveTextures.set(key, [])
   liveTextures.get(key).push(tex)
@@ -620,7 +619,7 @@ export function hd2dActor(scene, look = -1, config) {
           if (!pendingCompositors.has(k)) pendingCompositors.set(k, [])
           pendingCompositors.get(k).push((img) => {
             if (disposed) return
-            t.image = composeHeroSheet(img, ward, k, cols, rows)
+            t.source = new T.Source(composeHeroSheet(img, ward, k, cols, rows))
             t.needsUpdate = true
           })
           loadOneSprite(k)
