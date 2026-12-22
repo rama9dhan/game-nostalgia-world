@@ -45,6 +45,7 @@ const SHEET_KEYS = [
 
 const sheetImages = new Map()
 const baseTextures = new Map()
+const liveTextures = new Map()
 const emoteTextures = new Map()
 
 function makeFallbackCanvas(cols = COLS, rows = ROWS) {
@@ -70,29 +71,42 @@ function configureTex(tex, cols = COLS, rows = ROWS) {
   return tex
 }
 
+async function loadOneSprite(key) {
+  if (sheetImages.has(key)) return
+  if (typeof Image === 'undefined') {
+    sheetImages.set(key, makeFallbackCanvas(colsForKey(key), rowsForKey(key)))
+    return
+  }
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = '/sprites/' + key + '.webp'
+  try {
+    await img.decode()
+    sheetImages.set(key, img)
+    const existing = baseTextures.get(key)
+    if (existing) {
+      existing.image = img
+      existing.needsUpdate = true
+    }
+    const clones = liveTextures.get(key)
+    if (clones) {
+      for (const t of clones) {
+        t.image = img
+        t.needsUpdate = true
+      }
+    }
+  } catch {
+    sheetImages.set(key, makeFallbackCanvas(colsForKey(key), rowsForKey(key)))
+  }
+}
+
 export async function loadSprites() {
-  await Promise.all(
-    SHEET_KEYS.map(async (key) => {
-      if (sheetImages.has(key)) return
-      if (typeof Image === 'undefined') {
-        sheetImages.set(key, makeFallbackCanvas())
-        return
-      }
-      const img = new Image()
-      img.src = '/sprites/' + key + '.webp'
-      try {
-        await img.decode()
-        sheetImages.set(key, img)
-        const existing = baseTextures.get(key)
-        if (existing) {
-          existing.image = img
-          existing.needsUpdate = true
-        }
-      } catch {
-        sheetImages.set(key, makeFallbackCanvas())
-      }
-    }),
-  )
+  // Only await primary hero before entering world for instant startup; stream remaining 30 sheets in background!
+  const priority = ['hero-boy']
+  const rest = SHEET_KEYS.filter((k) => !priority.includes(k))
+  await Promise.all(priority.map(loadOneSprite))
+  // Fire-and-forget background streaming
+  Promise.all(rest.map(loadOneSprite))
 }
 
 function getSheetTexture(key) {
@@ -108,6 +122,8 @@ function getSheetTexture(key) {
   const tex = base.clone()
   tex.image = base.image
   configureTex(tex, cols, rows)
+  if (!liveTextures.has(key)) liveTextures.set(key, [])
+  liveTextures.get(key).push(tex)
   return tex
 }
 

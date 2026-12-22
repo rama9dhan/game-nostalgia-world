@@ -404,119 +404,362 @@ function spot(scene, { id, x, z }, block) {
         if (fair < 2) cyl(g, teal, a, h + 0.443, 0, 0.143, 0.294)
         hoop(g, white, a, h + 0.323, 0, fair === 3 ? 0.2 : 0.155)
       }
-    if (id === 'gelang' || id === 'botol') hoop(g, yellow, -0.73, 1.37, 0.19, 0.29, 0.046, true)
-    if (id === 'wadah') ball(g, white, 0.54, 0.912, 0.33, 0.239)
+    if (id === 'botol') {
+      // Detailed bamboo fishing rod + wire hook ring poised over upright bottles
+      pole(g, wood, [-0.88, 0.84, 0.36], [-0.15, 1.88, 0.02], 0.028)
+      pole(g, white, [-0.15, 1.88, 0.02], [-0.15, 1.44, 0.02], 0.008)
+      hoop(g, yellow, -0.15, 1.38, 0.02, 0.08, 0.018, true)
+    }
+    if (id === 'gelang') {
+      // Stacked colorful tossing rings beside the pegged bottles
+      const ringCols = [red, yellow, teal, blue, 0xf27e42]
+      for (let r = 0; r < 5; r++) hoop(g, ringCols[r], -0.82, 0.82 + r * 0.055, 0.28, 0.18, 0.026)
+      hoop(g, yellow, 0.0, 1.02, 0.0, 0.19, 0.028)
+    }
+    if (id === 'kaleng') {
+      // Soft throwing beanbags/balls lined up on counter edge in front of 6-can pyramid
+      for (let b = 0; b < 3; b++) ball(g, [red, yellow, white][b], -0.45 + b * 0.45, 0.88, 0.42, 0.15)
+    }
+    if (id === 'wadah') {
+      // Extra prize cups + white/orange ping-pong balls ready to bounce
+      for (let b = 0; b < 4; b++) ball(g, b % 2 ? white : 0xff9b38, -0.52 + b * 0.34, 0.86, 0.4, 0.11)
+    }
   } else if (field) {
     if (id === 'karung') {
-      for (let i = -1; i <= 1; i++) box(g, white, i * 0.99, 0.015, -1.4, 0.045, 0.019, 4.32)
+      // Authentic Balap Karung lane: chalk tracks, checkered finish tape, corner poles & cuffed burlap sacks
+      for (let i = -1; i <= 1; i++) box(g, white, i * 0.99, 0.015, -1.4, 0.05, 0.019, 4.32)
       for (let i = 0; i < 8; i++) box(g, i % 2 ? red : white, (i - 3.5) * 0.25, 0.027, 0.7, 0.25, 0.021, 0.24)
       for (const s of [-1, 1]) {
-        cyl(g, light, s * 0.5, 0.376, 0, 0.634, 0.75, 0.9)
-        hoop(g, wood, s * 0.5, 0.75, 0, 0.294, 0.055)
-        cyl(g, dark, s * 0.5, 0.754, 0, 0.531, 0.022)
+        // Start/finish wooden flags
+        pole(g, wood, [s * 1.05, 0, 0.7], [s * 1.05, 1.25, 0.7], 0.036)
+        box(g, s === 1 ? red : yellow, s * 1.05 + 0.16, 1.12, 0.7, 0.3, 0.18, 0.02)
+        // Detailed burlap sack with rolled cuff, twine tie & woven stripes
+        cyl(g, 0xc79a64, s * 0.5, 0.36, 0, 0.62, 0.72, 0.92, 12)
+        cyl(g, 0xa87a45, s * 0.5, 0.36, 0, 0.635, 0.06, 0.94, 12)
+        hoop(g, 0xb88952, s * 0.5, 0.72, 0, 0.295, 0.058)
+        cyl(g, dark, s * 0.5, 0.725, 0, 0.51, 0.025, 1, 12)
       }
     } else if (id === 'layangan') {
-      pole(g, white, [0, 0, 0], [1, 3.12, -1], 0.018)
+      // Detailed Indonesian Layangan (diamond kite with bamboo cross-spars, colorful panels, tail bows & kenur spool!)
+      pole(g, white, [0, 0.22, 0], [1, 3.12, -1], 0.016)
       const k = group(g, 1, 3.12, -1)
       k.rotation.z = 0.39
       k.rotation.x = -0.26
+      // Four vibrant diamond paper panels
       for (let i = 0; i < 4; i++)
-        box(k, colors[i], i % 2 ? 0.231 : -0.231, i > 1 ? 0.231 : -0.231, 0, 0.461, 0.461, 0.068)
-      for (let i = 0; i < 7; i++)
-        ball(k, i % 2 ? red : white, -0.46 - i * 0.114, -0.42 - i * 0.116, 0, 0.16, 0.16, 0.06)
-      cyl(g, wood, 0, 0.25, 0, 0.328, 0.492)
-    } else {
-      hoop(g, white, 0, 0.023, 0, 1.198, 0.038)
+        box(k, colors[i], i % 2 ? 0.235 : -0.235, i > 1 ? 0.235 : -0.235, 0, 0.46, 0.46, 0.045)
+      // Bamboo cross spars (rangka bambu)
+      box(k, wood, 0, 0, 0.03, 0.94, 0.042, 0.028)
+      box(k, wood, 0, 0, 0.03, 0.042, 0.94, 0.028)
+      // Flowing ribbon tail with alternating paper bows
       for (let i = 0; i < 8; i++) {
-        const a = rnd() * 1.3 - 0.65,
-          b = rnd() * 1.16 - 0.58
-        if (id === 'kelereng') {
-          ball(g, pick(colors), a, 0.096, b, 0.196)
-          ball(g, white, a - 0.033, 0.168, b + 0.033, 0.055)
-        } else if (i < 3) {
-          cyl(g, colors[i], i * 0.54 - 0.54, 0.212, b, 0.09, 0.4, 5)
-          cyl(g, wood, i * 0.54 - 0.54, 0.46, b, 0.13, 0.136)
-        }
+        const tx = -0.46 - i * 0.125, ty = -0.44 - i * 0.125
+        box(k, i % 2 ? red : white, tx, ty, 0, 0.16, 0.08, 0.03).rotation.z = (i % 2 ? 0.4 : -0.4)
       }
+      // Wooden kenur/gelasan spool with wound string on the ground
+      cyl(g, wood, 0, 0.22, 0, 0.32, 0.44, 1, 14)
+      cyl(g, white, 0, 0.22, 0, 0.34, 0.26, 1, 14)
+      for (const y of [0.04, 0.4]) cyl(g, dark, 0, y, 0, 0.39, 0.055, 1, 14)
+    } else if (id === 'kelereng') {
+      // Authentic Kelereng arena: crisp white chalk ring + inner target circle + glossy swirled glass marbles + shooter gundu + tin can!
+      hoop(g, white, 0, 0.024, 0, 1.22, 0.042)
+      hoop(g, 0xfff0c8, 0, 0.022, 0, 0.48, 0.022)
+      const marbleColors = [0x1e88e5, 0xe53935, 0x43a047, 0xfbc02d, 0x00acc1, 0x8e24aa, 0xf4511e, 0x26a69a, 0x3949ab]
+      const marbleSpots = [
+        [0, 0], [0.22, 0.12], [-0.22, 0.1], [0.14, -0.22], [-0.18, -0.2],
+        [0.42, -0.04], [-0.4, 0.24], [0.06, 0.36], [-0.08, -0.42],
+      ]
+      for (let i = 0; i < marbleSpots.length; i++) {
+        const [mx, mz] = marbleSpots[i]
+        const mc = marbleColors[i % marbleColors.length]
+        // Glossy glass marble + inner cat's-eye swirl + crisp top specular dot
+        ball(g, mc, mx, 0.095, mz, 0.185, 0.185, 0.185, 12)
+        ball(g, 0xffffff, mx + 0.025, 0.11, mz - 0.015, 0.11, 0.055, 0.09, 8)
+        ball(g, white, mx - 0.036, 0.165, mz + 0.036, 0.048, 0.048, 0.048, 8)
+      }
+      // Larger prized shooter marble ("gundu") poised at front edge of chalk circle
+      ball(g, 0x00bcd4, 0.0, 0.12, 1.04, 0.24, 0.24, 0.24, 14)
+      ball(g, 0xffe082, 0.02, 0.13, 1.03, 0.14, 0.07, 0.12, 8)
+      ball(g, white, -0.05, 0.21, 1.09, 0.058, 0.058, 0.058, 8)
+      // Vintage tin jar holding spare marbles beside the ring
+      cyl(g, red, -1.06, 0.16, 0.72, 0.26, 0.32, 1, 12)
+      cyl(g, yellow, -1.06, 0.16, 0.72, 0.27, 0.11, 1, 12)
+      hoop(g, white, -1.06, 0.32, 0.72, 0.13, 0.02)
+    } else {
+      // Authentic Indonesian Gasing (traditional turned wooden spinning tops with metal tips, colored stripes & coiled string!)
+      hoop(g, white, 0, 0.024, 0, 1.2, 0.04)
+      hoop(g, 0xe8c488, 0, 0.021, 0, 0.56, 0.02)
+      const gasingSpots = [
+        [-0.46, 0.12, red, yellow, 0.16],
+        [0.04, -0.18, blue, white, -0.1],
+        [0.5, 0.22, teal, 0xffc857, 0.2],
+      ]
+      for (const [gx, gz, colA, colB, tilt] of gasingSpots) {
+        const top = group(g, gx, 0.02, gz)
+        top.rotation.z = tilt
+        // Steel spinning pin (paku gasing)
+        cyl(top, 0xcfd8dc, 0, 0.055, 0, 0.045, 0.11, 0.2, 10)
+        // Lower tapered hardwood body
+        cyl(top, wood, 0, 0.18, 0, 0.26, 0.16, 0.42, 14)
+        // Wide painted belly with decorative racing stripe
+        cyl(top, colA, 0, 0.31, 0, 0.34, 0.12, 1.05, 14)
+        cyl(top, colB, 0, 0.31, 0, 0.352, 0.036, 1.02, 14)
+        // Upper shoulder taper
+        cyl(top, light, 0, 0.41, 0, 0.28, 0.09, 0.55, 14)
+        // Top knob/stem (kepala gasing)
+        cyl(top, dark, 0, 0.5, 0, 0.09, 0.11, 1.15, 12)
+        ball(top, colA, 0, 0.56, 0, 0.095, 0.06, 0.095, 10)
+      }
+      // Coiled hemp launching string (tali gasing) beside the circle
+      hoop(g, 0xd9be8c, 0.92, 0.035, 0.72, 0.21, 0.026)
+      hoop(g, 0xc7a872, 0.92, 0.06, 0.72, 0.15, 0.022)
     }
   } else if (['air', 'gimbot'].includes(id)) {
-    const c = id === 'air' ? blue : red
-    box(g, c, 0, 1.047, 0, 0.797, 0.66, 0.202, 0.137)
-    box(g, id === 'air' ? 0xb1f4ff : 0x94ab78, 0, 1.12, 0.103, 0.655, 0.408, 0.076)
-    for (const s of [-1, 1]) ball(g, yellow, s * 0.237, 0.829, 0.113, 0.148, 0.148, 0.087)
-    if (id === 'air')
-      for (let i = 0; i < 5; i++)
-        hoop(g, colors[i], i * 0.122 - 0.24, 1 + rnd() * 0.255, 0.156, 0.052, 0.017, true)
-    else for (let i = 0; i < 4; i++) box(g, ink, 0, 0.96 + 0.076 * i, 0.15, 0.073, 0.069, 0.02)
-  } else if (['bebek', 'buaya'].includes(id)) {
-    box(g, id === 'bebek' ? blue : red, 0, 1.221, -0.16, 1.38, 1.121, 0.65, 0.093)
-    box(g, ink, 0, 1.227, 0.191, 1.197, 0.861, 0.11)
-    for (let i = -1; i <= 1; i++) {
-      ball(g, id === 'bebek' ? yellow : teal, i * 0.362, 1.207, 0.271, 0.281, 0.336, 0.286)
-      ball(g, red, i * 0.362, 1.162, 0.39, 0.183, 0.076, 0.134)
-      ball(g, white, i * 0.362, 0.809, 0.42, 0.11)
+    // Detailed 90s/2000s handheld console: Water Ring Toss (Air) & Brick Game (Gimbot)
+    const c = id === 'air' ? 0x2a86c8 : 0xd6453a
+    box(g, c, 0, 1.06, 0, 0.86, 0.68, 0.21, 0.12)
+    box(g, dark, 0, 1.13, 0.092, 0.68, 0.43, 0.04, 0.03)
+    box(g, id === 'air' ? 0x9ceeff : 0x9eb87e, 0, 1.13, 0.112, 0.62, 0.37, 0.02)
+    if (id === 'air') {
+      // Twin water pegs + colorful floating rings + big yellow push buttons
+      for (const s of [-1, 1]) {
+        pole(g, white, [s * 0.16, 0.96, 0.125], [s * 0.16, 1.24, 0.125], 0.024)
+        cyl(g, yellow, s * 0.26, 0.82, 0.115, 0.15, 0.07, 1, 12).rotation.x = pi / 2
+      }
+      for (let i = 0; i < 6; i++)
+        hoop(g, colors[i % colors.length], (i - 2.5) * 0.095, 1.03 + (i % 3) * 0.085, 0.135, 0.046, 0.016, true)
+    } else {
+      // Classic Brick Game D-pad, action buttons & falling tetromino blocks on LCD
+      box(g, yellow, -0.26, 0.83, 0.115, 0.15, 0.055, 0.05)
+      box(g, yellow, -0.26, 0.83, 0.115, 0.055, 0.15, 0.05)
+      ball(g, yellow, 0.22, 0.85, 0.115, 0.095, 0.095, 0.06)
+      ball(g, 0x3b82f6, 0.32, 0.79, 0.115, 0.095, 0.095, 0.06)
+      // Tetromino pixel blocks on screen
+      for (const [bx, by] of [[-0.08, 1.02], [0, 1.02], [0.08, 1.02], [0, 1.09], [-0.14, 1.22], [-0.07, 1.22], [-0.07, 1.15]])
+        box(g, ink, bx, by, 0.128, 0.062, 0.062, 0.015)
+    }
+  } else if (id === 'bebek') {
+    // Detailed Pancing Bebek: round blue water pool + cute yellow ducks with beaks & top hook rings + mini fishing rods!
+    cyl(g, 0x2674b8, 0, 0.82, 0, 1.38, 0.24, 1.04, 16)
+    cyl(g, 0x62ccf5, 0, 0.92, 0, 1.22, 0.06, 1, 16)
+    hoop(g, white, 0, 0.945, 0, 0.65, 0.045)
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * pi * 2) / 5 + 0.3
+      const dx = Math.cos(ang) * 0.34, dz = Math.sin(ang) * 0.32
+      ball(g, 0xffd53d, dx, 0.99, dz, 0.2, 0.14, 0.24, 10)
+      ball(g, 0xffe066, dx, 1.09, dz + 0.06, 0.13, 0.13, 0.13, 10)
+      box(g, 0xf26422, dx, 1.08, dz + 0.14, 0.07, 0.04, 0.08, 0.015)
+      hoop(g, white, dx, 1.17, dz + 0.06, 0.028, 0.01, true)
+    }
+    // Miniature bamboo fishing rod leaning on pool rim
+    pole(g, wood, [0.58, 0.78, 0.42], [0.18, 1.56, 0.08], 0.022)
+    pole(g, white, [0.18, 1.56, 0.08], [0.18, 1.22, 0.08], 0.008)
+  } else if (id === 'buaya') {
+    // Detailed Gigit Buaya (Crocodile Dentist): sculpted green croc head, open jaw, pushable white teeth, pink tongue & cartoon eyes!
+    box(g, 0x2f8f46, 0, 0.82, 0.04, 0.96, 0.22, 0.88, 0.09)
+    // Lower jaw & pink mouth interior
+    box(g, 0xd86b7a, 0, 0.93, 0.08, 0.76, 0.05, 0.68, 0.02)
+    // Row of white pushable teeth along lower jaw
+    for (let i = -3; i <= 3; i++) {
+      box(g, white, i * 0.1, 0.98, 0.34 - Math.abs(i) * 0.045, 0.065, 0.09, 0.065, 0.015)
+    }
+    // Hinged upper snout angled open!
+    const jaw = group(g, 0, 0.96, -0.3)
+    jaw.rotation.x = -0.52
+    box(jaw, 0x39a853, 0, 0.12, 0.36, 0.92, 0.22, 0.82, 0.09)
+    for (const s of [-1, 1]) {
+      ball(jaw, white, s * 0.26, 0.25, 0.12, 0.18, 0.18, 0.16, 10)
+      ball(jaw, ink, s * 0.26, 0.25, 0.19, 0.08, 0.08, 0.06, 8)
+      ball(jaw, 0x1d5c2c, s * 0.24, 0.21, 0.66, 0.08, 0.06, 0.08, 8)
     }
   } else if (['beyblade', 'gearclash'].includes(id)) {
-    cyl(g, ink, 0, 0.776, 0, 1.292, 0.119)
-    hoop(g, blue, 0, 0.855, 0, 0.637, 0.079)
-    for (const s of [-1, 1]) {
-      if (id === 'beyblade') cyl(g, s === 1 ? red : yellow, s * 0.269, 0.92, 0, 0.096, 0.175, 4, 7)
-      else {
-        box(g, s === 1 ? red : teal, s * 0.272, 0.956, 0, 0.375, 0.186, 0.32)
-        for (const i of [-1, 1]) ball(g, ink, s * 0.272, 0.923, i * 0.184, 0.16)
+    if (id === 'beyblade') {
+      // Concave Beyblade stadium with raised colored walls, launch pockets & 2 detailed multi-layer spinning tops
+      cyl(g, 0x1e2c42, 0, 0.77, 0, 1.38, 0.12, 1.06, 20)
+      cyl(g, 0x2a4568, 0, 0.83, 0, 1.18, 0.04, 1, 20)
+      hoop(g, 0x3b82f6, 0, 0.89, 0, 0.66, 0.075)
+      hoop(g, yellow, 0, 0.855, 0, 0.34, 0.02)
+      for (const [bx, bz, c1, c2] of [[-0.28, 0.08, red, yellow], [0.28, -0.06, 0x0ea5e9, white]]) {
+        cyl(g, 0xcfd8dc, bx, 0.88, bz, 0.14, 0.07, 0.35, 10) // spin tip + weight disk
+        cyl(g, c1, bx, 0.94, bz, 0.32, 0.06, 1.08, 8) // attack ring
+        cyl(g, c2, bx, 0.985, bz, 0.14, 0.04, 1, 8) // bit chip
+      }
+    } else {
+      // Gear Clash / Mini 4WD Tamiya oval track with guardrails & 2 detailed racing cars with rollers & spoilers!
+      box(g, 0x2b303a, 0, 0.77, 0, 1.48, 0.08, 0.98, 0.06)
+      hoop(g, yellow, 0, 0.83, 0, 0.44, 0.045)
+      for (const [cx, cz, col, rot] of [[-0.3, 0.14, red, 0.25], [0.3, -0.14, teal, -2.85]]) {
+        const car = group(g, cx, 0.86, cz)
+        car.rotation.y = rot
+        box(car, col, 0, 0.04, 0, 0.24, 0.1, 0.42, 0.04)
+        box(car, white, 0, 0.1, -0.02, 0.14, 0.06, 0.18, 0.03)
+        box(car, yellow, 0, 0.11, -0.19, 0.24, 0.04, 0.06) // rear wing spoiler
+        for (const sx of [-0.14, 0.14])
+          for (const sz of [-0.13, 0.13]) cyl(car, ink, sx, 0.01, sz, 0.08, 0.05, 1, 10).rotation.z = pi / 2
       }
     }
   } else if (id === 'congklak') {
-    box(g, 0xde852e, 0, 0.819, 0, 1.943, 0.196, 0.684, 0.286)
+    // Authentic carved Indonesian wooden Papan Congklak: boat-shaped board, 2 big end lumbung, 14 carved holes & cowrie shells!
+    box(g, 0xb86624, 0, 0.8, 0, 1.98, 0.16, 0.62, 0.18)
+    box(g, 0xd98438, 0, 0.89, 0, 1.9, 0.045, 0.54, 0.12)
+    // Two big end storehouses (lumbung)
+    for (const s of [-1, 1]) {
+      cyl(g, dark, s * 0.78, 0.915, 0, 0.3, 0.03, 1, 14)
+      for (let k = 0; k < 3; k++)
+        ball(g, k % 2 ? white : 0xf4d8a8, s * 0.78 + (k - 1) * 0.05, 0.94, (k % 2 ? 0.04 : -0.04), 0.068)
+    }
+    // 7 pairs of carved cups with clustered congklak seeds
     for (let i = -3; i <= 3; i++)
       for (const s of [-1, 1]) {
-        cyl(g, dark, i * 0.221, 0.92, s * 0.142, 0.178, 0.011)
-        ball(g, white, i * 0.221, 0.953, s * 0.142, 0.084)
+        const hx = i * 0.19, hz = s * 0.14
+        cyl(g, dark, hx, 0.915, hz, 0.15, 0.025, 1, 12)
+        ball(g, white, hx - 0.022, 0.938, hz, 0.054)
+        ball(g, 0xf2cfa0, hx + 0.024, 0.938, hz + 0.018, 0.052)
       }
   } else if (id === 'sos' || id === 'tutup') {
-    box(g, white, 0, 0.756, 0, 1.144, 0.083, 0.862)
+    box(g, white, 0, 0.76, 0, 1.2, 0.075, 0.88, 0.02)
     if (id === 'tutup') {
-      hoop(g, ink, 0, 0.81, 0, 0.327)
-      cyl(g, red, 0, 0.813, 0, 0.339, 0.02)
-    } else for (let i = 0; i < 5; i++) box(g, blue, 0, 0.803, i * 0.139 - 0.29, 1, 0.01, 0.016)
-    box(g, yellow, 0.613, 0.794, 0, 0.047, 0.041, 0.795).rotation.y = -0.16
+      // Jentik Tutup Botol: tabletop flicking ring + colorful serrated metal bottle caps!
+      hoop(g, ink, 0, 0.805, 0, 0.36, 0.018)
+      const capSpots = [
+        [0, 0, red], [-0.22, 0.14, blue], [0.24, -0.1, yellow], [-0.14, -0.22, teal], [0.16, 0.2, 0xf27e42],
+      ]
+      for (const [cx, cz, cc] of capSpots) {
+        cyl(g, cc, cx, 0.822, cz, 0.13, 0.042, 1.08, 12)
+        cyl(g, white, cx, 0.845, cz, 0.085, 0.008, 1, 10)
+      }
+    } else {
+      // SOS notebook grid + blue gridlines + inked marks + detailed yellow pencil with pink eraser!
+      for (let i = 0; i < 6; i++) box(g, 0x6ba4d9, 0, 0.803, i * 0.13 - 0.32, 1.04, 0.01, 0.014)
+      for (let j = 0; j < 7; j++) box(g, 0x6ba4d9, j * 0.15 - 0.45, 0.803, 0, 0.014, 0.01, 0.72)
+      hoop(g, red, -0.15, 0.812, -0.06, 0.045, 0.012)
+      hoop(g, blue, 0.15, 0.812, 0.07, 0.045, 0.012)
+      // Pencil with pink eraser & sharpened tip
+      const pen = group(g, 0.64, 0.805, 0)
+      pen.rotation.y = -0.18
+      box(pen, yellow, 0, 0, 0, 0.05, 0.045, 0.72, 0.01)
+      box(pen, 0xf28ba8, 0, 0, -0.39, 0.05, 0.045, 0.08, 0.01)
+      cyl(pen, light, 0, 0, 0.4, 0.05, 0.09, 0.25, 8).rotation.x = pi / 2
+    }
   } else if (id === 'domino' || id === 'remi') {
-    for (let i = 0; i < 4; i++) {
-      const a = group(g, i * 0.329 - 0.49, 0.766, Math.sin(i * 4) * 0.133)
-      a.rotation.y = i * 0.298
-      box(a, white, 0, 0, 0, 0.269, 0.072, 0.417, 0.084)
-      for (let j = 0; j < 3; j++)
-        ball(a, id === 'remi' ? red : ink, 0, 0.041, j * 0.12 - 0.12, 0.071, 0.013, 0.071)
+    if (id === 'domino') {
+      // Authentic Indonesian Gaple domino chain with center divider & red/black pips
+      const chain = [
+        [-0.48, 0.05, 0.08], [-0.16, 0.02, 0.02], [0.16, -0.02, -0.04], [0.46, 0.1, 1.48], [0.14, 0.28, 1.56],
+      ]
+      for (const [dx, dz, rot] of chain) {
+        const a = group(g, dx, 0.76, dz)
+        a.rotation.y = rot
+        box(a, white, 0, 0, 0, 0.3, 0.065, 0.16, 0.03)
+        box(a, ink, 0, 0.036, 0, 0.016, 0.008, 0.14)
+        for (const px of [-0.08, 0.08]) ball(a, px < 0 ? red : ink, px, 0.038, 0, 0.044, 0.012, 0.044)
+      }
+    } else {
+      // Remi: central draw stack + fanned playing cards with red/black suit pips
+      box(g, red, -0.38, 0.79, 0, 0.24, 0.11, 0.34, 0.02)
+      box(g, white, -0.38, 0.848, 0, 0.22, 0.01, 0.32)
+      for (let i = 0; i < 4; i++) {
+        const a = group(g, -0.02 + i * 0.22, 0.76 + i * 0.008, Math.sin(i * 1.4) * 0.08)
+        a.rotation.y = -0.35 + i * 0.24
+        box(a, white, 0, 0, 0, 0.24, 0.03, 0.35, 0.02)
+        ball(a, i % 2 ? red : ink, 0, 0.02, 0, 0.08, 0.01, 0.08)
+      }
     }
   } else if (id === 'catur' || id === 'ulartangga') {
+    // Wooden framed board
+    box(g, wood, 0, 0.72, 0, 1.22, 0.06, 1.22, 0.02)
     for (let i = 0; i < 8; i++)
       for (let j = 0; j < 8; j++) {
         const a = (i - 3.5) * 0.137,
           b = (j - 3.5) * 0.137
-        box(g, id === 'catur' ? ((i + j) % 2 ? dark : white) : pick(colors), a, 0.743, b, 0.137, 0.065, 0.137)
-        if (j === 0 || j === 7) {
-          const c = j === 0 ? ink : white
-          cyl(g, c, a, 0.798, b, 0.114, 0.044, 0.86)
-          cyl(g, c, a, 0.858, b, 0.082, 0.106, 0.53)
-          ball(g, c, a, 0.926, b, 0.089, 0.087, 0.089)
-          if (id === 'catur' && (i === 3 || i === 4)) cyl(g, c, a, 0.983, b, 0.029, 0.064, 1.7)
+        box(g, id === 'catur' ? ((i + j) % 2 ? dark : white) : colors[(i + j * 3) % colors.length], a, 0.75, b, 0.137, 0.035, 0.137)
+        if (id === 'catur' && (j === 0 || j === 1 || j === 6 || j === 7)) {
+          const c = j <= 1 ? ink : white
+          const isPawn = j === 1 || j === 6
+          const hScale = isPawn ? 0.72 : (i === 3 || i === 4) ? 1.22 : 1.0
+          cyl(g, c, a, 0.79, b, 0.1, 0.04, 0.86, 10)
+          cyl(g, c, a, 0.845 * (isPawn ? 0.97 : 1), b, 0.072, 0.095 * hScale, 0.52, 10)
+          ball(g, c, a, 0.79 + 0.115 * hScale, b, 0.076, 0.076, 0.076, 10)
+          if (!isPawn && (i === 3 || i === 4)) cyl(g, yellow, a, 0.99, b, 0.035, 0.055, 1.4, 8)
         }
       }
+    if (id === 'ulartangga') {
+      // 3D Ladders (tangga) with rungs, sculpted green/red snakes, 4 player pawns & white dice!
+      for (const [x1, z1, x2, z2] of [[-0.36, 0.34, -0.08, -0.26], [0.12, 0.28, 0.38, -0.24]]) {
+        for (const off of [-0.04, 0.04]) pole(g, wood, [x1 + off, 0.785, z1], [x2 + off, 0.785, z2], 0.015)
+        for (let r = 1; r <= 4; r++) {
+          const u = r / 5
+          const rx = x1 + (x2 - x1) * u, rz = z1 + (z2 - z1) * u
+          pole(g, light, [rx - 0.045, 0.785, rz], [rx + 0.045, 0.785, rz], 0.012)
+        }
+      }
+      // Sculpted wavy snake across center
+      for (let s = 0; s < 7; s++) {
+        const u = s / 6
+        ball(g, s % 2 ? 0x2e8b57 : 0x4caf50, -0.26 + u * 0.56, 0.79, -0.32 + u * 0.62 + Math.sin(u * pi * 2) * 0.08, 0.072, 0.045, 0.072, 8)
+      }
+      // 4 colorful player pawns (pion) + white dotted dice
+      for (const [px, pz, pc] of [[-0.42, 0.42, red], [-0.28, 0.42, blue], [0.02, 0.12, yellow], [0.26, -0.14, teal]]) {
+        cyl(g, pc, px, 0.83, pz, 0.09, 0.12, 0.48, 10)
+        ball(g, pc, px, 0.91, pz, 0.072, 0.072, 0.072, 8)
+      }
+      box(g, white, 0.44, 0.825, 0.38, 0.13, 0.13, 0.13, 0.025)
+      ball(g, ink, 0.44, 0.895, 0.38, 0.032, 0.01, 0.032)
+    }
+  } else if (id === 'billiard') {
+    // Detailed Billiard Table: green baize felt, rich mahogany rails, 6 pockets, racked triangle of balls, white cue ball & 2 cue sticks!
+    box(g, 0x1e6b48, 0, 0.77, 0, w - 0.16, 0.085, 1.02)
+    for (const s of [-1, 1]) {
+      box(g, dark, 0, 0.84, 0.525 * s, w, 0.14, 0.095, 0.02)
+      box(g, dark, (w * 0.5 - 0.045) * s, 0.84, 0, 0.095, 0.14, 1.12, 0.02)
+    }
+    // 6 dark corner & side pockets
+    for (const px of [-w * 0.45, 0, w * 0.45])
+      for (const pz of [-0.46, 0.46]) cyl(g, ink, px, 0.82, pz, 0.11, 0.04, 1, 10)
+    // Racked colorful triangle of billiard balls + white cue ball
+    const bCols = [yellow, blue, red, 0x8e24aa, 0xf4511e, 0x2e7d32, ink, 0xd81b60, 0x00acc1, yellow]
+    let bi = 0
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col <= row; col++) {
+        const bx = 0.22 + row * 0.115
+        const bz = (col - row * 0.5) * 0.125
+        ball(g, bCols[bi++ % bCols.length], bx, 0.865, bz, 0.115, 0.115, 0.115, 10)
+      }
+    ball(g, white, -0.52, 0.865, 0, 0.115, 0.115, 0.115, 10)
+    // Cue stick resting along the front rail
+    pole(g, light, [-0.88, 0.925, 0.46], [0.76, 0.925, 0.48], 0.028, 0.65)
+    pole(g, dark, [-0.88, 0.925, 0.46], [-0.36, 0.925, 0.466], 0.032)
+  } else if (id === 'hockey') {
+    // Detailed Air Hockey Table: icy blue rink, red center line & face-off circle, goal slots, 2 mallets & white puck!
+    box(g, 0x3b9ae1, 0, 0.77, 0, w - 0.16, 0.085, 1.02)
+    box(g, red, 0, 0.818, 0, 0.035, 0.01, 0.96)
+    hoop(g, white, 0, 0.82, 0, 0.28, 0.018)
+    for (const s of [-1, 1]) {
+      box(g, dark, 0, 0.84, 0.525 * s, w, 0.14, 0.09, 0.02)
+      box(g, dark, (w * 0.5 - 0.045) * s, 0.84, 0, 0.09, 0.14, 1.1, 0.02)
+      box(g, ink, (w * 0.47) * s, 0.83, 0, 0.05, 0.08, 0.36) // goal slot
+      // Pusher mallet (handle + disk)
+      cyl(g, s === 1 ? red : yellow, s * 0.62, 0.835, 0.05 * s, 0.2, 0.04, 1, 12)
+      cyl(g, s === 1 ? red : yellow, s * 0.62, 0.88, 0.05 * s, 0.075, 0.07, 1, 10)
+    }
+    cyl(g, white, 0.08, 0.83, -0.06, 0.13, 0.032, 1, 12) // puck
   } else {
-    box(g, id === 'hockey' ? blue : id === 'billiard' ? teal : light, 0, 0.766, 0, w - 0.158, 0.088, 1.02)
-    for (let j = 0; j < 7; j++)
-      ball(
-        g,
-        pick(colors),
-        rnd() * 1.24 - 0.62,
-        0.872,
-        rnd() * 0.63 - 0.315,
-        0.158,
-        id === 'billiard' ? 0.158 : 0.081,
-        0.158,
-      )
-    for (const s of [-1, 1]) box(g, dark, 0, 0.836, 0.53 * s, w, 0.141, 0.09)
-    if (id === 'hockey') hoop(g, white, 0, 0.82, 0, 0.32)
+    // Detailed Karambol Board: smooth cream plywood, dark wood frame, 4 corner pockets, red center circle, coins, red queen & striker!
+    box(g, 0xf2d9ab, 0, 0.77, 0, w - 0.16, 0.085, 1.02)
+    for (const s of [-1, 1]) {
+      box(g, dark, 0, 0.84, 0.525 * s, w, 0.14, 0.09, 0.02)
+      box(g, dark, (w * 0.5 - 0.045) * s, 0.84, 0, 0.09, 0.14, 1.1, 0.02)
+    }
+    for (const px of [-w * 0.43, w * 0.43])
+      for (const pz of [-0.43, 0.43]) cyl(g, ink, px, 0.82, pz, 0.12, 0.035, 1, 10)
+    hoop(g, red, 0, 0.818, 0, 0.24, 0.015)
+    // Center red Queen + ring of alternating white & black karambol coins + yellow striker
+    cyl(g, red, 0, 0.83, 0, 0.11, 0.034, 1, 12)
+    for (let k = 0; k < 6; k++) {
+      const ang = (k * pi * 2) / 6
+      cyl(g, k % 2 ? white : ink, Math.cos(ang) * 0.13, 0.83, Math.sin(ang) * 0.13, 0.105, 0.034, 1, 12)
+    }
+    cyl(g, yellow, -0.45, 0.834, 0.26, 0.145, 0.04, 1, 12) // striker
   }
   bake(g)
 }

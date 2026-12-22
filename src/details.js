@@ -119,7 +119,7 @@ export function details(scene, block) {
               0.131,
               0.05,
             )
-        block(x + 4 * s, z, 2.5, 0.418)
+        block(x + 4 * s, z, 2.66, 0.68)
       }
       bake(g)
     }

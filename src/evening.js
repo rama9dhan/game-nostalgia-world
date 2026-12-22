@@ -306,6 +306,17 @@ export function evening(scene, renderer) {
     [-26, -0.5], [-14, 0.9], [0, -0.3], [14, 0.9], [26, -0.5], [34, -0.5],
     [-26, 12.5], [-14, 12.8], [0, 14.5], [14, 12.8],
     [24.5, 7.2], [29.0, 16.0], [25.0, 19.6], [-8.0, 17.5], [8.5, 17.5],
+    // ALL MAP PERIMETER STREETLAMPS (North, South, West, East borders so nights are never pitch-dark!)
+    // North perimeter (z = -5.4)
+    [-19.2, -5.4], [-9.2, -5.4], [0.8, -5.4], [10.8, -5.4], [20.8, -5.4], [30.8, -5.4],
+    // West perimeter (x = -19.6)
+    [-19.6, 2.6], [-19.6, 8.6], [-19.6, 16.6], [-19.6, 22.8], [-19.6, 29.2],
+    // East perimeter (x = 35.4)
+    [35.4, 2.6], [35.4, 8.6], [35.4, 14.6], [35.4, 20.8], [35.4, 27.0],
+    // South perimeter (z = 31.8)
+    [-17.5, 31.8], [-11.5, 31.8], [22.8, 31.8], [28.8, 31.8], [34.5, 31.8],
+    // Sawah & Kebun Cabai warm edge lamps
+    [29.5, 10.2], [31.5, 22.4], [21.5, 21.5],
   ]
   for (const [lx, lz] of extraPosts) {
     pole(lamp, dark, [lx, 0, lz], [lx, 2.55, lz], 0.045)
@@ -561,6 +572,14 @@ export function evening(scene, renderer) {
     [24.5, 2.7, 7.2, 0xffe2a8, 15.0, 1.3, 1, 8.2, 1.5], // Jembatan lamp
     [29.0, 2.7, 16.0, 0xffe0a0, 16.5, 1.3, 1, 8.8, 2.3], // Pematang Sawah lamp
     [25.0, 2.7, 19.6, 0xffe0a0, 16.5, 1.3, 1, 8.8, 3.1], // Kebun Cabai lamp
+    // Perimeter border warm PointLights
+    [-19.4, 2.8, 8.6, 0xffe2a4, 18.0, 1.25, 1, 9.0, 0.5], // West edge mid
+    [-19.4, 2.8, 22.8, 0xffe2a4, 18.0, 1.25, 1, 9.0, 1.3], // West edge south
+    [35.2, 2.8, 8.6, 0xffe2a4, 18.0, 1.25, 1, 9.0, 2.1], // East edge mid
+    [35.2, 2.8, 21.0, 0xffe2a4, 18.0, 1.25, 1, 9.0, 2.9], // East edge south
+    [0.0, 2.8, -5.2, 0xffe4aa, 18.0, 1.25, 1, 8.5, 1.1], // North edge center
+    [26.5, 2.8, 31.6, 0xffe2a4, 18.0, 1.25, 1, 9.0, 3.4], // South-east edge
+    [-14.5, 2.8, 31.6, 0xffe2a4, 18.0, 1.25, 1, 9.0, 2.6], // South-west edge
   ]
   const lanterns = lanternDefs.map(([x, y, z, color, dist, decay, minQ, power, phase]) => {
     const lightObj = new T.PointLight(color, 0, dist, decay)
@@ -587,9 +606,9 @@ export function evening(scene, renderer) {
       fogDensity: 0.0036,
       hemiSky: new T.Color(0xe6f4ff),
       hemiGround: new T.Color(0x9e9478),
-      hemiI: 1.32,
-      sunCol: new T.Color(0xfff4dc),
-      sunI: 2.15,
+      hemiI: 1.24,
+      sunCol: new T.Color(0xfff1cc),
+      sunI: 2.55,
       sunPos: [44, 34, 32],
       nightAmt: 0.0,
     },
@@ -602,9 +621,9 @@ export function evening(scene, renderer) {
       fogDensity: 0.0024,
       hemiSky: new T.Color(0xf0f8ff),
       hemiGround: new T.Color(0xa89d82),
-      hemiI: 1.42,
-      sunCol: new T.Color(0xfffdf5),
-      sunI: 2.42,
+      hemiI: 1.34,
+      sunCol: new T.Color(0xfffaf0),
+      sunI: 2.75,
       sunPos: [12, 62, 18],
       nightAmt: 0.0,
     },
@@ -617,9 +636,9 @@ export function evening(scene, renderer) {
       fogDensity: 0.0052,
       hemiSky: new T.Color(0xffe4c4),
       hemiGround: new T.Color(0x96765e),
-      hemiI: 1.18,
-      sunCol: new T.Color(0xffc680),
-      sunI: 2.02,
+      hemiI: 1.06,
+      sunCol: new T.Color(0xffb562),
+      sunI: 2.58,
       sunPos: [42, 20, 36],
       nightAmt: 0.22,
     },
@@ -632,9 +651,9 @@ export function evening(scene, renderer) {
       fogDensity: 0.0064,
       hemiSky: new T.Color(0x92b4ea),
       hemiGround: new T.Color(0x4e5672),
-      hemiI: 0.88,
-      sunCol: new T.Color(0xaac8fa),
-      sunI: 0.74,
+      hemiI: 0.94,
+      sunCol: new T.Color(0x9ec4ff),
+      sunI: 0.92,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
@@ -692,13 +711,17 @@ export function evening(scene, renderer) {
   })
   const rayGroup = group(scene)
   const raySpots = [
-    [-12, 4.2, 3.5, 4.2, 11.5, 0.28],
-    [-2.5, 4.5, 4.8, 4.8, 12.0, 0.26],
-    [9.5, 4.4, 4.2, 4.5, 11.8, 0.3],
-    [22.5, 4.6, 8.5, 5.2, 12.4, 0.25],
-    [29.0, 4.8, 15.2, 5.6, 12.8, 0.27],
-    [-9.5, 4.3, 15.8, 4.4, 11.6, 0.29],
-    [4.5, 4.5, 15.5, 4.8, 12.0, 0.26],
+    [-16.0, 4.5, 2.5, 4.6, 12.5, 0.31],
+    [-10.5, 4.4, 4.2, 4.4, 12.0, 0.28],
+    [-2.0, 4.7, 4.6, 5.2, 13.0, 0.27],
+    [9.5, 4.6, 4.0, 4.8, 12.4, 0.30],
+    [18.5, 4.6, 4.8, 5.0, 12.6, 0.28],
+    [23.5, 4.8, 9.0, 5.4, 13.2, 0.26],
+    [29.5, 4.9, 15.8, 5.8, 13.5, 0.28],
+    [-14.5, 4.5, 15.5, 4.8, 12.4, 0.30],
+    [-2.5, 4.6, 14.2, 5.2, 12.8, 0.27],
+    [5.0, 4.6, 15.6, 5.0, 12.6, 0.26],
+    [14.0, 4.5, 16.0, 4.8, 12.2, 0.29],
   ]
   for (const [rx, ry, rz, rw, rh, tilt] of raySpots) {
     const shaft = new T.Mesh(new T.PlaneGeometry(rw, rh), rayMat)
@@ -883,8 +906,8 @@ export function evening(scene, renderer) {
       if (rayGroup.visible) {
         rayUniforms.uTime.value = t
         const isEve = timeOfDay === 'evening' || (k > 0.15 && k < 0.65)
-        rayUniforms.uAlpha.value = (1.0 - k) * (q === 2 ? 0.065 : 0.048)
-        rayUniforms.uColor.value.setHex(isEve ? 0xffd89c : 0xfff8e6)
+        rayUniforms.uAlpha.value = (1.0 - k) * (isEve ? (q === 2 ? 0.19 : 0.14) : (q === 2 ? 0.13 : 0.095))
+        rayUniforms.uColor.value.setHex(isEve ? 0xffbe68 : 0xfff2cc)
       }
 
       // Sunlit drifting pollen motes by day -> glowing golden fireflies at dusk & night!

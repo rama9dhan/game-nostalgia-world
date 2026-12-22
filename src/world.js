@@ -375,7 +375,7 @@ export function createWorld(opt, callbacks) {
         if (o.active) continue
         const dist = Math.hypot(o.x - u, o.z - v)
         const isVeh = o === gear.bike || o === gear.motor
-        if (dist < (isVeh ? 0.64 : riding ? 0.86 : 0.46) && dist < distance(o)) return false
+        if (dist < (isVeh ? 0.64 : riding ? 0.86 : 0.58) && dist < distance(o)) return false
       }
       return true
     }
@@ -408,7 +408,7 @@ export function createWorld(opt, callbacks) {
       bridge ? 0.1 * T.MathUtils.smoothstep(Math.min(z - 5.78, 8.71 - z), 0, 0.42) : 0,
       z,
     )
-    gear.update(t, player.root, d, false, rig.az, curNight)
+    gear.update(t, player.root, d, false, rig.az, curNight, dt)
     const state = { ...gear.state(), ...toys.pose(player.root, t, dt) }
     if (near && d < 0.002) {
       const a = Math.atan2(near.x - x, near.z - z) - yaw
@@ -429,7 +429,8 @@ export function createWorld(opt, callbacks) {
       const prev = n.x
       if (distance(n) > 2.25 && [0, 2, 8, 9].includes(i)) {
         const goal = n.origin + Math.sin(t * 0.98 + i) * 0.55
-        n.x += T.MathUtils.clamp(goal - n.x, -dt * 0.72, dt * 0.72)
+        const nextX = n.x + T.MathUtils.clamp(goal - n.x, -dt * 0.72, dt * 0.72)
+        if (street.free(nextX, n.z)) n.x = nextX
       }
       n.rig.root.visible = true
       n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)
@@ -457,7 +458,7 @@ export function createWorld(opt, callbacks) {
     }
     toys.draw(t, dt, player.root)
     rig.update(fx, fz, dt, player.root, talking)
-    gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight)
+    gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight, 0)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
     memory.root.visible = rig.filming

@@ -22,6 +22,7 @@ const PROP_KEYS = [
 
 const propImages = new Map()
 const propTextures = new Map()
+const livePropTextures = new Map()
 
 function fallbackCanvas(w = 256, h = 256) {
   if (typeof document === 'undefined') return { width: w, height: h }
@@ -46,30 +47,41 @@ function makePropTex(img, isStrip = false) {
   return tex
 }
 
+async function loadOneProp(key) {
+  if (propImages.has(key)) return
+  const isStrip = key.startsWith('comp-')
+  if (typeof Image === 'undefined') {
+    propImages.set(key, fallbackCanvas(isStrip ? 1024 : 440, isStrip ? 256 : 440))
+    return
+  }
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = '/sprites/props/' + key + '.webp'
+  try {
+    await img.decode()
+    propImages.set(key, img)
+    const existing = propTextures.get(key)
+    if (existing) {
+      existing.image = img
+      existing.needsUpdate = true
+    }
+    const clones = livePropTextures.get(key)
+    if (clones) {
+      for (const t of clones) {
+        t.image = img
+        t.needsUpdate = true
+      }
+    }
+  } catch {
+    propImages.set(key, fallbackCanvas(isStrip ? 1024 : 440, isStrip ? 256 : 440))
+  }
+}
+
 export async function loadPixelProps() {
-  await Promise.all(
-    PROP_KEYS.map(async (key) => {
-      if (propImages.has(key)) return
-      const isStrip = key.startsWith('comp-')
-      if (typeof Image === 'undefined') {
-        propImages.set(key, fallbackCanvas(isStrip ? 1024 : 440, isStrip ? 256 : 440))
-        return
-      }
-      const img = new Image()
-      img.src = '/sprites/props/' + key + '.webp'
-      try {
-        await img.decode()
-        propImages.set(key, img)
-        const existing = propTextures.get(key)
-        if (existing) {
-          existing.image = img
-          existing.needsUpdate = true
-        }
-      } catch {
-        propImages.set(key, fallbackCanvas(isStrip ? 1024 : 440, isStrip ? 256 : 440))
-      }
-    }),
-  )
+  const priority = ['comp-cat', 'comp-cat-walk', 'comp-bike', 'comp-motor']
+  const rest = PROP_KEYS.filter((k) => !priority.includes(k))
+  await Promise.all(priority.map(loadOneProp))
+  Promise.all(rest.map(loadOneProp))
 }
 
 export function getPropTexture(key, clone = false) {
@@ -92,18 +104,22 @@ export function getPropTexture(key, clone = false) {
     t.offset.set(0, 0)
   }
   t.needsUpdate = true
+  if (!livePropTextures.has(key)) livePropTextures.set(key, [])
+  livePropTextures.get(key).push(t)
   return t
 }
 
-// 4-direction rotating pixel-art sprite for companions (bike, motor, cat) — zero 3D geometry!
-export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD, walkKey = null) {
+// 4-direction rotating sprite for companions (bike, motor, cats)
+export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD, walkKey = null, tintHex = 0xffffff) {
   const root = group(parent)
   const idleTex = getPropTexture(key, true)
   const walkTex = walkKey ? getPropTexture(walkKey, true) : null
+  const tint = new T.Color(tintHex)
   const mat = new T.MeshLambertMaterial({
+    color: tint,
     map: idleTex,
     emissiveMap: idleTex,
-    emissive: new T.Color(0xffffff),
+    emissive: tint,
     emissiveIntensity: 0.32,
     alphaTest: 0.4,
     side: T.DoubleSide,
