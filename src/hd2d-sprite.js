@@ -547,7 +547,7 @@ export function hd2dActor(scene, look = -1, config) {
     alphaTest: 0.42,
     side: T.DoubleSide,
     emissive: new T.Color(0xffffff),
-    emissiveIntensity: 0.44,
+    emissiveIntensity: 0.36,
   })
   const depthMat = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
@@ -673,7 +673,7 @@ export function hd2dActor(scene, look = -1, config) {
     switchSheet(targetKey)
 
     const nightAmt = Number.isFinite(state.night) ? state.night : 0
-    mat.emissiveIntensity = 0.86 - nightAmt * 0.14
+    mat.emissiveIntensity = 0.36 - nightAmt * 0.08
 
     if (wave > 0) wave = Math.max(0, wave - dt)
 

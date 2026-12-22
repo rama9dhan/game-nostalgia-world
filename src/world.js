@@ -25,6 +25,8 @@ export function createWorld(opt, callbacks) {
     alpha: false,
     powerPreference: 'high-performance',
   })
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 0.96
   const canvas = renderer.domElement
   canvas.id = 'game'
   const hud = document.createElement('div')
@@ -629,9 +631,9 @@ export function createWorld(opt, callbacks) {
       // Reuse this world's WebGL context, with a separate studio scene and camera.
       const studio = new T.Scene()
       studio.background = new T.Color(0x3a4f46)
-      const key = new T.DirectionalLight(0xffd79e, 2.85)
+      const key = new T.DirectionalLight(0xfff4e4, 1.55)
       key.position.set(3, 5, 4)
-      const rim = new T.DirectionalLight(0xffe8bd, 0.85)
+      const rim = new T.DirectionalLight(0xffe8bd, 0.55)
       rim.position.set(-3, 3.2, -3.5)
       const plinth = new T.Mesh(
         new T.CylinderGeometry(0.68, 0.74, 0.08, 24),
@@ -639,7 +641,7 @@ export function createWorld(opt, callbacks) {
       )
       plinth.position.y = -0.04
       plinth.visible = false
-      studio.add(key, rim, new T.HemisphereLight(0xfff6e5, 0xd9b89c, 1.85), plinth)
+      studio.add(key, rim, new T.HemisphereLight(0xf6f8fc, 0x9aa896, 1.05), plinth)
       const lens = new T.PerspectiveCamera(36, innerWidth / innerHeight, 0.05, 20)
       const isPortrait = innerHeight > innerWidth
       const baseD = (isPortrait ? 5.65 : 3.27) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)

@@ -73,17 +73,17 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           vec3 b4 = texture2D(tDiffuse, vUv - vec2(0.0, bRad.y)).rgb;
           vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
           float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
-          float hi = smoothstep(0.64, 1.02, lum);
-          bloomSum = bAvg * hi * vec3(1.0, 0.98, 0.93) * 0.24 * uStrength;
+          float hi = smoothstep(0.86, 1.18, lum);
+          bloomSum = bAvg * hi * vec3(1.0, 0.97, 0.91) * 0.10 * uStrength;
           col += bloomSum;
 
-          // Lush storybook filmic contrast + subtle vibrant foliage punch & gentle vignette
-          col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);
+          // Soft Studio Ghibli filmic balance — natural tones, zero harsh glare
+          col = mix(col, col * col * (3.0 - 2.0 * col), 0.08);
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
-          col = mix(vec3(luma), col, 1.08);
+          col = mix(vec3(luma), col, 1.02);
           vec2 d = (vUv - 0.5) * vec2(1.08, 1.0);
-          float vig = 1.0 - dot(d, d) * 0.16;
-          col *= clamp(vig, 0.86, 1.0);
+          float vig = 1.0 - dot(d, d) * 0.12;
+          col *= clamp(vig, 0.90, 1.0);
 
           gl_FragColor = vec4(col, 1.0);
         }`,

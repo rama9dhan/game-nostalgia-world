@@ -104,7 +104,7 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
     map: idleTex,
     emissiveMap: idleTex,
     emissive: new T.Color(0xffffff),
-    emissiveIntensity: 0.72,
+    emissiveIntensity: 0.32,
     alphaTest: 0.4,
     side: T.DoubleSide,
   })
@@ -150,7 +150,7 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
           idleTex.offset.set(col * 0.25, 0)
         }
       }
-      mat.emissiveIntensity = 0.72 - night * 0.08
+      mat.emissiveIntensity = 0.32 - night * 0.06
     },
   }
 }

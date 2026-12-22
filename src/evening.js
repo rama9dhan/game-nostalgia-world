@@ -70,8 +70,8 @@ export function evening(scene, renderer) {
   hillsDay.offset.x = 0.0
   scene.background = new T.Color(0x729ec5)
   scene.fog = new T.FogExp2(0xffcfa0, 0.017)
-  const hemi = new T.HemisphereLight(0xfff5e8, 0xc7a794, 1.65)
-  const sun = new T.DirectionalLight(0xffd28c, 3.1)
+  const hemi = new T.HemisphereLight(0xeef6fc, 0x7d997e, 1.05)
+  const sun = new T.DirectionalLight(0xfffcf5, 1.45)
   sun.position.set(38, 29, 42)
   sun.target.position.set(6, 0, 13)
   sun.castShadow = true
@@ -579,62 +579,62 @@ export function evening(scene, renderer) {
   // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
   const PRESETS = {
     morning: {
-      // PAGI: Pure neutral white sun + vivid seamless blue-sky panorama — ZERO orange tint!
+      // PAGI: Soft, serene Studio Ghibli morning light — clean natural colors, zero harsh glare!
       skyMap: hillsDay,
-      skyRgb: [0.98, 1.0, 1.04],
-      bg: new T.Color(0x78c8ff),
-      fog: new T.Color(0xdaf0ff),
-      fogDensity: 0.0055,
-      hemiSky: new T.Color(0xf4faff),
-      hemiGround: new T.Color(0xa8c9a8),
-      hemiI: 2.05,
-      sunCol: new T.Color(0xffffff),
-      sunI: 2.9,
+      skyRgb: [0.94, 0.97, 1.0],
+      bg: new T.Color(0x7cb8e4),
+      fog: new T.Color(0xd2e6f5),
+      fogDensity: 0.0046,
+      hemiSky: new T.Color(0xeef6fc),
+      hemiGround: new T.Color(0x7d997e),
+      hemiI: 1.05,
+      sunCol: new T.Color(0xfffcf5),
+      sunI: 1.45,
       sunPos: [44, 34, 32],
       nightAmt: 0.0,
     },
     noon: {
-      // SIANG: Crisp neutral white tropical midday — pure true-color outfits!
+      // SIANG: Balanced painterly tropical daylight — crisp true-color outfits without blown-out highlights!
       skyMap: hillsDay,
-      skyRgb: [1.0, 1.02, 1.06],
-      bg: new T.Color(0x45aef8),
-      fog: new T.Color(0xeaf5ff),
-      fogDensity: 0.0038,
-      hemiSky: new T.Color(0xffffff),
-      hemiGround: new T.Color(0xc4d8b4),
-      hemiI: 2.25,
-      sunCol: new T.Color(0xffffff),
-      sunI: 3.35,
+      skyRgb: [0.96, 0.98, 1.02],
+      bg: new T.Color(0x5ea8de),
+      fog: new T.Color(0xdcebf7),
+      fogDensity: 0.0032,
+      hemiSky: new T.Color(0xf4f9ff),
+      hemiGround: new T.Color(0x8ca684),
+      hemiI: 1.15,
+      sunCol: new T.Color(0xfffdf8),
+      sunI: 1.65,
       sunPos: [10, 62, 16],
       nightAmt: 0.0,
     },
     evening: {
-      // SORE: Warm golden-amber sunset panorama!
+      // SORE: Poetic warm golden-hour sunset — rich shadows, gentle amber glow!
       skyMap: hills,
-      skyRgb: [1.02, 0.92, 0.85],
-      bg: new T.Color(0xc97b4c),
-      fog: new T.Color(0xf0be90),
-      fogDensity: 0.0095,
-      hemiSky: new T.Color(0xffe6cc),
-      hemiGround: new T.Color(0xb08a72),
-      hemiI: 1.65,
-      sunCol: new T.Color(0xffca8a),
-      sunI: 2.55,
+      skyRgb: [0.96, 0.87, 0.80],
+      bg: new T.Color(0xb87048),
+      fog: new T.Color(0xdba87e),
+      fogDensity: 0.0078,
+      hemiSky: new T.Color(0xf5d6b8),
+      hemiGround: new T.Color(0x7c6252),
+      hemiI: 0.92,
+      sunCol: new T.Color(0xffbe7a),
+      sunI: 1.38,
       sunPos: [42, 18, 36],
       nightAmt: 0.25,
     },
     night: {
-      // MALAM: Cool deep-indigo night with cozy well-lit village houses & lanes!
+      // MALAM: Atmospheric deep-indigo Ghibli night with cozy warm village lanterns!
       skyMap: hills,
-      skyRgb: [0.3, 0.38, 0.62],
-      bg: new T.Color(0x1f2d52),
-      fog: new T.Color(0x2d3f66),
-      fogDensity: 0.0082,
-      hemiSky: new T.Color(0xaec4f0),
-      hemiGround: new T.Color(0x666a84),
-      hemiI: 1.42,
-      sunCol: new T.Color(0xb8cdf4),
-      sunI: 0.95,
+      skyRgb: [0.26, 0.34, 0.56],
+      bg: new T.Color(0x1a2645),
+      fog: new T.Color(0x253558),
+      fogDensity: 0.0076,
+      hemiSky: new T.Color(0x9ab4e2),
+      hemiGround: new T.Color(0x434a62),
+      hemiI: 0.72,
+      sunCol: new T.Color(0x9bb6e4),
+      sunI: 0.48,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
@@ -720,7 +720,7 @@ export function evening(scene, renderer) {
   const tgtSunCol = new T.Color(0xffffff)
   const curSkyTint = new T.Color(1, 1, 1)
   const tgtSkyTint = new T.Color(1, 1, 1)
-  let curMix = 0, curK = 0, curFogD = 0.0055, curHemiI = 2.05, curSunI = 2.9, curLampK = 0
+  let curMix = 0, curK = 0, curFogD = 0.0046, curHemiI = 1.05, curSunI = 1.45, curLampK = 0
   let curSunPos = [44, 34, 32]
   let lastT = null
 
@@ -831,7 +831,7 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = timeOfDay === 'morning' || timeOfDay === 'noon' ? 0 : 0.25 + k * 2.4
+        heroLight.intensity = timeOfDay === 'morning' || timeOfDay === 'noon' ? 0 : 0.12 + k * 0.95
       } else {
         heroLight.intensity = 0
       }
@@ -845,8 +845,8 @@ export function evening(scene, renderer) {
         }
         const drift = 1 + 0.035 * Math.sin(t * 1.45 + item.phase) + 0.018 * Math.sin(t * 3.7 + item.phase * 2.1)
         item.light.intensity = item.isAlwaysWarm
-          ? (item.power + 4.8 * lampK) * drift
-          : item.power * lampK * drift
+          ? (item.power * 0.55 + 2.1 * lampK) * drift
+          : item.power * 0.62 * lampK * drift
       }
 
       lights.material.opacity = 0.24 + lampK * 0.76
@@ -883,7 +883,7 @@ export function evening(scene, renderer) {
       if (rayGroup.visible) {
         rayUniforms.uTime.value = t
         const isEve = timeOfDay === 'evening' || (k > 0.15 && k < 0.65)
-        rayUniforms.uAlpha.value = (1.0 - k) * (q === 2 ? 0.16 : 0.12)
+        rayUniforms.uAlpha.value = (1.0 - k) * (q === 2 ? 0.065 : 0.048)
         rayUniforms.uColor.value.setHex(isEve ? 0xffd89c : 0xfff8e6)
       }
 

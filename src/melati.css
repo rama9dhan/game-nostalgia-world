@@ -8,7 +8,7 @@
 }
 .cover {
   background:
-    url(/melati-3d.webp) center center / cover no-repeat,
+    url(/melati-ghibli.webp) center center / cover no-repeat,
     linear-gradient(180deg, #62b3e4 0%, #64b5e4 52%, #a8c796 76%, #7d6746 100%);
 }
 .stack {
@@ -303,7 +303,7 @@ article {
 @media (max-aspect-ratio: 1/1) {
   .cover {
     background:
-      url(/melati-3d.webp) center center / cover no-repeat,
+      url(/melati-ghibli.webp) center center / cover no-repeat,
       linear-gradient(180deg, #62b3e4 0%, #64b5e4 58%, #9ac088 86%, #7d6746 100%);
     }
   .stack {
