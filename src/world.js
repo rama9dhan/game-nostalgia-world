@@ -24,6 +24,7 @@ export function createWorld(opt, callbacks) {
     antialias: true,
     alpha: false,
     powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
   })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.10
@@ -34,7 +35,7 @@ export function createWorld(opt, callbacks) {
   hud.innerHTML =
     '<div id="place">' +
     icon('pin') +
-    '<span></span></div><div class="hudtop"><button class="round" data-action="camera">' +
+    '<span></span></div><button id="compass" type="button"></button><div class="hudtop"><button class="round" data-action="camera">' +
     icon('camera') +
     '</button><button class="round" data-action="map">' +
     icon('map') +
@@ -111,7 +112,7 @@ export function createWorld(opt, callbacks) {
     p.vz = vz + (Math.random() - 0.5) * 0.35
     p.sc = sc
   }
-  const gear = companions(actors, street)
+  const gear = companions(actors, street, () => callbacks.meow?.())
   const toys = playthings(actors, street, callbacks.effect)
   for (const o of toys.items) {
     if (o.type === 'seat') obstacle(o.x, o.z, o.id === 'bench' ? 2 : 0.65, 0.96, 0.5)
@@ -154,9 +155,140 @@ export function createWorld(opt, callbacks) {
     gearButtons()
     callbacks.save()
   }
-  const people = residents.map((n) => ({ ...n, rig: actor(actors, n.look), origin: n.x }))
+  // Floating emote billboard textures for NPCs (!, ♪, ☕) and Hero Polaroid poses (👋, ✌)
+  function makeEmoteTex(glyph, borderHex, textHex) {
+    return paint(64, 64, (c) => {
+      c.clearRect(0, 0, 64, 64)
+      c.fillStyle = 'rgba(255,250,240,0.94)'
+      c.beginPath()
+      c.arc(32, 30, 22, 0, Math.PI * 2)
+      c.fill()
+      c.strokeStyle = borderHex
+      c.lineWidth = 3
+      c.stroke()
+      c.fillStyle = textHex
+      c.font = 'bold 26px sans-serif'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText(glyph, 32, 31)
+    })
+  }
+  const emoteBang = makeEmoteTex('!', '#d9902b', '#c46a14')
+  const emoteNote = makeEmoteTex('♪', '#3d9970', '#2b7a57')
+  const emoteCoffee = makeEmoteTex('☕', '#8c5a3c', '#6e3f24')
+  const emoteWave = makeEmoteTex('👋', '#d9902b', '#c46a14')
+  const emotePeace = makeEmoteTex('✌', '#e05688', '#c9386b')
+
+  const heroPoseSprite = new T.Sprite(new T.SpriteMaterial({ map: emoteWave, transparent: true, depthWrite: false, opacity: 0 }))
+  heroPoseSprite.scale.set(0.55, 0.55, 1)
+  heroPoseSprite.position.set(0, 2.15, 0)
+  heroPoseSprite.visible = false
+  player.root.add(heroPoseSprite)
+  let heroPoseTimer = 0
+
+  const people = residents.map((n) => {
+    const r = actor(actors, n.look)
+    const em = new T.Sprite(new T.SpriteMaterial({ map: emoteBang, transparent: true, depthWrite: false, opacity: 0 }))
+    em.scale.set(0.48, 0.48, 1)
+    em.position.set(0, 2.05, 0)
+    em.visible = false
+    r.root.add(em)
+    return { ...n, rig: r, origin: n.x, emote: em, greeted: false }
+  })
   const pass = createPass(renderer, scene, cam, actors, () => quality)
-  const rig = cameraRig(cam, hud, opt, solids, callbacks.save)
+
+  // Polaroid Photo Modal & Capture Engine (Kampung Melati · Nostalgia — zero year stamp!)
+  const polaroidModal = document.createElement('div')
+  polaroidModal.id = 'polaroid-modal'
+  polaroidModal.hidden = true
+  document.body.append(polaroidModal)
+
+  function capturePolaroid() {
+    callbacks.effect?.('shutter')
+    pass.render(false)
+    const W = 680, H = 800, pad = 34, bot = 148
+    const cv = document.createElement('canvas')
+    cv.width = W
+    cv.height = H
+    const c = cv.getContext('2d')
+    // Warm cream Polaroid paper frame
+    c.fillStyle = '#fbf6ec'
+    c.fillRect(0, 0, W, H)
+    c.strokeStyle = '#e5dccb'
+    c.lineWidth = 4
+    c.strokeRect(2, 2, W - 4, H - 4)
+    // Center-crop WebGL canvas into square-ish photo window
+    const pw = W - pad * 2, ph = H - pad - bot
+    const srcW = canvas.width, srcH = canvas.height
+    const srcAsp = srcW / Math.max(1, srcH), dstAsp = pw / ph
+    let sx = 0, sy = 0, sw = srcW, sh = srcH
+    if (srcAsp > dstAsp) { sw = srcH * dstAsp; sx = (srcW - sw) * 0.5 }
+    else { sh = srcW / dstAsp; sy = (srcH - sh) * 0.5 }
+    c.drawImage(canvas, sx, sy, sw, sh, pad, pad, pw, ph)
+    // Subtle warm nostalgic film tint
+    c.fillStyle = 'rgba(255, 224, 178, 0.09)'
+    c.fillRect(pad, pad, pw, ph)
+    c.strokeStyle = 'rgba(90, 68, 46, 0.18)'
+    c.lineWidth = 2
+    c.strokeRect(pad, pad, pw, ph)
+    // Handwritten-feel Polaroid caption (no year!)
+    const zTitle = zone ? (opt.lang === 'en' ? zone.title[1] : zone.title[0]) : 'Kampung Melati'
+    c.fillStyle = '#4a3625'
+    c.font = 'bold 30px Georgia, serif'
+    c.textAlign = 'center'
+    c.fillText(zTitle, W / 2, H - 84)
+    c.fillStyle = '#9c7853'
+    c.font = 'italic 20px Georgia, serif'
+    c.fillText('Kampung Melati · Nostalgia', W / 2, H - 44)
+
+    const url = cv.toDataURL('image/png')
+    const { t: tr } = menu(opt)
+    polaroidModal.innerHTML =
+      '<div class="polaroid-card">' +
+      '<img src="' + url + '" alt="Polaroid" />' +
+      '<div class="polaroid-actions">' +
+      '<a class="gold" href="' + url + '" download="kampung-melati-nostalgia.png">' + tr('savePhoto') + '</a>' +
+      '<button type="button" data-pclose="1">' + tr('close') + '</button>' +
+      '</div></div>'
+    polaroidModal.hidden = false
+    polaroidModal.onclick = (ev) => {
+      if (ev.target === polaroidModal || ev.target.dataset.pclose) polaroidModal.hidden = true
+    }
+  }
+
+  function onPhoto(kind) {
+    if (kind === 'snap') {
+      capturePolaroid()
+      return
+    }
+    // Cute pose facing camera!
+    yaw = rig.az
+    player.greet()
+    heroPoseSprite.material.map = kind === 'peace' ? emotePeace : emoteWave
+    heroPoseSprite.material.needsUpdate = true
+    heroPoseTimer = 3.2
+  }
+
+  const rig = cameraRig(cam, hud, opt, solids, callbacks.save, onPhoto)
+
+  // Lightweight Zone Compass (#compass) — tap to cycle destination
+  const compassEl = $('#compass')
+  const compassTargets = [
+    null,
+    { id: 'field', title: ['Lapangan', 'Playing Field'], x: 0, z: 13 },
+    { id: 'fair', title: ['Pasar Malam', 'Night Market'], x: 0, z: 27.5 },
+    { id: 'shop', title: ['Warung Bu Sari', 'Corner Store'], x: 14, z: 1.5 },
+    { id: 'post', title: ['Pos Ronda', 'Watch Post'], x: -14, z: 1.5 },
+    { id: 'school', title: ['SD Tunas Jaya', 'Primary School'], x: -14, z: 14.5 },
+    { id: 'toys', title: ['Toko Mainan', 'Toy Store'], x: 14, z: 14.5 },
+    { id: 'rice', title: ['Sawah', 'Rice Fields'], x: 28, z: 16 },
+    { id: 'bridge', title: ['Tepi Kali', 'Riverside'], x: 25, z: 7.2 },
+  ]
+  let compassIdx = 0
+  compassEl.onclick = (ev) => {
+    ev.stopPropagation()
+    compassIdx = (compassIdx + 1) % compassTargets.length
+  }
   const points = [...games, ...people, ...gear.items, ...toys.items]
   let x,
     z,
@@ -392,7 +524,9 @@ export function createWorld(opt, callbacks) {
     walking += d
     if (walking > 0.79) {
       walking = 0
-      callbacks.step()
+      const onWood = [16, 25, 35].some((a) => Math.abs(a - x) < 1.0 && z > 5.4 && z < 9.0)
+      const onGrass = (Math.abs(x) < 6.5 && z > 9.0 && z < 17.5) || x > 20.5
+      callbacks.step(onWood ? 'wood' : onGrass ? 'grass' : 'road')
     }
     dustDist += d
     const dustGap = motor ? 0.34 : cycle ? 0.44 : 0.52
@@ -425,12 +559,35 @@ export function createWorld(opt, callbacks) {
     fz += (player.root.position.z - fz) * follow
   }
   function draw(dt) {
+    const wanderIds = [0, 2, 5, 6, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20]
+    const posRondaNight = [3, 12, 13, 14] // Pak Jaya, Pak Hendra, Om Bambang, Kang Dedi
     for (const [i, n] of people.entries()) {
       const prev = n.x
-      if (distance(n) > 2.25 && [0, 2, 8, 9].includes(i)) {
-        const goal = n.origin + Math.sin(t * 0.98 + i) * 0.55
-        const nextX = n.x + T.MathUtils.clamp(goal - n.x, -dt * 0.72, dt * 0.72)
+      const dHero = distance(n)
+      if (dHero > 2.25 && wanderIds.includes(i)) {
+        const span = i % 2 === 0 ? 0.58 : 0.42
+        const goal = n.origin + Math.sin(t * (0.72 + (i % 4) * 0.14) + i * 1.3) * span
+        const nextX = n.x + T.MathUtils.clamp(goal - n.x, -dt * 0.62, dt * 0.62)
         if (street.free(nextX, n.z)) n.x = nextX
+      }
+      // Cute wave & floating emote (! when hero approaches, ♪ when chatting/relaxed, ☕ at Pos Ronda at night!)
+      if (dHero < 2.6 && !n.greeted) {
+        n.greeted = true
+        n.rig.greet()
+      } else if (dHero > 4.2) {
+        n.greeted = false
+      }
+      const isNightRonda = curNight > 0.52 && posRondaNight.includes(i)
+      const showEm = (dHero < 2.6 && talking !== n) || isNightRonda
+      n.emote.visible = showEm
+      if (showEm) {
+        const wantTex = isNightRonda && dHero >= 2.6 ? (i % 2 === 0 ? emoteCoffee : emoteNote) : dHero < 2.0 ? emoteBang : emoteNote
+        if (n.emote.material.map !== wantTex) {
+          n.emote.material.map = wantTex
+          n.emote.material.needsUpdate = true
+        }
+        n.emote.material.opacity = isNightRonda && dHero >= 2.6 ? 0.78 + 0.18 * Math.sin(t * 2.2 + i) : 0.94
+        n.emote.position.y = 2.02 + Math.sin(t * 3.6 + i) * 0.08
       }
       n.rig.root.visible = true
       n.rig.root.position.set(n.x, n.z < 0 ? 0.062 : 0, n.z)
@@ -498,6 +655,34 @@ export function createWorld(opt, callbacks) {
 
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position)
     curNight = night
+    const activePeriod =
+      opt.timeOfDay && opt.timeOfDay !== 'auto'
+        ? opt.timeOfDay
+        : night > 0.55
+          ? 'night'
+          : night > 0.22
+            ? 'evening'
+            : 'morning'
+    callbacks.setTime?.(activePeriod)
+    if (heroPoseTimer > 0) {
+      heroPoseTimer = Math.max(0, heroPoseTimer - dt)
+      heroPoseSprite.visible = true
+      heroPoseSprite.material.opacity = Math.min(1, heroPoseTimer / 0.5)
+      heroPoseSprite.position.y = 2.12 + Math.sin(t * 5) * 0.08
+    } else {
+      heroPoseSprite.visible = false
+    }
+    const ct = compassTargets[compassIdx]
+    if (!ct) {
+      compassEl.innerHTML = '🧭 ' + (opt.lang === 'en' ? 'Guide' : 'Arah')
+    } else {
+      const dx = ct.x - x, dz = ct.z - z
+      const distM = Math.round(Math.hypot(dx, dz))
+      const ang = Math.atan2(dx, dz) - rig.az
+      const deg = Math.round(((-ang + Math.PI) * 180) / Math.PI)
+      const label = opt.lang === 'en' ? ct.title[1] : ct.title[0]
+      compassEl.innerHTML = '<span class="c-arr" style="transform:rotate(' + deg + 'deg)">▲</span> ' + label + ' · ' + distM + 'm'
+    }
     focus()
     const clockMap = { morning: '☀ 08.00', noon: '☀ 12.30', evening: '🌇 16.45', night: '🌙 19.30' }
     placeEl.dataset.time =
@@ -703,6 +888,10 @@ export function createWorld(opt, callbacks) {
         path = []
       }
       return true
+    },
+    period() {
+      if (opt.timeOfDay && opt.timeOfDay !== 'auto') return opt.timeOfDay
+      return curNight > 0.55 ? 'night' : curNight > 0.22 ? 'evening' : 'morning'
     },
     report() {
       const r = renderer.info

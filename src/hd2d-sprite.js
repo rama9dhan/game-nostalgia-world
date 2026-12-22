@@ -570,7 +570,7 @@ export function hd2dActor(scene, look = -1, config) {
     map: tex,
     emissiveMap: tex,
     color: 0xffffff,
-    alphaTest: 0.42,
+    alphaTest: 0.56,
     side: T.DoubleSide,
     emissive: new T.Color(0xffffff),
     emissiveIntensity: 0.22,
@@ -578,7 +578,7 @@ export function hd2dActor(scene, look = -1, config) {
   const depthMat = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
     map: tex,
-    alphaTest: 0.42,
+    alphaTest: 0.56,
   })
   const sprite = new T.Mesh(geo, mat)
   sprite.position.y = scaleH * 0.5 - 0.04

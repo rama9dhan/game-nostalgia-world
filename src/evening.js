@@ -108,7 +108,7 @@ export function evening(scene, renderer) {
     c.fillRect(0, 0, 64, 64)
   })
 
-  // Festive warm-dominant 2005 Indonesian night market bulb palette
+  // Festive warm-dominant Indonesian night market bulb palette
   const warmPalette = [0xffe7a8, 0xffcc70, 0xffb852, 0xfff2cc, 0xffd784]
   function festoonColor(idx) {
     if (idx % 11 === 0) return 0xff8254 // warm red-orange
@@ -455,7 +455,7 @@ export function evening(scene, renderer) {
   scene.add(glass, pools)
 
   // Rising food-counter steam wisps
-  const steamCount = 16
+  const steamCount = 22
   const steamGeo = new T.PlaneGeometry(0.48, 0.48)
   const steamMat = new T.MeshBasicMaterial({
     map: wispTex,
@@ -466,8 +466,8 @@ export function evening(scene, renderer) {
   })
   const steam = new T.InstancedMesh(steamGeo, steamMat, steamCount)
   const steamSeeds = Array.from({ length: steamCount }, (_, i) => ({
-    x: i < 10 ? -0.25 + ((i % 5) - 2) * 0.28 : -3.55 + ((i % 3) - 1) * 0.22,
-    z: 23.02 + ((i * 0.13) % 0.24) - 0.12,
+    x: i < 10 ? -0.25 + ((i % 5) - 2) * 0.28 : i < 16 ? -3.55 + ((i % 3) - 1) * 0.22 : -14.55 + ((i % 3) - 1) * 0.18,
+    z: i < 16 ? 23.02 + ((i * 0.13) % 0.24) - 0.12 : 25.0 + ((i % 3) - 1) * 0.12,
     phase: (i * 0.618) % 1,
     speed: 0.26 + (i % 4) * 0.05,
     drift: 0.12 + (i % 3) * 0.06,
@@ -731,6 +731,77 @@ export function evening(scene, renderer) {
     rayGroup.add(shaft)
   }
 
+  // 1. Fluttering colorful butterflies (kupu-kupu) around flowerbeds, Lapangan & Sawah during daytime
+  const bfCount = 18
+  const bfMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })
+  const bfGeo = new T.PlaneGeometry(0.16, 0.11)
+  const bfL = new T.InstancedMesh(bfGeo, bfMat, bfCount)
+  const bfR = new T.InstancedMesh(bfGeo, bfMat, bfCount)
+  const bfPalette = [0xffd54f, 0xff8a65, 0x81d4fa, 0xf48fb1, 0xfff59d, 0xce93d8]
+  const bfSeeds = Array.from({ length: bfCount }, (_, i) => {
+    const col = new T.Color(bfPalette[i % bfPalette.length])
+    bfL.setColorAt(i, col)
+    bfR.setColorAt(i, col)
+    const cx = i < 6 ? -16 + i * 6.5 : i < 12 ? -6 + (i - 6) * 2.5 : 22 + (i - 12) * 2.2
+    const cz = i < 6 ? 3.2 : i < 12 ? 15.2 : 12.5 + ((i % 3) * 3.5)
+    return { cx, cz, rx: 1.4 + (i % 3) * 0.8, rz: 1.2 + ((i + 1) % 3) * 0.7, sp: 0.48 + (i % 4) * 0.14, ph: i * 1.37 }
+  })
+  if (bfL.instanceColor) bfL.instanceColor.needsUpdate = true
+  if (bfR.instanceColor) bfR.instanceColor.needsUpdate = true
+  scene.add(bfL, bfR)
+
+  // 2. Soaring little village birds gliding high across the sky during Pagi/Siang/Sore
+  const birdCount = 10
+  const birdMat = new T.MeshBasicMaterial({ color: 0x3b3530, side: T.DoubleSide })
+  const birdGeo = new T.PlaneGeometry(0.36, 0.12)
+  const birdL = new T.InstancedMesh(birdGeo, birdMat, birdCount)
+  const birdR = new T.InstancedMesh(birdGeo, birdMat, birdCount)
+  const birdSeeds = Array.from({ length: birdCount }, (_, i) => ({
+    y: 11.5 + (i % 4) * 2.1,
+    z: -4 + (i * 3.6) % 30,
+    speed: 2.6 + (i % 3) * 0.75,
+    ph: i * 2.1,
+  }))
+  scene.add(birdL, birdR)
+
+  // 3. Swimming river fish & gentle water ripples along the river (z = 7.24, x = 16..36)
+  const fishCount = 8
+  const fishMesh = new T.InstancedMesh(
+    new T.BoxGeometry(0.24, 0.06, 0.09),
+    new T.MeshBasicMaterial({ color: 0xff9b42 }),
+    fishCount,
+  )
+  const rippleMesh = new T.InstancedMesh(
+    new T.RingGeometry(0.14, 0.18, 12),
+    new T.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.42, side: T.DoubleSide, depthWrite: false }),
+    fishCount,
+  )
+  const fishSeeds = Array.from({ length: fishCount }, (_, i) => ({
+    x0: 17 + i * 2.35,
+    z0: 6.85 + (i % 3) * 0.36,
+    sp: 0.45 + (i % 4) * 0.12,
+    ph: i * 1.7,
+  }))
+  scene.add(fishMesh, rippleMesh)
+
+  // 4. Soft drifting daytime cloud shadows gliding smoothly across the village ground
+  const cloudTex = paint(64, 64, (c) => {
+    const g = c.createRadialGradient(32, 32, 6, 32, 32, 30)
+    g.addColorStop(0, 'rgba(32, 46, 72, 0.18)')
+    g.addColorStop(0.65, 'rgba(32, 46, 72, 0.08)')
+    g.addColorStop(1, 'rgba(32, 46, 72, 0)')
+    c.fillStyle = g
+    c.fillRect(0, 0, 64, 64)
+  })
+  const cloudCount = 6
+  const cloudMat = new T.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0.55 })
+  const cloudMesh = new T.InstancedMesh(new T.PlaneGeometry(14, 10), cloudMat, cloudCount)
+  cloudMesh.rotation.x = -pi / 2
+  cloudMesh.position.y = 0.036
+  scene.add(cloudMesh)
+  const lifeObj = new T.Object3D()
+
+
   const curFog = new T.Color(0xdaf0ff)
   const curBg = new T.Color(0x78c8ff)
   const curHemiSky = new T.Color(0xf4faff)
@@ -878,7 +949,7 @@ export function evening(scene, renderer) {
       reflections.material.uniforms.night.value = k
       reflections.material.uniforms.uTime.value = t
 
-      const showSteam = q > 0 && cam.position.distanceToSquared(lanterns[8].light.position) < 580
+      const showSteam = q > 0 && (cam.position.distanceToSquared(lanterns[8].light.position) < 620 || cam.position.distanceToSquared(new T.Vector3(-14, 1.5, 25)) < 480)
       steam.visible = showSteam
       if (showSteam) {
         steamMat.opacity = (0.14 + 0.24 * lampK) * (q === 2 ? 1 : 0.75)
@@ -922,6 +993,95 @@ export function evening(scene, renderer) {
         }
         ffGeo.attributes.position.needsUpdate = true
         ffMat.opacity = (0.28 + 0.56 * lampK) * (0.82 + 0.18 * Math.sin(t * 2.4))
+      }
+      // Animate fluttering butterflies (daytime/golden hour)
+      const showDayLife = q > 0 && k < 0.72
+      bfL.visible = bfR.visible = showDayLife
+      if (showDayLife) {
+        for (let i = 0; i < bfCount; i++) {
+          const b = bfSeeds[i]
+          const bx = b.cx + Math.sin(t * b.sp + b.ph) * b.rx
+          const bz = b.cz + Math.cos(t * b.sp * 0.85 + b.ph) * b.rz
+          const by = 0.85 + Math.sin(t * 2.6 + b.ph) * 0.34
+          const flap = Math.sin(t * 14.5 + b.ph) * 0.85
+          const yaw = Math.atan2(Math.cos(t * b.sp + b.ph) * b.rx, -Math.sin(t * b.sp * 0.85 + b.ph) * b.rz)
+          lifeObj.position.set(bx - 0.06, by, bz)
+          lifeObj.rotation.set(0, yaw, flap)
+          lifeObj.scale.set(1, 1, 1)
+          lifeObj.updateMatrix()
+          bfL.setMatrixAt(i, lifeObj.matrix)
+          lifeObj.position.set(bx + 0.06, by, bz)
+          lifeObj.rotation.set(0, yaw, -flap)
+          lifeObj.updateMatrix()
+          bfR.setMatrixAt(i, lifeObj.matrix)
+        }
+        bfL.instanceMatrix.needsUpdate = true
+        bfR.instanceMatrix.needsUpdate = true
+      }
+
+      // Animate soaring village birds
+      birdL.visible = birdR.visible = showDayLife
+      if (showDayLife) {
+        for (let i = 0; i < birdCount; i++) {
+          const b = birdSeeds[i]
+          const bx = ((t * b.speed + i * 9.5) % 80) - 34
+          const bz = b.z + Math.sin(t * 0.35 + b.ph) * 3.5
+          const by = b.y + Math.sin(t * 0.8 + b.ph) * 0.6
+          const flap = Math.sin(t * 7.2 + b.ph) * 0.55
+          lifeObj.position.set(bx, by, bz - 0.14)
+          lifeObj.rotation.set(flap, 0, 0)
+          lifeObj.scale.set(1, 1, 1)
+          lifeObj.updateMatrix()
+          birdL.setMatrixAt(i, lifeObj.matrix)
+          lifeObj.position.set(bx, by, bz + 0.14)
+          lifeObj.rotation.set(-flap, 0, 0)
+          lifeObj.updateMatrix()
+          birdR.setMatrixAt(i, lifeObj.matrix)
+        }
+        birdL.instanceMatrix.needsUpdate = true
+        birdR.instanceMatrix.needsUpdate = true
+      }
+
+      // Animate swimming river fish & gentle water ripples
+      fishMesh.visible = rippleMesh.visible = q > 0
+      if (q > 0) {
+        for (let i = 0; i < fishCount; i++) {
+          const f = fishSeeds[i]
+          const fx = f.x0 + Math.sin(t * f.sp + f.ph) * 1.15
+          const fz = f.z0 + Math.cos(t * f.sp * 1.3 + f.ph) * 0.18
+          const dir = Math.cos(t * f.sp + f.ph) >= 0 ? 0 : pi
+          lifeObj.position.set(fx, -0.04, fz)
+          lifeObj.rotation.set(0, dir + Math.sin(t * 6 + f.ph) * 0.15, 0)
+          lifeObj.scale.set(1, 1, 1)
+          lifeObj.updateMatrix()
+          fishMesh.setMatrixAt(i, lifeObj.matrix)
+
+          const ru = (t * 0.55 + i * 0.31) % 1
+          const rs = 0.5 + ru * 2.1
+          lifeObj.position.set(fx, 0.024, fz)
+          lifeObj.rotation.set(-pi / 2, 0, 0)
+          lifeObj.scale.set(rs, rs, 1)
+          lifeObj.updateMatrix()
+          rippleMesh.setMatrixAt(i, lifeObj.matrix)
+        }
+        fishMesh.instanceMatrix.needsUpdate = true
+        rippleMesh.instanceMatrix.needsUpdate = true
+      }
+
+      // Animate soft drifting daytime cloud shadows
+      cloudMesh.visible = q > 0 && k < 0.45
+      if (cloudMesh.visible) {
+        cloudMat.opacity = (1 - k * 2.2) * 0.52
+        for (let i = 0; i < cloudCount; i++) {
+          const cx = ((t * 0.65 + i * 14.5) % 84) - 34
+          const cz = -2 + (i * 6.4) % 34
+          lifeObj.position.set(cx, cz, 0) // cloudMesh is rotated -pi/2 on X
+          lifeObj.rotation.set(0, 0, i * 0.5)
+          lifeObj.scale.set(1 + (i % 3) * 0.25, 1 + ((i + 1) % 2) * 0.2, 1)
+          lifeObj.updateMatrix()
+          cloudMesh.setMatrixAt(i, lifeObj.matrix)
+        }
+        cloudMesh.instanceMatrix.needsUpdate = true
       }
       return k
     },

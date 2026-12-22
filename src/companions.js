@@ -1,12 +1,13 @@
-import { pi } from './art.js'
+import * as T from 'three'
+import { pi, paint } from './art.js'
 import { valid } from './motion.js'
-import { pixelCompanionSprite } from './pixel-world.js'
+import { pixelCompanionSprite, cat4DirSprite } from './pixel-world.js'
 
-export function companions(parent, street) {
+export function companions(parent, street, onMeow = () => {}) {
   // 4-direction rotating Cozy Nintendo 3D sprites for bicycle, retro scooter, and loyal orange cat
   const cycle = pixelCompanionSprite(parent, 'comp-bike', 1.98, 1.58, 0.92, 1.35)
   const vespa = pixelCompanionSprite(parent, 'comp-motor', 2.08, 1.66, 1.0, 1.48)
-  const kittenRig = pixelCompanionSprite(parent, 'comp-cat', 0.82, 0.82, 0.56, 0.48, 'comp-cat-walk')
+  const kittenRig = cat4DirSprite(parent, 'cat-orange', 0.86, 0.86, 0.56, 0.48)
 
   const bike = { id: 'bike', kind: 'bike', title: ['Sepeda', 'Bicycle'], start: [3.51, 0.25], rig: cycle }
   const motor = { id: 'motor', kind: 'motor', title: ['Motor', 'Scooter'], start: [6.8, 2.2], rig: vespa }
@@ -15,15 +16,15 @@ export function companions(parent, street) {
 
   // 6 extra roaming village cats strolling freely around Kampung Melati paths!
   const strayDefs = [
-    { tint: 0xf4e8d4, scale: 0.78, speed: 1.05, pts: [[-6.5, 4.6], [6.5, 4.6], [6.5, 6.2], [-6.5, 6.2]] }, // Jalan Utama Rumahku
-    { tint: 0xcfd6de, scale: 0.80, speed: 1.12, pts: [[11.0, 4.5], [18.5, 4.5], [18.5, 2.0], [11.0, 2.0]] }, // Warung Bu Sari
-    { tint: 0xdca57a, scale: 0.76, speed: 0.98, pts: [[-17.5, 4.6], [-9.5, 4.6], [-9.5, 6.3], [-17.5, 6.3]] }, // Pos Ronda
-    { tint: 0xffe4b8, scale: 0.82, speed: 1.08, pts: [[-5.0, 17.6], [5.5, 17.6], [5.5, 15.8], [-5.0, 15.8]] }, // Lapangan
-    { tint: 0xb9b0a6, scale: 0.77, speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 19.2], [-17.2, 19.2]] }, // SD Tunas Jaya
-    { tint: 0xe8b588, scale: 0.79, speed: 1.15, pts: [[-4.5, 30.8], [5.0, 30.8], [13.5, 30.8], [5.0, 29.8]] }, // Pasar Malam & Arena Ceria
+    { coat: 'cat-calico', scale: 0.82, speed: 1.05, pts: [[-6.5, 4.6], [6.5, 4.6], [6.5, 6.2], [-6.5, 6.2]] }, // Belang Tiga — Jalan Utama
+    { coat: 'cat-tuxedo', scale: 0.84, speed: 1.12, pts: [[11.0, 4.5], [18.5, 4.5], [18.5, 2.0], [11.0, 2.0]] }, // Tuxedo Hitam Putih — Warung Bu Sari
+    { coat: 'cat-grey',   scale: 0.82, speed: 0.98, pts: [[-17.5, 4.6], [-9.5, 4.6], [-9.5, 6.3], [-17.5, 6.3]] }, // Abu-Abu Belang — Pos Ronda
+    { coat: 'cat-calico', scale: 0.84, speed: 1.08, pts: [[-5.0, 17.6], [5.5, 17.6], [5.5, 15.8], [-5.0, 15.8]] }, // Belang Tiga — Lapangan
+    { coat: 'cat-grey',   scale: 0.80, speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 19.2], [-17.2, 19.2]] }, // Abu-Abu Belang — SD Tunas Jaya
+    { coat: 'cat-tuxedo', scale: 0.83, speed: 1.15, pts: [[-4.5, 30.8], [5.0, 30.8], [13.5, 30.8], [5.0, 29.8]] }, // Tuxedo — Pasar Malam & Arena Ceria
   ]
   const strays = strayDefs.map((d, idx) => {
-    const rig = pixelCompanionSprite(parent, 'comp-cat', d.scale, d.scale, 0.52, 0.44, 'comp-cat-walk', d.tint)
+    const rig = cat4DirSprite(parent, d.coat, d.scale, d.scale, 0.52, 0.44)
     const [sx, sz] = d.pts[0]
     return {
       ...d,
@@ -39,6 +40,35 @@ export function companions(parent, street) {
   })
 
   const isVehicle = (it) => it === bike || it === motor
+  // Cute floating pink heart (♥) emote sprite texture for cats when petted/approached!
+  const heartTex = paint(64, 64, (c) => {
+    c.clearRect(0, 0, 64, 64)
+    c.fillStyle = 'rgba(255,250,240,0.92)'
+    c.beginPath()
+    c.arc(32, 30, 22, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = '#d96b8a'
+    c.lineWidth = 3
+    c.stroke()
+    c.fillStyle = '#e84a76'
+    c.font = 'bold 28px sans-serif'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText('♥', 32, 32)
+  })
+  function makeHeart(rootObj) {
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false, opacity: 0 }))
+    sp.scale.set(0.46, 0.46, 1)
+    sp.position.set(0, 1.05, 0)
+    sp.visible = false
+    rootObj.add(sp)
+    return sp
+  }
+  const catHeart = makeHeart(kittenRig.root)
+  const strayHearts = strays.map((sc) => makeHeart(sc.rig.root))
+  let catHeartTimer = 0
+  let catWasFar = false
+  const strayHeartTimers = strays.map(() => 0)
   let crank = 0,
     time = 0,
     stoop = 0
@@ -98,6 +128,7 @@ export function companions(parent, street) {
     transfer(item)
     if (veh && cat.active) transfer(cat)
     item.active = !item.active
+    if (item === cat && item.active) { catHeartTimer = 2.4; onMeow() }
     return true
   }
   function update(t, hero, delta, isFilm, camAz = 0, night = 0, dt = 0) {
@@ -181,10 +212,27 @@ export function companions(parent, street) {
           moving = true
         }
 
+        if (heroDist > 4.2) catWasFar = true
+        if (heroDist < 1.85) {
+          if (catWasFar) {
+            catWasFar = false
+            catHeartTimer = 2.4
+            onMeow()
+          } else if (!moving && Math.sin(t * 0.55) > 0.96 && catHeartTimer <= 0) {
+            catHeartTimer = 1.8
+          }
+        }
+        if (stepDt > 0 && catHeartTimer > 0) catHeartTimer = Math.max(0, catHeartTimer - stepDt)
+        catHeart.visible = catHeartTimer > 0
+        if (catHeart.visible) {
+          const p = Math.min(1, catHeartTimer / 0.5)
+          catHeart.material.opacity = p * 0.95
+          catHeart.position.y = 0.98 + Math.sin(t * 5.2) * 0.08 + (1 - p) * 0.16
+        }
         const hop = moving ? Math.abs(Math.sin(item.walkCycle * 1.25)) * 0.045 : 0
         model.position.set(item.x, hop, item.z)
         model.rotation.y = item.yaw
-        item.rig.updateView(camAz, night, moving ? item.walkCycle : -1, item.flipX)
+        item.rig.updateView(camAz, night, moving ? item.walkCycle : -1)
         continue
       } else {
         model.position.set(item.x, 0, item.z)
@@ -209,7 +257,8 @@ export function companions(parent, street) {
     }
 
     // Update the 6 roaming village cats strolling along Kampung Melati paths
-    for (const sc of strays) {
+    for (let si = 0; si < strays.length; si++) {
+      const sc = strays[si]
       let moving = false
       if (stepDt > 0) {
         if (sc.pause > 0) {
@@ -247,7 +296,20 @@ export function companions(parent, street) {
       const hop = moving ? Math.abs(Math.sin(sc.walkCycle * 1.25)) * 0.032 : 0
       sc.rig.root.position.set(sc.x, hop, sc.z)
       sc.rig.root.rotation.y = sc.yaw
-      sc.rig.updateView(camAz, night, moving ? sc.walkCycle : -1, sc.flipX)
+      sc.rig.updateView(camAz, night, moving ? sc.walkCycle : -1)
+      const sd = Math.hypot(hero.position.x - sc.x, hero.position.z - sc.z)
+      if (sd < 2.15 && strayHeartTimers[si] <= 0) {
+        strayHeartTimers[si] = 2.2
+        if (sd < 1.6) onMeow()
+      }
+      if (stepDt > 0 && strayHeartTimers[si] > 0) strayHeartTimers[si] = Math.max(0, strayHeartTimers[si] - stepDt)
+      const sh = strayHearts[si]
+      sh.visible = strayHeartTimers[si] > 0
+      if (sh.visible) {
+        const p = Math.min(1, strayHeartTimers[si] / 0.5)
+        sh.material.opacity = p * 0.92
+        sh.position.y = 0.92 + Math.sin(t * 5 + si) * 0.07 + (1 - p) * 0.14
+      }
     }
 
     kittenRig.shade.visible = !cat.active

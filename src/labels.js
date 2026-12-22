@@ -15,7 +15,11 @@ export const labels = {
   recenter: ['Atur ulang', 'Reset view'],
   river: ['Tepi Kali', 'Riverside'],
   clean: ['Sembunyikan HUD · Ketuk untuk kembali', 'Hide HUD · Tap to restore'],
-  story: ['Film · Uang Kembalian', 'Film · Small Change'],
+  polaroid: ['Foto Polaroid', 'Polaroid Photo'],
+  poseWave: ['Pose: Melambai', 'Pose: Wave'],
+  posePeace: ['Pose: Damai', 'Pose: Peace'],
+  savePhoto: ['Simpan Foto', 'Save Photo'],
+  compass: ['Tujuan', 'Guide'],
   skip: ['Lewati', 'Skip'],
   jump: ['Pindah langsung', 'Fast travel'],
   explore: ['Jelajahi Dunia', 'Explore World'],
@@ -299,3 +303,102 @@ export const residents = [
     'Cue stick is chalked and ready. Up for a chill game of pool?',
   ],
 ].map(([name, id, x, z, look, ...line]) => ({ name, id, x, z, look, line }))
+
+export const npcReplies = {
+  kelereng: {
+    eve: ['Sebelum gelap banget, satu ronde kelereng lagi, yuk! Gunduku lagi hoki, nih.', 'One more marble round before dark! My shooter is on a lucky streak.'],
+    won: ['Jago banget bidikanmu tadi! Mau tanding kelereng lagi buat pertahanin gelar?', 'What an aim earlier! Up for another marble match to defend your title?'],
+  },
+  congklak: {
+    eve: ['Sore-sore gini paling enak minum es lilin sambil main congklak di teras warung.', 'Nothing beats an ice pop and a cozy game of congklak on the porch at dusk.'],
+    won: ['Wah, lumbungmu penuh banget tadi! Sini main congklak lagi sama Ibu.', 'Your storehouse was overflowing earlier! Come play another round with me.'],
+  },
+  karung: {
+    eve: ['Angin sorenya seger buat balap karung terakhir sebelum pulang!', 'The evening breeze is great for one last sack race before heading home!'],
+    won: ['Lompatanmu cepat banget tadi! Berani pecahin rekormu sendiri?', 'You hopped so fast earlier! Ready to beat your own record?'],
+  },
+  catur: {
+    eve: ['Malam-malam di Pos Ronda sambil ngopi hangat paling pas main catur.', 'A warm cup of coffee at the watch post at night calls for a game of chess.'],
+    won: ['Langkah skakmatmu tadi mantap betul! Ayo Bapak tantang tanding ulang.', 'That checkmate earlier was brilliant! Let me challenge you to a rematch.'],
+  },
+  sos: {
+    eve: ['Sebelum pulang sekolah, yuk isi satu halaman SOS lagi!', 'Before heading home from school, how about one more page of SOS?'],
+    won: ['Wah, skor SOS kamu tinggi banget tadi! Mau coba babak baru?', 'Your SOS score was impressive! Want to try a fresh grid?'],
+  },
+  gearclash: {
+    eve: ['Lampu lintasan udah nyala! Balapan mobil mini malam makin seru, lho.', 'Track lights are on! Mini-car racing at dusk feels even cooler.'],
+    won: ['Kenceng banget rakitanmu tadi! Ayo tes lagi di lintasan!', 'Your car flew down the track! Ready for another heat?'],
+  },
+  kaleng: {
+    eve: ['Lampu Pasar Malam lagi terang-terangnya! Lempar kalengnya pas banget nih!', 'The night market lights are glowing! Perfect time to knock down these cans!'],
+    won: ['Sekali lempar langsung rubuh semua tadi! Mau borong hadiah lagi?', 'You cleared the whole pyramid earlier! Want to win another prize?'],
+  },
+  hockey: {
+    eve: ['Arena Ceria makin ramai pas malam! Ayo adu cepat di meja hoki!', 'The arcade is buzzing tonight! Let’s face off on the air hockey table!'],
+    won: ['Refleksmu cepet banget tadi! Berani tanding ulang satu ronde lagi?', 'Your reflexes were lightning fast! Up for a rematch?'],
+  },
+  layangan: {
+    eve: ['Angin sore makin kenceng, layangan langsung naik tinggi nih!', 'The sunset wind is picking up—the kite will soar right up!'],
+    won: ['Layanganmu paling tinggi di langit kampung tadi! Terbangin lagi, yuk?', 'Your kite soared highest over the village! Shall we fly it again?'],
+  },
+  ulartangga: {
+    eve: ['Sore santai gini seru banget main ular tangga di teras sekolah!', 'A breezy afternoon is perfect for snakes and ladders on the school porch!'],
+    won: ['Hebat, tadi kamu langsung naik tangga panjang sampai finis! Main lagi?', 'Awesome climb straight to the finish earlier! Play another round?'],
+  },
+  gimbot: {
+    eve: ['Sambil santai sore di teras rumah, yuk lanjutin skor gimbotnya!', 'Chilling on the porch this evening—let’s push that brick game score higher!'],
+    won: ['Skormu tadi keren banget! Bisa tembus rekor baru lagi nggak?', 'That score was awesome! Think you can set a brand-new high score?'],
+  },
+  air: {
+    eve: ['Cincin airnya berkilau kena lampu sore! Coba masukin semua, yuk!', 'The water rings sparkle in the evening light! Let’s land them all!'],
+    won: ['Semua cincin masuk rapi tadi! Mau coba tantangan cepat lagi?', 'You landed every single ring! Ready for another quick run?'],
+  },
+  domino: {
+    eve: ['Pos Ronda udah rame buat jaga malam! Sini duduk, kita adu gaple!', 'The night watch crew is gathering! Pull up a seat for some dominoes!'],
+    won: ['Wah, kartu balakmu keluar pas banget tadi! Ronde berikutnya, yuk?', 'You played those doubles perfectly! Ready for the next round?'],
+  },
+  remi: {
+    eve: ['Malam begini sambil ditemani kopi Pos Ronda, main remi makin asyik.', 'Evening coffee at the watch post makes a rummy game even cozier.'],
+    won: ['Strategi kartumu jitu banget tadi! Ayo kocok ulang satu babak lagi!', 'Sharp card play earlier! Let’s shuffle for another round!'],
+  },
+  karambol: {
+    eve: ['Lampu Pos Ronda bikin papan karambol makin jelas! Ayo jentik lagi!', 'The watch post lamp lights up the carrom board nicely! Ready to flick?'],
+    won: ['Ratu merahnya langsung masuk tadi! Mau adu jentik lagi?', 'You pocketed the red queen so cleanly! Up for another match?'],
+  },
+  gasing: {
+    eve: ['Cahaya sore bikin putaran gasing kelihatan keren banget! Ayo adu lagi!', 'The golden sunset makes the spinning tops look epic! Let’s battle!'],
+    won: ['Gasingmu muternya awet banget tadi! Berani adu putar sekali lagi?', 'Your top spun forever earlier! Ready for another spin-off?'],
+  },
+  tutup: {
+    eve: ['Sebelum magrib, yuk main jentik tutup botol satu ronde lagi!', 'Before dusk settles, how about one more bottle-cap flicking match?'],
+    won: ['Jentikanmu akurat banget tadi! Ayo tanding lagi!', 'Super accurate flicks earlier! Want another round?'],
+  },
+  beyblade: {
+    eve: ['Arenanya makin keren kena lampu sore! Siapin tarikan terbaikmu!', 'The stadium looks awesome under the evening lights! Ready to launch?'],
+    won: ['Let it rip! Putaranmu menang telak tadi, mau tanding ulang?', 'What a victory spin earlier! Up for a rematch?'],
+  },
+  botol: {
+    eve: ['Pasar Malam udah meriah! Ayo pancing botolnya buat bawa pulang hadiah!', 'The night market is alive! Fish up a bottle for a prize!'],
+    won: ['Tanganmu tenang banget tadi, botolnya langsung berdiri! Coba lagi?', 'Steady hands earlier—you stood the bottle right up! Try again?'],
+  },
+  gelang: {
+    eve: ['Gelangnya berkilau di bawah lampu Pasar Malam! Incar botol tengah, yuk!', 'The rings shimmer under the market bulbs! Aim for the center bottle!'],
+    won: ['Lemparan gelangmu pas banget tadi! Mau incer hadiah besar lagi?', 'Spot-on ring toss earlier! Going for the grand prize again?'],
+  },
+  wadah: {
+    eve: ['Suasana malam bikin pantulan pingpong makin tegang! Ayo coba lagi!', 'Night market vibes make every ping-pong bounce thrilling! Give it a go!'],
+    won: ['Tepat masuk wadah tengah tadi! Mau ulangi keajaibannya?', 'Right into the center cup earlier! Ready to do it again?'],
+  },
+  bebek: {
+    eve: ['Kolam bebeknya cantik banget kena pantulan lampion malam! Yuk pancing!', 'The duck pond shimmers under the lanterns! Come fish a lucky duck!'],
+    won: ['Dapat bebek berhadiah tadi! Mau pancing satu lagi?', 'You caught a prize duck earlier! Want to fish another one?'],
+  },
+  buaya: {
+    eve: ['Malam-malam main gigit buaya bikin deg-degan seru! Berani coba?', 'Playing crocodile dentist at night is extra thrilling! Dare to press?'],
+    won: ['Hoki banget tadi nggak kena gigit! Coba keberuntunganmu lagi?', 'Lucky escape from those jaws earlier! Test your luck again?'],
+  },
+  billiard: {
+    eve: ['Meja billiard Arena Ceria paling asyik pas malam! Main satu frame, yuk?', 'The pool table is best at night! Up for a chill frame?'],
+    won: ['Bola delapannya masuk mulus banget tadi! Ayo tanding satu frame lagi!', 'Clean eight-ball pocket earlier! Ready for another frame?'],
+  },
+}

@@ -265,6 +265,14 @@ function building(scene, v, block, hide) {
         cyl(g, white, a, 2.47, 3.53, 0.102, 0.115, 0.38)
       }
       box(g, wood, 1, 0.923, 2.872, 4.16, 0.142, 0.97)
+      // Iconic blue-tin glass kerupuk canister (kaleng kerupuk) + es lilin cooler box!
+      box(g, 0x2a7ab0, -0.35, 1.24, 2.86, 0.44, 0.52, 0.44, 0.03)
+      box(g, 0xd8f0ff, -0.35, 1.24, 3.09, 0.34, 0.38, 0.02)
+      for (let kc = 0; kc < 4; kc++) ball(g, 0xfff0c8, -0.43 + (kc % 2) * 0.16, 1.14 + Math.floor(kc / 2) * 0.17, 3.07, 0.14, 0.14, 0.05, 8)
+      cyl(g, 0x2a7ab0, -0.35, 1.54, 2.86, 0.24, 0.08, 1, 10)
+      box(g, 0x2e86de, -2.55, 0.34, 2.68, 0.92, 0.56, 0.58, 0.05)
+      box(g, white, -2.55, 0.64, 2.68, 0.96, 0.08, 0.62, 0.03)
+      sign(g, 'ES LILIN', -2.55, 0.36, 2.98, 0.74, 0.22, white, 0x2e86de)
       // Thermos flask & extra snack jar on counter end
       cyl(g, red, -0.82, 1.22, 2.78, 0.19, 0.44, 0.92, 10)
       cyl(g, white, -0.82, 1.46, 2.78, 0.14, 0.09, 0.85, 10)
@@ -299,6 +307,21 @@ function building(scene, v, block, hide) {
       box(g, 0xf7e7be, -1.45, 1.84, 1.94, 0.42, 0.56, 0.015).rotation.z = 0.04
       box(g, 0xd8ebe4, 1.45, 1.78, 1.94, 0.38, 0.48, 0.015).rotation.z = -0.05
     }
+  }
+  if (id === 'school') {
+    // SD Tunas Jaya: Colorful Papan Mading Sekolah + hanging iron school bell on porch post
+    box(g, wood, -2.4, 1.82, 1.96, 1.65, 1.02, 0.08, 0.03)
+    box(g, 0x2d6a4f, -2.4, 1.82, 2.01, 1.5, 0.88, 0.02)
+    for (let m = 0; m < 6; m++) {
+      const mx = -2.85 + (m % 3) * 0.45
+      const my = 2.0 - Math.floor(m / 3) * 0.38
+      box(g, [white, 0xffeaa7, 0xffcccc, 0xc7ecee, 0xdff9fb, 0xf6e58d][m], mx, my, 2.03, 0.32, 0.26, 0.015).rotation.z = (m % 2 ? 0.06 : -0.05)
+    }
+    sign(g, 'MADING SD', -2.4, 2.42, 2.02, 1.25, 0.24, red, white)
+    // Iron school bell hanging from right porch beam
+    pole(g, ink, [3.3, 2.9, 3.65], [3.3, 2.42, 3.65], 0.018)
+    cyl(g, 0x9aa5b1, 3.3, 2.26, 3.65, 0.22, 0.34, 0.65, 10)
+    ball(g, yellow, 3.3, 2.08, 3.65, 0.075)
   }
   const names = {
     home: 'No. 05',

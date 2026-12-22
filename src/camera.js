@@ -7,41 +7,14 @@ const modes = {
   wide: [8.6, 0.46, 0.95, 50],
   cinema: [6.8, 0.26, 1.22, 46],
 }
-const { clamp, damp, smoothstep } = T.MathUtils
+const { clamp, damp } = T.MathUtils
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
-const shots = [
-  [
-    [8.4, 1.47, 4.55],
-    [10.65, 1.49, 3.8],
-    [14, 1.36, -0.35],
-    'Ibu titip beli gula. Uang kembaliannya boleh buat jajan.',
-    'Mum sent me for sugar. I could spend the change on a treat.',
-  ],
-  [
-    [20.7, 1.81, 5.77],
-    [21.6, 1.64, 6.18],
-    [26, 1.25, 7.92],
-    'Di jembatan, kedengaran suara Bima. “Ke pasar, yuk!”',
-    'At the bridge I heard Bima call, “Race you to the fair!”',
-  ],
-  [
-    [5.1, 1.65, 31.5],
-    [3.8, 1.38, 30.58],
-    [0.55, 1.43, 26.1],
-    'Satu kali lempar. Kalau menang, hadiahnya kita bagi dua.',
-    'One throw. If we win, we split the prize.',
-  ],
-]
 
-export function cameraRig(cam, hud, opt, solids, save) {
+export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
   const panel = document.createElement('div')
   panel.id = 'lens'
   panel.hidden = true
   hud.append(panel)
-  const film = document.createElement('div')
-  film.id = 'film'
-  film.innerHTML = '<span></span><button></button>'
-  hud.append(film)
   const hint = hud.querySelector('#hint')
   const mode = () => modes[opt.camera] || modes.third
   let clean = false,
@@ -53,16 +26,13 @@ export function cameraRig(cam, hud, opt, solids, save) {
     height,
     fov,
     arm = 100
-  let time = -1,
-    shot = 0,
-    dragging = false,
+  let dragging = false,
     active = false
   const touches = new Map()
   const origin = new T.Vector3(),
     dir = new T.Vector3(),
     hit = new T.Vector3()
   const ray = new T.Ray(origin, dir)
-  const cut = new T.Vector3()
   function align(yaw) {
     az = wrap(yaw - Math.PI)
     pitch = 0
@@ -102,27 +72,29 @@ export function cameraRig(cam, hud, opt, solids, save) {
       '<input type="range" min="0" max="1" step=".05" value="' +
       opt.sensitivity +
       '"></label>' +
+      '<div class="zoom"><button data-cam="wave">' +
+      t('poseWave') +
+      '</button><button data-cam="peace">' +
+      t('posePeace') +
+      '</button></div>' +
+      '<button data-cam="polaroid" class="polaroid-btn">' +
+      icon('camera') +
+      ' ' +
+      t('polaroid') +
+      '</button>' +
       '<button data-cam="clean">' +
       t('clean') +
-      '</button>' +
-      '<button data-cam="story">' +
-      icon('continue') +
-      ' ' +
-      t('story') +
       '</button>'
     panel.querySelector('input').oninput = (e) => {
       opt.sensitivity = Number(e.target.value)
       save()
     }
-    film.lastElementChild.textContent = t('skip') + '  ›'
   }
   function stop() {
-    const busy = time >= 0 || !panel.hidden || clean
+    const busy = !panel.hidden || clean
     clean = false
     hud.classList.remove('clean')
     panel.hidden = true
-    time = -1
-    hud.classList.remove('watching')
     return busy
   }
   const adjust = (n) => (zoom = clamp(zoom * n, 0.7, 1.65))
@@ -136,10 +108,11 @@ export function cameraRig(cam, hud, opt, solids, save) {
       if (clean) stop()
       if (panel.hidden) paint()
       panel.hidden = !panel.hidden
-    } else if (k === 'story') {
+    } else if (k === 'polaroid') {
       panel.hidden = true
-      time = 0
-      hud.classList.add('watching')
+      onPhoto('snap')
+    } else if (k === 'wave' || k === 'peace') {
+      onPhoto(k)
     } else if (k === 'reset') align(yaw)
     else if (k === 'out' || k === 'in') adjust(k === 'in' ? 0.85 : 1.18)
     else if (Object.hasOwn(modes, k)) {
@@ -155,7 +128,7 @@ export function cameraRig(cam, hud, opt, solids, save) {
     return Math.hypot(a.x - b.x, a.y - b.y)
   }
   hud.onpointerdown = (e) => {
-    if (!active || time >= 0 || e.target !== hud) return
+    if (!active || e.target !== hud) return
     panel.hidden = true
     if (!touches.size) dragging = false
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -180,7 +153,7 @@ export function cameraRig(cam, hud, opt, solids, save) {
   }
   hud.onlostpointercapture = hud.onpointercancel = hud.onpointerup = (e) => touches.delete(e.pointerId)
   hud.onwheel = (e) => {
-    if (!active || e.target !== hud || time >= 0) return
+    if (!active || e.target !== hud) return
     e.preventDefault()
     adjust(Math.exp(clamp(e.deltaY * 0.001, -0.3, 0.3)))
   }
@@ -208,20 +181,19 @@ export function cameraRig(cam, hud, opt, solids, save) {
       return dragging
     },
     get filming() {
-      return time >= 0
+      return false
     },
     get shot() {
-      return shot
+      return 0
     },
     get phase() {
-      return clamp(time / 4.3 - shot, 0, 1)
+      return 0
     },
     get night() {
-      return time >= 0 ? shot === 2 : null
+      return null
     },
     update(x, z, dt, hero, npc) {
       if (npc) {
-        // Harvest Moon style: stay at comfortable wide diorama view framing both player & NPC
         const mx = (hero.position.x + npc.x) * 0.5
         const mz = (hero.position.z + npc.z) * 0.5
         origin.set(mx, 1.12, mz)
@@ -235,23 +207,10 @@ export function cameraRig(cam, hud, opt, solids, save) {
         cam.lookAt(origin)
         cam.fov = 48 + clamp(1 - cam.aspect, 0, 0.55) * 24
         hero.visible = true
-      } else if (time >= 0) {
-        shot = Math.floor(time / 4.3)
-        const u = time / 4.3 - shot
-        const [start, end, focus, id, en] = shots[shot]
-        cam.position.fromArray(start).lerp(cut.fromArray(end), smoothstep(u, 0, 1))
-        cam.lookAt(cut.fromArray(focus))
-        cam.fov = cam.aspect < 1 ? 58 : 39
-        film.firstChild.textContent = opt.lang === 'en' ? en : id
-        film.style.setProperty('--fade', 1 - smoothstep(Math.min(u, 1 - u), 0, 0.085))
-        hero.visible = false
-        time += dt
-        if (time >= shots.length * 4.3) stop()
       } else {
         const m = mode(),
           portrait = clamp(1 - cam.aspect, 0, 0.62)
         const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, opt.camera === 'cinema' ? 4 : 10, dt))
-        // Include both tyres in the default side view without changing the saved lens.
         const cycling = hero.userData.riding && opt.camera === 'third'
         range = ease(range, (m[0] + (cycling ? 0.46 : 0)) * zoom)
         tilt = ease(tilt, clamp(m[1] + pitch, 0.035, 1.13))
@@ -260,17 +219,16 @@ export function cameraRig(cam, hud, opt, solids, save) {
         cam.fov = fov + portrait * 29
         origin.set(x, height, z)
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
-        let cap = range
-        for (const box of solids) {
-          if (ray.intersectBox(box, hit)) cap = Math.min(cap, Math.max(4.4, hit.distanceTo(origin) - 0.16))
-        }
-        arm = Math.min(cap, ease(arm, cap))
+        let reach = range + portrait * 1.4
+        for (const box of solids)
+          if (ray.intersectBox(box, hit))
+            reach = Math.min(reach, Math.max(0.84, hit.distanceTo(origin) - 0.16))
+        arm = reach < arm ? reach : ease(arm, reach)
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.lookAt(origin)
-        hero.visible = arm > 0.68
+        hero.visible = arm > 1.05
       }
       cam.updateProjectionMatrix()
-      cam.updateMatrixWorld()
     },
   }
 }

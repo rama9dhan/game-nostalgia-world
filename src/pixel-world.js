@@ -18,6 +18,10 @@ const PROP_KEYS = [
   'comp-motor',
   'comp-cat',
   'comp-cat-walk',
+  'cat-orange',
+  'cat-calico',
+  'cat-tuxedo',
+  'cat-grey',
 ]
 
 const propImages = new Map()
@@ -78,7 +82,7 @@ async function loadOneProp(key) {
 }
 
 export async function loadPixelProps() {
-  const priority = ['comp-cat', 'comp-cat-walk', 'comp-bike', 'comp-motor']
+  const priority = ['cat-orange', 'comp-bike', 'comp-motor']
   const rest = PROP_KEYS.filter((k) => !priority.includes(k))
   await Promise.all(priority.map(loadOneProp))
   Promise.all(rest.map(loadOneProp))
@@ -121,7 +125,7 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
     emissiveMap: idleTex,
     emissive: tint,
     emissiveIntensity: 0.32,
-    alphaTest: 0.4,
+    alphaTest: 0.56,
     side: T.DoubleSide,
   })
   const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)
@@ -171,6 +175,51 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
   }
 }
 
+
+// True 4-direction (3 cols x 4 rows) walking sprite for Cozy Nintendo 3D cats (Front, Left, Right, Back)!
+export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW = 0.56, shadeD = 0.48) {
+  const root = group(parent)
+  const tex = getPropTexture(key, true)
+  tex.repeat.set(1 / 3, 1 / 4)
+  tex.offset.set(1 / 3, 3 / 4)
+  const mat = new T.MeshLambertMaterial({
+    map: tex,
+    emissiveMap: tex,
+    emissive: new T.Color(0xffffff),
+    emissiveIntensity: 0.32,
+    alphaTest: 0.56,
+    side: T.DoubleSide,
+  })
+  const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)
+  mesh.position.y = scaleH * 0.5 - 0.03
+  mesh.castShadow = true
+  root.add(mesh)
+  const shade = shadow(root, 0, 0, shadeW, shadeD, 0.022)
+  const WALK_SEQ = [0, 1, 2, 1]
+  let curCol = -1, curRow = -1
+  return {
+    root,
+    shade,
+    updateView(camAz, night = 0, walkFrame = -1) {
+      mesh.rotation.y = camAz - root.rotation.y
+      // Determine true 4-direction row relative to camera (Row 0: Front, Row 1: Left, Row 2: Right, Row 3: Back)
+      const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
+      const absRel = Math.abs(rel)
+      let row = 0
+      if (absRel <= Math.PI * 0.28) row = 0
+      else if (absRel >= Math.PI * 0.72) row = 3
+      else row = rel < 0 ? 1 : 2
+      const col = walkFrame >= 0 ? WALK_SEQ[Math.floor(walkFrame) % 4] : 1
+      if (col !== curCol || row !== curRow) {
+        curCol = col
+        curRow = row
+        tex.offset.set(col / 3, (3 - row) / 4)
+      }
+      mat.emissiveIntensity = 0.32 - night * 0.06
+    },
+  }
+}
+
 // Builds the 100% pure pixel-art sprite diorama across all of Kampung Melati (zero 3D geometric buildings/trees/props!)
 export function buildPixelWorld(scene) {
   const root = group(scene)
@@ -186,7 +235,7 @@ export function buildPixelWorld(scene) {
         emissiveMap: tex,
         emissive: new T.Color(0xffffff),
         emissiveIntensity: 0.36,
-        alphaTest: 0.38,
+        alphaTest: 0.54,
         side: T.DoubleSide,
       })
       mats.set(key, m)

@@ -860,3 +860,94 @@ article.avatar {
   margin: 0;
   min-height: 0;
 }
+
+/* v1 Nostalgia Polish: Zone Compass, Polaroid Photo Modal & Minigame Iris Transition */
+#hud #compass {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  top: calc(max(14px, env(safe-area-inset-top)) + 48px);
+  z-index: 6;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 232, 180, 0.72);
+  background: rgba(38, 28, 20, 0.72);
+  backdrop-filter: blur(8px);
+  color: #fff6e2;
+  font: 700 12px/1 'Nunito', system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+#hud #compass .c-arr {
+  display: inline-block;
+  color: #ffd475;
+  font-size: 11px;
+  transition: transform 0.12s linear;
+}
+#hud.clean #compass { opacity: 0; pointer-events: none; }
+#hud #lens .polaroid-btn {
+  background: linear-gradient(135deg, #e8a94c, #d4822e);
+  color: #2b1a0c;
+  font-weight: 800;
+}
+#polaroid-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 14, 10, 0.78);
+  backdrop-filter: blur(8px);
+  padding: 20px;
+}
+#polaroid-modal[hidden] { display: none; }
+#polaroid-modal .polaroid-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: min(360px, 88vw);
+}
+#polaroid-modal img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  transform: rotate(-1.2deg);
+}
+#polaroid-modal .polaroid-actions {
+  display: flex;
+  gap: 10px;
+}
+#polaroid-modal .polaroid-actions a,
+#polaroid-modal .polaroid-actions button {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #fff2cc;
+  background: rgba(45, 34, 24, 0.9);
+  color: #fff6e2;
+  font: 800 14px/1 'Nunito', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+#polaroid-modal .polaroid-actions a.gold {
+  background: linear-gradient(135deg, #f3bd59, #d98c2b);
+  color: #2c1a0a;
+  border-color: #fff6d9;
+}
+#iris {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(24, 18, 12, 0.85), #120d08 75%);
+  opacity: 0;
+  transition: opacity 0.18s ease-in-out;
+}
+#iris.on {
+  opacity: 1;
+  pointer-events: auto;
+}

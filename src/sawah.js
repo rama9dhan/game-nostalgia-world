@@ -202,6 +202,24 @@ export function fields(scene, block, detail) {
   for (const s of [-1, 1]) {
     box(sc, yellow, s * 0.58, 1.18, 0, 0.1, 0.34, 0.04).rotation.z = s * 0.18 // dangling cloth strips
   }
+  // Bird-scarer bamboo stakes & string with colorful fluttering plastic pennants across the rice field
+  const scarerLines = [
+    [[26.8, 1.65, 9.2], [33.4, 1.65, 15.2]],
+    [[21.0, 1.55, 9.4], [23.2, 1.55, 15.4]],
+  ]
+  const flagCols = [red, yellow, white, 0x3b82f6, 0x14b8a6]
+  for (const [pA, pB] of scarerLines) {
+    pole(g, wood, [pA[0], 0, pA[2]], pA, 0.045)
+    pole(g, wood, [pB[0], 0, pB[2]], pB, 0.045)
+    pole(g, white, pA, pB, 0.012)
+    for (let f = 1; f <= 7; f++) {
+      const u = f / 8
+      const fx = pA[0] + (pB[0] - pA[0]) * u
+      const fz = pA[2] + (pB[2] - pA[2]) * u
+      const fy = pA[1] - 0.16 * Math.sin(u * Math.PI)
+      box(g, flagCols[f % flagCols.length], fx, fy - 0.1, fz, 0.14, 0.18, 0.015).rotation.y = f * 0.45
+    }
+  }
 
   for (const x of [22, 23.3, 26.8, 28]) {
     box(g, 0x6d5438, x, 0.09, 22.7, 0.94, 0.17, 5.8, 0.05)

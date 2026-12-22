@@ -4,6 +4,7 @@ import './ui.css'
 import './melati.css'
 import './album.css'
 import { menu } from './menu.js'
+import { npcReplies } from './labels.js'
 import { NPC_SHEETS } from './hd2d-sprite.js'
 import { wardrobe, appearance, outfits } from './wardrobe.js'
 import { launch, leave, playing, warm } from './launcher.js'
@@ -102,7 +103,11 @@ function refresh() {
       break
     case 'dialog': {
       const sheet = NPC_SHEETS[target.look] || 'npc-bima'
-      const lineText = t(target.line)
+      const per = world?.period?.() || 'morning'
+      const rep = npcReplies[target.id]
+      const played = data.recent.includes(target.id)
+      const chosenLine = played && rep?.won ? rep.won : (per === 'evening' || per === 'night') && rep?.eve ? rep.eve : target.line
+      const lineText = t(chosenLine)
       html +=
         '<section class="shade conversation"><div class="hm-stage">' +
         '<div class="hm-portrait is-talking"><div class="hm-face" style="background-image:url(/sprites/' +
@@ -210,18 +215,33 @@ function back() {
   if (stack.length > 1) stack.pop()
   refresh()
 }
+let irisEl
+function irisWipe(cb) {
+  if (!irisEl) {
+    irisEl = document.createElement('div')
+    irisEl.id = 'iris'
+    document.body.append(irisEl)
+  }
+  irisEl.classList.add('on')
+  setTimeout(() => {
+    cb()
+    setTimeout(() => irisEl.classList.remove('on'), 120)
+  }, 190)
+}
 function startGame(id) {
   if (playing()) return
-  if (screen() === 'dialog') {
-    stack.pop()
-    app.replaceChildren()
-  }
-  save()
-  world?.pause()
-  sound.stop()
-  launch(id, opt, screen() === 'world', sync, (id) => {
-    data.recent = [id, ...data.recent.filter((g) => g !== id)].slice(0, 24)
+  irisWipe(() => {
+    if (screen() === 'dialog') {
+      stack.pop()
+      app.replaceChildren()
+    }
     save()
+    world?.pause()
+    sound.stop()
+    launch(id, opt, screen() === 'world', () => irisWipe(sync), (gid) => {
+      data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, 24)
+      save()
+    })
   })
 }
 app.onchange = (e) => {
@@ -421,6 +441,8 @@ async function begin(k) {
       save,
       step: sound.step,
       effect: sound.effect,
+      setTime: sound.setTime,
+      meow: sound.meow,
     })
     active = true
     stack = ['world']
