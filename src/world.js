@@ -26,7 +26,7 @@ export function createWorld(opt, callbacks) {
     powerPreference: 'high-performance',
   })
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 0.96
+  renderer.toneMappingExposure = 1.10
   const canvas = renderer.domElement
   canvas.id = 'game'
   const hud = document.createElement('div')

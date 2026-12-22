@@ -13,7 +13,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     const target = new T.WebGLRenderTarget(1, 1, {
       minFilter: T.LinearFilter,
       magFilter: T.LinearFilter,
-      colorSpace: T.SRGBColorSpace,
+      type: T.HalfFloatType,
       samples: 0,
     })
     const postScene = new T.Scene()
@@ -65,28 +65,30 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           blurSum = (center * 2.0 + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) / 10.0;
           vec3 col = mix(center, blurSum, clamp(coc * 0.88, 0.0, 0.88));
 
-          // Warm golden-dusk bloom on lanterns, fireflies, bulbs & sunlit terracotta roofs
-          vec2 bRad = uTexel * 5.2;
+          // Subtle HDR bloom only on bright lamps, lanterns & warm sun highlights
+          vec2 bRad = uTexel * 4.8;
           vec3 b1 = texture2D(tDiffuse, vUv + vec2(bRad.x, 0.0)).rgb;
           vec3 b2 = texture2D(tDiffuse, vUv - vec2(bRad.x, 0.0)).rgb;
           vec3 b3 = texture2D(tDiffuse, vUv + vec2(0.0, bRad.y)).rgb;
           vec3 b4 = texture2D(tDiffuse, vUv - vec2(0.0, bRad.y)).rgb;
           vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
           float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
-          float hi = smoothstep(0.86, 1.18, lum);
-          bloomSum = bAvg * hi * vec3(1.0, 0.97, 0.91) * 0.10 * uStrength;
+          float hi = smoothstep(0.96, 1.65, lum);
+          bloomSum = bAvg * hi * vec3(1.0, 0.97, 0.92) * 0.12 * uStrength;
           col += bloomSum;
 
-          // Soft Studio Ghibli filmic balance — natural tones, zero harsh glare
-          col = mix(col, col * col * (3.0 - 2.0 * col), 0.08);
+          // Clean realistic Cozy 3D color balance + ultra-subtle edge vignette
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
-          col = mix(vec3(luma), col, 1.02);
-          vec2 d = (vUv - 0.5) * vec2(1.08, 1.0);
-          float vig = 1.0 - dot(d, d) * 0.12;
-          col *= clamp(vig, 0.90, 1.0);
+          col = mix(vec3(luma), col, 1.05);
+          vec2 d = (vUv - 0.5) * vec2(1.05, 1.0);
+          float vig = 1.0 - dot(d, d) * 0.06;
+          col *= clamp(vig, 0.95, 1.0);
 
           gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }`,
+      toneMapped: true,
     })
     const postQuad = new T.Mesh(new T.PlaneGeometry(2, 2), postMat)
     postQuad.frustumCulled = false

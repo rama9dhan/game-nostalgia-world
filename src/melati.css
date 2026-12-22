@@ -418,11 +418,7 @@ article {
   animation: hm-talk 0.16s steps(2, end) infinite;
 }
 .hm-portrait.is-smile .hm-mouth {
-  opacity: 0.78;
-  height: 4px;
-  width: 12px;
-  margin-left: -6px;
-  border-radius: 0 0 7px 7px;
+  opacity: 0;
 }
 @keyframes hm-talk {
   0% { transform: scaleY(0.45); background: #5a2218; }

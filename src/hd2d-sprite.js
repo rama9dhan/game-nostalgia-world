@@ -2,9 +2,11 @@ import * as T from 'three'
 import { group, shadow } from './art.js'
 import { appearance, outfits, complexions, hairColors } from './wardrobe.js'
 
-const COLS = 3 // 0: left step, 1: idle, 2: right step
+const COLS = 3 // NPCs: 0: left step, 1: idle, 2: right step
+const HERO_COLS = 6 // Heroes (48-frame): 0: idle, 1: L-contact, 2: L-down/squash, 3: high push-off, 4: R-contact, 5: R-down/squash
 const ROWS = 4 // NPCs: 0: front (S), 1: left (W), 2: right (E), 3: back (N)
-const HERO_ROWS = 8 // Heroes (24-frame): 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
+const HERO_ROWS = 8 // Heroes (48-frame): 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
+const colsForKey = (k) => (k && k.startsWith('hero-') ? HERO_COLS : COLS)
 const rowsForKey = (k) => (k && k.startsWith('hero-') ? HERO_ROWS : ROWS)
 
 const SHEET_KEYS = [
@@ -45,23 +47,25 @@ const sheetImages = new Map()
 const baseTextures = new Map()
 const emoteTextures = new Map()
 
-function makeFallbackCanvas(rows = ROWS) {
-  const h = rows * 288
-  if (typeof document === 'undefined') return { width: 768, height: h }
+function makeFallbackCanvas(cols = COLS, rows = ROWS) {
+  const w = cols === HERO_COLS ? 1152 : 768
+  const h = cols === HERO_COLS ? 1728 : rows * 288
+  if (typeof document === 'undefined') return { width: w, height: h }
   const cv = document.createElement('canvas')
-  cv.width = 768
+  cv.width = w
   cv.height = h
   return cv
 }
 
-function configureTex(tex, rows = ROWS) {
+function configureTex(tex, cols = COLS, rows = ROWS) {
   tex.colorSpace = T.SRGBColorSpace
   tex.magFilter = T.LinearFilter
   tex.minFilter = T.LinearFilter
   tex.anisotropy = 8
   tex.generateMipmaps = false
-  tex.repeat.set(1 / COLS, 1 / rows)
-  tex.offset.set(1 / COLS, (rows - 1) / rows)
+  tex.repeat.set(1 / cols, 1 / rows)
+  const idleCol = cols === HERO_COLS ? 0 : 1
+  tex.offset.set(idleCol / cols, (rows - 1) / rows)
   tex.needsUpdate = true
   return tex
 }
@@ -92,17 +96,18 @@ export async function loadSprites() {
 }
 
 function getSheetTexture(key) {
+  const cols = colsForKey(key)
   const rows = rowsForKey(key)
   let base = baseTextures.get(key)
   if (!base) {
-    const img = sheetImages.get(key) || makeFallbackCanvas(rows)
+    const img = sheetImages.get(key) || makeFallbackCanvas(cols, rows)
     base = new T.Texture(img)
-    configureTex(base, rows)
+    configureTex(base, cols, rows)
     baseTextures.set(key, base)
   }
   const tex = base.clone()
   tex.image = base.image
-  configureTex(tex, rows)
+  configureTex(tex, cols, rows)
   return tex
 }
 
@@ -116,11 +121,11 @@ function rgbStr(hex) {
 
 // Dynamic Pixel-Art Avatar Compositor: visibly applies Skin, Hair color, Outfit colors,
 // Expressions (all 9), Hair accents, Hats/Hijab, Glasses, Bottoms, and Bag onto the 12-frame sprite sheet!
-function composeHeroSheet(baseImg, ward, rows = HERO_ROWS) {
+function composeHeroSheet(baseImg, ward, cols = HERO_COLS, rows = HERO_ROWS) {
   if (typeof document === 'undefined' || !baseImg || !baseImg.width) return baseImg
-  const W = baseImg.width || 768
-  const H = baseImg.height || rows * 288
-  const cw = Math.floor(W / COLS)
+  const W = baseImg.width || (cols === HERO_COLS ? 1152 : 768)
+  const H = baseImg.height || (cols === HERO_COLS ? 1728 : rows * 288)
+  const cw = Math.floor(W / cols)
   const ch = Math.floor(H / rows)
   const cv = document.createElement('canvas')
   cv.width = W
@@ -219,7 +224,7 @@ function composeHeroSheet(baseImg, ward, rows = HERO_ROWS) {
   const p = 6 // pixel block unit matching sprite resolution
 
   for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < COLS; col++) {
+    for (let col = 0; col < cols; col++) {
       const ox = col * cw
       const oy = row * ch
       const cx = ox + Math.floor(cw * 0.5)
@@ -519,11 +524,12 @@ export function hd2dActor(scene, look = -1, config) {
     let t = actorTex.get(k)
     if (!t) {
       if (player && k === baseKey) {
+        const cols = colsForKey(k)
         const rows = rowsForKey(k)
-        const srcImg = sheetImages.get(k) || makeFallbackCanvas(rows)
-        const composed = composeHeroSheet(srcImg, ward, rows)
+        const srcImg = sheetImages.get(k) || makeFallbackCanvas(cols, rows)
+        const composed = composeHeroSheet(srcImg, ward, cols, rows)
         t = new T.Texture(composed)
-        configureTex(t, rows)
+        configureTex(t, cols, rows)
       } else {
         t = getSheetTexture(k)
       }
@@ -551,7 +557,7 @@ export function hd2dActor(scene, look = -1, config) {
     alphaTest: 0.42,
     side: T.DoubleSide,
     emissive: new T.Color(0xffffff),
-    emissiveIntensity: 0.36,
+    emissiveIntensity: 0.22,
   })
   const depthMat = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
@@ -606,11 +612,13 @@ export function hd2dActor(scene, look = -1, config) {
     if (col === curCol && row === curRow) return
     curCol = col
     curRow = row
+    const cols = colsForKey(activeKey)
     const rows = rowsForKey(activeKey)
-    tex.offset.set(col / COLS, (rows - 1 - row) / rows)
+    tex.offset.set(col / cols, (rows - 1 - row) / rows)
   }
 
   const WALK_SEQ = [0, 1, 2, 1]
+  const HERO_WALK_SEQ = [1, 2, 3, 4, 5, 3]
 
   function animate(t, dt, speed, yaw, state = {}) {
     if (Number.isFinite(yaw)) {
@@ -651,47 +659,59 @@ export function hd2dActor(scene, look = -1, config) {
     switchSheet(targetKey)
 
     const nightAmt = Number.isFinite(state.night) ? state.night : 0
-    mat.emissiveIntensity = 0.36 - nightAmt * 0.08
+    mat.emissiveIntensity = 0.22 - nightAmt * 0.05
 
     if (wave > 0) wave = Math.max(0, wave - dt)
 
+    const activeCols = colsForKey(targetKey)
+    const idleCol = activeCols === HERO_COLS ? 0 : 1
     const moving = speed > 0.14
-    let col = 1
+    let col = idleCol
     let hopY = 0
     let sx = riding ? 1.24 : 1
     let sy = riding ? 1.06 : 1
 
-    // Disney 12 Principles: Squash & Stretch, Arcs, Follow-Through, Slow-In/Slow-Out
+    // Disney 12 Principles: Squash & Stretch, Arcs, Follow-Through, Overlapping Action, Slow-In/Slow-Out
     let targetLean = 0
 
     if (sitting) {
-      col = 1
+      col = idleCol
       const br = Math.sin(t * 2.1)
       sx *= 1 - br * 0.008
       sy *= 0.96 + br * 0.012
     } else if (moving) {
-      const rate = ridingMotor ? 11.5 : ridingBike ? 10 : Math.min(11.5, 5.6 + speed * 1.48)
-      walkCycle += dt * rate
-      col = WALK_SEQ[Math.floor(walkCycle) % 4]
-      const stride = Math.sin(walkCycle * Math.PI * 0.5)
-      // Parabolic walk arc + volume-preserving squash & stretch at foot contact
-      hopY = Math.abs(stride) * (ridingMotor ? 0.02 : ridingBike ? 0.028 : 0.058)
-      const sq = Math.cos(walkCycle * Math.PI)
-      sx *= 1 + sq * (riding ? 0.018 : 0.032)
-      sy *= 1 - sq * (riding ? 0.016 : 0.030)
-      // Follow-through rhythmic lean into stride/direction
+      if (activeCols === HERO_COLS) {
+        const rate = ridingMotor ? 13.0 : ridingBike ? 11.5 : Math.min(14.5, 7.6 + speed * 2.1)
+        walkCycle += dt * rate
+        col = HERO_WALK_SEQ[Math.floor(walkCycle) % 6]
+        const phase = (walkCycle / 6) * Math.PI * 2
+        // Subtle secondary bounce complementing the baked 6-frame Disney squash/stretch poses
+        hopY = Math.abs(Math.sin(phase)) * (ridingMotor ? 0.018 : ridingBike ? 0.024 : 0.042)
+        const sq = Math.cos(phase * 2)
+        sx *= 1 + sq * (riding ? 0.014 : 0.022)
+        sy *= 1 - sq * (riding ? 0.012 : 0.020)
+      } else {
+        const rate = Math.min(11.5, 5.6 + speed * 1.48)
+        walkCycle += dt * rate
+        col = WALK_SEQ[Math.floor(walkCycle) % 4]
+        const stride = Math.sin(walkCycle * Math.PI * 0.5)
+        hopY = Math.abs(stride) * 0.052
+        const sq = Math.cos(walkCycle * Math.PI)
+        sx *= 1 + sq * 0.028
+        sy *= 1 - sq * 0.026
+      }
       const facingLeft = activeRows === 8 ? (row >= 1 && row <= 3) : row === 1
       const facingRight = activeRows === 8 ? (row >= 5 && row <= 7) : row === 2
-      targetLean = facingLeft ? 0.045 : facingRight ? -0.045 : stride * 0.032
+      targetLean = facingLeft ? 0.042 : facingRight ? -0.042 : Math.sin(walkCycle * Math.PI * 0.5) * 0.026
     } else if (wave > 0 || state.talk) {
-      col = 1
+      col = idleCol
       const bounce = Math.sin(t * 7.2)
-      hopY = Math.abs(bounce) * 0.058
-      sx *= 1 - Math.abs(bounce) * 0.032
-      sy *= 1 + Math.abs(bounce) * 0.038
-      targetLean = bounce * 0.035
+      hopY = Math.abs(bounce) * 0.052
+      sx *= 1 - Math.abs(bounce) * 0.026
+      sy *= 1 + Math.abs(bounce) * 0.032
+      targetLean = bounce * 0.032
     } else {
-      col = 1
+      col = idleCol
       // Organic slow-in/slow-out breathing with volume preservation
       const br = Math.sin(t * 2.2 + (look + 2))
       sx *= 1 - br * 0.008

@@ -70,8 +70,8 @@ export function evening(scene, renderer) {
   hillsDay.offset.x = 0.0
   scene.background = new T.Color(0x729ec5)
   scene.fog = new T.FogExp2(0xffcfa0, 0.017)
-  const hemi = new T.HemisphereLight(0xeef6fc, 0x7d997e, 1.05)
-  const sun = new T.DirectionalLight(0xfffcf5, 1.45)
+  const hemi = new T.HemisphereLight(0xe6f4ff, 0x9e9478, 1.32)
+  const sun = new T.DirectionalLight(0xfff4dc, 2.15)
   sun.position.set(38, 29, 42)
   sun.target.position.set(6, 0, 13)
   sun.castShadow = true
@@ -579,62 +579,62 @@ export function evening(scene, renderer) {
   // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
   const PRESETS = {
     morning: {
-      // PAGI: Soft, serene Studio Ghibli morning light — clean natural colors, zero harsh glare!
+      // PAGI: Bright, fresh, realistic golden-morning sunlight — crisp blue sky & warm sunlit kampung!
       skyMap: hillsDay,
-      skyRgb: [0.94, 0.97, 1.0],
-      bg: new T.Color(0x7cb8e4),
-      fog: new T.Color(0xd2e6f5),
-      fogDensity: 0.0046,
-      hemiSky: new T.Color(0xeef6fc),
-      hemiGround: new T.Color(0x7d997e),
-      hemiI: 1.05,
-      sunCol: new T.Color(0xfffcf5),
-      sunI: 1.45,
+      skyRgb: [1.02, 1.02, 1.04],
+      bg: new T.Color(0x84c4f2),
+      fog: new T.Color(0xdbeeff),
+      fogDensity: 0.0036,
+      hemiSky: new T.Color(0xe6f4ff),
+      hemiGround: new T.Color(0x9e9478),
+      hemiI: 1.32,
+      sunCol: new T.Color(0xfff4dc),
+      sunI: 2.15,
       sunPos: [44, 34, 32],
       nightAmt: 0.0,
     },
     noon: {
-      // SIANG: Balanced painterly tropical daylight — crisp true-color outfits without blown-out highlights!
+      // SIANG: Bright, natural, realistic tropical daylight — clear sunlit colors, zero muddy shadows!
       skyMap: hillsDay,
-      skyRgb: [0.96, 0.98, 1.02],
-      bg: new T.Color(0x5ea8de),
-      fog: new T.Color(0xdcebf7),
-      fogDensity: 0.0032,
-      hemiSky: new T.Color(0xf4f9ff),
-      hemiGround: new T.Color(0x8ca684),
-      hemiI: 1.15,
-      sunCol: new T.Color(0xfffdf8),
-      sunI: 1.65,
-      sunPos: [10, 62, 16],
+      skyRgb: [1.04, 1.04, 1.06],
+      bg: new T.Color(0x6ab8f2),
+      fog: new T.Color(0xe2f1fc),
+      fogDensity: 0.0024,
+      hemiSky: new T.Color(0xf0f8ff),
+      hemiGround: new T.Color(0xa89d82),
+      hemiI: 1.42,
+      sunCol: new T.Color(0xfffdf5),
+      sunI: 2.42,
+      sunPos: [12, 62, 18],
       nightAmt: 0.0,
     },
     evening: {
-      // SORE: Poetic warm golden-hour sunset — rich shadows, gentle amber glow!
+      // SORE: Warm realistic golden-hour sunlight matching Cozy Nintendo 3D reference!
       skyMap: hills,
-      skyRgb: [0.96, 0.87, 0.80],
-      bg: new T.Color(0xb87048),
-      fog: new T.Color(0xdba87e),
-      fogDensity: 0.0078,
-      hemiSky: new T.Color(0xf5d6b8),
-      hemiGround: new T.Color(0x7c6252),
-      hemiI: 0.92,
-      sunCol: new T.Color(0xffbe7a),
-      sunI: 1.38,
-      sunPos: [42, 18, 36],
-      nightAmt: 0.25,
+      skyRgb: [1.06, 0.94, 0.84],
+      bg: new T.Color(0xd98a56),
+      fog: new T.Color(0xf0be8e),
+      fogDensity: 0.0052,
+      hemiSky: new T.Color(0xffe4c4),
+      hemiGround: new T.Color(0x96765e),
+      hemiI: 1.18,
+      sunCol: new T.Color(0xffc680),
+      sunI: 2.02,
+      sunPos: [42, 20, 36],
+      nightAmt: 0.22,
     },
     night: {
-      // MALAM: Atmospheric deep-indigo Ghibli night with cozy warm village lanterns!
+      // MALAM: Rich readable moonlit twilight-indigo kampung with cozy warm glowing lanterns!
       skyMap: hills,
-      skyRgb: [0.26, 0.34, 0.56],
-      bg: new T.Color(0x1a2645),
-      fog: new T.Color(0x253558),
-      fogDensity: 0.0076,
-      hemiSky: new T.Color(0x9ab4e2),
-      hemiGround: new T.Color(0x434a62),
-      hemiI: 0.72,
-      sunCol: new T.Color(0x9bb6e4),
-      sunI: 0.48,
+      skyRgb: [0.36, 0.46, 0.72],
+      bg: new T.Color(0x1f2f54),
+      fog: new T.Color(0x2a3d66),
+      fogDensity: 0.0064,
+      hemiSky: new T.Color(0x92b4ea),
+      hemiGround: new T.Color(0x4e5672),
+      hemiI: 0.88,
+      sunCol: new T.Color(0xaac8fa),
+      sunI: 0.74,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
