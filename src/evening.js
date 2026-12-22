@@ -143,14 +143,14 @@ export function evening(scene, renderer) {
     bulb(bx, by, 26.91, festoonColor(i), 1.05)
   }
 
-  // A2. Outer entrance poles, festoon string (z = 30.86), pennant flags & entrance banner
+  // A2. Outer entrance poles neatly at southern fence border (z = 31.65), festoon string, pennant flags & banner
   const pennantColors = [red, yellow, teal, white, 0xf27e42]
-  for (const x of [-5.6, 5.6]) {
-    pole(lamp, wood, [x, 0, 30.86], [x, 4.18, 30.86], 0.1)
-    box(lamp, dark, x, 0.22, 30.86, 0.24, 0.44, 0.24, 0.04)
-    pole(lamp, dark, [x, 3.45, 30.86], [x - Math.sign(x) * 0.52, 4.05, 30.86], 0.045)
+  for (const x of [-5.8, 5.8]) {
+    pole(lamp, wood, [x, 0, 31.65], [x, 4.18, 31.65], 0.1)
+    box(lamp, dark, x, 0.22, 31.65, 0.24, 0.44, 0.24, 0.04)
+    pole(lamp, dark, [x, 3.45, 31.65], [x - Math.sign(x) * 0.52, 4.05, 31.65], 0.045)
     for (let i = 0; i < 13; i++) {
-      const pt = (j) => [(x * j) / 6.5 - x, 3.98 - 0.74 * Math.sin((j * pi) / 13), 30.86]
+      const pt = (j) => [(x * j) / 6.5 - x, 3.98 - 0.74 * Math.sin((j * pi) / 13), 31.65]
       if (x > 0) {
         const p0 = pt(i),
           p1 = pt(i + 1)
@@ -159,26 +159,26 @@ export function evening(scene, renderer) {
         if (i > 0 && i < 12) {
           const mx = (p0[0] + p1[0]) * 0.5
           const my = (p0[1] + p1[1]) * 0.5 - 0.14
-          cyl(lamp, pennantColors[i % pennantColors.length], mx, my, 30.86, 0.22, 0.25, 0.04, 3).rotation.x = pi
+          cyl(lamp, pennantColors[i % pennantColors.length], mx, my, 31.65, 0.22, 0.25, 0.04, 3).rotation.x = pi
         }
       }
     }
   }
-  sign(lamp, '★  PASAR MALAM MELATI  ★', 0, 3.74, 30.86, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
+  sign(lamp, '★  PASAR MALAM MELATI  ★', 0, 3.74, 31.65, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
   for (const s of [-1, 1]) {
-    pole(lamp, ink, [s * 2.18, 4.02, 30.86], [s * 2.18, 3.55, 30.86], 0.016)
-    bulb(s * 2.24, 3.74, 30.94, 0xffd272, 0.85, false)
+    pole(lamp, ink, [s * 2.18, 4.02, 31.65], [s * 2.18, 3.55, 31.65], 0.016)
+    bulb(s * 2.24, 3.74, 31.73, 0xffd272, 0.85, false)
   }
 
-  // A3. Diagonal cross-lane festoon strings over Pasar Malam
+  // A3. Diagonal cross-lane festoon strings over Pasar Malam (anchored between edge poles)
   for (const s of [-1, 1]) {
     const steps = 9
     const pt = (j) => {
       const u = j / steps
       return [
-        T.MathUtils.lerp(s * 5.55, 0, u),
+        T.MathUtils.lerp(s * 5.75, 0, u),
         T.MathUtils.lerp(3.92, 3.38, u) - 0.36 * Math.sin(u * pi),
-        T.MathUtils.lerp(30.86, 26.91, u),
+        T.MathUtils.lerp(31.65, 26.91, u),
       ]
     }
     for (let i = 0; i < steps; i++) {
@@ -189,26 +189,27 @@ export function evening(scene, renderer) {
     }
   }
 
-  // A4. Mid-aisle festoon string over Pasar Malam (z = 28.9)
+  // A4. Mid-aisle festoon string over Pasar Malam (z = 29.1, anchored to side cables)
   for (let i = 0; i < 12; i++) {
-    const pt = (j) => [-5.5 + (j / 12) * 11, 3.62 - 0.42 * Math.sin((j * pi) / 12), 28.9]
+    const pt = (j) => [-5.75 + (j / 12) * 11.5, 3.62 - 0.42 * Math.sin((j * pi) / 12), 29.1]
     const p0 = pt(i),
       p1 = pt(i + 1)
     pole(lamp, ink, p0, p1, 0.014)
     if (i > 0) bulb(p0[0], p0[1], p0[2], festoonColor(i + 9), 0.95, i % 2 === 1)
   }
 
-  // A5. ARENA CERIA Festive Lights, Banners, Pennants & Hanging Lanterns (x = 7.4..19.6, z = 25..30.86)
-  for (const ax of [7.4, 19.6]) {
-    pole(lamp, wood, [ax, 0, 30.86], [ax, 4.18, 30.86], 0.1)
-    box(lamp, dark, ax, 0.22, 30.86, 0.24, 0.44, 0.24, 0.04)
-    pole(lamp, dark, [ax, 3.45, 30.86], [ax + (ax < 13 ? 0.52 : -0.52), 4.05, 30.86], 0.045)
-    // Rear anchor poles near Arena Ceria booths
+  // A5. ARENA CERIA Festive Lights, Banners, Pennants & Hanging Lanterns (poles tucked at outer fence edge z = 31.65 & booth edge z = 26.85)
+  for (const ax of [7.6, 20.1]) {
+    pole(lamp, wood, [ax, 0, 31.65], [ax, 4.18, 31.65], 0.1)
+    box(lamp, dark, ax, 0.22, 31.65, 0.24, 0.44, 0.24, 0.04)
+    pole(lamp, dark, [ax, 3.45, 31.65], [ax + (ax < 13 ? 0.52 : -0.52), 4.05, 31.65], 0.045)
     pole(lamp, wood, [ax, 0, 26.85], [ax, 3.85, 26.85], 0.09)
+    // Side tension wire connecting front & rear poles cleanly
+    pole(lamp, ink, [ax, 3.92, 31.65], [ax, 3.72, 26.85], 0.014)
   }
-  // Front entrance festoon string + colorful pennants across Arena Ceria (z = 30.86)
+  // Front entrance festoon string + colorful pennants across Arena Ceria (z = 31.65)
   for (let i = 0; i < 14; i++) {
-    const pt = (j) => [7.4 + (j / 14) * 12.2, 3.98 - 0.68 * Math.sin((j * pi) / 14), 30.86]
+    const pt = (j) => [7.6 + (j / 14) * 12.5, 3.98 - 0.68 * Math.sin((j * pi) / 14), 31.65]
     const p0 = pt(i),
       p1 = pt(i + 1)
     pole(lamp, ink, p0, p1, 0.018)
@@ -216,19 +217,19 @@ export function evening(scene, renderer) {
     if (i > 0 && i < 13) {
       const mx = (p0[0] + p1[0]) * 0.5
       const my = (p0[1] + p1[1]) * 0.5 - 0.14
-      cyl(lamp, pennantColors[(i + 2) % pennantColors.length], mx, my, 30.86, 0.22, 0.25, 0.04, 3).rotation.x = pi
+      cyl(lamp, pennantColors[(i + 2) % pennantColors.length], mx, my, 31.65, 0.22, 0.25, 0.04, 3).rotation.x = pi
     }
   }
   // Illuminated overhead banner for Arena Ceria
-  sign(lamp, '★  ARENA CERIA  ★', 13.5, 3.74, 30.86, 3.8, 0.54, 0x1e5c56, 0xfff1c6)
+  sign(lamp, '★  ARENA CERIA  ★', 13.85, 3.74, 31.65, 3.8, 0.54, 0x1e5c56, 0xfff1c6)
   for (const s of [-1, 1]) {
-    pole(lamp, ink, [13.5 + s * 1.88, 4.0, 30.86], [13.5 + s * 1.88, 3.55, 30.86], 0.016)
-    bulb(13.5 + s * 1.94, 3.74, 30.94, 0xffd272, 0.85, false)
+    pole(lamp, ink, [13.85 + s * 1.88, 4.0, 31.65], [13.85 + s * 1.88, 3.55, 31.65], 0.016)
+    bulb(13.85 + s * 1.94, 3.74, 31.73, 0xffd272, 0.85, false)
   }
-  // Mid-aisle & booth-front festoon strings across Arena Ceria (z = 28.9 & z = 26.91)
-  for (const fz of [28.9, 26.91]) {
+  // Mid-aisle & booth-front festoon strings across Arena Ceria (z = 29.1 & z = 26.91)
+  for (const fz of [29.1, 26.91]) {
     for (let i = 0; i < 14; i++) {
-      const pt = (j) => [7.4 + (j / 14) * 12.2, (fz > 28 ? 3.65 : 3.45) - 0.48 * Math.sin((j * pi) / 14), fz]
+      const pt = (j) => [7.6 + (j / 14) * 12.5, (fz > 28 ? 3.65 : 3.45) - 0.48 * Math.sin((j * pi) / 14), fz]
       const p0 = pt(i),
         p1 = pt(i + 1)
       pole(lamp, ink, p0, p1, 0.014)
@@ -236,14 +237,14 @@ export function evening(scene, renderer) {
     }
   }
   // Diagonal festive canopy strings & hanging red-gold lanterns across Arena Ceria
-  for (const sx of [7.5, 19.5]) {
+  for (const sx of [7.6, 20.1]) {
     const steps = 8
     const pt = (j) => {
       const u = j / steps
       return [
-        T.MathUtils.lerp(sx, 13.5, u),
+        T.MathUtils.lerp(sx, 13.85, u),
         T.MathUtils.lerp(3.9, 3.4, u) - 0.32 * Math.sin(u * pi),
-        T.MathUtils.lerp(30.86, 26.91, u),
+        T.MathUtils.lerp(31.65, 26.91, u),
       ]
     }
     for (let i = 0; i < steps; i++) {
@@ -259,28 +260,6 @@ export function evening(scene, renderer) {
     cyl(lamp, 0x5c2b1e, lx, 2.94, 26.91, 0.15, 0.05)
     pole(lamp, ink, [lx, 2.94, 26.91], [lx, 3.35, 26.91], 0.014)
     bulb(lx, 2.72, 26.98, 0xffd270, 1.15, true)
-  }
-
-  // A6. Extra all-around Pasar Malam & Arena Ceria perimeter illumination (zero dark corners!)
-  // Rear kuliner walkway overhead string (x = -7..7, z = 24.4)
-  for (let i = 0; i < 16; i++) {
-    const bx = -7.0 + (i / 15) * 14.0
-    const by = 3.42 - 0.32 * Math.sin((i * pi) / 15)
-    bulb(bx, by, 24.45, festoonColor(i + 3), 1.15, true)
-  }
-  // West flank festoon string (x = -9.2..-5.6, z = 25.5..30.86)
-  for (let i = 0; i < 8; i++) {
-    const u = i / 7
-    bulb(-8.6 + u * 3.0, 3.55 - 0.25 * Math.sin(u * pi), 25.4 + u * 5.4, festoonColor(i + 1), 1.15, true)
-  }
-  // Connecting walkway between Pasar Malam & Arena Ceria (x = 5.4..7.6)
-  for (const cz of [25.5, 27.6, 29.6, 31.2]) {
-    bulb(6.5, 3.45, cz, festoonColor(Math.round(cz)), 1.25, true)
-  }
-  // Southern front promenade string spanning full Pasar Malam + Arena Ceria (x = -7.5..19.5, z = 32.1)
-  for (let i = 0; i < 22; i++) {
-    const bx = -7.5 + (i / 21) * 27.0
-    bulb(bx, 3.58 - 0.28 * Math.abs(Math.sin((i * pi) / 7)), 32.1, festoonColor(i * 2), 1.15, i % 2 === 0)
   }
 
   // B. Game stall interior hanging bulbs & fascia warm accents (4 stalls at z = 26)
@@ -301,22 +280,26 @@ export function evening(scene, renderer) {
       cyl(lamp, dark, x, 2.52, z, 0.16, 0.06, 0.3, 8)
       bulb(x, 2.43, z, 0xffe4a0, 1.15)
     }
-  // Extra warm porch & area lamp posts so ZERO areas are dark at night
+  // Roadside & map-perimeter streetlamps — strictly placed along grass/curb/fence borders (NEVER in road centers!)
   const extraPosts = [
-    [-26, -0.5], [-14, 0.9], [0, -0.3], [14, 0.9], [26, -0.5], [34, -0.5],
-    [-26, 12.5], [-14, 12.8], [0, 14.5], [14, 12.8],
-    [24.5, 7.2], [29.0, 16.0], [25.0, 19.6], [-8.0, 17.5], [8.5, 17.5],
-    // ALL MAP PERIMETER STREETLAMPS (North, South, West, East borders so nights are never pitch-dark!)
-    // North perimeter (z = -5.4)
+    // Main northern lane curb edges (z = 3.05 north curb, z = 6.35 south curb)
+    [-18.8, 3.05], [-9.2, 3.05], [-5.2, 3.05], [5.2, 3.05], [9.2, 3.05], [19.2, 3.05],
+    [-16.5, 6.35], [-6.5, 6.35], [6.5, 6.35], [13.5, 6.35], [21.8, 6.15],
+    // Middle lane curb edges (SD Tunas Jaya / Lapangan / Toko Mainan: z = 16.05 & z = 19.35)
+    [-18.8, 16.05], [-9.2, 16.05], [9.2, 16.05], [18.8, 16.05],
+    [-16.5, 19.35], [-6.8, 19.35], [6.8, 19.35], [16.5, 19.35],
+    // Lapangan outer corners (never in field center)
+    [-6.6, 11.2], [6.6, 11.2],
+    // North perimeter fence (z = -5.4)
     [-19.2, -5.4], [-9.2, -5.4], [0.8, -5.4], [10.8, -5.4], [20.8, -5.4], [30.8, -5.4],
-    // West perimeter (x = -19.6)
-    [-19.6, 2.6], [-19.6, 8.6], [-19.6, 16.6], [-19.6, 22.8], [-19.6, 29.2],
-    // East perimeter (x = 35.4)
-    [35.4, 2.6], [35.4, 8.6], [35.4, 14.6], [35.4, 20.8], [35.4, 27.0],
-    // South perimeter (z = 31.8)
-    [-17.5, 31.8], [-11.5, 31.8], [22.8, 31.8], [28.8, 31.8], [34.5, 31.8],
-    // Sawah & Kebun Cabai warm edge lamps
-    [29.5, 10.2], [31.5, 22.4], [21.5, 21.5],
+    // West perimeter fence (x = -19.8)
+    [-19.8, 2.6], [-19.8, 9.6], [-19.8, 16.6], [-19.8, 23.2], [-19.8, 30.2],
+    // East perimeter fence (x = 35.4)
+    [35.4, 2.6], [35.4, 9.2], [35.4, 15.6], [35.4, 22.0], [35.4, 28.5],
+    // South perimeter fence (z = 31.85)
+    [-17.5, 31.85], [-11.5, 31.85], [22.8, 31.85], [28.8, 31.85], [34.5, 31.85],
+    // Sawah & Kebun Cabai bund edges (outside walkable path centers)
+    [29.8, 10.2], [31.8, 22.4], [20.8, 21.8], [26.8, 6.15],
   ]
   for (const [lx, lz] of extraPosts) {
     pole(lamp, dark, [lx, 0, lz], [lx, 2.55, lz], 0.045)
@@ -772,13 +755,13 @@ export function evening(scene, renderer) {
     fishCount,
   )
   const rippleMesh = new T.InstancedMesh(
-    new T.RingGeometry(0.14, 0.18, 12),
-    new T.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.42, side: T.DoubleSide, depthWrite: false }),
+    new T.RingGeometry(0.075, 0.105, 12),
+    new T.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false }),
     fishCount,
   )
   const fishSeeds = Array.from({ length: fishCount }, (_, i) => ({
-    x0: 17 + i * 2.35,
-    z0: 6.85 + (i % 3) * 0.36,
+    x0: 18.2 + i * 2.15,
+    z0: 7.16 + (i % 3) * 0.08,
     sp: 0.45 + (i % 4) * 0.12,
     ph: i * 1.7,
   }))
@@ -1057,7 +1040,7 @@ export function evening(scene, renderer) {
           fishMesh.setMatrixAt(i, lifeObj.matrix)
 
           const ru = (t * 0.55 + i * 0.31) % 1
-          const rs = 0.5 + ru * 2.1
+          const rs = 0.4 + ru * 1.35
           lifeObj.position.set(fx, 0.024, fz)
           lifeObj.rotation.set(-pi / 2, 0, 0)
           lifeObj.scale.set(rs, rs, 1)

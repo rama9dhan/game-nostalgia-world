@@ -23,49 +23,9 @@ import {
   light,
   pi,
 } from './art.js'
-function motor(g) {
-  for (const i of [-1, 1]) {
-    for (let j = 0; j < 9; j++) {
-      const a = (Math.PI * j) / 9
-      const rim = (k) => [0.636 * i + 0.393 * Math.cos(k), 0.366 + 0.393 * Math.sin(k), 0]
-      pole(g, blue, rim(a), rim(a + pi / 9), 0.069).scale.x *= 1.06
-      pole(
-        g,
-        white,
-        [i * 0.636, 0.366, 0.072],
-        [i * 0.636 + 0.223 * Math.cos(2 * a), 0.366 + 0.223 * Math.sin(2 * a), 0.072],
-        0.018,
-      )
-    }
-    hoop(g, 0xcebca0, i * 0.636, 0.366, 0.069, 0.2, 0.015, true)
-    ball(g, yellow, 0.604, 1.105, i * 0.22, 0.085, 0.088, 0.091)
-    pole(g, ink, [0.421, 1.18, i * 0.217], [0.38, 1.386, i * 0.35], 0.024)
-    box(g, ink, 0.393, 1.42, i * 0.364, 0.082, 0.144, 0.192, 0.39)
-    hoop(g, ink, i * 0.636, 0.366, 0, 0.294, 0.071, true)
-    hoop(g, ink, 0.636 * i, 0.366, 0, 0.289, 0.089, true)
-    cyl(g, 0x92989a, 0.636 * i, 0.366, 0, 0.414, 0.127, 1, 16).rotation.x = pi / 2
-    ball(g, ink, 0.636 * i, 0.366, 0.086, 0.117)
-  }
-  box(g, blue, -0.18, 0.719, 0, 1.27, 0.351, 0.477, 0.319)
-  ball(g, dark, -0.27, 0.939, 0, 1.082, 0.227, 0.488)
-  pole(g, ink, [0.66, 0.389, 0], [0.453, 1.1, 0], 0.1)
-  pole(g, blue, [0.478, 0.619, 0], [0.447, 1.004, 0], 0.283)
-  box(g, blue, 0.478, 1.114, 0, 0.327, 0.256, 0.563, 0.317)
-  box(g, ink, 0.438, 1.154, 0, 0.103, 0.094, 0.861)
-  ball(g, white, 0.636, 1.14, 0, 0.12, 0.154, 0.362)
-  box(g, ink, -0.21, 0.392, 0.165, 0.562, 0.23, 0.25, 0.21)
-  box(g, 0xb0b3aa, -0.501, 0.329, 0.277, 0.797, 0.127, 0.14, 0.233)
-  box(g, red, -0.82, 0.82, 0, 0.125, 0.114, 0.28, 0.32)
-  for (let i = 0; i < 6; i++) box(g, light, -0.766 + i * 0.088, 0.959, 0.021, 0.018, 0.085, 0.451, 0.37)
-  pole(g, white, [-0.8, 0.735, 0.217], [0.246, 0.724, 0.217], 0.026)
-}
 export function details(scene, block) {
   // small street furniture
   const shop = group(scene, 14, 0, 0)
-  const scooter = group(shop, 3.615, 0, 1.364)
-  // static 3D scooter replaced by rideable pixel-art scooter
-  scooter.rotation.y = -0.25
-  block(17.615, 1.364, 1.9, 0.69)
   for (const x of [-3.713, 1.771]) {
     const c = group(shop, x, 0, 0.55)
     c.rotation.y = -0.2
@@ -81,11 +41,6 @@ export function details(scene, block) {
       for (const j of [-1, 1]) box(c, red, i * 0.247, 0.228, j * 0.236, 0.086, 0.476, 0.091)
     block(14 + x, 0.55, 0.66, 0.68)
   }
-  const parked = group(scene, -5.61, 0, 28.1)
-  // static 3D Pasar Malam motor removed
-  parked.rotation.y = 0.66
-  bake(parked)
-  block(-5.61, 28.1, 1.63, 1.14)
   bake(shop)
 
   // Lived-in Pasar Malam side-props tucked neatly beside existing booth/pole edges (non-blocking)

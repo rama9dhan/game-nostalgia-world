@@ -119,15 +119,33 @@ export function audio(opt) {
         }
       }
 
-      // Pasar Malam warm festive chime
+      // Pasar Malam warm festive chime + nostalgic bakso bowl 'ting-ting' in evening/night
       if (zone === 'fair' && beat % 6 === 2) {
         note(780, 820, 0.72, amb * 0.024, 'sine')
+      }
+      if ((zone === 'fair' || zone === 'shop') && (period === 'evening' || period === 'night') && beat % 29 === 9) {
+        note(2480, 2460, 0.09, amb * 0.032, 'sine', 0)
+        note(2520, 2490, 0.11, amb * 0.030, 'sine', 0.16)
+        note(2480, 2440, 0.13, amb * 0.026, 'sine', 0.34)
+      }
+      // Subtle distant school bell chime near SD Tunas Jaya in the morning
+      if (zone === 'school' && period === 'morning' && beat % 47 === 12) {
+        note(1318, 1310, 0.42, amb * 0.028, 'triangle', 0)
+        note(1318, 1310, 0.52, amb * 0.024, 'triangle', 0.36)
       }
     }
     beat++
   }
 
+  function sync() {
+    if (!ctx || !bus || !wind) return
+    bus.gain.value = opt.master
+    const windBase = period === 'evening' ? 0.044 : period === 'night' ? 0.024 : 0.032
+    wind.gain.value = windBase * opt.ambient
+  }
+
   return {
+    sync,
     setZone(v) {
       if (v) zone = v
     },

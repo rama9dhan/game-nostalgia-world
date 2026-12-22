@@ -105,7 +105,7 @@ function refresh() {
       const sheet = NPC_SHEETS[target.look] || 'npc-bima'
       const per = world?.period?.() || 'morning'
       const rep = npcReplies[target.id]
-      const played = data.recent.includes(target.id)
+      const played = Array.isArray(data.won) ? data.won.includes(target.id) : data.recent.includes(target.id)
       const chosenLine = played && rep?.won ? rep.won : (per === 'evening' || per === 'night') && rep?.eve ? rep.eve : target.line
       const lineText = t(chosenLine)
       html +=
@@ -238,10 +238,24 @@ function startGame(id) {
     save()
     world?.pause()
     sound.stop()
-    launch(id, opt, screen() === 'world', () => irisWipe(sync), (gid) => {
-      data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, 24)
-      save()
-    })
+    const startedAt = performance.now()
+    launch(
+      id,
+      opt,
+      screen() === 'world',
+      () => {
+        if (performance.now() - startedAt > 7500) {
+          data.won = Array.isArray(data.won) ? data.won : []
+          if (!data.won.includes(id)) data.won.push(id)
+          save()
+        }
+        irisWipe(sync)
+      },
+      (gid) => {
+        data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, 24)
+        save()
+      },
+    )
   })
 }
 app.onchange = (e) => {
@@ -263,6 +277,7 @@ app.onchange = (e) => {
   const k = e.target.dataset.opt
   if (!k || !(k in defaults)) return
   opt[k] = typeof opt[k] === 'string' ? e.target.value : Number(e.target.value)
+  sound.sync?.()
   save()
   if (k === 'lang') refresh()
 }
@@ -352,6 +367,7 @@ app.onclick = (e) => {
         remembered = opt.master
         opt.master = 0
       } else opt.master = remembered
+      sound.sync?.()
       save()
       refresh()
       break

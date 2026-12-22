@@ -168,7 +168,7 @@ export function mapPanel(world, instant, t) {
     <div class="directory"><div class="maphead">${t(['Ketuk tempat untuk melihat rute', 'Select a place to see the route'])}</div>
     <div id="districts">
       <section class="gear-links">
-        <strong>${t(['Teman & sepeda', 'Cat & bicycle'])}</strong>
+        <strong>${t(['Kucing & teman', 'Cat & friends'])}</strong>
         ${carrying ? help : ''}${links(world.gear, carrying)}
       </section>
       <section class="gear-links">

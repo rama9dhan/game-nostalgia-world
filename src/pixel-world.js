@@ -14,10 +14,6 @@ const PROP_KEYS = [
   'bldg-booth',
   'bldg-gerobak',
   'prop-lamp-bench',
-  'comp-bike',
-  'comp-motor',
-  'comp-cat',
-  'comp-cat-walk',
   'cat-orange',
   'cat-calico',
   'cat-tuxedo',
@@ -82,7 +78,7 @@ async function loadOneProp(key) {
 }
 
 export async function loadPixelProps() {
-  const priority = ['cat-orange', 'comp-bike', 'comp-motor']
+  const priority = ['cat-orange']
   const rest = PROP_KEYS.filter((k) => !priority.includes(k))
   await Promise.all(priority.map(loadOneProp))
   Promise.all(rest.map(loadOneProp))

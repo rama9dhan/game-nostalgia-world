@@ -261,9 +261,10 @@ export function createWorld(opt, callbacks) {
       capturePolaroid()
       return
     }
-    // Cute pose facing camera!
+    // Cute pose facing camera + orange cat steps neatly beside hero!
     yaw = rig.az
     player.greet()
+    gear.poseBeside(x, z, rig.az)
     heroPoseSprite.material.map = kind === 'peace' ? emotePeace : emoteWave
     heroPoseSprite.material.needsUpdate = true
     heroPoseTimer = 3.2
@@ -289,7 +290,7 @@ export function createWorld(opt, callbacks) {
     ev.stopPropagation()
     compassIdx = (compassIdx + 1) % compassTargets.length
   }
-  const points = [...games, ...people, ...gear.items, ...toys.items]
+  const points = [...games, ...people, ...gear.items, ...gear.strays, ...toys.items]
   let x,
     z,
     yaw,
@@ -324,8 +325,6 @@ export function createWorld(opt, callbacks) {
     if (!running || talking || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
     if (e.code === 'KeyF' && toys.held) toggle(toys.held)
     if (e.code === 'KeyF' && gear.cat.active) toggle(gear.cat)
-    if (e.code === 'KeyB' && gear.bike.active) toggle(gear.bike)
-    if (e.code === 'KeyM' && gear.motor.active) toggle(gear.motor)
     if (e.code === 'KeyC' || e.code === 'KeyR') rig.command(e.code === 'KeyC' ? 'camera' : 'reset', yaw)
   })
   let oldW = 0,
@@ -366,8 +365,7 @@ export function createWorld(opt, callbacks) {
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
-    if (o.kind === 'prop' && (gear.bike.active || gear.motor.active || gear.cat.active)) return false
-    if ((o === gear.bike && gear.motor.active) || (o === gear.motor && gear.bike.active)) return false
+    if (o.kind === 'prop' && gear.cat.active) return false
     if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
     if (o.kind && o.active) return false
     if (distance(o) > (o.name ? 1.9 : 2.14)) return false
@@ -377,6 +375,14 @@ export function createWorld(opt, callbacks) {
   }
   function use(o) {
     if (!running || !o || !eligible(o)) return
+    if (o.kind === 'pet') {
+      yaw = Math.atan2(o.x - x, o.z - z)
+      player.greet()
+      gear.petStray(o, x, z)
+      path = []
+      hint.hidden = true
+      return
+    }
     if (o.kind) return toggle(o)
     player.greet()
     o.rig?.greet()
@@ -401,7 +407,7 @@ export function createWorld(opt, callbacks) {
       previous = near
       prompt.hidden = !near
       action.disabled = !near
-      const key = near?.kind === 'prop' ? 'play' : near?.kind || (near?.name ? 'talk' : 'play')
+      const key = near?.kind === 'prop' ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || (near?.name ? 'talk' : 'play')
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
       action.setAttribute('aria-label', near?.kind === 'prop' ? label(near.title) : label(key))
@@ -475,16 +481,7 @@ export function createWorld(opt, callbacks) {
       selected = null
     }
     const auto = path.length > 0
-    const cycle = gear.bike.active
-    const motor = gear.motor.active
-    const riding = cycle || motor
-    if (riding) {
-      const baseBoost = motor ? 1.95 : 1.58
-      const boost = baseBoost + Math.max(0, 1 - Math.hypot(a, b) / 5) * (motor ? 0.72 : 0.64)
-      dx *= boost
-      dz *= boost
-    }
-    const maxAuto = motor ? 8.8 : cycle ? 7.3 : 4.45
+    const maxAuto = 4.45
     if (auto) {
       const [u, v] = path[0],
         l = Math.hypot(u - x, v - z),
@@ -493,21 +490,18 @@ export function createWorld(opt, callbacks) {
       dz = ((v - z) * s) / (l || 1)
       if (l <= dt * maxAuto + 0.001) path.shift()
     }
-    const blend = auto ? 1 : 1 - Math.exp(-dt * (riding ? 9 : 24))
+    const blend = auto ? 1 : 1 - Math.exp(-dt * 24)
     velX += (dx - velX) * blend
     velZ += (dz - velZ) * blend
     const px = x,
       pz = z
-    const heading = Math.atan2(velX, velZ)
     const clear = (u, v) => {
       if (!street.free(u, v)) return false
-      if (riding && !gear.clearance(u, v, heading)) return false
       if (auto) return true
-      for (const o of [...people, gear.bike, gear.motor]) {
+      for (const o of people) {
         if (o.active) continue
         const dist = Math.hypot(o.x - u, o.z - v)
-        const isVeh = o === gear.bike || o === gear.motor
-        if (dist < (isVeh ? 0.64 : riding ? 0.86 : 0.58) && dist < distance(o)) return false
+        if (dist < 0.58 && dist < distance(o)) return false
       }
       return true
     }
@@ -515,11 +509,6 @@ export function createWorld(opt, callbacks) {
     if (clear(x, z + velZ * dt)) z += velZ * dt
     if (auto && !path.length) velX = velZ = 0
     const d = Math.hypot(x - px, z - pz)
-    if (auto && riding && d < 0.00001 && Math.hypot(dx, dz) > 0.02) {
-      path = []
-      hint.textContent = translate(['Jalur sempit. Turun dulu, yuk!', 'Narrow path. Dismount first.']) + ' ×'
-      hint.hidden = false
-    }
     if (d > 0.00001) yaw = Math.atan2(x - px, z - pz)
     walking += d
     if (walking > 0.79) {
@@ -529,12 +518,11 @@ export function createWorld(opt, callbacks) {
       callbacks.step(onWood ? 'wood' : onGrass ? 'grass' : 'road')
     }
     dustDist += d
-    const dustGap = motor ? 0.34 : cycle ? 0.44 : 0.52
-    if (d > 0.008 && dustDist > dustGap) {
+    if (d > 0.008 && dustDist > 0.52) {
       dustDist = 0
-      const bx = x - Math.sin(yaw) * (riding ? 0.48 : 0.2)
-      const bz = z - Math.cos(yaw) * (riding ? 0.48 : 0.2)
-      spawnDust(bx, player.root.position.y, bz, -Math.sin(yaw) * 0.45, -Math.cos(yaw) * 0.45, motor ? 0.56 : cycle ? 0.46 : 0.36)
+      const bx = x - Math.sin(yaw) * 0.2
+      const bz = z - Math.cos(yaw) * 0.2
+      spawnDust(bx, player.root.position.y, bz, -Math.sin(yaw) * 0.45, -Math.cos(yaw) * 0.45, 0.36)
     }
     const bridge = [16, 25, 35].some((a) => Math.abs(a - x) < 0.92)
     player.root.position.set(
@@ -547,7 +535,7 @@ export function createWorld(opt, callbacks) {
     if (near && d < 0.002) {
       const a = Math.atan2(near.x - x, near.z - z) - yaw
       state.lookAt = Math.sin(a)
-      if (!state.mood && !gear.cat.active && !riding && !state.item) state.mood = 'curious'
+      if (!state.mood && !gear.cat.active && !state.item) state.mood = 'curious'
     }
     if (gear.cat.from && !gear.cat.active) state.mood = 'sad'
     state.camAz = Math.atan2(cam.position.x - x, cam.position.z - z)
@@ -673,15 +661,20 @@ export function createWorld(opt, callbacks) {
       heroPoseSprite.visible = false
     }
     const ct = compassTargets[compassIdx]
+    let nextCompassHtml
     if (!ct) {
-      compassEl.innerHTML = '🧭 ' + (opt.lang === 'en' ? 'Guide' : 'Arah')
+      nextCompassHtml = '🧭 ' + (opt.lang === 'en' ? 'Guide' : 'Arah')
     } else {
       const dx = ct.x - x, dz = ct.z - z
       const distM = Math.round(Math.hypot(dx, dz))
       const ang = Math.atan2(dx, dz) - rig.az
-      const deg = Math.round(((-ang + Math.PI) * 180) / Math.PI)
+      const deg = Math.round(((-ang + Math.PI) * 180) / Math.PI / 5) * 5
       const label = opt.lang === 'en' ? ct.title[1] : ct.title[0]
-      compassEl.innerHTML = '<span class="c-arr" style="transform:rotate(' + deg + 'deg)">▲</span> ' + label + ' · ' + distM + 'm'
+      nextCompassHtml = '<span class="c-arr" style="transform:rotate(' + deg + 'deg)">▲</span> ' + label + ' · ' + distM + 'm'
+    }
+    if (nextCompassHtml !== compassEl.dataset.prev) {
+      compassEl.dataset.prev = nextCompassHtml
+      compassEl.innerHTML = nextCompassHtml
     }
     focus()
     const clockMap = { morning: '☀ 08.00', noon: '☀ 12.30', evening: '🌇 16.45', night: '🌙 19.30' }
@@ -838,12 +831,19 @@ export function createWorld(opt, callbacks) {
       }
       player = actor(actors, -1, config)
       player.root.rotation.y = yaw
+      player.root.add(heroPoseSprite)
       memory = actor(actors, -1, config)
       for (const o of [player, memory]) o.root.traverse((m) => (m.layers.mask = actors.layers.mask))
     },
     position: pos,
     trace: (dest) => street.route(x, z, dest),
-    escape: rig.stop,
+    escape() {
+      if (!polaroidModal.hidden) {
+        polaroidModal.hidden = true
+        return true
+      }
+      return rig.stop()
+    },
     landmarks,
     hide() {
       pause()
@@ -867,7 +867,7 @@ export function createWorld(opt, callbacks) {
     walk(id, instant) {
       const dest = [...games, ...landmarks, ...gear.items, ...toys.items].find((g) => g.id === id)
       if (!dest || dest.active) return false
-      if (dest.kind === 'prop' && (gear.cat.active || gear.bike.active)) return false
+      if (dest.kind === 'prop' && gear.cat.active) return false
       if (dest.menu) warm(dest.id)
       if (toys.held?.type === 'seat') toggle(toys.held)
       path = street.route(x, z, dest)
@@ -903,6 +903,7 @@ export function createWorld(opt, callbacks) {
       pass.dispose()
       renderer.dispose()
       removeEventListener('resize', resize)
+      polaroidModal.remove()
       hud.remove()
       canvas.remove()
     },
