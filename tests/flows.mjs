@@ -19,13 +19,9 @@ for (const path of ['quick', 'world']) {
   if (path === 'quick') await page.click('[data-act=quick]')
   else {
     if (await page.isVisible('.quick')) await page.click('[data-act=close]')
-    await page.evaluate(() => {
-      const o = JSON.parse(localStorage.getItem('gnw:world:1') || '{}')
-      o.version = 1
-      o.options = { quality: 'low' }
-      localStorage.setItem('gnw:world:1', JSON.stringify(o))
-    })
-    await page.reload()
+    await click('[data-act=settings]')
+    await page.selectOption('[data-opt=quality]', 'low')
+    await click('[data-act=close]')
     await page.setViewportSize({ width: 640, height: 420 })
     await page.click('[data-act=explore]')
     await page.waitForSelector('#stick', { timeout: process.env.STILL ? 90000 : 25000 })
@@ -56,6 +52,8 @@ for (const path of ['quick', 'world']) {
         assert(Math.hypot(row.at.x - g.x, row.at.z - g.z) < 2.14)
         await page.keyboard.press('KeyE')
       } else await click('[data-game=' + g.id + ']')
+      // V5's iris wipe schedules the iframe mount after the click.
+      await page.waitForSelector('#runtime iframe[data-id="' + g.id + '"]', { state: 'attached' })
       await page.waitForSelector('#runtime section', { state: 'detached', timeout: 22000 })
       const f = page.frames()[1]
       await f.waitForSelector('.gn-hero-main-btn:visible')
@@ -85,6 +83,7 @@ for (const path of ['quick', 'world']) {
       await click('#leave')
       assert.equal(page.frames().length, 1)
       if (path === 'world') {
+        await page.waitForSelector('#stick', { timeout: 60000 })
         assert.deepEqual(await state(), row.at)
         assert(await page.isVisible('#stick'))
         if (g.id === 'catur') await snap('return')

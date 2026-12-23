@@ -24,9 +24,9 @@ function makePropTex(img, isStrip = false) {
   const tex = new T.Texture(img)
   tex.colorSpace = T.SRGBColorSpace
   tex.magFilter = T.LinearFilter
-  tex.minFilter = T.LinearFilter
+  tex.minFilter = T.LinearMipmapLinearFilter
   tex.anisotropy = 4
-  tex.generateMipmaps = false
+  tex.generateMipmaps = true
   if (isStrip) {
     tex.repeat.set(0.25, 1)
     tex.offset.set(0, 0)
@@ -97,13 +97,13 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
     emissiveMap: idleTex,
     emissive: tint,
     emissiveIntensity: 0.32,
-    alphaTest: 0.56,
+    alphaTest: 0.42,
     side: T.DoubleSide,
   })
   const depthMat = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
     map: tex,
-    alphaTest: 0.56,
+    alphaTest: 0.42,
   })
   const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)
   mesh.position.y = scaleH * 0.5 - 0.03
@@ -165,7 +165,7 @@ export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW 
     emissiveMap: tex,
     emissive: new T.Color(0xffffff),
     emissiveIntensity: 0.32,
-    alphaTest: 0.56,
+    alphaTest: 0.42,
     side: T.DoubleSide,
   })
   const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)
@@ -213,7 +213,7 @@ export function buildPixelWorld(scene) {
         emissiveMap: tex,
         emissive: new T.Color(0xffffff),
         emissiveIntensity: 0.36,
-        alphaTest: 0.54,
+        alphaTest: 0.42,
         side: T.DoubleSide,
       })
       mats.set(key, m)

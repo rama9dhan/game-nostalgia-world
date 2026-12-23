@@ -1,3 +1,6 @@
+import { hobby } from './pencil/hobby.js'
+import {adventure} from './adventures/bajaj/session.js'
+import {station,stop} from './adventures/bajaj/model.js'
 import { playthings } from './playthings.js'
 import * as T from 'three'
 import { terrain, garden } from './land.js'
@@ -13,7 +16,7 @@ import { companions } from './companions.js'
 import { warm } from './launcher.js'
 import { actor } from './actor.js'
 import { spawn, lane, valid, streets, input } from './motion.js'
-import { games, zones } from './registry.js'
+import { mini, games, zones } from './registry.js'
 import { residents } from './labels.js'
 import { icon, menu } from './menu.js'
 import { exprNames } from './wardrobe.js'
@@ -78,6 +81,8 @@ export function createWorld(opt, callbacks) {
   places(scene, street.block, hide)
   const motion = details(scene, street.block)
   motion.push(fields(scene, street.block, detail))
+  hobby(scene,street,obstacle)
+  const parked=station(scene,street,obstacle)
   const actors = new T.Group()
   scene.add(actors)
   // Lightweight pooled HD-2D footstep & vehicle dust puffs (1 InstancedMesh draw call)
@@ -291,7 +296,7 @@ export function createWorld(opt, callbacks) {
     ev.stopPropagation()
     compassIdx = (compassIdx + 1) % compassTargets.length
   }
-  const points = [...games, ...people, ...gear.items, ...gear.strays, ...toys.items]
+  const points = [stop, mini, ...games, ...people, ...gear.items, ...gear.strays, ...toys.items]
   let x,
     z,
     yaw,
@@ -405,6 +410,7 @@ export function createWorld(opt, callbacks) {
         ? selected
         : points.filter(eligible).sort((a, b) => distance(a) - distance(b))[0]
     if (near !== previous) {
+      if (near === mini || previous === mini) $('#place span').textContent = label(near === mini ? ['Bengkel Balap','Racing Workshop'] : zone.title)
       previous = near
       prompt.hidden = !near
       action.disabled = !near
@@ -420,6 +426,10 @@ export function createWorld(opt, callbacks) {
             : near
               ? label(key) + ' · ' + (near.name || label(near.title))
               : ''
+      if(near===stop) {
+        prompt.textContent=label(stop.title)
+        action.setAttribute('aria-label',label(stop.title))
+      }
       prompt.dataset.id = near?.id || ''
     }
   }
@@ -767,6 +777,24 @@ export function createWorld(opt, callbacks) {
   return {
     pause,
     resume,
+    station:stop,
+    adventure,renderer, parked,
+    board(progress){
+      // Only the display transform moves. The simulation stays at the safe approach.
+      const a=Math.min(1,progress*1.6),b=Math.max(0,(progress-.625)/.375)
+      player.root.position.set(T.MathUtils.lerp(x,stop.x+.27,a),b*.38+Math.sin(b*Math.PI)*.18,T.MathUtils.lerp(z,stop.z+1-b,a))
+      player.root.scale.setScalar(1-b*.34)
+      player.animate(t+progress,.06,b?0:2,b?1.57:Math.PI,{camAz:rig.az,sit:b>.6})
+      parked.door.rotation.y=Math.sin(progress*Math.PI)*1.23
+      pass.render(true)
+    },
+    unboard(){
+      player.root.scale.setScalar(1)
+      player.root.position.set(x,0,z)
+      player.root.rotation.y=yaw
+      parked.door.rotation.y=0
+      oldW=0
+    },
     gear: gear.items,
     props: toys.items,
     portrait(angle = 0, pitch = 0, zoom = 1) {
@@ -843,6 +871,9 @@ export function createWorld(opt, callbacks) {
     start(p) {
       rig.stop()
       if (!p) p = lane
+      // A V5 save may predate the new workbench.
+      if (valid(p) && !street.free(p.x,p.z) && Math.hypot(p.x-mini.x,p.z-mini.z)<1.8)
+        p = {...p, x:mini.x, z:mini.z+1.36}
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       gear.restore(p.gear)
       toys.restore(p.props)
@@ -850,13 +881,13 @@ export function createWorld(opt, callbacks) {
       z = fz = p.z
       yaw = player.root.rotation.y = p.yaw
       path = []
-      selected = null
+      selected = [stop,mini].find(o=>distance(o)<1.62 && eligible(o)) || null
       rig.align(Number.isFinite(p.cameraYaw) ? p.cameraYaw + Math.PI : p === lane ? p.yaw : Math.PI - 0.39)
       hint.hidden = p !== lane
       resume()
     },
     walk(id, instant) {
-      const dest = [...games, ...landmarks, ...gear.items, ...toys.items].find((g) => g.id === id)
+      const dest = [stop, mini, ...games, ...landmarks, ...gear.items, ...toys.items].find((g) => g.id === id)
       if (!dest || dest.active) return false
       if (dest.kind === 'prop' && gear.cat.active) return false
       if (dest.menu) warm(dest.id)
@@ -864,7 +895,7 @@ export function createWorld(opt, callbacks) {
       path = street.route(x, z, dest)
       hint.hidden = true
       if (!path.length) return false
-      selected = dest.menu || dest.kind ? dest : null
+      selected = dest===stop || dest.native || dest.menu || dest.kind ? dest : null
       if (instant) {
         toys.settle()
         for (const o of gear.items) o.from = null
@@ -872,10 +903,10 @@ export function createWorld(opt, callbacks) {
         x = fx = u
         z = fz = v
         yaw = player.root.rotation.y = Math.PI
-        if (!dest.menu && !dest.kind)
+        if (dest!==stop && !dest.native && !dest.menu && !dest.kind)
           yaw = player.root.rotation.y =
             dest.id === 'bridge' ? 0.065 : dest.id === 'garden' ? 0 : dest.id === 'rice' ? -2.16 : 1.81
-        rig.align(yaw)
+        rig.align(dest === mini ? yaw + .41 : yaw)
         path = []
       }
       return true

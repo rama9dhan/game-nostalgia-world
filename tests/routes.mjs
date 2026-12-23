@@ -1,10 +1,12 @@
 import './stub.mjs'
+import { hobby } from '../src/pencil/hobby.js'
 import { streets, lane as spawn } from '../src/motion.js'
 import { fields, landmarks } from '../src/sawah.js'
 import { garden } from '../src/land.js'
 import { details } from '../src/details.js'
 import { places } from '../src/places.js'
-import { games } from '../src/registry.js'
+import { mini, games } from '../src/registry.js'
+import { station, stop } from '../src/adventures/bajaj/model.js'
 import { Scene } from 'three'
 import assert from 'node:assert/strict'
 const scene = new Scene(),
@@ -13,7 +15,11 @@ garden(scene, s.block, () => {}, [])
 places(scene, s.block, () => {})
 details(scene, s.block)
 fields(scene, s.block, [])
-const destinations = [...games, ...landmarks]
+station(scene, s, () => {})
+assert(!s.free(stop.x, stop.z))
+hobby(scene,s,()=>{})
+assert(!s.free(mini.x,mini.z))
+const destinations = [mini,...games, ...landmarks, stop]
 assert(s.free(spawn.x, spawn.z))
 for (const g of destinations) {
   const path = s.route(spawn.x, spawn.z, g)
@@ -33,4 +39,4 @@ for (const g of destinations)
     assert(path.length, g.id + ' to ' + other.id)
     assert(path.every(([a, b]) => s.free(a, b)))
   }
-console.log('All 729 pairs plus building, table, drain and bounds checks passed')
+console.log('All ' + destinations.length ** 2 + ' pairs plus building, table, drain and bounds checks passed')

@@ -1,12 +1,23 @@
 # Game Nostalgia World · Kampung Melati, 2005
 
-Prototipe v0.3 untuk browser. Eksplorasi satu kampung, ngobrol dengan sepuluh warga, atau mainkan langsung salah satu dari 24 permainan v242. Semua tempat buka sejak awal. Tidak perlu akun.
+**Balapan baru di Kampung Melati** · [Mini 4WD — Pencil Racing](RACING.md) dan [Balap Bajaj Jakarta](BAJAJ_ADVENTURE.md). Lihat [laporan uji](BAJAJ_QA.md), [aset dan lisensi](BAJAJ_ASSETS.md), serta [daftar perubahan](CHANGED_FILES.txt).
 
-[Perbandingan versi, pemeriksaan dan batasan](MELATI.md) · [Rekaman gameplay](evidence/gameplay.mp4)
+- Untuk Mini 4WD, buka **Main Langsung → Mini 4WD** atau **Peta → Toko Mainan → Mini 4WD**. Dekati meja beratap merah putih, lalu tekan E atau ketuk tombol main.
+- Untuk Bajaj, buka **Peta → Bajaj → Balap Bajaj Jakarta**. Dekati kendaraan oranye di Pasar Malam, tekan E, pilih skin, lalu **Mulai Balap**. Versi balap menggantikan mode keliling kota.
+- Untuk keluar dari sirkuit, tekan Esc atau ketuk Pause/Jeda lalu pilih **Back to World** atau **Kembali ke Kampung**.
 
-![Gang di depan Warung Bu Sari](evidence/lane.jpg)
+![Balap Bajaj](evidence/prix-chase.jpg)
+![Mini 4WD](evidence/mini-curve.jpg)
+
+Kedua balapan memakai mesin balap bersama. Katalog 24 permainan v242, karakter, pakaian, area kampung, dan progres lama tetap tersedia.
+
+[Panduan kampung](MELATI.md) · [Hasil uji balapan](BAJAJ_QA.md)
+
+![Meja Mini 4WD](evidence/mini-workshop.jpg)
 
 ## Menjalankan proyek
+
+Pilih ZIP Source atau ekstrak Part 1 dan Part 2 ke folder kosong yang sama. Kedua bagian berisi file berbeda dan keduanya diperlukan jika memakai paket terbagi. Untuk build siap pakai, cukup ekstrak ZIP Play lalu gunakan server lokal di folder yang memuat index.html.
 
 Gunakan Node.js 22.12+ atau 24 dan npm. Dari folder yang memuat package.json, jalankan
 
@@ -22,7 +33,7 @@ npm run build
 npm run preview -- --host 127.0.0.1
 ```
 
-Buka http://127.0.0.1:4173/. Gunakan HTTP atau HTTPS dari root origin. Membuka index.html melalui file:// tidak mendukung modul dan komunikasi antarbingkai. Di ZIP remaster, ekstrak, buka terminal di folder `world/dist` yang berisi index.html, lalu jalankan `python3 -m http.server 4173 --bind 127.0.0.1` atau `py -m http.server 4173 --bind 127.0.0.1` di Windows.
+Buka http://127.0.0.1:4173/. Gunakan HTTP atau HTTPS dari root origin. Membuka index.html melalui file:// tidak mendukung modul dan komunikasi antarbingkai. Untuk ZIP Play, ekstrak lalu buka terminal di folder hasil ekstraksi yang berisi index.html, lalu jalankan `python3 -m http.server 4173 --bind 127.0.0.1` atau `py -m http.server 4173 --bind 127.0.0.1` di Windows.
 
 Untuk mencoba di ponsel pada Wi-Fi pribadi, gunakan `npm run preview -- --host 0.0.0.0`, lalu buka alamat Network yang dicetak Vite dari ponsel. Matikan server setelah selesai. Setiap origin dan perangkat menyimpan data sendiri.
 
@@ -30,8 +41,8 @@ Untuk mencoba di ponsel pada Wi-Fi pribadi, gunakan `npm run preview -- --host 0
 
 - Pilih **Jelajahi Dunia**. Kamu mulai di gang depan Warung Bu Sari. Dekati meja congklak atau ajak Bu Sari mengobrol. Ikuti penanda sawah ke timur untuk menyeberang lewat jembatan. Peta juga punya tiga tujuan di Tepi Kali. Cahaya berubah menuju malam di sekitar pasar.
 - Di **Jeda → Ubah avatar**, coba pilihan gender, warna kulit, rambut, pakaian, penutup kepala, kacamata dan tas. Pilih warna baju, lengan, dan celana dengan tiga swatch. Geser Putar untuk melihat sisi lain. Perubahan langsung tersimpan di browser.
-- Di peta, lihat **Teman & sepeda** untuk menemukan kucing dan sepeda. Dekati, lalu ketuk tombol aksi atau tekan E. Gunakan analog atau WASD untuk mengayuh. Gunakan tombol Turun sepeda (B) atau Turunkan kucing (F) untuk melepas. Kucing ikut di keranjang depan saat keduanya aktif.
-- Di **Peta → Benda di kampung** pilih tujuan untuk duduk, membunyikan bel, menerbangkan layangan, atau mengangkat kelinci kain. Tekan F untuk berdiri atau menaruh kelinci. Turun dari sepeda dan letakkan kucing sebelum bermain dengan benda di kampung.
+- Gunakan peta untuk menemukan kucing di kampung. Dekati lalu ketuk tombol aksi atau tekan E. Letakkan kucing dengan F.
+- Di **Peta → Benda di kampung** pilih tujuan untuk duduk, membunyikan bel, menerbangkan layangan, atau mengangkat kelinci kain. Tekan F untuk berdiri atau menaruh kelinci. Letakkan kucing sebelum bermain dengan benda di kampung.
 - Penanda biru di peta menunjukkan posisi dan arah kamera. Pilih satu lokasi untuk memfilter aktivitas dan melihat rute ke aktivitas pertamanya. Ketuk kembali lokasi untuk mengembalikan daftar penuh. Pilih aktivitas untuk menjalankan rute tepatnya.
 - Buka kamera dengan ikon kamera atau **C**. Pilih Third Person, Close Follow, Wide View atau Cinematic. Seret bagian kosong untuk melihat sekeliling. Cubit layar, gulir roda mouse atau pakai tombol + dan − untuk zoom. **R** atau Atur ulang menghadap ke arah karakter. Mode, arah horizontal dan sensitivitas tersimpan lokal.
 - Untuk mengambil gambar bersih, pilih **Sembunyikan HUD**. Tetap bisa bergerak dengan keyboard dan menggeser pandangan. Ketuk tanpa menyeret atau tekan Esc untuk memunculkan kontrol lagi. Gunakan perekam layar perangkat jika perlu video.

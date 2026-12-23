@@ -1,6 +1,8 @@
+import { pencilOffline } from './tools/pencil-sw.mjs'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  plugins: [pencilOffline()],
   build: {
     rollupOptions: {
       output: {

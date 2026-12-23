@@ -1,0 +1,73 @@
+#pencil.bajaj-prix {
+  --p: #163646;
+  --r: #af2b1c;
+  --y: #ffb92b;
+}
+#pencil.bajaj-prix .sheet {
+  background: #fff3ce;
+  border: 3px solid #19354a;
+  box-shadow:
+    0 0 0 3px #ffb42d,
+    4px 9px 0 #963e2c99;
+  border-radius: 18px;
+}
+#pencil.bajaj-prix h1,
+#pencil.bajaj-prix h2,
+#pencil.bajaj-prix .primary,
+#pencil.bajaj-prix .signal {
+  font-family: 'Titan One', Nunito, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.015em;
+  transform: none;
+}
+#pencil.bajaj-prix h1 {
+  color: #0f625a;
+  text-shadow:
+    1px 2px #fff,
+    2px 4px #fabb42;
+}
+#pencil.bajaj-prix em {
+  font-size: 0.63em;
+  margin-top: 0.13em;
+}
+#pencil.bajaj-prix .primary {
+  background: #fe7724;
+  color: #162c37;
+}
+#pencil.bajaj-prix .card button,
+#pencil.bajaj-prix select {
+  border-radius: 14px;
+}
+#pencil.bajaj-prix .swatches {
+  display: flex;
+  gap: 6px;
+  justify-content: space-around;
+}
+#pencil.bajaj-prix .swatches label {
+  font-size: 0.84em;
+  flex-direction: column;
+  gap: 3px;
+}
+#pencil.bajaj-prix [type='color'] {
+  width: 60px;
+  height: 44px;
+  border-radius: 10px;
+  background: #fff8dc;
+}
+#pencil.bajaj-prix .signal {
+  font-size: clamp(22px, 4vmin, 44px);
+  background: #ffe5a3;
+}
+#pencil.bajaj-prix .board {
+  background: #163646;
+  color: #fff7d6;
+}
+#pencil.bajaj-prix .board strong {
+  color: #ffcf52;
+}
+#pencil.bajaj-prix .tools button {
+  color: #fff5d2;
+  background: #115857;
+  border-radius: 14px;
+}

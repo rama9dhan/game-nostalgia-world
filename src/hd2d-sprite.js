@@ -9,7 +9,7 @@ const HERO_ROWS = 8 // Heroes (48-frame): 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 
 const colsForKey = (k) => (k && k.startsWith('hero-') ? HERO_COLS : COLS)
 const rowsForKey = (k) => (k && k.startsWith('hero-') ? HERO_ROWS : ROWS)
 
-const HERO_KEYS = ['hero-boy', 'hero-girl', 'hero-hijab', 'hero-hoodup', 'hero-cat']
+const HERO_KEYS = ['hero-boy', 'hero-girl', 'hero-hijab', 'hero-hoodup', 'hero-cat', 'hero-girl-cat', 'hero-hijab-cat', 'hero-hoodup-cat']
 
 const SHEET_KEYS = [
   ...HERO_KEYS,
@@ -59,9 +59,9 @@ function makeFallbackCanvas(cols = COLS, rows = ROWS) {
 function configureTex(tex, cols = COLS, rows = ROWS) {
   tex.colorSpace = T.SRGBColorSpace
   tex.magFilter = T.LinearFilter
-  tex.minFilter = T.LinearFilter
+  tex.minFilter = T.LinearMipmapLinearFilter
   tex.anisotropy = 8
-  tex.generateMipmaps = false
+  tex.generateMipmaps = true
   tex.repeat.set(1 / cols, 1 / rows)
   const idleCol = cols === HERO_COLS ? 0 : 1
   tex.offset.set(idleCol / cols, (rows - 1) / rows)
@@ -189,10 +189,10 @@ function composeHeroSheet(baseImg, ward, sheetKey, cols = HERO_COLS, rows = HERO
   const primaryChanged = ward.tint[0] !== outfits[0][0]
   const accentChanged = ward.tint[1] !== outfits[0][1]
   const bottomChanged = ward.tint[2] !== outfits[0][2]
-  const isHijabModel = sheetKey === 'hero-hijab'
-  const isHoodModel = sheetKey === 'hero-hoodup'
-  const isCatModel = sheetKey === 'hero-cat'
-  const isGirlModel = sheetKey === 'hero-girl'
+  const isHijabModel = sheetKey.startsWith('hero-hijab')
+  const isHoodModel = sheetKey.startsWith('hero-hoodup')
+  const isCatModel = sheetKey.endsWith('-cat')
+  const isGirlModel = sheetKey.startsWith('hero-girl')
   const hijabTint = isHijabModel
     ? ward.hat === 5
       ? 0xf2e4c8
@@ -309,72 +309,81 @@ function composeHeroSheet(baseImg, ward, sheetKey, cols = HERO_COLS, rows = HERO
       // Subtle bounce alignment on walk frames
       const bounceY = col === 2 || col === 5 ? 2 : col === 3 ? -2 : 0
 
-      // A. Smooth Shaded Glasses (Round, Brass, Cat-eye) on Front / Front-Diagonal / Side rows
+      // A. Smooth Shaded Glasses (Round, Brass, Cat-eye) calibrated per model across 8 directions
       if (needGlasses && !isBack && !isBL && !isBR) {
-        const gy = oy + ch * 0.322 + bounceY
-        const frameCol = ward.glasses === 2 ? '#c78c28' : ward.glasses === 3 ? '#9a2748' : '#2c2630'
-        const hiCol = ward.glasses === 2 ? '#f7d67e' : ward.glasses === 3 ? '#e26a8d' : '#6c6475'
+        const eyeRatio = isHijabModel ? 0.328 : isGirlModel ? 0.346 : 0.342
+        const gy = oy + ch * eyeRatio + bounceY
+        const frameCol = ward.glasses === 2 ? '#b87d20' : ward.glasses === 3 ? '#8e2242' : '#26212b'
+        const hiCol = ward.glasses === 2 ? '#f7d882' : ward.glasses === 3 ? '#df698c' : '#6c6475'
+        const isCat = ward.glasses === 3
         ctx.save()
         ctx.lineCap = 'round'
         ctx.lineJoin = 'round'
 
         const drawLens = (lx, ly, rx, ry, catTilt = 0) => {
-          // Subtle glass tint + highlight
-          ctx.fillStyle = 'rgba(235, 248, 255, 0.24)'
+          ctx.fillStyle = 'rgba(235, 248, 255, 0.22)'
           ctx.beginPath()
           ctx.ellipse(lx, ly, rx, ry, catTilt, 0, Math.PI * 2)
           ctx.fill()
-          // Rim shadow + frame
           ctx.strokeStyle = frameCol
-          ctx.lineWidth = u * 0.52
+          ctx.lineWidth = u * 0.44
           ctx.stroke()
-          // Specular gleam
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)'
-          ctx.lineWidth = u * 0.24
+          ctx.strokeStyle = 'rgba(255,255,255,0.62)'
+          ctx.lineWidth = u * 0.2
           ctx.beginPath()
-          ctx.arc(lx - rx * 0.28, ly - ry * 0.25, rx * 0.32, Math.PI * 1.05, Math.PI * 1.55)
+          ctx.arc(lx - rx * 0.28, ly - ry * 0.24, Math.min(rx, ry) * 0.34, Math.PI * 1.05, Math.PI * 1.55)
           ctx.stroke()
-          // Subtle rim highlight
           ctx.strokeStyle = hiCol
-          ctx.lineWidth = u * 0.16
+          ctx.lineWidth = u * 0.14
           ctx.beginPath()
-          ctx.ellipse(lx, ly - u * 0.08, rx * 0.94, ry * 0.94, catTilt, Math.PI * 1.15, Math.PI * 1.85)
+          ctx.ellipse(lx, ly - u * 0.06, rx * 0.94, ry * 0.94, catTilt, Math.PI * 1.15, Math.PI * 1.85)
           ctx.stroke()
         }
 
         if (isFront) {
-          const rx = ward.glasses === 3 ? u * 1.75 : u * 1.65
-          const ry = ward.glasses === 3 ? u * 1.35 : u * 1.5
-          const tilt = ward.glasses === 3 ? 0.18 : 0
-          drawLens(cx - u * 2.35, gy, rx, ry, -tilt)
-          drawLens(cx + u * 2.35, gy, rx, ry, tilt)
+          const rx = isCat ? u * 1.62 : u * 1.52
+          const ry = isCat ? u * 1.24 : u * 1.38
+          const tilt = isCat ? 0.14 : 0
+          const sep = u * 2.15
+          drawLens(cx - sep, gy, rx, ry, -tilt)
+          drawLens(cx + sep, gy, rx, ry, tilt)
           ctx.strokeStyle = frameCol
-          ctx.lineWidth = u * 0.45
+          ctx.lineWidth = u * 0.4
           ctx.beginPath()
-          ctx.moveTo(cx - u * 0.72, gy - u * 0.15)
-          ctx.quadraticCurveTo(cx, gy - u * 0.42, cx + u * 0.72, gy - u * 0.15)
+          ctx.moveTo(cx - (sep - rx * 0.92), gy - u * 0.12)
+          ctx.quadraticCurveTo(cx, gy - u * 0.34, cx + (sep - rx * 0.92), gy - u * 0.12)
           ctx.stroke()
         } else if (isFL || isFR) {
           const dir = isFL ? -1 : 1
-          const nearX = cx + dir * u * 1.35
-          const farX = cx - dir * u * 2.15
-          drawLens(farX, gy, u * 1.25, u * 1.42, 0)
-          drawLens(nearX, gy, u * 1.55, u * 1.48, 0)
+          const nearX = cx + dir * u * 1.55
+          const farX = cx - dir * u * 1.95
+          const nearRx = isCat ? u * 1.48 : u * 1.42
+          const farRx = isCat ? u * 1.18 : u * 1.15
+          const ry = isCat ? u * 1.22 : u * 1.36
+          drawLens(farX, gy, farRx, ry, isCat ? -dir * 0.12 : 0)
+          drawLens(nearX, gy, nearRx, ry, isCat ? dir * 0.12 : 0)
           ctx.strokeStyle = frameCol
-          ctx.lineWidth = u * 0.42
+          ctx.lineWidth = u * 0.38
           ctx.beginPath()
-          ctx.moveTo(farX + dir * u * 1.2, gy - u * 0.1)
-          ctx.lineTo(nearX - dir * u * 1.45, gy - u * 0.1)
+          ctx.moveTo(farX + dir * farRx * 0.92, gy - u * 0.1)
+          ctx.lineTo(nearX - dir * nearRx * 0.92, gy - u * 0.1)
+          ctx.stroke()
+          // Short temple arm on near side
+          ctx.beginPath()
+          ctx.moveTo(nearX + dir * nearRx * 0.88, gy - u * 0.1)
+          ctx.lineTo(nearX + dir * (nearRx + u * 0.95), gy - u * 0.18)
           ctx.stroke()
         } else if (isLeft || isRight) {
           const dir = isLeft ? -1 : 1
-          drawLens(cx + dir * u * 2.55, gy, u * 1.05, u * 1.45, 0)
-          // Temple arm going toward ear
+          const lx = cx + dir * u * 2.25
+          const rx = u * 0.95
+          const ry = isCat ? u * 1.22 : u * 1.34
+          drawLens(lx, gy, rx, ry, 0)
           ctx.strokeStyle = frameCol
-          ctx.lineWidth = u * 0.44
+          ctx.lineWidth = u * 0.4
           ctx.beginPath()
-          ctx.moveTo(cx + dir * u * 1.5, gy - u * 0.1)
-          ctx.lineTo(cx - dir * u * 1.4, gy - u * 0.25)
+          ctx.moveTo(lx - dir * rx * 0.85, gy - u * 0.1)
+          ctx.lineTo(cx - dir * u * 1.15, gy - u * 0.22)
           ctx.stroke()
         }
         ctx.restore()
@@ -607,7 +616,7 @@ export function hd2dActor(scene, look = -1, config) {
   const ensureTex = (k) => {
     let t = actorTex.get(k)
     if (!t) {
-      if (player && (k === baseKey || k === 'hero-cat')) {
+      if (player && (k === baseKey || k.endsWith('-cat'))) {
         const cols = colsForKey(k)
         const rows = rowsForKey(k)
         const loaded = sheetImages.get(k)
@@ -647,7 +656,7 @@ export function hd2dActor(scene, look = -1, config) {
     map: tex,
     emissiveMap: tex,
     color: 0xffffff,
-    alphaTest: 0.56,
+    alphaTest: 0.42,
     side: T.DoubleSide,
     emissive: new T.Color(0xffffff),
     emissiveIntensity: 0.22,
@@ -655,7 +664,7 @@ export function hd2dActor(scene, look = -1, config) {
   const depthMat = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
     map: tex,
-    alphaTest: 0.56,
+    alphaTest: 0.42,
   })
   const sprite = new T.Mesh(geo, mat)
   sprite.position.y = scaleH * 0.5 - 0.04
@@ -729,7 +738,7 @@ export function hd2dActor(scene, look = -1, config) {
     const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
     const absRel = Math.abs(rel)
 
-    const targetKey = carryingCat ? 'hero-cat' : baseKey
+    const targetKey = carryingCat ? (baseKey === 'hero-boy' ? 'hero-cat' : baseKey + '-cat') : baseKey
 
     const activeRows = rowsForKey(targetKey)
     let row = 0
@@ -819,7 +828,7 @@ export function hd2dActor(scene, look = -1, config) {
       else if (wave > 0) wantEmote = 'talk'
     } else {
       if (wave > 0) wantEmote = 'greet'
-      else if (sitting) wantEmote = 'sit'
+      else if (sitting && !state.driving) wantEmote = 'sit'
     }
 
     if (wantEmote && wantEmote !== curEmote) {
@@ -847,6 +856,7 @@ export function hd2dActor(scene, look = -1, config) {
     animate,
     dispose() {
       disposed = true
+      shade.geometry.dispose()
       geo.dispose()
       mat.dispose()
       depthMat.dispose()

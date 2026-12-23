@@ -47,8 +47,8 @@ export const labels = {
   ambient: ['Suasana', 'Ambience'],
   reset: ['Hapus data lokal', 'Reset local data'],
   confirm: [
-    'Hapus perjalanan, pengaturan, dan progres 24 permainan di perangkat ini?',
-    'Clear your journey, settings and all 24 games on this device?',
+    'Hapus perjalanan, pengaturan, dan progres semua permainan di perangkat ini?',
+    'Clear your journey, settings and all games on this device?',
   ],
   yes: ['Hapus', 'Clear'],
   cancel: ['Batal', 'Cancel'],

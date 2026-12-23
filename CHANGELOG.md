@@ -1,3 +1,10 @@
+# Dua sirkuit di Kampung Melati
+
+- Tambah Mini 4WD, bengkel fisik, kartu Main Langsung dan rute dari Toko Mainan. Hitungan permainan di menu berasal dari daftar aktivitas. Katalog iframe v242 tetap terpisah.
+- Ubah Bajaj menjadi Piala Jakarta dengan sirkuit, kendaraan, suara, garasi, antarmuka dan gaya gambar sendiri. Pertahankan titik interaksi, animasi naik, warna tersimpan dan kepulangan ke posisi semula.
+- Hapus modul free roam, basis data kota, pengimpor geodata dan tes yang hanya berlaku untuk versi kota. Data proyek asli milik pengguna di luar folder proyek aktif tidak diubah.
+- Tambah penyimpanan terpisah untuk kedua papan skor, service worker produksi, dan pengujian fisika serta browser. Versi sebelumnya memperbaiki penyimpanan daftar kemenangan dan sinkronisasi tes iframe.
+
 # Visual remaster v0.2
 
 - Reworked the lane, shop, roofs, vegetation, rice fields, canal, bridges, chilli garden and wet night market.

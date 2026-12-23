@@ -1,7 +1,7 @@
-import { zones, games } from './registry.js'
+import { zones, activities as games } from './registry.js'
 import {
   createElement,
-  House,
+  House, CarFront,
   Store,
   Tent,
   GraduationCap,
@@ -17,6 +17,7 @@ import { icon } from './menu.js'
 import './map.css'
 
 const pins = {
+  bajaj: [CarFront,'Bajaj','Bajaj'],
   home: [House, 'Rumah', 'Home'],
   shop: [Store, 'Warung', 'Shop'],
   field: [Trophy, 'Lapangan', 'Field'],
@@ -107,7 +108,7 @@ function drawing() {
   </svg>`
 }
 function locations(world) {
-  return [...zones, ...world.landmarks]
+  return [world.station,...zones, ...world.landmarks]
 }
 function targets(place) {
   return place.spots ? games.filter((g) => g.zone === place.id) : [place]

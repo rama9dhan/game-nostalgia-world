@@ -284,16 +284,6 @@ function palm(scene, x, z, s) {
   const mesh = new T.Mesh(geo, leafMat)
   mesh.castShadow = true
   g.add(mesh)
-  // Hanging woodland vines & moss tufts on mango branches
-  for (let v = 0; v < 5; v++) {
-    const va = v * 1.28 + 0.3
-    const vr = 1.15 + rnd() * 0.75
-    const vh = 2.6 + rnd() * 1.1
-    const vlen = 0.75 + rnd() * 0.7
-    pole(g, 0x456e32, [Math.cos(va) * vr, vh, Math.sin(va) * vr], [Math.cos(va) * (vr + 0.08), vh - vlen, Math.sin(va) * (vr + 0.08)], 0.028, 0.5, 4)
-    ball(g, 0x5a8c3c, Math.cos(va) * vr, vh - vlen * 0.45, Math.sin(va) * vr, 0.14, 0.18, 0.14, 5)
-    ball(g, 0x6ea044, Math.cos(va) * (vr + 0.05), vh - vlen * 0.82, Math.sin(va) * (vr + 0.05), 0.11, 0.14, 0.11, 5)
-  }
   bake(g)
 }
 const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })

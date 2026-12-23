@@ -68,3 +68,10 @@ if (
   zones.flatMap((z) => Object.keys(z.spots)).length !== 24
 )
   throw Error('Invalid v242 registry')
+
+// The trusted v242 catalog stays separate from native games.
+export const mini = {
+  id: 'mini4wd', title: ['Mini 4WD · Balap Pensil', 'Mini 4WD · Pencil Racing'],
+  x: 20.75, z: 16.95, zone: 'toys', img: '/pencil.svg', native: true,
+}
+export const activities = [mini, ...games]

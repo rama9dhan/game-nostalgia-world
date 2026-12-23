@@ -13,7 +13,7 @@ const deps = {
   ulartangga: ['sos'],
 }
 export function warm(id) {
-  if (navigator.connection?.saveData) return
+  if (navigator.onLine === false || navigator.connection?.saveData) return
   const paths = [
     'index.html',
     'css/styles.css?v=242',

@@ -1,3 +1,5 @@
+import { mini, activities } from './registry.js'
+import { openPencil } from './pencil/session.js'
 import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
@@ -7,10 +9,12 @@ import { menu } from './menu.js'
 import { npcReplies } from './labels.js'
 import { NPC_SHEETS, ensureAllHeroesLoaded } from './hd2d-sprite.js'
 import { wardrobe, appearance, outfits, randomAppearance } from './wardrobe.js'
-import { launch, leave, playing, warm } from './launcher.js'
+import { launch, leave, playing as legacyPlaying, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
 import { valid } from './motion.js'
+let ride, pendingLegacy=false
+const playing=()=>!!ride||pendingLegacy||legacyPlaying()
 const defaults = {
   camera: 'third',
   sensitivity: 0.5,
@@ -50,6 +54,7 @@ data = {
   options: opt,
   position: data.position,
   visited: Array.isArray(data.visited) ? data.visited : [],
+  won: Array.isArray(data.won)?data.won:[],
   recent: Array.isArray(data.recent) ? data.recent : [],
 }
 if (!valid(data.position)) data.position = null
@@ -213,7 +218,9 @@ function open(k) {
   }
 }
 function back() {
-  if (playing()) return leave()
+  if (ride) return ride.back()
+  if(pendingLegacy)return
+  if (legacyPlaying()) return leave()
   if (screen() === 'world') {
     if (world.escape()) return
     return open('pause')
@@ -236,7 +243,28 @@ function irisWipe(cb) {
 }
 function startGame(id) {
   if (playing()) return
+  if (id === mini.id) {
+    save()
+    ride = openPencil(opt, () => {
+      data.recent = [id,...data.recent.filter(g=>g!==id)].slice(0,activities.length)
+      save()
+    }, won => {
+      if (won && !data.won.includes(id)) data.won.push(id)
+      ride=null
+      save()
+      sync()
+      if (screen()==='quick') {
+        const count = new Set(data.recent.filter(g=>activities.some(a=>a.id===g))).size
+        app.querySelector('.quick-progress').textContent=menu(opt).t([
+          count+' / '+activities.length+' permainan dicoba', count+' / '+activities.length+' games played'])
+      }
+    })
+    sync()
+    return
+  }
+  pendingLegacy=true
   irisWipe(() => {
+    pendingLegacy=false
     if (screen() === 'dialog') {
       stack.pop()
       app.replaceChildren()
@@ -258,7 +286,7 @@ function startGame(id) {
         irisWipe(sync)
       },
       (gid) => {
-        data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, 24)
+        data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, activities.length)
         save()
       },
     )
@@ -323,7 +351,7 @@ app.oninput = (e) => {
 // Free 360-degree drag-to-rotate + vertical tilt + wheel zoom on avatar preview
 app.addEventListener('pointerdown', (e) => {
   const id = e.target.closest('[data-game]')?.dataset.game
-  if (id) warm(id)
+  if (id && id!==mini.id) warm(id)
   if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
     draggingAvatar = true
     dragX = e.clientX
@@ -373,7 +401,7 @@ app.addEventListener('dblclick', (e) => {
 })
 app.onpointerover = app.onfocusin = (e) => {
   const id = e.target.closest('[data-game]')?.dataset.game
-  if (id) warm(id)
+  if (id && id!==mini.id) warm(id)
 }
 app.onclick = (e) => {
   const b = e.target.closest('button')
@@ -438,7 +466,7 @@ app.onclick = (e) => {
       resetting = true
       try {
         Object.keys(localStorage)
-          .filter((k) => k.startsWith('gnw:242:') || k === key)
+          .filter((k) => k.startsWith('gnw:242:') || k === key || k === 'gnw:adventure:bajaj:1' || k === 'gnw:mini4wd:1' || k === 'gnw:bajaj-race:1')
           .forEach((k) => localStorage.removeItem(k))
       } catch {}
       try {
@@ -484,6 +512,14 @@ async function begin(k) {
     if (screen() !== 'loading') return
     world ??= mod.createWorld(opt, {
       use(o) {
+        if(playing())return
+        if(o===world.station){
+          save()
+          world.pause()
+          sound.stop()
+          ride=world.adventure(world,opt,()=>{ride=null;window.focus();sync()})
+          return
+        }
         target = o
         if (o.name) open('dialog')
         else startGame(o.id)
@@ -535,6 +571,7 @@ if (!history.state?.world) history.replaceState({ base: true }, '')
 addEventListener('popstate', () => {
   if (screen() !== 'title' || playing()) {
     history.pushState({ world: true }, '')
+    if(ride)return ride.finish()
     back()
   }
 })
