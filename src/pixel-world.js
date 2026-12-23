@@ -165,7 +165,8 @@ export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW 
     emissiveMap: tex,
     emissive: new T.Color(0xffffff),
     emissiveIntensity: 0.32,
-    alphaTest: 0.42,
+    transparent: true,
+    alphaTest: 0.06,
     side: T.DoubleSide,
   })
   const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)

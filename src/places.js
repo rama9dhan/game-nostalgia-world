@@ -827,35 +827,6 @@ export function places(scene, block, hide) {
     box(p, c, x, 1.68, 8, 0.452, 0.66, 0.052)
     box(p, c, x, 1.886, 8, 0.63, 0.234, 0.069)
   }
-  const cart = group(p, -14, 0, 25)
-  box(cart, teal, 0, 0.72, 0, 2, 0.66, 1)
-  box(cart, 0xb1e0d9, 0, 1.47, 0, 1.9, 0.88, 0.91)
-  // Bakso cart interior detail: stainless soup pot (dandang), ladle, bowls & condiment bottles
-  cyl(cart, 0xc9d0cf, -0.58, 1.18, 0, 0.44, 0.34, 1, 12)
-  pole(cart, 0xdfe4e3, [-0.55, 1.25, 0], [-0.36, 1.56, 0.08], 0.022)
-  for (let k = 0; k < 3; k++) {
-    cyl(cart, white, 0.55, 1.08 + k * 0.08, -0.1, 0.22, 0.07, 1.18, 10)
-    bottle(cart, 0.02 + k * 0.14, 1.05, 0.18, [red, 0x4b2a1c, yellow][k], 0.26)
-  }
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 10; i++)
-      pole(
-        cart,
-        light,
-        [s * 0.72, 0.414, 0.542],
-        [s * 0.72 + 0.36 * Math.sin((i * pi) / 5), 0.414 + 0.36 * Math.cos((i * pi) / 5), 0.542],
-        0.024,
-      )
-    ball(cart, red, s * 0.72, 0.414, 0.554, 0.105)
-    hoop(cart, ink, s * 0.72, 0.414, 0.537, 0.381, 0.048, true)
-    box(cart, dark, s * 0.92, 1.47, 0.441, 0.09, 0.9, 0.09)
-  }
-  for (let i = 0; i < 12; i++)
-    ball(cart, i % 2 ? red : white, (i - 5.5) * 0.18, 1.866, 0.614, 0.185, 0.223, 0.105)
-  for (const y of [1.01, 1.789]) box(cart, wood, 0, y, 0.463, 2, 0.079, 0.09)
-  for (let i = -4; i <= 4; i++) ball(cart, 0xf9daa1, i * 0.197, 1.138, 0.412, 0.191, 0.193, 0.178)
-  sign(cart, 'BAKSO', 0, 1.52, 0.49, 1.5, 0.41, red)
-  box(cart, yellow, 0, 1.959, 0, 2.23, 0.136, 1.32)
-  block(-14, 25, 2.22, 1.34)
+  // Old Bakso cart moved into Pasar Malam food row (replacing Sate Ayam); spot (-14.4, 26.1) now hosts Mini 4WD next to Pangkalan Bajaj
   bake(p)
 }

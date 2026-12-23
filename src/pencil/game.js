@@ -1,11 +1,12 @@
 import './pencil.css'
 import { selectCourse } from './track.js'
-import { load, save, stock, parts } from './setup.js'
+import { load, save, stock, parts, color } from './setup.js'
 import { tick, race, dt, recover, order } from './race.js'
 import { dashboard, panel } from './ui.js'
 import { view } from './view.js'
 import { controls } from './input.js'
 import { audio } from './audio.js'
+import { createMangaFX } from './manga.js'
 
 export function mount(root, opt, exit, win, tour) {
   const life = new AbortController(),
@@ -35,6 +36,7 @@ export function mount(root, opt, exit, win, tour) {
   }
   root.replaceChildren()
   const scene = view(root, p, signal, lost)
+  const manga = createMangaFX(root, tour ? tour.en : opt.lang === 'en')
   const pages = document.createElement('div')
   root.append(pages)
   const sound = audio(opt, p)
@@ -52,6 +54,7 @@ export function mount(root, opt, exit, win, tour) {
       return
     }
     input.clear()
+    if (next !== 'running') manga.clear()
     sound.update(r, state === 'running')
     pages.className =
       'pages' +
@@ -239,6 +242,15 @@ export function mount(root, opt, exit, win, tour) {
       while (acc >= dt) {
         const before = r.time
         tick(r, cmd)
+        if (r.events && r.events.length) {
+          const accent = tour ? tour.color(0) : color(c.setup)
+          for (const ev of r.events) {
+            if (ev.type === 'clash') manga.clash(ev.side, ev.power, accent)
+            else if (ev.type === 'wall') manga.wall(ev.side, accent)
+            else if (ev.type === 'boost') manga.boost(accent, tour ? (tour.en ? 'NITRO!!' : 'NGEBUT!!') : 'BOLT!!')
+          }
+          r.events.length = 0
+        }
         acc -= dt
         if (before < 0 && Math.floor(before / 0.6) !== Math.floor(r.time / 0.6)) sound.beep(r.time >= 0)
         if (c.finish && (r.time > c.finish + 3 || r.cars.every((x) => x.finish))) {
@@ -257,7 +269,9 @@ export function mount(root, opt, exit, win, tour) {
     }
     const frozen = ['paused', 'confirm', 'results'].includes(state)
     if (!document.hidden && (!frozen || !elapsed || dirty)) {
-      scene.draw(frozen ? 0 : delta, state, r, mode, angle, zoom, acc / dt, tilt)
+      const accentCol = tour ? tour.color(0) : color(c.setup)
+      const shake = state === 'running' ? manga.draw(frozen ? 0 : delta, Math.min(1, Math.abs(c.v) / 88), c.boost > 0, accentCol, !!p.motion) : 0
+      scene.draw(frozen ? 0 : delta, state, r, mode, angle, zoom, acc / dt, tilt, shake)
       dirty = false
     }
     raf = requestAnimationFrame(frame)
@@ -285,6 +299,7 @@ export function mount(root, opt, exit, win, tour) {
       life.abort()
       cancelAnimationFrame(raf)
       sound.dispose()
+      manga.dispose()
       scene.dispose()
       canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = canvas.onwheel = null
       pages.oninput = pages.onclick = pages.onchange = null

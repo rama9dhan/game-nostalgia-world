@@ -38,7 +38,7 @@
         const chap = Math.floor(idx / 10);
         const coinCount = KM_LEVEL_COINS[idx] || 19;
         // Generous, fair time budget proportional to coin count (~23s/coin in Lvl 1 -> ~9.7s/coin in Lvl 50)
-        const timeSec = Math.max(60, Math.round(48 + coinCount * 7.2));
+        const timeSec = Math.max(95, Math.round(68 + coinCount * 9.0));
         const hasQueen = true;
         const friction = 0.986 - Math.min(0.005, chap * 0.001);
         return { level: lvl, coinCount, timeSec, hasQueen, friction };
@@ -359,10 +359,9 @@
           if (isWin) {
             if (km.mode === 'daily') { earned = 3; claimDailyBonus('karambol'); }
             else {
-              if (partial) earned = 1;
+              if (partial) earned = prog >= 0.75 ? 2 : 1;
               else {
-                const timeFrac = km.spec.timeSec > 0 ? (km.timeLeft / km.spec.timeSec) : 0;
-                earned = timeFrac >= 0.20 ? 3 : (timeFrac >= 0.06 ? 2 : 1);
+                earned = 3;
               }
               const prev = Number(meta.kmLevels.stars[String(km.level)]) || 0;
               if (earned > prev) meta.kmLevels.stars[String(km.level)] = earned;
@@ -490,6 +489,11 @@
                       ? (settings.lang === 'en' ? 'RED QUEEN! ' : 'RAJA MERAH! ')
                       : (isBankBonus ? (settings.lang === 'en' ? 'BANK SHOT! +3s ★' : 'PANTUL DINDING! +3d ★') : 'MASUK! ');
                     km.popTexts.push({ x: pk.x, y: pk.y, vy: -38, text: popTxt, color: (b.kind === 'queen' || isBankBonus) ? '#ffe066' : '#8ff59f', life: 0, maxLife: 0.98 });
+                    if (window.MangaFX) {
+                      if (b.kind === 'queen') window.MangaFX.banner('karambol', settings.lang === 'en' ? 'RED QUEEN!!' : 'RAJA MERAH!!', '+3 POIN!', { icon: 'queen', color: '#ff2e3b', dur: 0.88 });
+                      else if (isBankBonus) window.MangaFX.word('karambol', 'BANK SHOT!', pk.x, pk.y, { color: '#ff2e3b', size: 30 });
+                      else window.MangaFX.word('karambol', 'CLACK!', pk.x, pk.y, { color: '#f59e0b', size: 26, shards: 8 });
+                    }
                     for (let k = 0; k < 10; k++) {
                       const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 90;
                       km.particles.push({ x: pk.x, y: pk.y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, r: 3, col: b.kind === 'queen' ? '#ef4444' : '#ffe8b8', life: 0, maxLife: 0.45 });

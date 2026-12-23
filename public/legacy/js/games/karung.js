@@ -358,6 +358,7 @@
       }
 
       function startKarungMatch(mode = 'level', lvl = 1) {
+        kr._finishToken = (kr._finishToken || 0) + 1;
         closeOverlays();
         kr.mode = mode; kr.elapsed = 0; kr.timeLeft = 28;
         kr.particles = []; kr.popTexts = []; kr.mudSplashes = [];
@@ -559,6 +560,7 @@
 
       function krFinishMatch(isWin, rank, pvpWinner) {
         kr.phase = 'ended';
+        if (window.MangaFX) window.MangaFX.banner('karung', 'FINISH!!', rank === 1 ? (settings.lang === 'en' ? '1ST PLACE!' : 'JUARA 1!') : (settings.lang === 'en' ? 'RACE DONE!' : 'GARIS FINIS!'), { icon: 'star', color: rank === 1 ? '#ff2e3b' : '#f59e0b', dur: 0.88 });
         krClearInputState();
         sound.playEnd(isWin || kr.mode === 'pvp' || (kr.mode !== 'endless' && rank >= 1 && rank <= 3));
         const nextBtn = document.getElementById('btn-kr-end-next');
@@ -611,7 +613,13 @@
           document.getElementById('kr-end-pos').textContent = `#${rank}`;
           document.getElementById('kr-end-time').textContent = `${kr.elapsed.toFixed(1)}s`;
         }
-        document.getElementById('overlay-kr-end').classList.remove('hidden');
+        const _finTok = (kr._finishToken = (kr._finishToken || 0) + 1);
+        const _holdMs = (window.MangaFX && window.MangaFX.isEnabled('karung')) ? 980 : 420;
+        setTimeout(() => {
+          if (kr._finishToken !== _finTok || activeView !== 'karung' || kr.phase !== 'ended') return;
+          kr._endOpenedAt = performance.now();
+          document.getElementById('overlay-kr-end').classList.remove('hidden');
+        }, _holdMs);
       }
 
       function krStepHuman(p, isHolding, dt, grav) {
@@ -635,6 +643,7 @@
               p.fallenT = 1.15; p.fallMax = 1.15; p.landT = 0; p.falls += 1; p.vx *= 0.40;
               krSpawnDust(p.x + 8, p.lane, 7, false);
               sound.playStoneThud(260); doVibrate([30, 40, 30]);
+              if (window.MangaFX) window.MangaFX.word('karung', 'BRUK!!', window.innerWidth * 0.5, window.innerHeight * 0.46, { color: '#ff2e3b', size: 34, shards: 12 });
               kr.popTexts.push({
                 x: p.x, y: 66, lane: p.lane, vy: 28,
                 text: settings.lang === 'en' ? 'OUCH! FELL!' : 'ADUH! JATUH!',
@@ -2824,13 +2833,15 @@
         sound.unlock(); sound.playUiTap(); settings.seenKrTutorial = true; saveSettings();
         document.getElementById('overlay-kr-intro').classList.add('hidden'); kr.phase = 'playing';
       });
-      document.getElementById('btn-kr-end-next').addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startKarungMatch('level', kr.level + 1); });
-      document.getElementById('btn-kr-end-replay').addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startKarungMatch(kr.mode, kr.level); });
+      const krEndReady = () => !kr._endOpenedAt || (performance.now() - kr._endOpenedAt) > 420;
+      document.getElementById('btn-kr-end-next').addEventListener('click', () => { if (!krEndReady()) return; sound.unlock(); sound.playUiTap(); startKarungMatch('level', kr.level + 1); });
+      document.getElementById('btn-kr-end-replay').addEventListener('click', () => { if (!krEndReady()) return; sound.unlock(); sound.playUiTap(); startKarungMatch(kr.mode, kr.level); });
       document.getElementById('btn-kr-end-levels').addEventListener('click', () => {
+        if (!krEndReady()) return;
         sound.unlock(); sound.playUiTap(); closeOverlays();
         krActiveChapter = Math.floor((kr.level - 1) / 10); showView('karungMenu');
       });
-      document.getElementById('btn-kr-end-quit').addEventListener('click', () => { sound.unlock(); sound.playUiTap(); closeOverlays(); showView('hub'); });
+      document.getElementById('btn-kr-end-quit').addEventListener('click', () => { if (!krEndReady()) return; sound.unlock(); sound.playUiTap(); closeOverlays(); showView('hub'); });
       window.addEventListener('resize', krResize);
       window.addEventListener('orientationchange', () => setTimeout(krResize, 120));
 

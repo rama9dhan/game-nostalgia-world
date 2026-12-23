@@ -673,7 +673,11 @@
           if (tile.isBalak && dm.popTexts) {
             const dstSx = (dm.camOffX || dmView.w * 0.5) + dstTile.x * (dm.camScale || 1);
             const dstSy = (dm.camOffY || dmView.h * 0.45) + dstTile.y * (dm.camScale || 1) - 18;
-            dm.popTexts.push({ x: dstSx, y: dstSy, vy: -34, text: 'BALAK!', color: '#fde047', life: 0, maxLife: 0.85, size: 22 });
+            if (window.MangaFX && window.MangaFX.isEnabled('domino')) {
+              window.MangaFX.word('domino', 'BALAK!!', dstSx, dstSy, { color: '#ff2e3b', size: 32, shards: 10 });
+            } else {
+              dm.popTexts.push({ x: dstSx, y: dstSy, vy: -34, text: 'BALAK!', color: '#fde047', life: 0, maxLife: 0.85, size: 22 });
+            }
           }
         } else {
           afterLand();
@@ -706,6 +710,7 @@
       }
 
       function dmResolveRound(reason, gapleSeat) {
+        if (window.MangaFX) window.MangaFX.banner('domino', reason === 'gaple' ? 'GAPLE!!' : 'TUTUP!!', settings.lang === 'en' ? 'ROUND CLEAR!' : 'RONDE SELESAI!', { icon: 'domino', color: '#ff2e3b', dur: 0.88 });
         const remPips = dm.players.map(p => dmHandPips(p.hand));
         let winnerSeat = -1;
         let isDraw = false;

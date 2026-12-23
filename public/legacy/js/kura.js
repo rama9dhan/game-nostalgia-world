@@ -653,9 +653,9 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
           const sysDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           // v210: Keep production PWA / apple-touch-icon always light (dev branch uses dark via build.mjs)
           const ati = document.getElementById('gn-apple-touch-icon') || document.querySelector('link[rel="apple-touch-icon"]');
-          if (ati && !String(ati.getAttribute('href') || '').includes('/legacy/apple-touch-icon.png')) ati.setAttribute('href', '/legacy/apple-touch-icon.png?v=242');
+          if (ati && !String(ati.getAttribute('href') || '').includes('/apple-touch-icon.png')) ati.setAttribute('href', '/apple-touch-icon.png?v=253');
           const plainFav = document.querySelector('link[rel="icon"]:not([media])');
-          if (plainFav && !String(plainFav.getAttribute('href') || '').includes('/legacy/icon-192.png')) plainFav.setAttribute('href', '/legacy/icon-192.png?v=242');
+          if (plainFav && !String(plainFav.getAttribute('href') || '').includes('/icon-192.png')) plainFav.setAttribute('href', '/icon-192.png?v=253');
         } catch (_) {}
       }
       kuraSyncSystemIcons();
@@ -1000,7 +1000,7 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
 
       /* =====================================================================
          v88: Sakuga VFX v2 (finktheartist/sakuga-vfx, MIT). The v2 core is lazy-loaded from
-         /legacy/vendor/sakuga-vfx/core.js (it replaces window.SakugaFX with a superset of v1), and the
+         /vendor/sakuga-vfx/core.js (it replaces window.SakugaFX with a superset of v1), and the
          effects of the newer components (segmented, dialog, stepper, star-rating, accordion,
          copy, select, notify-stack) are wired onto the game's own controls. Only when the
          component theme is "Sakuga"; every call is guarded so a missing core changes nothing.
@@ -1022,7 +1022,7 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
             return;
           }
           const s = document.createElement('script');
-          s.src = '/legacy/vendor/sakuga-vfx/core.js?v=242';
+          s.src = '/vendor/sakuga-vfx/core.js?v=253';
           s.onload = () => { kv2State = 2; kv2Sync(); };
           s.onerror = () => { kv2State = 3; };
           document.head.appendChild(s);

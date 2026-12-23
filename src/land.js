@@ -365,11 +365,11 @@ export function garden(scene, block, hide, detail) {
     [-5.1, 15, 1.22],
     [9, 10, 1.42],
     [-19, 22, 1.33],
-    [6, 23, 1.35],
+    [8.4, 22.2, 1.35],
     [20, 25, 1.4],
     [23, 19.7, 1.5],
     [35, 29, 1.36],
-    [-13, 31, 1.1],
+    [-13, 33.4, 1.1],
   ]) {
     palm(scene, x, z, s)
     block(x, z, 0.38, 0.38)
@@ -378,7 +378,7 @@ export function garden(scene, block, hide, detail) {
   const g = group(scene)
   for (const z of [0, 13, 26]) {
     for (const x of [-14, 0, 14]) {
-      if ((z === 13 || z === 26) && x === 0) continue
+      if (z === 26 || (z === 13 && x === 0)) continue
       for (const side of [-1, 1]) {
         const X = x + side * 3.97
         for (const h of [0.33, 0.65]) pole(g, wood, [X - 1.18, h, z + 2.56], [X + 1.18, h, z + 2.56], 0.064)
@@ -403,7 +403,7 @@ export function garden(scene, block, hide, detail) {
       }
     }
     for (let x = -19.6; x < 35; x += 14) {
-      const b = z + 2.12
+      const b = z === 26 ? 32.15 : z + 2.12
       cyl(g, 0x544b43, x, 3, b, 0.147, 6, 0.76)
       box(g, dark, x, 5.64, b, 0.093, 0.097, 1.22)
       block(x, b, 0.17, 0.17)

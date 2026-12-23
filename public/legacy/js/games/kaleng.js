@@ -380,6 +380,10 @@
         can.exploded = true;
         sound.playCanBoom();
         kn.shakeTime = 0.2;
+        if (window.MangaFX) {
+          window.MangaFX.impact('kaleng', can.x, can.y, { dur: 0.085, speed: 0.9 });
+          window.MangaFX.word('kaleng', 'BOOM!!', can.x, can.y - 16, { color: '#ff2e3b', size: 38, shards: 16 });
+        }
         kn.shakeAmp = 7;
         doVibrate([20, 24, 24]);
         knSpawnSparks(can.x, can.y, '#ff9d2e', 22);
@@ -668,6 +672,7 @@
             if (c.kind === 'gold') {
               kn.ballsLeft += 1;
               knSpawnPop(c.x, Math.min(c.y, knView.shelfY - 24), '+1 BOLA EMAS! ★', '#ffe066');
+              if (window.MangaFX) window.MangaFX.word('kaleng', 'STRIKE!!', c.x, Math.min(c.y, knView.shelfY - 24), { color: '#f59e0b', size: 34, shards: 14 });
               knSpawnSparks(c.x, Math.min(c.y, knView.shelfY), '#ffe066', 16);
               sound.playCollect(3);
             } else {

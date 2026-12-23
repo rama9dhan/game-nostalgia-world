@@ -81,12 +81,16 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
       height: 100%;
+      height: 100dvh;
       min-height: 100vh;
       min-height: -webkit-fill-available;
+      min-height: 100dvh;
       overflow: hidden;
+      overflow-x: clip;
       overscroll-behavior: none;
-      touch-action: none;
+      touch-action: manipulation;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
@@ -141,6 +145,11 @@
     .view {
       position: fixed;
       inset: 0;
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      min-height: 100%;
+      overflow-x: clip;
       display: flex;
       flex-direction: column;
       background-color: var(--bg);
@@ -436,7 +445,7 @@
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
-      touch-action: pan-y;
+      touch-action: pan-y pinch-zoom;
       padding: 18px max(14px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
@@ -1964,11 +1973,11 @@
     /* =====================================================================
        KURA EMBEDDED OFFLINE FONTS (Zen Maru Gothic + Press Start 2P + Bangers)
        ===================================================================== */
-    @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-style: normal; font-display: block; src: url(/legacy/assets/fonts/zen-maru-gothic-500.woff2) format("woff2"); }
-    @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-style: normal; font-display: block; src: url(/legacy/assets/fonts/zen-maru-gothic-700.woff2) format("woff2"); }
-    @font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-style: normal; font-display: block; src: url(/legacy/assets/fonts/zen-maru-gothic-900.woff2) format("woff2"); }
-    @font-face { font-family: "Press Start 2P"; font-weight: 400; font-style: normal; font-display: swap; src: url(/legacy/assets/fonts/press-start-2p-400.woff2) format("woff2"); }
-    @font-face { font-family: "Bangers"; font-weight: 400; font-style: normal; font-display: swap; src: url(/legacy/assets/fonts/bangers-400.woff2) format("woff2"); }
+    @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-style: normal; font-display: block; src: url(/assets/fonts/zen-maru-gothic-500.woff2) format("woff2"); }
+    @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-style: normal; font-display: block; src: url(/assets/fonts/zen-maru-gothic-700.woff2) format("woff2"); }
+    @font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-style: normal; font-display: block; src: url(/assets/fonts/zen-maru-gothic-900.woff2) format("woff2"); }
+    @font-face { font-family: "Press Start 2P"; font-weight: 400; font-style: normal; font-display: swap; src: url(/assets/fonts/press-start-2p-400.woff2) format("woff2"); }
+    @font-face { font-family: "Bangers"; font-weight: 400; font-style: normal; font-display: swap; src: url(/assets/fonts/bangers-400.woff2) format("woff2"); }
 
     /* =====================================================================
        V17 KURA DESIGN SYSTEM ADAPTED FOR GAME NOSTALGIA
@@ -6819,7 +6828,7 @@ sakuga-slider.set-slider {
   margin: -18px auto -12px;
 }
 #view-capsuleMenu .gn-cap-stage {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 
@@ -7966,6 +7975,23 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   74% { transform: translate(0, -10px) scale(1.06) rotate(4deg); opacity: 0.85; }
   88%, 100% { transform: translate(0, 0) scale(1); opacity: 0.95; }
 }
+.gn-gest-slingshot-right .gn-gest-hand {
+  animation: gnGestSlingshotRight 1.75s cubic-bezier(0.32, 0.04, 0.25, 1) infinite;
+}
+.gn-gest-slingshot-right .gn-gest-ripple {
+  animation: gnGestSlingshotPop 1.75s ease-out infinite;
+}
+.gn-gest-slingshot-right .gn-gest-aim {
+  stroke-dasharray: 5 5;
+  animation: gnGestAimDash 1.75s ease-in-out infinite;
+}
+@keyframes gnGestSlingshotRight {
+  0%, 10% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+  48% { transform: translate(-34px, 0) scale(0.92) rotate(-8deg); opacity: 1; }
+  62% { transform: translate(-34px, 0) scale(0.90) rotate(-8deg); opacity: 1; }
+  74% { transform: translate(10px, 0) scale(1.06) rotate(4deg); opacity: 0.85; }
+  88%, 100% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+}
 @keyframes gnGestSlingshotPop {
   0%, 58% { transform: scale(0.4); opacity: 0; }
   66% { transform: scale(0.9); opacity: 0.95; }
@@ -8615,7 +8641,7 @@ html[data-skin=nostalgia] #view-hub::before {
   z-index: 0;
   pointer-events: none;
   background-color: var(--pp-sheet, #efe5cf);
-  background-image: url('/legacy/assets/img/bg-nostalgia-2000.webp?v=242');
+  background-image: url('/assets/img/bg-nostalgia-2000.webp?v=253');
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
@@ -8624,7 +8650,7 @@ html[data-skin=nostalgia][data-mode=dark] #view-hub::before {
   background-color: #2d1f16;
   background-image:
     linear-gradient(180deg, rgba(38, 25, 17, 0.78) 0%, rgba(36, 24, 16, 0.82) 55%, rgba(32, 21, 14, 0.84) 100%),
-    url('/legacy/assets/img/bg-nostalgia-2000.webp?v=242');
+    url('/assets/img/bg-nostalgia-2000.webp?v=253');
   background-size: cover, cover;
   background-position: center top, center top;
   background-repeat: no-repeat, no-repeat;
@@ -8660,21 +8686,21 @@ html[data-skin=nostalgia]:not([data-mode=dark]) #view-hub .hub-credit {
 }
 .skins [data-k=nostalgia] i {
   background-color: #efe5cf;
-  background-image: url('/legacy/assets/img/bg-nostalgia-2000.webp?v=242');
+  background-image: url('/assets/img/bg-nostalgia-2000.webp?v=253');
   background-size: cover;
   background-position: top center;
   border-color: #3b2c20;
   box-shadow: 2px 3px 0 #cdb791;
 }
 .tpv-stage[data-tpv-skin="nostalgia"] {
-  background-image: url('/legacy/assets/img/bg-nostalgia-2000.webp?v=242');
+  background-image: url('/assets/img/bg-nostalgia-2000.webp?v=253');
   background-size: cover;
   background-position: top center;
 }
 .tpv-stage[data-tpv-skin="nostalgia"][data-tpv-dark="1"] {
   background-image:
     linear-gradient(rgba(38, 25, 17, 0.78), rgba(36, 24, 16, 0.84)),
-    url('/legacy/assets/img/bg-nostalgia-2000.webp?v=242');
+    url('/assets/img/bg-nostalgia-2000.webp?v=253');
 }
 
 
@@ -8768,7 +8794,7 @@ html[data-skin=nostalgia]:not([data-mode=dark]) #view-hub .gn-footer {
     z-index: 0;
     pointer-events: none;
     background-color: var(--pp-sheet, #efe5cf);
-    background-image: url('/legacy/assets/img/bg-nostalgia-2000-land.webp?v=242');
+    background-image: url('/assets/img/bg-nostalgia-2000-land.webp?v=253');
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -8777,7 +8803,7 @@ html[data-skin=nostalgia]:not([data-mode=dark]) #view-hub .gn-footer {
     background-color: #2d1f16;
     background-image:
       linear-gradient(180deg, rgba(38, 25, 17, 0.78) 0%, rgba(36, 24, 16, 0.82) 55%, rgba(32, 21, 14, 0.84) 100%),
-      url('/legacy/assets/img/bg-nostalgia-2000-land.webp?v=242');
+      url('/assets/img/bg-nostalgia-2000-land.webp?v=253');
     background-size: cover, cover;
     background-position: center center, center center;
     background-repeat: no-repeat, no-repeat;
@@ -9019,7 +9045,7 @@ body.dark-clubhouse .hub-cat-pill.active {
    ============================================================================ */
 @media (min-width: 580px) and (orientation: portrait) {
   html[data-skin=nostalgia] #view-hub::before {
-    background-image: url('/legacy/assets/img/bg-nostalgia-2000-tablet.webp?v=242') !important;
+    background-image: url('/assets/img/bg-nostalgia-2000-tablet.webp?v=253') !important;
     background-size: cover !important;
     background-position: center top !important;
     background-repeat: no-repeat !important;
@@ -9028,7 +9054,7 @@ body.dark-clubhouse .hub-cat-pill.active {
   html[data-skin=nostalgia] body.dark-clubhouse #view-hub::before {
     background-image:
       linear-gradient(180deg, rgba(38, 25, 17, 0.78) 0%, rgba(36, 24, 16, 0.82) 55%, rgba(32, 21, 14, 0.84) 100%),
-      url('/legacy/assets/img/bg-nostalgia-2000-tablet.webp?v=242') !important;
+      url('/assets/img/bg-nostalgia-2000-tablet.webp?v=253') !important;
     background-size: cover, cover !important;
     background-position: center top, center top !important;
     background-repeat: no-repeat, no-repeat !important;
@@ -9144,3 +9170,13 @@ body.dark-clubhouse .hub-cat-pill.active {
 
 /* v230: Ensure all game canvases keep touch-action: none when viewport pinch-zoom is allowed */
 canvas { touch-action: none; }
+
+/* v253: Universal mobile full-screen & iOS Safari pinch-zoom-out fix (iPhone 13 mini & all devices) */
+@media (pointer: coarse) {
+  .fb-input, .fb-textarea, .kr-pvp-name-input, input[type="text"], input[type="search"], textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+.menu-scroll, .gn-cap-scroll, .overlay-card, .modal-card {
+  touch-action: pan-y pinch-zoom;
+}

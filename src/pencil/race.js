@@ -12,6 +12,7 @@ export function race(p) {
   return {
     level: p.level,
     time: -3,
+    events: [],
     cars: grid.map(([s, d], i) => {
       const setup = i ? { ...stock, shell: (p.shell + i) % 3 } : p
       return {
@@ -96,6 +97,7 @@ function drive(r, c, k) {
   if (k.boost && c.charge >= 1 && c.v > 8 && !off) {
     c.boost = 1.75
     c.charge = 0
+    if (c.i === 0) r.events.push({ type: 'boost' })
   }
   c.boost = Math.max(0, c.boost - dt)
   if (!c.boost && !off && c.v > 10) c.charge = Math.min(1, c.charge + dt / 10)
@@ -124,7 +126,10 @@ function drive(r, c, k) {
   if (Math.abs(c.d) > 13) {
     c.d = Math.sign(c.d) * 13
     c.side = -Math.sign(c.d) * Math.max(1.9, Math.abs(c.side) * 0.48)
-    if (c.hit === 0) c.v *= t.wall
+    if (c.hit === 0) {
+      c.v *= t.wall
+      if (c.i === 0 && Math.abs(c.v) > 14) r.events.push({ type: 'wall', side: Math.sign(c.d) })
+    }
     c.hit = 0.28
   }
   c.s += (dt * c.v) / clamp(1 - n.k * c.d, 0.78, 1.22)
@@ -148,20 +153,28 @@ export function tick(r, input) {
         if (a.i >= b.i || a.finish || b.finish) continue
         const ds = gap(a.s, b.s),
           dd = a.d - b.d
-        if (Math.abs(ds) >= 3.65 || Math.abs(dd) >= 2.27) continue
+        if (Math.abs(ds) >= 3.85 || Math.abs(dd) >= 2.48) continue
         const sign = dd >= 0 ? 1 : -1
         const [front, back] = ds > 0 ? [a, b] : [b, a]
-        if (Math.abs(ds) > 2.6 && back.v > front.v) {
+        const relV = Math.abs(a.v - b.v)
+        if (Math.abs(ds) > 2.4 && back.v > front.v) {
           const diff = back.v - front.v
-          back.v -= diff * 0.78
-          front.v += diff * 0.22
+          back.v -= diff * 0.72
+          front.v += diff * 0.34
         }
-        a.side = sign * 4
-        b.side = -sign * 4
-        const push = (2.28 - Math.abs(dd)) * 0.5
+        a.side = sign * 6.4
+        b.side = -sign * 6.4
+        const push = (2.5 - Math.abs(dd)) * 0.56
         a.d = clamp(a.d + sign * push, -13, 13)
         b.d = clamp(b.d - sign * push, -13, 13)
-        a.hit = b.hit = 0.19
+        if ((a.i === 0 || b.i === 0) && Math.max(a.hit, b.hit) <= 0.05) {
+          r.events.push({
+            type: 'clash',
+            side: a.i === 0 ? -sign : sign,
+            power: clamp(0.9 + relV / 34, 0.9, 1.55),
+          })
+        }
+        a.hit = b.hit = 0.28
       }
   }
   r.time += dt

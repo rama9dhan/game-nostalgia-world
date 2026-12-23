@@ -68,7 +68,7 @@ function hud() {
  <div class="board sheet"><strong></strong><div></div><canvas width="258" height="165"></canvas></div>
  <div class="tools">${button('pause', 'Pause')}${button('cam', 'Cam')}${button('reset', 'Reset')}${button('mute', 'Mute')}</div>
  <div class="signal" role="status"></div>
- <div class="leftpad">${hold('left', '◀')}${hold('right', '▶')}</div>
+ <div class="leftpad">${hold('left', '<svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><polygon points="18,4 5,12 18,20"/></svg>')}${hold('right', '<svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 19,12 6,20"/></svg>')}</div>
  <div class="rightpad">${hold('boost', 'Bolt')}${hold('brake', 'Stop')}${hold('gas', 'Go')}</div>`
 }
 export function panel(state, p, r) {

@@ -501,6 +501,16 @@
             <div class="gn-gest-ripple"></div>${hand}
           </div>`;
         }
+        if (kind === 'slingshot-right') {
+          return `<div class="gn-gest-stage gn-gest-slingshot-right">
+            <svg class="gn-gest-path" viewBox="0 0 136 136" fill="none">
+              <line class="gn-gest-aim" x1="68" y1="68" x2="118" y2="68" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M108 58 L122 68 L108 78" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="68" cy="68" r="10" fill="rgba(255,209,102,0.28)" stroke="#fffaf0" stroke-width="2"/>
+            </svg>
+            <div class="gn-gest-ripple"></div>${hand}
+          </div>`;
+        }
         if (kind === 'swipe-up') {
           return `<div class="gn-gest-stage gn-gest-swipe-up">
             <svg class="gn-gest-path" viewBox="0 0 136 136" fill="none">
@@ -900,8 +910,8 @@
               if (z === 'gc:player') {
                 const p1 = gcEng.st && gcEng.st.gears && gcEng.st.gears[0];
                 const p1Ok = p1 && p1.state === 'active' && Number.isFinite(p1.x) && Number.isFinite(p1.y);
-                const cx = p1Ok ? p1.x : sd.cx;
-                const cy = p1Ok ? p1.y : (sd.cy + sd.halfS * 0.55);
+                const cx = p1Ok ? p1.x : (sd.vertical ? sd.cx : (sd.cx - sd.halfS * 0.55));
+                const cy = p1Ok ? p1.y : (sd.vertical ? (sd.cy + sd.halfS * 0.55) : sd.cy);
                 return gnCoachClampBox({ left: cx - 88, top: cy - 68, width: 176, height: 136, cx, cy, radius: 22 }, safeTop, vw, vh);
               }
               const rx = sd.vertical ? sd.rad * 0.92 : (sd.halfS + sd.rad) * 0.78;
@@ -1810,19 +1820,35 @@
           gnCoachDrawPillTag(c, cx, box.top + 18, en ? 'GOLDEN CUP ★ +35!' : 'GELAS EMAS ★ +35!', '#d97706');
         }
 
-        // Gear Crash
+        // Gear Crash (adapts to Portrait vertical vs Landscape horizontal stadium)
         else if (demo === 'gc:pull') {
+          const gcSd = V14_ENGINES && V14_ENGINES.gearclash && V14_ENGINES.gearclash.stadium ? V14_ENGINES.gearclash.stadium() : null;
+          const gcHoriz = Boolean(gcSd && !gcSd.vertical);
           c.strokeStyle = '#fde047'; c.lineWidth = 3.4; c.setLineDash([6, 5]);
-          c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, box.top + 18); c.stroke(); c.setLineDash([]);
+          c.beginPath();
+          c.moveTo(cx, cy);
+          if (gcHoriz) c.lineTo(box.left + box.width - 14, cy);
+          else c.lineTo(cx, box.top + 18);
+          c.stroke(); c.setLineDash([]);
         } else if (demo === 'gc:clash') {
+          const gcSd = V14_ENGINES && V14_ENGINES.gearclash && V14_ENGINES.gearclash.stadium ? V14_ENGINES.gearclash.stadium() : null;
+          const gcHoriz = Boolean(gcSd && !gcSd.vertical);
           const hit = Math.min(1, p / 0.54);
           const bounce = Math.max(0, (p - 0.54) / 0.46);
-          const p1y = cy + 34 - hit * 28 + bounce * 10;
-          const p2y = cy - 20 - bounce * 26;
           c.fillStyle = '#2563eb'; c.strokeStyle = '#fffaf0'; c.lineWidth = 2.2;
-          c.beginPath(); c.roundRect(cx - 12, p1y - 16, 24, 32, 6); c.fill(); c.stroke();
-          c.fillStyle = '#dc2626';
-          c.beginPath(); c.roundRect(cx - 12, p2y - 16, 24, 32, 6); c.fill(); c.stroke();
+          if (gcHoriz) {
+            const p1x = cx - 36 + hit * 28 - bounce * 10;
+            const p2x = cx + 22 + bounce * 26;
+            c.beginPath(); c.roundRect(p1x - 16, cy - 12, 32, 24, 6); c.fill(); c.stroke();
+            c.fillStyle = '#dc2626';
+            c.beginPath(); c.roundRect(p2x - 16, cy - 12, 32, 24, 6); c.fill(); c.stroke();
+          } else {
+            const p1y = cy + 34 - hit * 28 + bounce * 10;
+            const p2y = cy - 20 - bounce * 26;
+            c.beginPath(); c.roundRect(cx - 12, p1y - 16, 24, 32, 6); c.fill(); c.stroke();
+            c.fillStyle = '#dc2626';
+            c.beginPath(); c.roundRect(cx - 12, p2y - 16, 24, 32, 6); c.fill(); c.stroke();
+          }
           if (p > 0.54) gnCoachDrawPillTag(c, cx, box.top + 20, 'SMASH KO!', '#16a34a');
         }
 
@@ -2081,7 +2107,8 @@
         const en = settings.lang === 'en';
         gh.style.left = Math.round(box.cx) + 'px';
         gh.style.top = Math.round(box.cy) + 'px';
-        anim.innerHTML = gnCoachGestureHtml(firstStep.gesture);
+        const _gcH0 = gid === 'gearclash' && firstStep.gesture === 'slingshot' && V14_ENGINES && V14_ENGINES.gearclash && V14_ENGINES.gearclash.stadium && !V14_ENGINES.gearclash.stadium().vertical;
+        anim.innerHTML = gnCoachGestureHtml(_gcH0 ? 'slingshot-right' : firstStep.gesture);
         lbl.textContent = cfg.ghost ? (en ? cfg.ghost.en : cfg.ghost.id) : (en ? 'Try it now!' : 'Yuk coba langsung!');
         gh.classList.remove('hidden');
         void gh.offsetWidth;
@@ -2138,7 +2165,8 @@
         if (gest) {
           gest.style.left = Math.round(box.cx) + 'px';
           gest.style.top = Math.round(box.cy) + 'px';
-          gest.innerHTML = gnCoachGestureHtml(step.gesture);
+          const _gcHs = gid === 'gearclash' && step.gesture === 'slingshot' && V14_ENGINES && V14_ENGINES.gearclash && V14_ENGINES.gearclash.stadium && !V14_ENGINES.gearclash.stadium().vertical;
+          gest.innerHTML = gnCoachGestureHtml(_gcHs ? 'slingshot-right' : step.gesture);
         }
         if (card) {
           const vh = window.innerHeight || 844;

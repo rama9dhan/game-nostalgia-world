@@ -311,7 +311,7 @@ export function evening(scene, renderer) {
   // D. Food counters behind the game stalls (z = 23)
   const foodMeta = [
     { x: -4.1, name: 'MARTABAK', accent: 0x8f3326, tubeCol: 0xffe09c, trim: yellow },
-    { x: 0, name: 'SATE AYAM', accent: 0x743329, tubeCol: 0xffd082, trim: red },
+    { x: 0, name: 'BAKSO', accent: 0x8f2d24, tubeCol: 0xffd082, trim: red },
     { x: 4.1, name: 'ES CAMPUR', accent: 0x265c58, tubeCol: 0xc4f2e6, trim: teal },
   ]
   for (const { x, name, accent, tubeCol, trim } of foodMeta) {
@@ -714,10 +714,33 @@ export function evening(scene, renderer) {
     rayGroup.add(shaft)
   }
 
-  // 1. Fluttering colorful butterflies (kupu-kupu) around flowerbeds, Lapangan & Sawah during daytime
+  // 1. Fluttering colorful butterflies (kupu-kupu) with organic rounded spotted wings (no blocky squares!)
   const bfCount = 18
-  const bfMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })
-  const bfGeo = new T.PlaneGeometry(0.16, 0.11)
+  const bfTex = paint(64, 64, (c) => {
+    c.clearRect(0, 0, 64, 64)
+    // Upper rounded forewing
+    c.fillStyle = '#ffffff'
+    c.beginPath()
+    c.ellipse(34, 22, 24, 17, -0.25, 0, Math.PI * 2)
+    c.fill()
+    // Lower rounded hindwing
+    c.beginPath()
+    c.ellipse(28, 44, 17, 14, 0.22, 0, Math.PI * 2)
+    c.fill()
+    // Soft warm shading & cute cream wing spots (like the front garden butterfly)
+    c.fillStyle = 'rgba(255, 255, 255, 0.92)'
+    c.beginPath()
+    c.arc(40, 20, 6.5, 0, Math.PI * 2)
+    c.arc(32, 43, 4.5, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = 'rgba(70, 35, 18, 0.35)'
+    c.lineWidth = 2.5
+    c.beginPath()
+    c.ellipse(34, 22, 23, 16, -0.25, 0, Math.PI * 2)
+    c.stroke()
+  })
+  const bfMat = new T.MeshBasicMaterial({ map: bfTex, color: 0xffffff, transparent: true, alphaTest: 0.2, side: T.DoubleSide })
+  const bfGeo = new T.PlaneGeometry(0.22, 0.22)
   const bfL = new T.InstancedMesh(bfGeo, bfMat, bfCount)
   const bfR = new T.InstancedMesh(bfGeo, bfMat, bfCount)
   const bfPalette = [0xffd54f, 0xff8a65, 0x81d4fa, 0xf48fb1, 0xfff59d, 0xce93d8]

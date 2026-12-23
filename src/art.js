@@ -25,30 +25,28 @@ export const foliage = new T.Texture(),
   hillsDay = new T.Texture()
 
 export async function loadArt() {
+  const loadTex = async ([tex, name]) => {
+    if (tex.image) return
+    const img = new Image()
+    img.src = '/' + name + '.webp'
+    await img.decode()
+    tex.image = img
+    tex.colorSpace = T.SRGBColorSpace
+    tex.magFilter = T.LinearFilter
+    tex.minFilter = name === 'surfaces' ? T.LinearMipmapLinearFilter : T.LinearFilter
+    tex.generateMipmaps = name === 'surfaces'
+    if (name === 'hills' || name === 'hills-day') {
+      tex.wrapS = T.RepeatWrapping
+      tex.wrapT = T.ClampToEdgeWrapping
+    }
+    tex.needsUpdate = true
+  }
+  const bg = Promise.all([[foliage, 'leaf'], [hills, 'hills'], [hillsDay, 'hills-day']].map(loadTex))
+  const cats = loadPixelProps()
   await Promise.all([
-    ...[
-      [atlas, 'surfaces'],
-      [foliage, 'leaf'],
-      [hills, 'hills'],
-      [hillsDay, 'hills-day'],
-    ].map(async ([tex, name]) => {
-      if (tex.image) return
-      const img = new Image()
-      img.src = '/' + name + '.webp'
-      await img.decode()
-      tex.image = img
-      tex.colorSpace = T.SRGBColorSpace
-      tex.magFilter = T.LinearFilter
-      tex.minFilter = name === 'surfaces' ? T.LinearMipmapLinearFilter : T.LinearFilter
-      tex.generateMipmaps = name === 'surfaces'
-      if (name === 'hills' || name === 'hills-day') {
-        tex.wrapS = T.RepeatWrapping
-        tex.wrapT = T.ClampToEdgeWrapping
-      }
-      tex.needsUpdate = true
-    }),
+    loadTex([atlas, 'surfaces']),
     loadSprites(),
-    loadPixelProps(),
+    Promise.race([Promise.all([bg, cats]), new Promise((r) => setTimeout(r, 450))]),
   ])
 }
 export const tile = (mesh, kind) => {

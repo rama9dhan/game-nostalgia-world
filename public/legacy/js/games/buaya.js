@@ -439,6 +439,10 @@
           g.bonkTimer = 0.26;
           by.combo = 0;
           by.timeLeft = Math.max(0, by.timeLeft - 3);
+          if (window.MangaFX) {
+            window.MangaFX.impact('buaya', window.innerWidth * 0.5, window.innerHeight * 0.45, { dur: 0.075, speed: 0.7 });
+            window.MangaFX.word('buaya', 'KABOOM!!', window.innerWidth * 0.5, window.innerHeight * 0.42, { color: '#ff2e3b', size: 34 });
+          }
           by.shakeTime = 0.18;
           by.shakeAmp = 6;
           sound.playBombBuzz();
@@ -468,6 +472,11 @@
         const basePts = g.kind === 'gold' ? 25 : (g.kind === 'helmet' ? 20 : 10);
         const pts = (basePts + (mal.bonus || 0)) * feverMult;
         by.score += pts;
+        if (window.MangaFX && (by.combo >= 3 || g.kind === 'gold' || g.kind === 'helmet')) {
+          const wTxt = by.combo >= 6 ? 'FEVER!!' : (g.kind === 'gold' ? 'WHACK!!' : (by.combo % 2 === 0 ? 'BONK!' : 'POW!'));
+          window.MangaFX.word('buaya', wTxt, window.innerWidth * (0.35 + Math.random() * 0.3), window.innerHeight * (0.34 + Math.random() * 0.2), { color: by.combo >= 5 ? '#ff2e3b' : '#f59e0b', size: by.combo >= 5 ? 34 : 28, shards: 10, dur: 0.62 });
+          if (by.combo >= 5) window.MangaFX.speedlines('buaya', 0.55, 0.5, 0.48, 0.32);
+        }
         by.ledFlash = 1.0;
 
         sound.playBonk(g.kind === 'gold' || feverMult > 1, mal.squeak);

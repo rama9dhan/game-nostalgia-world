@@ -93,18 +93,18 @@ export function adventure(world, opt, done) {
   const translateText = (label) => (en ? label : words[label] || label)
   const change = (next) => {
     skin = validate(next)
-    world.parked.apply(skin)
+    world?.parked?.apply?.(skin)
     try {
       localStorage.setItem(key, JSON.stringify(skin))
     } catch {}
   }
   const livery = (i) => (i ? validate({ id: rivals.filter((k) => k !== skin.id)[i - 1] }) : skin)
   const tour = {
-    cat: world.gear.some((g) => g.active),
+    cat: !!world?.gear?.some?.((g) => g.active),
     course,
     en,
     key: 'gnw:bajaj-race:1',
-    board: (f) => world.board(f),
+    board: (f) => world?.board?.(f),
     text: translateText,
     translate(pages) {
       if (en) return
@@ -175,16 +175,16 @@ export function adventure(world, opt, done) {
     },
   }
   let session
-  const canvas = world.renderer.domElement
-  const lost = () => session.finish()
-  canvas.addEventListener('webglcontextlost', lost)
+  const canvas = world?.renderer?.domElement
+  const lost = () => session?.finish()
+  canvas?.addEventListener('webglcontextlost', lost)
   session = openPencil(
     opt,
     () => {},
-    () => {
-      canvas.removeEventListener('webglcontextlost', lost)
-      world.unboard()
-      done()
+    (won) => {
+      canvas?.removeEventListener('webglcontextlost', lost)
+      world?.unboard?.()
+      done(won)
     },
     tour,
   )

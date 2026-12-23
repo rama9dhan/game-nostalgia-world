@@ -41,8 +41,26 @@
           [['#d97706','#78350f'],['#b45309','#facc15'],['#334155','#38bdf8'],['#dc2626','#7f1d1d'],['#0ea5e9','#e0f2fe']]
         ),
         chapters: v14MakeChaps([['Meja Latihan','Practice Table'],['Bola Beruntun','Combo Break'],['Sudut Tajam','Bank Shots'],['Turnamen 8-Ball','8-Ball Cup'],['Master Billiard','Pool Legend']]),
-        buildSpec: (lvl) => ({ level: lvl, balls: 15, timeSec: Math.max(75, Math.round(150 - (lvl - 1) * 1.53)) }),
-        buildEndlessSpec: () => ({ level: 1, balls: 15, timeSec: 95 }),
+        buildSpec: (lvl) => {
+          const l = Math.max(1, Math.min(50, lvl | 0));
+          const balls = l <= 2 ? 3
+            : l <= 5 ? 4
+            : l <= 8 ? 5
+            : l <= 10 ? 6
+            : l <= 13 ? 7
+            : l <= 16 ? 8
+            : l <= 20 ? 9
+            : l <= 24 ? 10
+            : l <= 27 ? 11
+            : l <= 30 ? 12
+            : l <= 34 ? 13
+            : l <= 40 ? 14
+            : 15;
+          const secPerBall = Math.max(8.5, 16.0 - (l - 1) * 0.15);
+          const timeSec = Math.max(85, Math.round(42 + balls * secPerBall));
+          return { level: l, balls, timeSec };
+        },
+        buildEndlessSpec: () => ({ level: 1, balls: 15, timeSec: 110 }),
         tableRect() {
           const v = this.v, sb = gnSafeBounds('view-billiard', { minTop: 94, minBot: 58 });
           const availH = Math.max(220, v.h - sb.top - sb.bot - 8), availW = v.w - 30;
@@ -95,10 +113,37 @@
             { num: 13, col: '#ea580c', stripe: true }, { num: 14, col: '#16a34a', stripe: true },
             { num: 15, col: '#991b1b', stripe: true }
           ];
-          // Official 8-Ball 15-ball triangle: #1 at apex, #8 in center, back corners = 1 stripe (#13) + 1 solid (#7)
-          const rackOrder = [1, 2, 9, 10, 8, 3, 4, 11, 5, 12, 13, 6, 14, 15, 7];
-          const count = 15;
-          const apexX = ix + iw * 0.5, apexY = iy + ih * 0.35, sp = br * 2.06;
+          // Progressive rack for Level mode (3..15 balls, always including #8); full 15-ball rack for Endless/2P/Daily
+          const fullOrder = [1, 2, 9, 10, 8, 3, 4, 11, 5, 12, 13, 6, 14, 15, 7];
+          const count = (st.mode === 'endless' || st.mode === 'pvp' || st.mode === 'daily')
+            ? 15
+            : Math.max(3, Math.min(15, (st.spec && st.spec.balls) || 15));
+          let rackOrder;
+          if (count === 15) {
+            rackOrder = fullOrder.slice();
+          } else {
+            const others = [1, 2, 9, 3, 10, 4, 11, 5, 12, 6, 13, 7, 14, 15].slice(0, count - 1);
+            const eightPos = count === 3 ? 2 : (count === 4 ? 3 : Math.min(others.length, Math.max(2, Math.floor(count * 0.5))));
+            rackOrder = others.slice(0, eightPos).concat([8], others.slice(eightPos));
+          }
+          // Neat centered row layouts for each ball count (3..15)
+          const ROW_LAYOUTS = {
+            3: [1, 2],
+            4: [1, 2, 1],
+            5: [1, 2, 2],
+            6: [1, 2, 3],
+            7: [1, 2, 3, 1],
+            8: [1, 2, 3, 2],
+            9: [1, 2, 3, 2, 1],
+            10: [1, 2, 3, 4],
+            11: [1, 2, 3, 4, 1],
+            12: [1, 2, 3, 4, 2],
+            13: [1, 2, 3, 4, 3],
+            14: [1, 2, 3, 4, 4],
+            15: [1, 2, 3, 4, 5]
+          };
+          const rows = ROW_LAYOUTS[count] || [1, 2, 3, 4, 5];
+          const apexX = ix + iw * 0.5, apexY = iy + ih * (count <= 6 ? 0.32 : 0.35), sp = br * 2.06;
           // Gentle natural upright tilt on cue ball & racked balls so every color, stripe & number is clearly visible at break!
           st.cue._ori = GNBall.ident();
           GNBall.rotate(st.cue._ori, 1, 0, 0, 0.32);
@@ -106,8 +151,9 @@
           st.cue._oriVer = 1; st.cue._skid = 0; st.cue._rc = 0; st.cue._acc = 0;
           st.balls = [];
           let idx = 0;
-          for (let row = 0; row < 5 && idx < count; row++) {
-            for (let col = 0; col <= row && idx < count; col++) {
+          for (let row = 0; row < rows.length && idx < count; row++) {
+            const cols = rows[row];
+            for (let col = 0; col < cols && idx < count; col++) {
               const bNum = rackOrder[idx++];
               const def = BALL_DEFS.find(d => d.num === bNum) || BALL_DEFS[0];
               const ori = GNBall.ident();
@@ -115,7 +161,7 @@
               GNBall.rotate(ori, 0, 1, 0, ((bNum * 2.31) % 0.66) - 0.33);
               GNBall.rotate(ori, 0, 0, 1, ((bNum * 0.91) % 0.76) - 0.38);
               st.balls.push({
-                x: apexX + (col - row * 0.5) * sp,
+                x: apexX + (col - (cols - 1) * 0.5) * sp,
                 y: apexY - row * sp * 0.87,
                 vx: 0, vy: 0, r: br,
                 num: def.num, col: def.col, stripe: def.stripe, pocketed: false,
@@ -264,6 +310,8 @@
                     {
                       const lbl = b.num === 8 ? '8-BALL!!' : (st.pocketedThisShot >= 2 ? `COMBO x${st.pocketedThisShot}!` : 'MASUK!');
                       gnClimax({ x: pk.x, y: pk.y, text: lbl, color: b.num === 8 ? '#fde047' : '#86efac', hitStop: b.num === 8 ? 0.062 : 0.042, shake: b.num === 8 ? 6.5 : 3.5, ringR: b.num === 8 ? 82 : 56, sparks: 12, size: b.num === 8 ? 28 : 22 });
+                      if (window.MangaFX && b.num === 8) window.MangaFX.banner('billiard', '8-BALL!!', settings.lang === 'en' ? 'MATCH BALL!' : 'BOLA PENENTU!', { icon: '8ball', color: '#ff2e3b', dur: 0.88 });
+                      else if (window.MangaFX && st.pocketedThisShot >= 2) window.MangaFX.speedlines('billiard', 0.65, 0.5, 0.45, 0.35);
                     }
                     v14Pop(st, pk.x, pk.y - 12, settings.lang === 'en' ? (b.num === 8 ? '8-BALL POCKETED!' : `BALL #${b.num} POCKETED!`) : (b.num === 8 ? 'BOLA 8 MASUK!' : `BOLA #${b.num} MASUK!`), '#8ff59f');
                   }
@@ -379,9 +427,8 @@
                 st._keepEndlessTime = true;
                 this.initMatch(); showToast(`Meja bersih (15 Bola)! +40 Detik • Total ${sc} bola!`, 2000);
               } else {
-                const timeFrac = st.spec.timeSec > 0 ? (st.timeLeft / st.spec.timeSec) : 0;
-                const s = timeFrac >= 0.35 ? 3 : (timeFrac >= 0.15 ? 2 : 1);
-                v14FinishMatch('billiard', true, s, `${st.totalBalls}/${st.totalBalls}`, kmFmtTime(st.timeLeft), st.totalBalls, 'MEJA BERSIH! MENANG!', 'WAKTU HABIS', 'Sodokanmu mantap! Semua 15 bola sukses masuk lubang!');
+                const s = 3;
+                v14FinishMatch('billiard', true, s, `${st.totalBalls}/${st.totalBalls}`, kmFmtTime(st.timeLeft), st.totalBalls, 'MEJA BERSIH! MENANG!', 'WAKTU HABIS', settings.lang === 'en' ? `Great shooting! All ${st.totalBalls} balls are pocketed!` : `Sodokanmu mantap! Semua ${st.totalBalls} bola sukses masuk lubang!`);
               }
               return;
             }

@@ -16,7 +16,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
   panel.hidden = true
   hud.append(panel)
   const hint = hud.querySelector('#hint')
-  const mode = () => modes[opt.camera] || modes.third
+  const mode = () => modes.wide
   let clean = false,
     az = 0,
     pitch = 0,
@@ -50,20 +50,6 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
       '">' +
       icon('close') +
       '</button></header>' +
-      Object.keys(modes)
-        .map(
-          (k) =>
-            '<button data-cam="' +
-            k +
-            '" aria-pressed="' +
-            (k === opt.camera) +
-            '">' +
-            icon(k === 'close' ? 'follow' : k) +
-            ' ' +
-            t(k === 'close' ? 'follow' : k) +
-            '</button>',
-        )
-        .join('') +
       '<div class="zoom"><button data-cam="out" aria-label="Zoom out">−</button><button data-cam="reset">' +
       t('recenter') +
       '</button><button data-cam="in" aria-label="Zoom in">+</button></div>' +
@@ -72,11 +58,6 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
       '<input type="range" min="0" max="1" step=".05" value="' +
       opt.sensitivity +
       '"></label>' +
-      '<div class="zoom"><button data-cam="wave">' +
-      t('poseWave') +
-      '</button><button data-cam="peace">' +
-      t('posePeace') +
-      '</button></div>' +
       '<button data-cam="polaroid" class="polaroid-btn">' +
       icon('camera') +
       ' ' +
@@ -97,7 +78,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     panel.hidden = true
     return busy
   }
-  const adjust = (n) => (zoom = clamp(zoom * n, 0.7, 1.65))
+  const adjust = (n) => (zoom = clamp(zoom * n, 0.55, 1.85))
   function command(k, yaw) {
     hint.hidden = true
     if (k === 'clean') {

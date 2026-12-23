@@ -393,6 +393,7 @@
                   if (imp > 240) st.hitStop = 0.045;
                   sound.playClink(Math.max(190, imp * 1.45), 1.2);
                   gnShake(Math.min(8, imp * 0.018), 0.14); doVibrate(16);
+                  if (window.MangaFX && imp > 135) window.MangaFX.speedlines('beyblade', Math.min(0.95, 0.52 + imp / 520), mx / Math.max(1, window.innerWidth), my / Math.max(1, window.innerHeight), 0.30);
                 }
               }
             }

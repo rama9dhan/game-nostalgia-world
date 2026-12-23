@@ -1,5 +1,6 @@
-import { mini, activities } from './registry.js'
+import { mini, bajajGame, activities } from './registry.js'
 import { openPencil } from './pencil/session.js'
+import { adventure as openBajaj } from './adventures/bajaj/session.js'
 import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
@@ -16,7 +17,7 @@ import { valid } from './motion.js'
 let ride, pendingLegacy=false
 const playing=()=>!!ride||pendingLegacy||legacyPlaying()
 const defaults = {
-  camera: 'third',
+  camera: 'wide',
   sensitivity: 0.5,
   lang: 'id',
   quality: 'mid',
@@ -243,22 +244,35 @@ function irisWipe(cb) {
 }
 function startGame(id) {
   if (playing()) return
-  if (id === mini.id) {
+  if (id === mini.id || id === bajajGame.id) {
     save()
-    ride = openPencil(opt, () => {
-      data.recent = [id,...data.recent.filter(g=>g!==id)].slice(0,activities.length)
+    const markPlayed = () => {
+      data.recent = [id, ...data.recent.filter((g) => g !== id)].slice(0, activities.length)
       save()
-    }, won => {
+    }
+    const onDone = (won) => {
       if (won && !data.won.includes(id)) data.won.push(id)
-      ride=null
+      ride = null
       save()
       sync()
-      if (screen()==='quick') {
-        const count = new Set(data.recent.filter(g=>activities.some(a=>a.id===g))).size
-        app.querySelector('.quick-progress').textContent=menu(opt).t([
-          count+' / '+activities.length+' permainan dicoba', count+' / '+activities.length+' games played'])
+      if (screen() === 'quick') {
+        const count = new Set(data.recent.filter((g) => activities.some((a) => a.id === g))).size
+        const qp = app.querySelector('.quick-progress')
+        if (qp)
+          qp.textContent = menu(opt).t([
+            count + ' / ' + activities.length + ' permainan dicoba',
+            count + ' / ' + activities.length + ' games played',
+          ])
       }
-    })
+    }
+    if (id === bajajGame.id) {
+      markPlayed()
+      world?.pause?.()
+      sound.stop()
+      ride = openBajaj(world, opt, onDone)
+    } else {
+      ride = openPencil(opt, markPlayed, onDone)
+    }
     sync()
     return
   }
@@ -508,7 +522,7 @@ async function begin(k) {
   sound.start()
   try {
     const mod = await import('./world.js')
-    await Promise.all([document.fonts.ready, mod.loadArt()])
+    await mod.loadArt()
     if (screen() !== 'loading') return
     world ??= mod.createWorld(opt, {
       use(o) {

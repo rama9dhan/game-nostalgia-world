@@ -88,9 +88,10 @@
           s3: { nameId: 'Mahoni & Emas', nameEn: 'Rosewood & Gold', light: '#f5e2ba', dark: '#8c2d25', frameTop: '#4c1614', frameEdge: '#280a09', inlay: '#eab308', bgA: '#381515', bgB: '#180707', wFill: '#fff1cc', bFill: '#4a1816', grain: 1.0, spec: 0.52 },
           s4: { nameId: 'Biru Klasik', nameEn: 'Classic Blue', light: '#e4edf7', dark: '#4c739e', frameTop: '#1f334d', frameEdge: '#101c2c', inlay: '#93c5fd', bgA: '#1a273a', bgB: '#0b121d', wFill: '#f7fafc', bFill: '#223047', grain: 0.35, spec: 0.46 },
           s5: { nameId: 'Walnut & Perunggu', nameEn: 'Walnut & Bronze', light: '#d9bc94', dark: '#5e3d24', frameTop: '#2e1c10', frameEdge: '#180d07', inlay: '#c28b42', bgA: '#2b1c12', bgB: '#110a06', wFill: '#e8c488', bFill: '#261e1b', grain: 1.15, spec: 0.58 },
-          s6: { nameId: 'Hitam & Putih', nameEn: 'Black & White', light: '#f5f5f5', dark: '#1c1c20', frameTop: '#141417', frameEdge: '#08080a', inlay: '#e4e4e7', bgA: '#232329', bgB: '#0c0c0f', wFill: '#ffffff', bFill: '#18181b', grain: 0.18, spec: 0.56 }
+          s6: { nameId: 'Hitam & Putih', nameEn: 'Black & White', light: '#f5f5f5', dark: '#1c1c20', frameTop: '#141417', frameEdge: '#08080a', inlay: '#e4e4e7', bgA: '#232329', bgB: '#0c0c0f', wFill: '#ffffff', bFill: '#18181b', grain: 0.18, spec: 0.56 },
+          s7: { nameId: 'Manga Ink', nameEn: 'Manga Ink', light: '#ffffff', dark: '#c9cdd4', frameTop: '#101014', frameEdge: '#060608', inlay: '#ffffff', bgA: '#ffffff', bgB: '#e5e7eb', wFill: '#ffffff', bFill: '#16161b', grain: 0.0, spec: 0.30, mangaPalette: true }
         };
-        const THEME_ORDER = ['s0', 's1', 's2', 's3', 's4', 's5', 's6'];
+        const THEME_ORDER = ['s7', 's0', 's1', 's2', 's3', 's4', 's5', 's6'];
 
         const CT_SKINS = THEME_ORDER.map(id => {
           const th = THEMES[id];
@@ -224,12 +225,64 @@
             uniform float uGrain;
             uniform float uFlat;
             uniform float uMitre;
+            uniform float uManga;
+            uniform float uIsPiece;
+            uniform float uRedDot;
             void main() {
               vec3 col = uColor;
               if (uFlat > 0.5) {
                 gl_FragColor = vec4(col, uAlpha);
                 return;
               }
+              vec3 N = normalize(vWNorm);
+              vec3 V = normalize(uCamPos - vWPos);
+              vec3 L1 = normalize(vec3(5.2, 12.0, 6.8));
+              vec3 L2 = normalize(vec3(-6.5, 5.5, -5.0));
+              float d1 = max(dot(N, L1), 0.0);
+              float d2 = max(dot(N, L2), 0.0);
+
+              if (uManga > 0.5) {
+                vec2 cell = mod(gl_FragCoord.xy, 5.0) - 2.5;
+                float dotDist = length(cell);
+                if (uIsPiece > 0.5) {
+                  float ndv = max(dot(N, V), 0.0);
+                  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+                  if (ndv < 0.34) {
+                    gl_FragColor = vec4(0.05, 0.05, 0.07, uAlpha);
+                    return;
+                  }
+
+                  float shade = d1 * 0.85 + d2 * 0.25;
+                  vec3 lit;
+                  if (lum > 0.5) {
+                    lit = col * (shade > 0.52 ? 1.03 : 0.94);
+                    if (shade < 0.48 && dotDist < 1.38) lit *= 0.32;
+                    else if (shade < 0.62 && dotDist < 0.82) lit *= 0.58;
+                  } else {
+                    lit = col * (shade > 0.56 ? 1.55 : 0.72);
+                    if (shade > 0.76) lit = mix(lit, vec3(0.96, 0.96, 0.98), 0.58);
+                    else if (shade > 0.48 && dotDist < 1.05) lit = mix(lit, vec3(0.88, 0.88, 0.92), 0.38);
+                    if (ndv < 0.44) lit = mix(lit, vec3(0.95, 0.95, 0.98), 0.42);
+                  }
+                  if (uMitre > 0.5 && vLPos.y > 0.96 && vLPos.y < 1.32) {
+                    float dSlit = abs((vLPos.y - 1.15) - vLPos.x * 1.12);
+                    if (dSlit < 0.036 && vLPos.x > -0.02) lit = vec3(0.06, 0.06, 0.08);
+                  }
+                  gl_FragColor = vec4(lit, uAlpha);
+                  return;
+                } else {
+                  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+                  vec3 lit = col * (0.86 + 0.18 * d1);
+                  if (lum > 0.22 && lum < 0.88) {
+                    vec2 sqCell = mod(gl_FragCoord.xy, 4.5) - 2.25;
+                    if (length(sqCell) < 1.18) lit *= 0.62;
+                    else lit = mix(lit, vec3(0.96, 0.96, 0.98), 0.45);
+                  }
+                  gl_FragColor = vec4(lit, uAlpha);
+                  return;
+                }
+              }
+
               if (uGrain > 0.05) {
                 if (uGrain > 1.5) {
                   float m = sin(vWPos.x * 4.2 + sin(vWPos.z * 3.1 + vWPos.x * 1.6) * 2.2);
@@ -244,12 +297,6 @@
                 float dSlit = abs((vLPos.y - 1.15) - vLPos.x * 1.12);
                 if (dSlit < 0.032 && vLPos.x > -0.02) col *= 0.36;
               }
-              vec3 N = normalize(vWNorm);
-              vec3 V = normalize(uCamPos - vWPos);
-              vec3 L1 = normalize(vec3(5.2, 12.0, 6.8));
-              vec3 L2 = normalize(vec3(-6.5, 5.5, -5.0));
-              float d1 = max(dot(N, L1), 0.0);
-              float d2 = max(dot(N, L2), 0.0);
               vec3 H1 = normalize(L1 + V);
               float sp = pow(max(dot(N, H1), 0.0), 34.0) * uSpec;
               float rim = pow(1.0 - max(dot(N, V), 0.0), 2.4) * 0.48;
@@ -284,7 +331,10 @@
             uSpec: gl.getUniformLocation(prog, 'uSpec'),
             uGrain: gl.getUniformLocation(prog, 'uGrain'),
             uFlat: gl.getUniformLocation(prog, 'uFlat'),
-            uMitre: gl.getUniformLocation(prog, 'uMitre')
+            uMitre: gl.getUniformLocation(prog, 'uMitre'),
+            uManga: gl.getUniformLocation(prog, 'uManga'),
+            uIsPiece: gl.getUniformLocation(prog, 'uIsPiece'),
+            uRedDot: gl.getUniformLocation(prog, 'uRedDot')
           };
 
           function createBuilder() { return { p: [], n: [] }; }
@@ -516,7 +566,7 @@
           let curInvVP = mat4.ident();
           let curW = 1, curH = 1;
 
-          function drawMesh(mesh, model, rgb, alpha, spec, grain, flat, mitre) {
+          function drawMesh(mesh, model, rgb, alpha, spec, grain, flat, mitre, isPiece, redDot) {
             gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vb);
             gl.enableVertexAttribArray(loc.aPos);
             gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
@@ -530,10 +580,12 @@
             gl.uniform1f(loc.uGrain, grain);
             gl.uniform1f(loc.uFlat, flat ? 1.0 : 0.0);
             gl.uniform1f(loc.uMitre, mitre ? 1.0 : 0.0);
+            gl.uniform1f(loc.uIsPiece, isPiece ? 1.0 : 0.0);
+            gl.uniform1f(loc.uRedDot, redDot || 0.0);
             gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
           }
 
-          function computeCamera(w, h, safeTop, safeBot, yaw, camMode) {
+          function computeCamera(w, h, safeTop, safeBot, yaw, camMode, camAnim) {
             const asp = Math.max(0.35, w / Math.max(1, h));
             const pitch = camMode === 'high' ? 1.02 : 0.78;
             const fov = 34 * Math.PI / 180;
@@ -567,9 +619,19 @@
               const scaleNeed = Math.max(pw / (availW * 0.95), ph / (availH * 0.93));
               dist = Math.max(11.5, Math.min(34, dist * scaleNeed));
             }
-            const ey = Math.sin(pitch) * dist, er = Math.cos(pitch) * dist;
-            const ex = Math.sin(yaw) * er, ez = Math.cos(yaw) * er;
-            const V = mat4.lookAt(ex, ey, ez, 0, -0.08, 0);
+            const ca = camAnim || null;
+            const aZoom = ca ? (ca.zoom || 1) : 1;
+            const aYaw = yaw + (ca ? (ca.yawOff || 0) : 0);
+            const aPitch = Math.max(0.36, Math.min(1.42, pitch + (ca ? (ca.pitchOff || 0) : 0)));
+            const aDist = dist * aZoom;
+            const tx = ca ? (ca.fx || 0) : 0;
+            const tz = ca ? (ca.fz || 0) : 0;
+            const ty = -0.08 + (1 - aZoom) * 0.65;
+            const ey = ty + Math.sin(aPitch) * aDist;
+            const er = Math.cos(aPitch) * aDist;
+            const ex = tx + Math.sin(aYaw) * er;
+            const ez = tz + Math.cos(aYaw) * er;
+            const V = mat4.lookAt(ex, ey, ez, tx, ty, tz);
             const P = mat4.persp(fov, asp, 0.5, 80, ndcShiftY);
             const VP = mat4.mul(P, V);
             return { VP, invVP: mat4.invert(VP), camPos: [ex, ey, ez] };
@@ -589,13 +651,15 @@
               gl.depthFunc(gl.LEQUAL);
               gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-              const cam = computeCamera(w, h, safeTop, safeBot, st.camYaw || 0, settings.ctCamMode || '3d');
+              const cam = computeCamera(w, h, safeTop, safeBot, st.camYaw || 0, settings.ctCamMode || '3d', st.camAnim);
               curVP = cam.VP;
               curInvVP = cam.invVP;
 
               gl.useProgram(prog);
               gl.uniformMatrix4fv(loc.uVP, false, cam.VP);
               gl.uniform3fv(loc.uCamPos, cam.camPos);
+              const isMangaRender = !!th.mangaPalette;
+              gl.uniform1f(loc.uManga, isMangaRender ? 1.0 : 0.0);
 
               const cFrame = hex3(th.frameTop), cInlay = hex3(th.inlay);
               const cLight = hex3(th.light), cDark = hex3(th.dark);
@@ -656,7 +720,10 @@
               }
               if (st.anim) {
                 const an = st.anim;
-                const u = Math.min(1, an.t / an.dur);
+                const delay = an.delay || 0;
+                const u = delay > 0
+                  ? Math.max(0, Math.min(1, (an.t - delay) / Math.max(0.08, an.dur - delay)))
+                  : Math.min(1, an.t / an.dur);
                 const ease = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
                 const ax = (an.mv.fc + (an.mv.tc - an.mv.fc) * ease) - 3.5;
                 const az = (an.mv.fr + (an.mv.tr - an.mv.fr) * ease) - 3.5;
@@ -670,7 +737,8 @@
                 const isW = piece[0] === 'w', t = piece[1];
                 const ry = isW ? 0 : Math.PI;
                 const m = mat4.trs(wx, wy, wz, ry, 1, 1, 1);
-                drawMesh(meshes[t] || meshes.P, m, isW ? cW : cB, 1.0, isW ? th.spec : th.spec + 0.16, 0.25, false, t === 'B');
+                const redDotY = 0.0;
+                drawMesh(meshes[t] || meshes.P, m, isW ? cW : cB, 1.0, isW ? th.spec : th.spec + 0.16, 0.25, false, t === 'B', true, redDotY);
               };
 
               for (let r = 0; r < 8; r++) {
@@ -685,13 +753,91 @@
               }
               if (st.anim) {
                 const an = st.anim;
-                const u = Math.min(1, an.t / an.dur);
+                const delay = an.delay || 0;
+                const u = delay > 0
+                  ? Math.max(0, Math.min(1, (an.t - delay) / Math.max(0.08, an.dur - delay)))
+                  : Math.min(1, an.t / an.dur);
                 const ease = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2;
                 const ax = (an.mv.fc + (an.mv.tc - an.mv.fc) * ease) - 3.5;
                 const az = (an.mv.fr + (an.mv.tr - an.mv.fr) * ease) - 3.5;
                 const lift = Math.sin(u * Math.PI) * (an.isKnight ? 1.15 : 0.42);
                 drawPiece(an.piece, ax, lift, az);
               }
+              // Dramatic 3D knockback of captured victim piece during close-up impact!
+              if (st.knocked && st.knocked.t < st.knocked.dur) {
+                const kn = st.knocked;
+                const u = kn.t / kn.dur;
+                const kx = kn.x + kn.vx * u;
+                const kz = kn.z + kn.vz * u;
+                const ky = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 1.65 + u * 0.45;
+                const sc = Math.max(0.08, 1 - Math.max(0, u - 0.55) / 0.45);
+                const isW = kn.piece[0] === 'w', t = kn.piece[1];
+                const ry = (isW ? 0 : Math.PI) + u * kn.spin;
+                const m = mat4.trs(kx, ky, kz, ry, sc, sc, sc);
+                drawMesh(meshes[t] || meshes.P, m, isW ? cW : cB, Math.max(0, 1 - Math.max(0, u - 0.62) / 0.38), th.spec, 0.15, false, t === 'B', true, 0.0);
+              }
+            },
+            renderMangaPanel(pw, ph, dpr, piece, mode, th) {
+              const rw = Math.max(2, Math.round(pw * dpr));
+              const rh = Math.max(2, Math.round(ph * dpr));
+              if (glCanvas.width !== rw || glCanvas.height !== rh) {
+                glCanvas.width = rw; glCanvas.height = rh;
+              }
+              gl.viewport(0, 0, rw, rh);
+              gl.clearColor(0.0, 0.0, 0.0, 0.0);
+              gl.enable(gl.DEPTH_TEST);
+              gl.depthFunc(gl.LEQUAL);
+              gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+              const asp = Math.max(0.4, pw / Math.max(1, ph));
+              const isW = piece[0] === 'w', t = piece[1];
+              const phH = PIECE_H[t] || 1.25;
+              let ex, ey, ez, tx, ty, tz, fov;
+              if (mode === 'attacker') {
+                // Heroic low-angle looking UP at the towering attacker piece (Ref Image 4!)
+                ex = 0.62; ey = phH * 0.42; ez = 2.55;
+                tx = 0.0;  ty = phH * 0.62; tz = 0.0;
+                fov = 38 * Math.PI / 180;
+              } else if (mode === 'victim') {
+                // Dramatic high-angle looking DOWN at victim standing on 3D checkered manga board (Ref Image 3!)
+                ex = 1.25; ey = 3.10; ez = 2.35;
+                tx = 0.0;  ty = phH * 0.36; tz = 0.0;
+                fov = 42 * Math.PI / 180;
+              } else {
+                // Threatened King looming inside the CHECK!/SKAK! strip (Ref Image 6!)
+                ex = 0.25; ey = 1.15; ez = 2.35;
+                tx = 0.0;  ty = 1.15; tz = 0.0;
+                fov = 36 * Math.PI / 180;
+              }
+              const V = mat4.lookAt(ex, ey, ez, tx, ty, tz);
+              const P = mat4.persp(fov, asp, 0.2, 40, 0);
+              const VP = mat4.mul(P, V);
+
+              gl.useProgram(prog);
+              gl.uniformMatrix4fv(loc.uVP, false, VP);
+              gl.uniform3fv(loc.uCamPos, [ex, ey, ez]);
+              gl.uniform1f(loc.uManga, 1.0);
+              gl.disable(gl.BLEND);
+
+              const cLight = hex3(th.light), cDark = hex3(th.dark);
+              const cW = hex3(th.wFill), cB = hex3(th.bFill);
+
+              if (mode === 'victim') {
+                // Crisp 7x7 3D checkered manga chessboard under the victim piece!
+                for (let r = -3; r <= 3; r++) {
+                  for (let col = -3; col <= 3; col++) {
+                    const isL = ((r + col) & 1) === 0;
+                    const m = mat4.trs(col, 0, r, 0, 1, 1, 1);
+                    drawMesh(meshes.sq, m, isL ? cLight : cDark, 1.0, 0.2, 0.0, false, false, false, 0.0);
+                  }
+                }
+              }
+
+              // Render the 3D chess piece itself in authentic manga cel-shading!
+              const ry = (t === 'N') ? (mode === 'attacker' ? 1.18 : -1.05) : (isW ? 0.15 : Math.PI + 0.15);
+              const mPiece = mat4.trs(0, 0, 0, ry, 1.08, 1.08, 1.08);
+              drawMesh(meshes[t] || meshes.P, mPiece, isW ? cW : cB, 1.0, 0.3, 0.0, false, t === 'B', true, 0.0);
+              return glCanvas;
             },
             project(wx, wy, wz) {
               const pr = mat4.projPt(curVP, wx, wy, wz);
@@ -1036,8 +1182,10 @@
         function syncSideAndCamUI() {
           const side = settings.ctPlayColor || 'w';
           const cam = settings.ctCamMode || '3d';
+          const fxOn = settings.ctComicFx !== false ? 'on' : 'off';
           document.querySelectorAll('[data-ctside]').forEach(b => b.classList.toggle('active', b.dataset.ctside === side));
           document.querySelectorAll('[data-ctcam]').forEach(b => b.classList.toggle('active', b.dataset.ctcam === cam));
+          document.querySelectorAll('[data-ctfx]').forEach(b => b.classList.toggle('active', b.dataset.ctfx === fxOn));
         }
 
         function renderColorModalGrid() {
@@ -1064,6 +1212,923 @@
             wrap.appendChild(btn);
           });
           syncSideAndCamUI();
+        }
+
+
+        // ==================== MANGA / COMIC ACTION VFX ENGINE (v246) ====================
+        let _ctHalftoneDark = null;
+        let _ctHalftoneLight = null;
+        let _ctMangaBgCache = null;
+        let _ctMangaBgW = 0, _ctMangaBgH = 0;
+
+        function getCtHalftone(ctx, dark) {
+          if (dark && _ctHalftoneDark) return _ctHalftoneDark;
+          if (!dark && _ctHalftoneLight) return _ctHalftoneLight;
+          try {
+            const tile = document.createElement('canvas');
+            tile.width = 7; tile.height = 7;
+            const tc = tile.getContext('2d');
+            tc.clearRect(0, 0, 7, 7);
+            tc.fillStyle = dark ? 'rgba(14, 14, 18, 0.28)' : 'rgba(255, 255, 255, 0.22)';
+            tc.beginPath(); tc.arc(1.8, 1.8, 1.25, 0, Math.PI * 2); tc.fill();
+            tc.beginPath(); tc.arc(5.3, 5.3, 1.25, 0, Math.PI * 2); tc.fill();
+            const pat = ctx.createPattern(tile, 'repeat');
+            if (dark) _ctHalftoneDark = pat; else _ctHalftoneLight = pat;
+            return pat;
+          } catch (_) { return null; }
+        }
+
+        function drawMangaBackdrop(c, w, h) {
+          const rw = Math.max(2, Math.round(w)), rh = Math.max(2, Math.round(h));
+          if (!_ctMangaBgCache || _ctMangaBgW !== rw || _ctMangaBgH !== rh) {
+            _ctMangaBgW = rw; _ctMangaBgH = rh;
+            const oc = document.createElement('canvas');
+            oc.width = rw; oc.height = rh;
+            const g = oc.getContext('2d');
+            g.fillStyle = '#ffffff';
+            g.fillRect(0, 0, rw, rh);
+            const step = 6;
+            g.fillStyle = '#111115';
+            for (let y = 0; y < rh; y += step) {
+              const ny = y / rh;
+              const edgeDist = Math.min(ny, 1 - ny);
+              if (edgeDist > 0.30) continue;
+              const strength = Math.pow(Math.max(0, 1 - edgeDist / 0.30), 1.45);
+              const rad = strength * (step * 0.44);
+              if (rad < 0.35) continue;
+              const rowShift = ((Math.round(y / step)) & 1) ? step * 0.5 : 0;
+              for (let x = -step; x < rw + step; x += step) {
+                g.beginPath();
+                g.arc(x + rowShift, y, rad, 0, Math.PI * 2);
+                g.fill();
+              }
+            }
+            _ctMangaBgCache = oc;
+          }
+          c.drawImage(_ctMangaBgCache, 0, 0, w, h);
+        }
+
+        function drawComicWord(c, text, size, fill, stroke, opts) {
+          const o = opts || {};
+          const slant = o.slant != null ? o.slant : -0.18;
+          const squeezeX = o.squeezeX || 0.84;
+          const stretchY = o.stretchY || 1.18;
+          const depth = o.depth || 5;
+          const outlineW = o.outlineW || Math.max(6.5, size * 0.21);
+          const chars = Array.from(text);
+
+          c.save();
+          c.transform(squeezeX, 0, slant, stretchY, 0, 0);
+          c.font = `900 ${Math.round(size)}px "Avenir Next Condensed", "Arial Narrow", "Impact", "Zen Maru Gothic", sans-serif`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.lineJoin = 'round';
+          c.lineCap = 'round';
+
+          const widths = chars.map(ch => Math.max(size * 0.34, c.measureText(ch).width * 0.94));
+          const totalW = widths.reduce((a, b) => a + b, 0);
+          let curX = -totalW * 0.5;
+          const placements = chars.map((ch, i) => {
+            const w = widths[i];
+            const px = curX + w * 0.5;
+            curX += w;
+            const seed = (ch.charCodeAt(0) * 17 + i * 31) % 11;
+            const dy = ((seed - 5) / 5) * (size * 0.055);
+            const rot = ((seed - 5) / 5) * 0.065;
+            const sc = (ch === '!' ? 1.14 : (1 + ((seed % 3) - 1) * 0.035));
+            return { ch, px, dy, rot, sc };
+          });
+
+          c.fillStyle = '#09090c';
+          c.strokeStyle = '#09090c';
+          c.lineWidth = outlineW;
+          for (let d = depth; d >= 1; d--) {
+            for (const p of placements) {
+              c.save();
+              c.translate(p.px + d * 1.35, p.dy + d * 1.45);
+              c.rotate(p.rot);
+              c.scale(p.sc, p.sc);
+              c.strokeText(p.ch, 0, 0);
+              c.fillText(p.ch, 0, 0);
+              c.restore();
+            }
+          }
+
+          for (const p of placements) {
+            c.save();
+            c.translate(p.px, p.dy);
+            c.rotate(p.rot);
+            c.scale(p.sc, p.sc);
+            c.lineWidth = outlineW;
+            c.strokeStyle = stroke || '#0b0b0f';
+            c.strokeText(p.ch, 0, 0);
+            c.fillStyle = fill || '#ef233c';
+            c.fillText(p.ch, 0, 0);
+            c.lineWidth = Math.max(1.2, size * 0.035);
+            c.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+            c.strokeText(p.ch, -1.2, -1.2);
+            c.restore();
+          }
+          c.restore();
+        }
+
+        function ctFxEnabled() {
+          return window.MangaFX ? window.MangaFX.isEnabled('catur') : (settings.ctComicFx !== false);
+        }
+
+        function ctCamReset(st) {
+          st.camAnim = {
+            zoom: 1, tZoom: 1,
+            fx: 0, fz: 0, tFx: 0, tFz: 0,
+            yawOff: 0, tYawOff: 0,
+            pitchOff: 0, tPitchOff: 0,
+            roll: 0, tRoll: 0,
+            hold: 0
+          };
+        }
+
+        // Instant anime hard-cut jump into extreme comic close-up, then smooth pull-back to board overview!
+        function ctCamSnap(st, wx, wz, zoom, yawOff, pitchOff, roll, hold) {
+          if (!ctFxEnabled() || !st.camAnim) return;
+          const ca = st.camAnim;
+          const fx = Math.max(-3.6, Math.min(3.6, wx || 0));
+          const fz = Math.max(-3.6, Math.min(3.6, wz || 0));
+          ca.fx = ca.tFx = fx;
+          ca.fz = ca.tFz = fz;
+          ca.zoom = ca.tZoom = zoom || 0.45;
+          ca.yawOff = ca.tYawOff = yawOff || 0;
+          ca.pitchOff = ca.tPitchOff = pitchOff || 0;
+          ca.roll = ca.tRoll = roll || 0;
+          ca.hold = hold || 0.46;
+        }
+
+        function ctCamFocus(st, wx, wz, zoom, yawOff, pitchOff, roll, hold) {
+          if (!ctFxEnabled() || !st.camAnim) return;
+          const ca = st.camAnim;
+          ca.tFx = Math.max(-3.6, Math.min(3.6, wx || 0));
+          ca.tFz = Math.max(-3.6, Math.min(3.6, wz || 0));
+          ca.tZoom = zoom || 1;
+          ca.tYawOff = yawOff || 0;
+          ca.tPitchOff = pitchOff || 0;
+          ca.tRoll = roll || 0;
+          ca.hold = Math.max(ca.hold || 0, hold || 0.35);
+        }
+
+        function ctCamUpdate(st, dt) {
+          const ca = st.camAnim;
+          if (!ca) return;
+          if (ca.hold > 0) {
+            ca.hold = Math.max(0, ca.hold - dt);
+            if (ca.hold === 0 && !st._mateHold) {
+              ca.tZoom = 1; ca.tFx = 0; ca.tFz = 0;
+              ca.tYawOff = 0; ca.tPitchOff = 0; ca.tRoll = 0;
+            }
+          }
+          // During hold keep crisp anime framing (slight punch drift), then smooth fast pull-back to overview!
+          const k = Math.min(1, dt * (ca.hold > 0 ? 14.0 : 6.0));
+          ca.zoom += (ca.tZoom - ca.zoom) * k;
+          ca.fx += (ca.tFx - ca.fx) * k;
+          ca.fz += (ca.tFz - ca.fz) * k;
+          ca.yawOff += (ca.tYawOff - ca.yawOff) * k;
+          ca.pitchOff += (ca.tPitchOff - ca.pitchOff) * k;
+          ca.roll += (ca.tRoll - ca.roll) * k;
+          if (Math.abs(1 - ca.zoom) < 0.003 && Math.abs(ca.roll) < 0.002 && ca.hold === 0) {
+            ca.zoom = 1; ca.fx = 0; ca.fz = 0; ca.yawOff = 0; ca.pitchOff = 0; ca.roll = 0;
+          }
+        }
+
+        function ctFxReset(st) {
+          st.ctFx = {
+            speedlines: [],
+            rings: [],
+            splats: [],
+            words: [],
+            cutIn: null,
+            banner: null,
+            flash: null,
+            lastCutInAt: -10
+          };
+          ctCamReset(st);
+        }
+
+        function ctFxSpeedlines(st, ang, mode, dur) {
+          if (!ctFxEnabled() || !st.ctFx) return;
+          const lines = [];
+          const count = mode === 'radial' ? 36 : 20;
+          for (let i = 0; i < count; i++) {
+            lines.push({
+              off: (i / count) + (Math.random() - 0.5) * 0.035,
+              w: mode === 'radial' ? (2.0 + Math.random() * 5.2) : (1.8 + Math.random() * 4.4),
+              len: 0.42 + Math.random() * 0.58,
+              phase: Math.random(),
+              ink: Math.random() < 0.82 ? '#0c0c10' : '#ffffff'
+            });
+          }
+          st.ctFx.speedlines.push({ t: 0, dur: dur || 0.30, ang: ang || 0, mode: mode || 'streak', lines });
+          if (st.ctFx.speedlines.length > 4) st.ctFx.speedlines.shift();
+        }
+
+        function ctFxWord(st, x, y, text, opts) {
+          if (!ctFxEnabled() || !st.ctFx) return;
+          const o = opts || {};
+          st.ctFx.words.push({
+            x, y, text,
+            t: 0,
+            dur: o.dur || 0.72,
+            tilt: o.tilt != null ? o.tilt : ((Math.random() - 0.5) * 0.24),
+            size: o.size || 40,
+            fill: o.fill || '#ef233c',
+            stroke: o.stroke || '#0b0b0f',
+            burst: !!o.burst
+          });
+          if (st.ctFx.words.length > 6) st.ctFx.words.shift();
+        }
+
+        function ctFxImpact(st, x, y, heavy, word) {
+          if (!ctFxEnabled() || !st.ctFx) return;
+          st.ctFx.rings.push({
+            x, y, t: 0, dur: heavy ? 0.50 : 0.38,
+            r0: heavy ? 14 : 10,
+            r1: heavy ? 156 : 96,
+            lw: heavy ? 11.5 : 7.5,
+            color: '#0c0c10'
+          });
+          if (heavy) {
+            st.ctFx.rings.push({
+              x, y, t: 0, dur: 0.38,
+              r0: 8, r1: 112, lw: 5.2, color: '#ef233c'
+            });
+          }
+          const n = heavy ? 34 : 20;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.42;
+            const spd = (heavy ? 200 : 130) + Math.random() * (heavy ? 360 : 230);
+            const r = Math.random();
+            const color = r < 0.58 ? '#ef233c' : (r < 0.88 ? '#0c0c10' : '#ffffff');
+            const kind = r < 0.44 ? 'shard' : (r < 0.80 ? 'drop' : 'dot');
+            st.ctFx.splats.push({
+              x, y,
+              vx: Math.cos(a) * spd,
+              vy: Math.sin(a) * spd - (heavy ? 70 : 40),
+              sz: (heavy ? 6.5 : 4.5) + Math.random() * (heavy ? 11.0 : 7.0),
+              rot: a,
+              vrot: (Math.random() - 0.5) * 15,
+              t: 0,
+              dur: (heavy ? 0.62 : 0.48) + Math.random() * 0.16,
+              color, kind
+            });
+          }
+          if (st.ctFx.splats.length > 84) st.ctFx.splats.splice(0, st.ctFx.splats.length - 84);
+          if (heavy) {
+            ctFxSpeedlines(st, 0, 'radial', 0.44);
+            st.ctFx.flash = { t: 0, dur: 0.12, color: 'rgba(255, 255, 255, 0.78)' };
+          }
+          if (word) {
+            ctFxWord(st, x, y - (heavy ? 105 : 22), word, {
+              size: heavy ? 56 : 38,
+              dur: heavy ? 0.96 : 0.68,
+              fill: heavy ? '#ef233c' : '#ffffff',
+              stroke: '#0a0a0e',
+              burst: false
+            });
+          }
+        }
+
+        function ctFxCutIn(st, attacker, victim) {
+          if (!ctFxEnabled() || !st.ctFx) return false;
+          const now = st.time || 0;
+          const isHuge = victim[1] === 'Q' || victim[1] === 'R' || attacker[1] === 'Q';
+          if (!isHuge && (now - st.ctFx.lastCutInAt) < 0.35) return false;
+          st.ctFx.lastCutInAt = now;
+          st.ctFx.cutIn = {
+            t: 0,
+            dur: 0.90,
+            splitAt: 0.40,
+            attacker,
+            victim
+          };
+          return true;
+        }
+
+        function ctFxBanner(st, text, isMate, kingPiece, delay) {
+          if (!ctFxEnabled() || !st.ctFx) return;
+          const shards = [];
+          for (let i = 0; i < (isMate ? 28 : 18); i++) {
+            shards.push({
+              rx: (Math.random() - 0.5) * 1.1,
+              ry: (Math.random() - 0.5) * 0.9,
+              vx: (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 280),
+              vy: (Math.random() - 0.5) * 130,
+              sz: 5.5 + Math.random() * 11,
+              rot: Math.random() * Math.PI * 2,
+              col: Math.random() < 0.52 ? '#0c0c10' : (isMate ? '#facc15' : '#ef233c')
+            });
+          }
+          const bn = {
+            text,
+            isMate: !!isMate,
+            kingPiece: kingPiece || 'bK',
+            t: -(delay || 0),
+            dur: isMate ? 1.02 : 0.86,
+            shards
+          };
+          st.ctFx.banner = bn;
+          if (!delay) {
+            st.ctFx.flash = {
+              t: 0,
+              dur: isMate ? 0.14 : 0.09,
+              color: isMate ? 'rgba(250, 204, 21, 0.52)' : 'rgba(239, 35, 60, 0.42)'
+            };
+          }
+        }
+
+        function drawMangaPiece(c, piece, cx, cy, sc, isAttacker) {
+          const isW = piece[0] === 'w';
+          const tp = piece[1];
+          c.save();
+          c.translate(cx, cy);
+          c.scale(sc, sc);
+          c.lineJoin = 'round';
+          c.lineCap = 'round';
+
+          const fillMain = isW ? '#ffffff' : '#141418';
+          const strokeMain = '#0a0a0d';
+          const rimCol = isW ? 'rgba(14, 14, 18, 0.22)' : 'rgba(255, 255, 255, 0.28)';
+
+          c.beginPath();
+          if (tp === 'P') {
+            c.moveTo(-30, 52); c.lineTo(30, 52); c.lineTo(25, 36);
+            c.quadraticCurveTo(14, 18, 12, -2);
+            c.lineTo(18, -8); c.lineTo(14, -14);
+            c.lineTo(-14, -14); c.lineTo(-18, -8); c.lineTo(-12, -2);
+            c.quadraticCurveTo(-14, 18, -25, 36); c.closePath();
+          } else if (tp === 'R') {
+            c.moveTo(-34, 54); c.lineTo(34, 54); c.lineTo(28, 36);
+            c.lineTo(22, -16); c.lineTo(30, -24); c.lineTo(30, -48);
+            c.lineTo(17, -48); c.lineTo(17, -36); c.lineTo(7, -36);
+            c.lineTo(7, -48); c.lineTo(-7, -48); c.lineTo(-7, -36);
+            c.lineTo(-17, -36); c.lineTo(-17, -48); c.lineTo(-30, -48);
+            c.lineTo(-30, -24); c.lineTo(-22, -16); c.lineTo(-28, 36); c.closePath();
+          } else if (tp === 'N') {
+            c.moveTo(-34, 54); c.lineTo(34, 54); c.lineTo(28, 36);
+            c.quadraticCurveTo(26, 6, 16, -12);
+            c.quadraticCurveTo(28, -28, 14, -48);
+            c.lineTo(4, -58); c.lineTo(-2, -46);
+            c.quadraticCurveTo(-24, -40, -34, -16);
+            c.quadraticCurveTo(-36, -4, -22, 0);
+            c.quadraticCurveTo(-12, 0, -4, -8);
+            c.quadraticCurveTo(-16, 14, -28, 36); c.closePath();
+          } else if (tp === 'B') {
+            c.moveTo(-32, 54); c.lineTo(32, 54); c.lineTo(26, 36);
+            c.quadraticCurveTo(16, 14, 14, -4);
+            c.quadraticCurveTo(24, -24, 0, -48);
+            c.quadraticCurveTo(-24, -24, -14, -4);
+            c.quadraticCurveTo(-16, 14, -26, 36); c.closePath();
+          } else if (tp === 'Q') {
+            c.moveTo(-36, 54); c.lineTo(36, 54); c.lineTo(28, 34);
+            c.lineTo(22, -6); c.lineTo(36, -38); c.lineTo(16, -20);
+            c.lineTo(0, -50); c.lineTo(-16, -20); c.lineTo(-36, -38);
+            c.lineTo(-22, -6); c.lineTo(-28, 34); c.closePath();
+          } else {
+            c.moveTo(-36, 54); c.lineTo(36, 54); c.lineTo(28, 34);
+            c.lineTo(24, -6); c.lineTo(32, -32); c.lineTo(12, -24);
+            c.lineTo(0, -36); c.lineTo(-12, -24); c.lineTo(-32, -32);
+            c.lineTo(-24, -6); c.lineTo(-28, 34); c.closePath();
+          }
+
+          c.fillStyle = fillMain;
+          c.fill();
+          const ht = getCtHalftone(c, isW);
+          if (ht) {
+            c.save();
+            c.clip();
+            c.fillStyle = ht;
+            c.fillRect(-50, -65, 100, 130);
+            c.fillStyle = rimCol;
+            c.fillRect(4, -65, 50, 130);
+            c.restore();
+          }
+          c.lineWidth = 4.6;
+          c.strokeStyle = strokeMain;
+          c.stroke();
+
+          if (tp === 'P') {
+            c.beginPath(); c.arc(0, -30, 18, 0, Math.PI * 2);
+            c.fillStyle = fillMain; c.fill();
+            if (ht) { c.save(); c.clip(); c.fillStyle = ht; c.fillRect(-20, -50, 40, 40); c.restore(); }
+            c.stroke();
+          } else if (tp === 'B') {
+            c.beginPath(); c.arc(0, -54, 7, 0, Math.PI * 2);
+            c.fillStyle = fillMain; c.fill(); c.stroke();
+            c.beginPath(); c.moveTo(4, -32); c.lineTo(15, -20);
+            c.lineWidth = 3.5; c.strokeStyle = isW ? '#0a0a0d' : '#ffffff'; c.stroke();
+          } else if (tp === 'K') {
+            c.fillStyle = fillMain; c.strokeStyle = strokeMain; c.lineWidth = 3.6;
+            c.beginPath();
+            c.rect(-5, -62, 10, 28);
+            c.rect(-14, -54, 28, 10);
+            c.fill(); c.stroke();
+          } else if (tp === 'Q') {
+            [[-36, -40], [0, -53], [36, -40]].forEach(([px, py]) => {
+              c.beginPath(); c.arc(px, py, 5.5, 0, Math.PI * 2);
+              c.fillStyle = fillMain; c.fill(); c.stroke();
+            });
+          }
+
+          if (isAttacker) {
+            const gx = tp === 'N' ? -10 : 0;
+            const gy = tp === 'N' ? -26 : (tp === 'P' ? -30 : (tp === 'R' ? -36 : (tp === 'K' ? -48 : -28)));
+            c.save();
+            c.shadowColor = '#ef233c';
+            c.shadowBlur = 14;
+            c.fillStyle = '#ef233c';
+            c.beginPath(); c.arc(gx, gy, 8.2, 0, Math.PI * 2); c.fill();
+            c.lineWidth = 2.2; c.strokeStyle = '#0a0a0d'; c.stroke();
+            c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(gx - 13, gy); c.lineTo(gx + 13, gy);
+            c.moveTo(gx, gy - 13); c.lineTo(gx, gy + 13);
+            c.stroke();
+            c.restore();
+          }
+          c.restore();
+        }
+
+        function ctFxUpdate(st, dt) {
+          ctCamUpdate(st, dt);
+          const fx = st.ctFx;
+          if (!fx) return;
+          for (let i = fx.speedlines.length - 1; i >= 0; i--) {
+            fx.speedlines[i].t += dt;
+            if (fx.speedlines[i].t >= fx.speedlines[i].dur) fx.speedlines.splice(i, 1);
+          }
+          for (let i = fx.rings.length - 1; i >= 0; i--) {
+            fx.rings[i].t += dt;
+            if (fx.rings[i].t >= fx.rings[i].dur) fx.rings.splice(i, 1);
+          }
+          for (let i = fx.splats.length - 1; i >= 0; i--) {
+            const p = fx.splats[i];
+            p.t += dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= Math.pow(0.08, dt);
+            p.vy = p.vy * Math.pow(0.14, dt) + 340 * dt;
+            p.rot += p.vrot * dt;
+            if (p.t >= p.dur) fx.splats.splice(i, 1);
+          }
+          for (let i = fx.words.length - 1; i >= 0; i--) {
+            fx.words[i].t += dt;
+            if (fx.words[i].t >= fx.words[i].dur) fx.words.splice(i, 1);
+          }
+          if (fx.cutIn) {
+            fx.cutIn.t += dt;
+            if (fx.cutIn.t >= fx.cutIn.dur) fx.cutIn = null;
+          }
+          if (fx.banner) {
+            fx.banner.t += dt;
+            if (fx.banner.t >= fx.banner.dur) fx.banner = null;
+          }
+          if (fx.flash) {
+            fx.flash.t += dt;
+            if (fx.flash.t >= fx.flash.dur) fx.flash = null;
+          }
+          if (st.knocked) {
+            st.knocked.t += dt;
+            if (st.knocked.t >= st.knocked.dur) st.knocked = null;
+          }
+          if (st._mateHold) {
+            st._mateHold.t += dt;
+          }
+        }
+
+        function ctFxRender(c, v, st) {
+          const fx = st.ctFx;
+          const w = v.w, h = v.h, cx = v.cx, cy = v.cy;
+
+          if (st._mateHold && gl3d) {
+            const mh = st._mateHold;
+            const en = settings.lang === 'en';
+            const kp = gl3d.project(mh.kr.c - 3.5, 0.55, mh.kr.r - 3.5);
+            const pulse = 0.5 + 0.5 * Math.sin(mh.t * 9);
+            c.save();
+            c.strokeStyle = '#ef233c';
+            c.lineWidth = 4.5;
+            c.beginPath();
+            c.arc(kp.x, kp.y, 26 + pulse * 8, 0, Math.PI * 2);
+            c.stroke();
+            c.strokeStyle = '#0a0a0e';
+            c.lineWidth = 2;
+            c.beginPath();
+            c.arc(kp.x, kp.y, 31 + pulse * 8, 0, Math.PI * 2);
+            c.stroke();
+
+            if (mh.from) {
+              const fp = gl3d.project(mh.from.c - 3.5, 0.45, mh.from.r - 3.5);
+              const ang = Math.atan2(kp.y - fp.y, kp.x - fp.x);
+              const dist = Math.hypot(kp.x - fp.x, kp.y - fp.y);
+              if (dist > 22) {
+                const ex = kp.x - Math.cos(ang) * 24, ey = kp.y - Math.sin(ang) * 24;
+                c.lineCap = 'round';
+                c.strokeStyle = '#0a0a0e'; c.lineWidth = 8.5;
+                c.beginPath(); c.moveTo(fp.x, fp.y); c.lineTo(ex, ey); c.stroke();
+                c.strokeStyle = '#ef233c'; c.lineWidth = 4.5;
+                c.beginPath(); c.moveTo(fp.x, fp.y); c.lineTo(ex, ey); c.stroke();
+                c.fillStyle = '#ef233c'; c.strokeStyle = '#0a0a0e'; c.lineWidth = 2.5;
+                c.beginPath();
+                c.moveTo(ex + Math.cos(ang) * 10, ey + Math.sin(ang) * 10);
+                c.lineTo(ex - Math.cos(ang - 0.55) * 14, ey - Math.sin(ang - 0.55) * 14);
+                c.lineTo(ex - Math.cos(ang + 0.55) * 14, ey - Math.sin(ang + 0.55) * 14);
+                c.closePath();
+                c.fill(); c.stroke();
+              }
+            }
+
+            if (mh.t >= 0.92) {
+              const pillTxt = en ? 'CHECKMATE! Tap to see result →' : 'SKAKMAT! Ketuk untuk lihat hasil →';
+              const pw = Math.min(w - 32, 310), ph = 38;
+              const px = cx - pw * 0.5, py = h - 114;
+              c.fillStyle = '#0a0a0e';
+              c.beginPath(); c.roundRect(px + 4, py + 4, pw, ph, 10); c.fill();
+              c.fillStyle = '#ffffff';
+              c.strokeStyle = '#0a0a0e';
+              c.lineWidth = 3;
+              c.beginPath(); c.roundRect(px, py, pw, ph, 10); c.fill(); c.stroke();
+              c.fillStyle = '#ef233c';
+              c.font = '900 13px "Zen Maru Gothic", sans-serif';
+              c.textAlign = 'center'; c.textBaseline = 'middle';
+              c.fillText(pillTxt, cx, py + ph * 0.5 + 0.5);
+            }
+            c.restore();
+          }
+
+          if (!fx || !ctFxEnabled()) return;
+
+          for (const sl of fx.speedlines) {
+            const u = sl.t / sl.dur;
+            const alpha = (u < 0.18 ? u / 0.18 : Math.max(0, 1 - (u - 0.18) / 0.82)) * 0.86;
+            c.save();
+            c.globalAlpha = alpha;
+            if (sl.mode === 'radial') {
+              const maxR = Math.hypot(w, h) * 0.62;
+              for (const ln of sl.lines) {
+                const a = ln.off * Math.PI * 2;
+                const rIn = maxR * (0.30 + ln.phase * 0.24);
+                const rOut = maxR * 1.18;
+                c.strokeStyle = ln.ink;
+                c.lineWidth = ln.w;
+                c.beginPath();
+                c.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+                c.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+                c.stroke();
+              }
+            } else {
+              c.translate(cx, cy);
+              c.rotate(sl.ang);
+              const span = Math.hypot(w, h) * 0.68;
+              for (const ln of sl.lines) {
+                const yOff = (ln.off - 0.5) * span * 1.45;
+                const xStart = -span + ((u * 2.1 + ln.phase) % 1.2) * span * 1.3;
+                const segLen = span * 0.52 * ln.len;
+                c.strokeStyle = ln.ink;
+                c.lineWidth = ln.w;
+                c.beginPath();
+                c.moveTo(xStart, yOff);
+                c.lineTo(xStart + segLen, yOff);
+                c.stroke();
+              }
+            }
+            c.restore();
+          }
+
+          for (const rg of fx.rings) {
+            const u = rg.t / rg.dur;
+            const ease = 1 - Math.pow(1 - u, 3);
+            const r = rg.r0 + (rg.r1 - rg.r0) * ease;
+            c.save();
+            c.globalAlpha = Math.max(0, 1 - u * 0.90);
+            c.strokeStyle = rg.color;
+            c.lineWidth = Math.max(1.8, rg.lw * (1 - u * 0.76));
+            c.beginPath();
+            c.arc(rg.x, rg.y, r, 0, Math.PI * 2);
+            c.stroke();
+            c.restore();
+          }
+
+          for (const p of fx.splats) {
+            const u = p.t / p.dur;
+            const alpha = u < 0.72 ? 1 : Math.max(0, 1 - (u - 0.72) / 0.28);
+            const sz = p.sz * (1 - u * 0.40);
+            c.save();
+            c.globalAlpha = alpha;
+            c.translate(p.x, p.y);
+            c.rotate(p.rot);
+            c.fillStyle = p.color;
+            c.strokeStyle = '#0c0c10';
+            c.lineWidth = 1.8;
+            if (p.kind === 'shard') {
+              c.beginPath();
+              c.moveTo(sz * 1.35, 0);
+              c.lineTo(-sz * 0.72, -sz * 0.54);
+              c.lineTo(-sz * 0.35, 0);
+              c.lineTo(-sz * 0.72, sz * 0.54);
+              c.closePath();
+              c.fill(); c.stroke();
+            } else if (p.kind === 'drop') {
+              c.beginPath();
+              c.moveTo(sz * 1.25, 0);
+              c.quadraticCurveTo(0, -sz * 0.78, -sz * 0.82, 0);
+              c.quadraticCurveTo(0, sz * 0.78, sz * 1.25, 0);
+              c.fill();
+            } else {
+              c.beginPath();
+              c.arc(0, 0, sz * 0.55, 0, Math.PI * 2);
+              c.fill();
+            }
+            c.restore();
+          }
+
+          for (const wd of fx.words) {
+            const u = wd.t / wd.dur;
+            const pop = u < 0.14 ? (0.35 + (u / 0.14) * 0.92)
+              : (u < 0.28 ? (1.27 - ((u - 0.14) / 0.14) * 0.27) : 1.0);
+            const alpha = u < 0.72 ? 1 : Math.max(0, 1 - (u - 0.72) / 0.28);
+            const rise = u * 16;
+            const px = Math.max(82, Math.min(w - 82, wd.x));
+            const py = Math.max(86, Math.min(h - 96, wd.y - rise));
+            c.save();
+            c.globalAlpha = alpha;
+            c.translate(px, py);
+            c.rotate(wd.tilt);
+            c.scale(pop, pop);
+
+            if (wd.burst) {
+              c.fillStyle = '#ffffff';
+              c.strokeStyle = '#0c0c10';
+              c.lineWidth = 3.8;
+              const spikes = 14;
+              c.beginPath();
+              for (let i = 0; i < spikes * 2; i++) {
+                const a = (i / (spikes * 2)) * Math.PI * 2;
+                const rx = (i % 2 === 0 ? 86 : 52);
+                const ry = (i % 2 === 0 ? 44 : 25);
+                const bx = Math.cos(a) * rx, by = Math.sin(a) * ry;
+                if (i === 0) c.moveTo(bx, by); else c.lineTo(bx, by);
+              }
+              c.closePath();
+              c.fill(); c.stroke();
+            }
+
+            drawComicWord(c, wd.text, wd.size, wd.fill, wd.stroke, {
+              depth: wd.burst ? 6 : 4,
+              slant: -0.20,
+              squeezeX: 0.84,
+              stretchY: 1.18
+            });
+            c.restore();
+          }
+
+          // 5. Full-Screen Staggered 2-Panel Manga Page (Real 3D WebGL Close-Ups, One-by-One like Ref Images 3 & 4!)
+          if (fx.cutIn) {
+            const ci = fx.cutIn;
+            const splitAt = ci.splitAt || 0.38;
+            const skId = settings.ctSkinId || 's7';
+            const th = THEMES[skId] || THEMES.s7;
+
+            // Pure solid white manga page edge-to-edge!
+            c.save();
+            c.fillStyle = '#ffffff';
+            c.fillRect(0, 0, w, h);
+
+            const mX = Math.max(12, Math.min(20, w * 0.038));
+            const mTop = Math.max(16, Math.min(26, h * 0.025));
+            const mBot = Math.max(16, Math.min(26, h * 0.025));
+            const pW = w - mX * 2;
+            const pH = h - mTop - mBot;
+            const left = mX;
+            const top = mTop;
+            // Diagonal manga split line (tilted slightly up-right just like Ref Images 3 & 4!)
+            const midL = top + pH * 0.50;
+            const midR = top + pH * 0.44;
+            const gap = 14;
+
+            const drawRealPanel = (isTop, localT) => {
+              const enter = Math.min(1, localT / 0.11);
+              const slide = (1 - Math.pow(1 - enter, 3)) === 1 ? 0 : (1 - Math.pow(1 - enter, 3)) * 0;
+              const snapScale = 0.94 + 0.06 * (1 - Math.pow(1 - enter, 3));
+              c.save();
+              c.translate(cx, isTop ? (top + pH * 0.24) : (top + pH * 0.74));
+              c.scale(snapScale, snapScale);
+              c.translate(-cx, -(isTop ? (top + pH * 0.24) : (top + pH * 0.74)));
+
+              c.beginPath();
+              if (isTop) {
+                c.moveTo(left, top);
+                c.lineTo(left + pW, top);
+                c.lineTo(left + pW, midR - gap * 0.5);
+                c.lineTo(left, midL - gap * 0.5);
+              } else {
+                c.moveTo(left, midL + gap * 0.5);
+                c.lineTo(left + pW, midR + gap * 0.5);
+                c.lineTo(left + pW, top + pH);
+                c.lineTo(left, top + pH);
+              }
+              c.closePath();
+
+              c.save();
+              c.clip();
+              const boxTop = isTop ? top : (midR + gap * 0.5 - 6);
+              const boxH = isTop ? (midL - top + 6) : (top + pH - midR + 6);
+              const pCy = boxTop + boxH * 0.5;
+
+              if (isTop) {
+                // Top panel: Bright pure white aura around towering 3D Attacker + halftone corners + sharp manga speedlines (Ref Image 4!)
+                c.fillStyle = '#ffffff';
+                c.fillRect(left, boxTop, pW, boxH);
+                const ht = getCtHalftone(c, true);
+                if (ht) {
+                  c.save();
+                  c.fillStyle = ht;
+                  c.fillRect(left, boxTop, pW, boxH);
+                  // Bright white radial glow clearing halftone right behind the attacker piece!
+                  const glow = c.createRadialGradient(cx, pCy, Math.min(pW, boxH) * 0.14, cx, pCy, Math.max(pW, boxH) * 0.56);
+                  glow.addColorStop(0, 'rgba(255, 255, 255, 1.0)');
+                  glow.addColorStop(0.58, 'rgba(255, 255, 255, 0.92)');
+                  glow.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+                  c.fillStyle = glow;
+                  c.fillRect(left, boxTop, pW, boxH);
+                  c.restore();
+                }
+                // Crisp black manga speedlines radiating from outer border inward
+                c.strokeStyle = '#0c0c10';
+                for (let i = 0; i < 42; i++) {
+                  const a = (i / 42) * Math.PI * 2;
+                  const rIn = Math.min(pW, boxH) * (0.34 + ((i * 7) % 5) * 0.045);
+                  const rOut = Math.hypot(pW, boxH) * 0.72;
+                  c.lineWidth = (i % 4 === 0) ? 2.6 : 1.1;
+                  c.beginPath();
+                  c.moveTo(cx + Math.cos(a) * rIn, pCy + Math.sin(a) * rIn);
+                  c.lineTo(cx + Math.cos(a) * rOut, pCy + Math.sin(a) * rOut);
+                  c.stroke();
+                }
+              } else {
+                // Bottom panel: Dark manga header edge + bright checkered board shot (Ref Image 3!)
+                c.fillStyle = '#141418';
+                c.fillRect(left, boxTop, pW, boxH);
+              }
+
+              // Render REAL 3D WebGL Manga Close-Up of our actual chess piece!
+              if (gl3d && typeof gl3d.renderMangaPanel === 'function') {
+                const mode = isTop ? 'attacker' : 'victim';
+                const targetPiece = isTop ? ci.attacker : ci.victim;
+                const zoomDrift = 1 + Math.min(0.08, localT * 0.14);
+                const panelCanvas = gl3d.renderMangaPanel(pW, boxH, Math.min(v.dpr, 2), targetPiece, mode, th);
+                c.save();
+                c.translate(cx, pCy);
+                c.scale(zoomDrift, zoomDrift);
+                c.drawImage(panelCanvas, -pW * 0.5, -boxH * 0.5, pW, boxH);
+                c.restore();
+              } else {
+                const pieceScale = Math.min(pW, boxH) / 180;
+                drawMangaPiece(c, isTop ? ci.attacker : ci.victim, cx, pCy + 10, pieceScale, false);
+              }
+              c.restore();
+
+              // Re-trace panel polygon cleanly so BOTH top & bottom panels always get crisp thick black ink outlines!
+              c.beginPath();
+              if (isTop) {
+                c.moveTo(left, top);
+                c.lineTo(left + pW, top);
+                c.lineTo(left + pW, midR - gap * 0.5);
+                c.lineTo(left, midL - gap * 0.5);
+              } else {
+                c.moveTo(left, midL + gap * 0.5);
+                c.lineTo(left + pW, midR + gap * 0.5);
+                c.lineTo(left + pW, top + pH);
+                c.lineTo(left, top + pH);
+              }
+              c.closePath();
+              c.lineWidth = 5.0;
+              c.strokeStyle = '#0a0a0e';
+              c.stroke();
+              c.restore();
+            };
+
+            // Panel 1 (Top: Attacker) appears immediately at t=0
+            drawRealPanel(true, ci.t);
+            // Panel 2 (Bottom: Victim on board) slams in second at t >= splitAt (staggered comic beat!)
+            if (ci.t >= splitAt) {
+              drawRealPanel(false, ci.t - splitAt);
+            }
+            c.restore();
+          }
+
+          // 6. Full-Width Tilted Horizontal Comic-Strip Banner (SKAK! / CHECK! / SKAKMAT!) with 3D King inside (Ref Image 6!)
+          if (fx.banner && fx.banner.t >= 0) {
+            const bn = fx.banner;
+            const u = bn.t / bn.dur;
+            const inScale = u < 0.14 ? (u / 0.14) : 1;
+            const outAlpha = u > 0.78 ? Math.max(0, 1 - (u - 0.78) / 0.22) : 1;
+            const stripH = bn.isMate ? Math.min(182, h * 0.26) : Math.min(156, h * 0.22);
+            const skId = settings.ctSkinId || 's7';
+            const th = THEMES[skId] || THEMES.s7;
+
+            c.save();
+            c.globalAlpha = outAlpha;
+            c.translate(cx, cy);
+            // Tilted down-right (+7.5deg) matching Ref Image 6!
+            c.rotate(0.125);
+            c.scale(1, Math.max(0.08, inScale));
+
+            c.save();
+            c.beginPath();
+            c.rect(-w * 0.75, -stripH * 0.5, w * 1.5, stripH);
+            c.clip();
+
+            c.fillStyle = '#ffffff';
+            c.fillRect(-w * 0.75, -stripH * 0.5, w * 1.5, stripH);
+
+            // Dense crisp red-and-white radial speedlines (Ref Image 6!)
+            const rays = 56;
+            for (let i = 0; i < rays; i++) {
+              const a0 = (i / rays) * Math.PI * 2;
+              const a1 = a0 + (Math.PI * 2 / rays) * (i % 2 === 0 ? 0.56 : 0.30);
+              c.fillStyle = (i % 2 === 0) ? (bn.isMate ? '#dc2626' : '#ef233c') : '#ffffff';
+              c.beginPath();
+              c.moveTo(0, 0);
+              c.lineTo(Math.cos(a0) * w * 0.95, Math.sin(a0) * w * 0.95);
+              c.lineTo(Math.cos(a1) * w * 0.95, Math.sin(a1) * w * 0.95);
+              c.closePath();
+              c.fill();
+            }
+
+            // Bright white center radial halo behind the threatened 3D King
+            const halo = c.createRadialGradient(0, 0, 14, 0, 0, Math.min(w * 0.42, 165));
+            halo.addColorStop(0, 'rgba(255,255,255,0.96)');
+            halo.addColorStop(0.65, 'rgba(255,255,255,0.65)');
+            halo.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = halo;
+            c.fillRect(-w * 0.75, -stripH * 0.5, w * 1.5, stripH);
+
+            // Real 3D threatened King looming inside the CHECK!/SKAK! strip!
+            if (gl3d && typeof gl3d.renderMangaPanel === 'function') {
+              const kW = Math.min(w * 0.55, 220), kH = stripH * 1.15;
+              const kCan = gl3d.renderMangaPanel(kW, kH, Math.min(v.dpr, 2), bn.kingPiece || 'bK', 'kingCheck', th);
+              c.save();
+              c.rotate(-0.125);
+              c.drawImage(kCan, -kW * 0.5, -kH * 0.44, kW, kH);
+              c.restore();
+            }
+
+            for (const sh of bn.shards) {
+              const sx = sh.rx * w * 0.45 + sh.vx * bn.t * 0.48;
+              const sy = sh.ry * stripH * 0.42 + sh.vy * bn.t * 0.32;
+              c.save();
+              c.translate(sx, sy);
+              c.rotate(sh.rot + bn.t * 6);
+              c.fillStyle = sh.col;
+              c.fillRect(-sh.sz * 0.5, -sh.sz * 0.35, sh.sz, sh.sz * 0.7);
+              c.restore();
+            }
+            c.restore();
+
+            // Thick black ink borders with crisp white outer trim
+            c.strokeStyle = '#ffffff';
+            c.lineWidth = 11;
+            c.beginPath();
+            c.moveTo(-w * 0.75, -stripH * 0.5); c.lineTo(w * 0.75, -stripH * 0.5);
+            c.moveTo(-w * 0.75, stripH * 0.5);  c.lineTo(w * 0.75, stripH * 0.5);
+            c.stroke();
+            c.strokeStyle = '#0c0c10';
+            c.lineWidth = 5.5;
+            c.beginPath();
+            c.moveTo(-w * 0.75, -stripH * 0.5); c.lineTo(w * 0.75, -stripH * 0.5);
+            c.moveTo(-w * 0.75, stripH * 0.5);  c.lineTo(w * 0.75, stripH * 0.5);
+            c.stroke();
+
+            // Bold comic lettering angled slightly counter-clockwise like Ref Image 6!
+            const popT = u < 0.16 ? (1.38 - (u / 0.16) * 0.38) : 1.0;
+            c.save();
+            c.rotate(-0.19);
+            c.scale(popT, popT);
+            const fz = Math.min(bn.isMate ? 66 : 64, w * (bn.isMate ? 0.145 : 0.175));
+            drawComicWord(c, bn.text, fz, bn.isMate ? '#fde047' : '#ef233c', '#0a0a0e', {
+              depth: 7,
+              slant: -0.18,
+              squeezeX: 0.85,
+              stretchY: 1.18
+            });
+            c.restore();
+            c.restore();
+          }
+
+          if (fx.flash) {
+            const u = fx.flash.t / fx.flash.dur;
+            c.save();
+            c.globalAlpha = Math.max(0, 1 - u);
+            c.fillStyle = fx.flash.color;
+            c.fillRect(0, 0, w, h);
+            c.restore();
+          }
         }
 
         v14Register({
@@ -1140,6 +2205,11 @@
             st.checkPulse = 0;
             st.shakeT = 0;
             st.shakeAmp = 0;
+            if (st._mateTimer) { clearTimeout(st._mateTimer); st._mateTimer = null; }
+            st._mateDelay = false;
+            st._mateHold = null;
+            st.knocked = null;
+            ctFxReset(st);
             if (!st._keepStreak) st.streak = 0;
             st._keepStreak = false;
 
@@ -1283,8 +2353,28 @@
             st.selected = null;
             st.legalForSel = [];
             st.hintMove = null;
+            const dist = Math.max(Math.abs(mv.tr - mv.fr), Math.abs(mv.tc - mv.fc));
+            let delay = 0;
+            let dur = piece[1] === 'N' ? 0.28 : 0.22;
+            let hasAnimeSeq = false;
+            if (res.captured && ctFxEnabled()) {
+              // Reference video rule: non-pawn captures (Knight/Bishop/Rook/Queen/King attacking OR captured) get the anime cut-in + hard-cut close-up!
+              // Pawn-vs-Pawn captures stay on the steady overview board with instant SMACK!
+              const isNonPawnCap = (piece[1] !== 'P') || (res.captured[1] !== 'P') || !!mv.promo;
+              if (isNonPawnCap && ctFxCutIn(st, piece, res.captured)) {
+                hasAnimeSeq = true;
+                delay = 0.90;
+                dur = 1.34;
+              }
+            }
+            if (!delay && ctFxEnabled() && (dist >= 2 || piece[1] === 'N' || mv.castle || res.captured)) {
+              const p0 = gl3d ? gl3d.project(mv.fc - 3.5, 0.35, mv.fr - 3.5) : { x: this.v.cx, y: this.v.cy };
+              const p1 = gl3d ? gl3d.project(mv.tc - 3.5, 0.35, mv.tr - 3.5) : { x: this.v.cx, y: this.v.cy };
+              ctFxSpeedlines(st, Math.atan2(p1.y - p0.y, p1.x - p0.x), 'streak', 0.26);
+            }
             st.anim = {
-              mv, piece, res, t: 0, dur: piece[1] === 'N' ? 0.28 : 0.22,
+              mv, piece, res, t: 0, dur, delay,
+              dist, hasAnimeSeq,
               isKnight: piece[1] === 'N',
               captured: res.captured
             };
@@ -1310,36 +2400,113 @@
             st.posCounts[pk] = (st.posCounts[pk] || 0) + 1;
 
             const pt = gl3d ? gl3d.project(mv.tc - 3.5, 0.35, mv.tr - 3.5) : { x: this.v.cx, y: this.v.cy };
+            const en = settings.lang === 'en';
+            const fxOn = ctFxEnabled();
+            const wx = mv.tc - 3.5, wz = mv.tr - 3.5;
+            const sideSign = (mv.tc >= 4 ? -1 : 1);
             if (res.captured) {
-              sound.playWoodClack(1.18);
-              sound.playStoneThud(160);
-              doVibrate(15);
-              v14Burst(st, pt.x, pt.y, '#facc15', 14);
-              st.shakeT = 0.14; st.shakeAmp = 4;
+              const isNonPawnCap = (an.piece[1] !== 'P') || (res.captured[1] !== 'P') || !!mv.promo;
+              const heavy = isNonPawnCap || !!an.hasAnimeSeq;
+              sound.playWoodClack(heavy ? 1.28 : 1.18);
+              sound.playStoneThud(heavy ? 130 : 165);
+              doVibrate(heavy ? [18, 16, 20] : 15);
+              v14Burst(st, pt.x, pt.y, heavy ? '#ef233c' : '#facc15', heavy ? 18 : 12);
+              st.shakeT = heavy ? 0.28 : 0.16;
+              st.shakeAmp = heavy ? 10.5 : 5.5;
+              if (fxOn) {
+                if (heavy) {
+                  // Spawn flying 3D knockback of the captured victim piece so you clearly see what got smashed up close!
+                  const dx = mv.tc - mv.fc, dz = mv.tr - mv.fr;
+                  const dl = Math.hypot(dx, dz) || 1;
+                  st.knocked = {
+                    piece: res.captured,
+                    x: wx, z: wz,
+                    vx: (dx / dl) * 2.6,
+                    vz: (dz / dl) * 2.6,
+                    spin: sideSign * 8.5,
+                    t: 0, dur: 0.62
+                  };
+                  // Keep close-up locked for 0.68s on impact & knockback, then smoothly pull back to overview!
+                  if (st.camAnim && an._camSnapped) {
+                    st.camAnim.hold = 0.68;
+                  } else {
+                    ctCamSnap(st, wx * 0.82, wz * 0.82, 0.48, sideSign * 0.42, -0.24, sideSign * 0.08, 0.68);
+                  }
+                  const heavyWords = ['WHAM!', 'CRACK!', 'BOOM!', 'SLASH!'];
+                  const wTxt = heavyWords[Math.floor(Math.random() * heavyWords.length)];
+                  ctFxImpact(st, this.v.cx, this.v.cy, true, wTxt);
+                } else {
+                  // Pawn-vs-Pawn capture: steady board camera + on-square SMACK! (like video 00:12)
+                  const lightWords = ['SMACK!', 'POW!', 'BAM!'];
+                  const wTxt = lightWords[Math.floor(Math.random() * lightWords.length)];
+                  ctFxImpact(st, pt.x, pt.y, false, wTxt);
+                }
+              }
             } else {
+              // Normal move: rock-steady board camera (ZERO camera zoom/tilt!), only crisp on-board SFX like video 00:13
               sound.playWoodClack(0.88);
               doVibrate(6);
+              if (fxOn) {
+                if (mv.castle) {
+                  ctFxWord(st, pt.x, pt.y - 18, en ? 'CASTLE!' : 'ROKADE!', { size: 32, fill: '#fde047', dur: 0.62 });
+                } else if (an.isKnight || (an.dist || 0) >= 2) {
+                  const moveWords = an.isKnight ? ['FWIP!', 'HOP!'] : ['FWIP!', 'SWISH!'];
+                  ctFxWord(st, pt.x, pt.y - 16, moveWords[Math.floor(Math.random() * moveWords.length)], { size: 30, fill: '#ffffff', dur: 0.50 });
+                }
+              }
+            }
+
+            if (mv.promo && fxOn) {
+              ctFxImpact(st, this.v.cx, this.v.cy, true, en ? 'PROMOTED!' : 'PROMOSI!');
             }
 
             st.allLegal = genLegalMoves(st.board, st.turn, st.castle, st.ep);
             const inChk = isInCheck(st.board, st.turn);
+            const isMate = inChk && st.allLegal.length === 0;
+            const kPos = inChk ? findKing(st.board, st.turn) : null;
             if (inChk) {
               st.checkPulse = 1.0;
-              sound.playStoneThud(110);
-              doVibrate([16, 22, 16]);
-              st.shakeT = 0.18; st.shakeAmp = 5;
-              const k = findKing(st.board, st.turn);
-              if (k) {
-                const kp = gl3d ? gl3d.project(k.c - 3.5, 1.8, k.r - 3.5) : { x: this.v.cx, y: this.v.cy };
-                v14Pop(st, kp.x, kp.y - 12, settings.lang === 'en' ? 'CHECK!' : 'SKAK!', '#ff5757');
+              sound.playStoneThud(isMate ? 88 : 110);
+              doVibrate(isMate ? [24, 24, 32] : [16, 22, 16]);
+              st.shakeT = isMate ? 0.32 : 0.20;
+              st.shakeAmp = isMate ? 11 : 6.5;
+              if (fxOn) {
+                // Regular CHECK keeps camera steady (like video 00:07); CHECKMATE focuses clearly on the checkmated King during the hold!
+                if (isMate && kPos) {
+                  const kx = kPos.c - 3.5, kz = kPos.r - 3.5;
+                  const ks = kPos.c >= 4 ? -1 : 1;
+                  ctCamFocus(st, kx * 0.68, kz * 0.68, 0.72, ks * 0.20, -0.10, 0, 2.9);
+                }
+                ctFxBanner(st, isMate ? (en ? 'CHECKMATE!' : 'SKAKMAT!') : (en ? 'CHECK!' : 'SKAK!'), isMate, st.turn + 'K', (res.captured && an.hasAnimeSeq && !isMate) ? 0.55 : 0);
+              } else if (kPos) {
+                const kp = gl3d ? gl3d.project(kPos.c - 3.5, 1.8, kPos.r - 3.5) : { x: this.v.cx, y: this.v.cy };
+                v14Pop(st, kp.x, kp.y - 12, en ? 'CHECK!' : 'SKAK!', '#ff5757');
               }
             }
 
             this.syncHudAndControls();
 
             if (st.allLegal.length === 0) {
-              if (inChk) this.finishChess(opp(st.turn), 'checkmate');
-              else this.finishChess('draw', 'stalemate');
+              if (inChk) {
+                st._mateDelay = true;
+                const gId = st.matchGen;
+                const winner = opp(st.turn);
+                st._mateHold = {
+                  t: 0,
+                  winner,
+                  kr: kPos || { r: mv.tr, c: mv.tc },
+                  from: { r: mv.tr, c: mv.tc }
+                };
+                st._mateTimer = setTimeout(() => {
+                  st._mateTimer = null;
+                  st._mateDelay = false;
+                  st._mateHold = null;
+                  if (st.matchGen !== gId || activeView !== 'catur' || st.phase !== 'playing') return;
+                  this.finishChess(winner, 'checkmate');
+                }, 2850);
+              } else {
+                this.finishChess('draw', 'stalemate');
+              }
               return;
             }
             if (isInsufficientMaterial(st.board)) { this.finishChess('draw', 'material'); return; }
@@ -1426,7 +2593,7 @@
           },
           handleSquareTap(r, c) {
             const st = this.st;
-            if (st.phase !== 'playing' || st.anim || st.aiThinking || st.pendingPromo || st._endlessTransition) return;
+            if (st.phase !== 'playing' || st.anim || st.aiThinking || st.pendingPromo || st._endlessTransition || st._mateDelay) return;
             if (this.isBotTurn()) return;
 
             if (st.selected) {
@@ -1457,6 +2624,14 @@
               if (activeView !== 'catur' || this.st.phase !== 'playing') return;
               e.preventDefault();
               sound.unlock();
+              if (this.st._mateHold && this.st._mateHold.t >= 0.92) {
+                const w = this.st._mateHold.winner;
+                if (this.st._mateTimer) { clearTimeout(this.st._mateTimer); this.st._mateTimer = null; }
+                this.st._mateDelay = false;
+                this.st._mateHold = null;
+                this.finishChess(w, 'checkmate');
+                return;
+              }
               const rect = this.canvas.getBoundingClientRect();
               const px = e.clientX - rect.left, py = e.clientY - rect.top;
               let sq = null;
@@ -1516,6 +2691,15 @@
                 syncSideAndCamUI();
               });
             });
+            document.querySelectorAll('[data-ctfx]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                sound.unlock(); sound.playUiTap();
+                settings.ctComicFx = (btn.dataset.ctfx !== 'off');
+                if (window.MangaFX) window.MangaFX.setGame('catur', settings.ctComicFx);
+                saveSettings();
+                syncSideAndCamUI();
+              });
+            });
 
             document.querySelectorAll('#ct-promo-grid .ct-promo-btn').forEach(btn => {
               btn.addEventListener('click', () => {
@@ -1560,16 +2744,28 @@
             if (st.shakeT > 0) st.shakeT = Math.max(0, st.shakeT - dt);
             if (st.anim) {
               st.anim.t += dt;
+              // The instant the 2-panel manga page ends, HARD-CUT camera into close-up BEFORE the attack lands,
+              // so the player clearly watches the attacker charge/leap into the standing victim up close!
+              if (st.anim.hasAnimeSeq && !st.anim._camSnapped && st.anim.t >= (st.anim.delay || 0)) {
+                st.anim._camSnapped = true;
+                const mv = st.anim.mv;
+                const wx = mv.tc - 3.5, wz = mv.tr - 3.5;
+                const sideSign = (mv.tc >= 4 ? -1 : 1);
+                ctCamSnap(st, wx * 0.82, wz * 0.82, 0.48, sideSign * 0.42, -0.24, sideSign * 0.08, 1.15);
+                ctFxSpeedlines(st, Math.atan2(mv.tr - mv.fr, mv.tc - mv.fc), 'streak', 0.38);
+              }
               if (st.anim.t >= st.anim.dur) this.commitAnimatedMove();
             }
+            ctFxUpdate(st, dt);
             v14TickFx(st, dt);
           },
           render() {
             const c = this.ctx, v = this.v, st = this.st;
-            const skId = settings.ctSkinId || 's0';
-            const th = THEMES[skId] || THEMES.s0;
+            const skId = settings.ctSkinId || 's7';
+            const th = THEMES[skId] || THEMES.s7;
             const lay = this.safeLayout();
             const kingInChk = (st.board && isInCheck(st.board, st.turn)) ? findKing(st.board, st.turn) : null;
+            const useMangaLook = !!th.mangaPalette;
 
             c.save();
             c.scale(v.dpr, v.dpr);
@@ -1578,9 +2774,18 @@
               const s = st.shakeAmp * (st.shakeT / 0.18);
               c.translate((Math.random() - 0.5) * s * 2, (Math.random() - 0.5) * s * 2);
             }
+            const hasRoll = st.camAnim && Math.abs(st.camAnim.roll || 0) > 0.001;
+            if (hasRoll) {
+              c.save();
+              c.translate(v.cx, v.cy);
+              c.rotate(st.camAnim.roll);
+              c.translate(-v.cx, -v.cy);
+            }
 
-            // Full-Screen Warm Brown Lined Wood Table Backdrop (Matching Lower Wood Texture)
-            {
+            // Full-Screen Backdrop: Authentic Manga Ben-Day Halftone Paper when Comic FX is ON, else Warm Wood Table
+            if (useMangaLook) {
+              drawMangaBackdrop(c, v.w, v.h);
+            } else {
               const w = v.w, h = v.h;
               const ctBgId = typeof gnGetActiveBgId === 'function' ? gnGetActiveBgId('catur') : 'tikar';
               const woodPal = ctBgId === 'posronda'
@@ -1629,7 +2834,7 @@
               c.drawImage(gl3d.canvas, 0, 0, v.w, v.h);
 
               const nearSide = Math.cos(st.camYaw || 0) >= 0;
-              c.fillStyle = 'rgba(255, 240, 206, 0.86)';
+              c.fillStyle = useMangaLook ? '#111115' : 'rgba(255, 240, 206, 0.86)';
               c.font = '900 10px "Zen Maru Gothic", sans-serif';
               c.textAlign = 'center';
               c.textBaseline = 'middle';
@@ -1681,6 +2886,8 @@
               }
             }
 
+            if (hasRoll) c.restore();
+
             // Top & Bottom Player Status + Captured Piece Trays (STRICTLY inside safe non-overlapping slots!)
             const en = settings.lang === 'en';
             const topIsBlack = !st.flipped;
@@ -1698,30 +2905,60 @@
               const barW = Math.min(v.w - 22, 430);
               const bx = v.cx - barW * 0.5, bh = lay.trayH;
               c.save();
-              c.fillStyle = isTurn ? 'rgba(64, 38, 18, 0.92)' : 'rgba(26, 16, 10, 0.84)';
-              c.strokeStyle = isTurn ? '#fde047' : 'rgba(248, 224, 176, 0.28)';
-              c.lineWidth = isTurn ? 2 : 1.2;
-              c.beginPath(); c.roundRect(bx, yPos - bh * 0.5, barW, bh, 11); c.fill(); c.stroke();
+              if (useMangaLook) {
+                c.fillStyle = '#0c0c10';
+                c.beginPath(); c.roundRect(bx + 3, yPos - bh * 0.5 + 3, barW, bh, 6); c.fill();
+                c.fillStyle = isTurn ? '#111115' : '#ffffff';
+                c.strokeStyle = '#0c0c10';
+                c.lineWidth = 2.4;
+                c.beginPath(); c.roundRect(bx, yPos - bh * 0.5, barW, bh, 6); c.fill(); c.stroke();
 
-              c.fillStyle = pCol === 'w' ? th.wFill : th.bFill;
-              c.strokeStyle = pCol === 'w' ? '#3d2817' : '#fde68a';
-              c.lineWidth = 1.6;
-              c.beginPath(); c.arc(bx + 15, yPos, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
+                c.fillStyle = pCol === 'w' ? '#ffffff' : '#141418';
+                c.strokeStyle = isTurn ? '#ffffff' : '#0c0c10';
+                c.lineWidth = 2;
+                c.beginPath(); c.arc(bx + 15, yPos, 6.2, 0, Math.PI * 2); c.fill(); c.stroke();
 
-              c.fillStyle = isTurn ? '#fde047' : '#f8efd9';
-              c.font = '900 12px "Zen Maru Gothic", sans-serif';
-              c.textAlign = 'left'; c.textBaseline = 'middle';
-              const tag = isTurn
-                ? (st.aiThinking && this.isBotTurn() ? (en ? 'Thinking...' : 'Berpikir...') : (en ? '• Turn' : '• Giliran'))
-                : '';
-              c.fillText(`${name} ${tag}`.trim(), bx + 28, yPos + 0.5);
+                c.fillStyle = isTurn ? '#ffffff' : '#111115';
+                c.font = '900 12px "Zen Maru Gothic", sans-serif';
+                c.textAlign = 'left'; c.textBaseline = 'middle';
+                const isBotSide = st.mode !== 'pvp' && pCol !== st.humanCol;
+                const tag = isTurn
+                  ? (isBotSide ? (en ? '• Thinking' : '• Mikir...') : (en ? '• Your move' : '• Giliranmu'))
+                  : '';
+                c.fillText(`${name} ${tag}`.trim(), bx + 28, yPos + 0.5);
 
-              const capStr = caps.map(p => (p[0] === 'w' ? SYM_W[p[1]] : SYM_B[p[1]])).join('');
-              const advStr = adv > 0 ? ` +${adv}` : '';
-              c.fillStyle = '#fde68a';
-              c.font = '700 12.5px "Zen Maru Gothic", sans-serif';
-              c.textAlign = 'right';
-              c.fillText((capStr + advStr).slice(-14), bx + barW - 10, yPos + 0.5);
+                const capStr = caps.map(p => (p[0] === 'w' ? SYM_W[p[1]] : SYM_B[p[1]])).join('');
+                const advStr = adv > 0 ? ` +${adv}` : '';
+                c.fillStyle = isTurn ? '#fde047' : '#ef233c';
+                c.font = '900 12.5px "Zen Maru Gothic", sans-serif';
+                c.textAlign = 'right';
+                c.fillText((capStr + advStr).slice(-14), bx + barW - 10, yPos + 0.5);
+              } else {
+                c.fillStyle = isTurn ? 'rgba(64, 38, 18, 0.92)' : 'rgba(26, 16, 10, 0.84)';
+                c.strokeStyle = isTurn ? '#fde047' : 'rgba(248, 224, 176, 0.28)';
+                c.lineWidth = isTurn ? 2 : 1.2;
+                c.beginPath(); c.roundRect(bx, yPos - bh * 0.5, barW, bh, 11); c.fill(); c.stroke();
+
+                c.fillStyle = pCol === 'w' ? th.wFill : th.bFill;
+                c.strokeStyle = pCol === 'w' ? '#3d2817' : '#fde68a';
+                c.lineWidth = 1.6;
+                c.beginPath(); c.arc(bx + 15, yPos, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
+
+                c.fillStyle = isTurn ? '#fde047' : '#f8efd9';
+                c.font = '900 12px "Zen Maru Gothic", sans-serif';
+                c.textAlign = 'left'; c.textBaseline = 'middle';
+                const tag = isTurn
+                  ? (st.aiThinking && this.isBotTurn() ? (en ? 'Thinking...' : 'Berpikir...') : (en ? '• Turn' : '• Giliran'))
+                  : '';
+                c.fillText(`${name} ${tag}`.trim(), bx + 28, yPos + 0.5);
+
+                const capStr = caps.map(p => (p[0] === 'w' ? SYM_W[p[1]] : SYM_B[p[1]])).join('');
+                const advStr = adv > 0 ? ` +${adv}` : '';
+                c.fillStyle = '#fde68a';
+                c.font = '700 12.5px "Zen Maru Gothic", sans-serif';
+                c.textAlign = 'right';
+                c.fillText((capStr + advStr).slice(-14), bx + barW - 10, yPos + 0.5);
+              }
               c.restore();
             };
 
@@ -1729,6 +2966,7 @@
             drawTray(lay.botTrayY, botName, botCol, botCaps, botAdv, st.turn === botCol);
 
             v14DrawFx(c, st);
+            ctFxRender(c, v, st);
             c.restore();
           }
         });

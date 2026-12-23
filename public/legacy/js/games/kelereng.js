@@ -716,6 +716,7 @@
                 const kCnt = state.knockedOutThisShot;
                 const lbl = kCnt >= 3 ? `COMBO x${kCnt}!!` : (kCnt === 2 ? 'DOUBLE!!' : '');
                 gnClimax({ x: sx, y: sy, text: lbl, color: kCnt >= 2 ? '#fde047' : '#86efac', hitStop: kCnt >= 2 ? 0.066 : 0.045, shake: kCnt >= 2 ? 6.5 : 3.8, ringR: kCnt >= 2 ? 78 : 54, sparks: kCnt >= 2 ? 18 : 10, size: kCnt >= 2 ? 27 : 22 });
+                if (window.MangaFX && kCnt >= 2) window.MangaFX.banner('kelereng', lbl || 'DOUBLE!!', settings.lang === 'en' ? 'MULTI KNOCKOUT!' : 'TEMBAKAN TELAK!', { icon: 'marble', color: '#ff2e3b', dur: 0.84 });
               }
             }
           }

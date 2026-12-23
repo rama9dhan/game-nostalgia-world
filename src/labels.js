@@ -73,7 +73,7 @@ export const labels = {
     'Dunia 3D membutuhkan WebGL 2. Kamu tetap bisa Main Langsung.',
     'The world needs WebGL 2. Quick Play is still available.',
   ],
-  loading: ['tunggu..', 'Loading..'],
+  loading: ['Tunggu ya..', 'Please wait..'],
   village: ['Kampung Melati', 'Melati Village'],
   start: [
     'Mulai dari gang warung? Posisi sebelumnya akan diganti.',

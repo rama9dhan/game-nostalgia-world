@@ -255,20 +255,16 @@
           gnTimerHide();
           const rvDmg = (ly.rival && ly.rival.maxHp > 0 && !ly.rival.cut) ? Math.max(0, 1 - ly.rival.hp / ly.rival.maxHp) : 0;
           const prog = ly.rivalsReq > 0 ? Math.min(1, (ly.cuts + rvDmg) / ly.rivalsReq) : 0;
-          const partial = !isWin && ly.mode === 'level' && (prog >= 0.45 || (ly.timedOut && ly.cuts >= 1));
-          if (partial) isWin = true;
+          const partial = false;
           sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (ly.mode === 'daily') { earned = 3; claimDailyBonus('layangan'); }
             else {
-              if (partial) earned = prog >= 0.90 ? 3 : (prog >= 0.70 ? 2 : 1);
-              else {
-                const tf = ly.timeSec > 0 ? (ly.timeLeft / ly.timeSec) : 0;
-                earned = 1;
-                if (hpPct >= 45 || tf >= 0.15) earned = 2;
-                if (hpPct >= 70 || tf >= 0.35) earned = 3;
-              }
+              const tf = ly.timeSec > 0 ? (ly.timeLeft / ly.timeSec) : 0;
+              earned = 1;
+              if (hpPct >= 35 || tf >= 0.12) earned = 2;
+              if (hpPct >= 60 || tf >= 0.28) earned = 3;
               const prev = Number(meta.lyLevels.stars[String(ly.level)]) || 0;
               if (earned > prev) meta.lyLevels.stars[String(ly.level)] = earned;
               if (ly.level >= meta.lyLevels.highestUnlocked && ly.level < LY_TOTAL_LEVELS) meta.lyLevels.highestUnlocked = ly.level + 1;
@@ -416,11 +412,12 @@
             const rvPower = (rv.pulling ? 1.25 : 0.45) * (0.60 + rvSpeed / 340) * (0.75 + ly.spec.aiSkill * 0.55);
 
             rv.hp = Math.max(0, rv.hp - plPower * 34 * dt);
-            pl.hp = Math.max(0, pl.hp - rvPower * 24 * dt);
+            pl.hp = Math.max(0, pl.hp - rvPower * 21 * dt);
             pl.heat = Math.min(1, pl.heat + dt * 0.16);
             lyUpdateHud(false);
 
             sound.playGelasanClash(false);
+            if (window.MangaFX) window.MangaFX.speedlines('layangan', 0.75, hit.x / Math.max(1, window.innerWidth), hit.y / Math.max(1, window.innerHeight), 0.22);
             if (Math.random() < 0.65) {
               const a = Math.random() * Math.PI * 2, sp = 55 + Math.random() * 140;
               ly.particles.push({ x: hit.x, y: hit.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 2.5, color: '#fff3a1', life: 0, maxLife: 0.24 });

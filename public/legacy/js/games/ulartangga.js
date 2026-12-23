@@ -271,6 +271,7 @@
                     sound.playCollect(2);
                     doVibrate([10, 18, 12, 18, 16]);
                     v14Pop(st, pt.x, pt.y - 12, 'NAIK TANGGA!', '#8ff59f');
+                    if (window.MangaFX) window.MangaFX.banner('ulartangga', 'WHOOSH!!', settings.lang === 'en' ? 'CLIMB LADDER!' : 'NAIK TANGGA!', { icon: 'ladder', color: '#16a34a', dur: 0.82 });
                     st.slideAnim = {
                       idx: activeIdx, kind: 'ladder', from: s, to: e, t: 0, dur: 0.62, lastRung: -1,
                       onDone: () => finishTurnAt(e)
@@ -287,6 +288,7 @@
                     sound.playStoneThud(220);
                     doVibrate([24, 30, 24]);
                     v14Pop(st, pt.x, pt.y - 12, 'KENA ULAR!', '#ff8c7a');
+                    if (window.MangaFX) window.MangaFX.banner('ulartangga', 'KRAK!!', settings.lang === 'en' ? 'SNAKE BITE!' : 'KENA ULAR!', { icon: 'snake', color: '#ff2e3b', dur: 0.85 });
                     st.slideAnim = {
                       idx: activeIdx, kind: 'snake', from: s, to: e, snakeIdx: foundSnake.idx, t: 0, dur: 0.74,
                       onDone: () => finishTurnAt(e)

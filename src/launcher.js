@@ -62,7 +62,7 @@ export function launch(id, options, world, done, ready) {
     '</button><b>' +
     frame.title +
     '</b></header><section>' +
-    (en ? 'Loading…' : 'Memuat…') +
+    (en ? 'Please wait..' : 'Tunggu ya..') +
     '</section>'
   surface.querySelector('#leave').onclick = leave
   s.fail = () => {

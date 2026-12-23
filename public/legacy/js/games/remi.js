@@ -1264,6 +1264,7 @@
         rmSpawnConfetti(rmView.w * 0.5, rmView.h * 0.42, 34);
         if (typeof gnClimax === 'function') {
           gnClimax({ x: rmView.w * 0.5, y: rmView.h * 0.36, text: 'TUTUP REMI!!', color: '#fde047', ringR: 96, sparks: 20, size: 28 });
+          if (window.MangaFX) window.MangaFX.banner('remi', 'TUTUP REMI!!', 'BONUS 10X!', { icon: 'card', color: '#ff2e3b', dur: 0.92 });
         }
       } else {
         sound.playStoneThud(210);

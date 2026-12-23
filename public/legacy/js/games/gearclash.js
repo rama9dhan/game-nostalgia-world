@@ -2240,6 +2240,7 @@
                 else { a.hp = Math.max(0, a.hp - baseDmg * 0.36); a.hitFlash = 0.72; }
               }
 
+              if (window.MangaFX && impRef > 125) window.MangaFX.speedlines('gearclash', Math.min(0.95, 0.52 + impRef / 520), cx / Math.max(1, window.innerWidth), cy / Math.max(1, window.innerHeight), 0.30);
               const triggerKO = (victim, hitterSpin) => {
                 if (victim.hp > 0 || victim.state !== 'active') return;
                 victim.state = 'bursting';

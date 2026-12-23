@@ -857,6 +857,7 @@
                     gsSpawnRing(cx, cy, 22 + Math.min(34, imp * 0.07), 'rgba(255, 245, 195, 0.92)');
 
                     if (imp > 190) {
+                      if (window.MangaFX) window.MangaFX.speedlines('gasing', Math.min(0.95, 0.55 + imp / 480), (gsView.cx + cx * gsView.scale) / Math.max(1, window.innerWidth), (gsView.cy + cy * gsView.scale) / Math.max(1, window.innerHeight), 0.32);
                       gs.shakeTime = 0.14;
                       gs.shakeAmp = Math.min(4.8, imp * 0.011);
                       doVibrate(Math.min(26, Math.round(imp * 0.04)));

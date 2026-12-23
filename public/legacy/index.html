@@ -17,15 +17,20 @@
   <meta name="apple-mobile-web-app-title" content="Game Nostalgia" />
   <meta name="description" content="24 permainan masa kecil Indonesia langsung di browser: kelereng, karambol, congklak, catur, gasing, billiard, kartu remi, kartu domino, ular tangga, dan banyak lagi. Main sendiri atau bareng teman di satu HP." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gamenostalgia.id/" />
+  <link rel="canonical" href="https://gamenostalgia.id/" />
   <meta property="og:site_name" content="Game Nostalgia" />
   <meta property="og:title" content="Game Nostalgia" />
   <meta property="og:description" content="Kelereng, karambol, congklak, gasing, billiard, dan permainan masa kecil lainnya. Gratis, langsung main di HP." />
+  <meta property="og:image" content="https://gamenostalgia.id/og-image.png?v=253" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Game Nostalgia" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/legacy/icon-192.png?v=242" />
-  <link rel="apple-touch-icon" id="gn-apple-touch-icon" href="/legacy/apple-touch-icon.png?v=242" />
+  <meta name="twitter:image" content="https://gamenostalgia.id/og-image.png?v=253" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=253" />
+  <link rel="apple-touch-icon" id="gn-apple-touch-icon" href="/apple-touch-icon.png?v=253" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <script>
     (function(){
       try {
@@ -48,7 +53,7 @@
     })();
     (function(){
       try {
-        var raw = worldLocal.getItem('gn_settings_v1') || worldLocal.getItem('gnSettings');
+        var raw = localStorage.getItem('gn_settings_v1') || localStorage.getItem('gnSettings');
         if (raw) {
           var s = JSON.parse(raw);
           var isDark = s.kuraMode === 'dark' || (s.kuraMode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || Boolean(s.darkMode);
@@ -90,10 +95,23 @@
     } catch (_) {}
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
-  <link rel="preload" href="/legacy/assets/fonts/zen-maru-gothic-500.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/legacy/assets/fonts/zen-maru-gothic-700.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/legacy/assets/fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=242" />
+  <script>
+    (function(){
+      try {
+        var h = String(location.hostname || '').toLowerCase();
+        if (location.protocol.indexOf('http') === 0 && (h.endsWith('.vercel.app') || h === 'gamenostalgia.id' || h === 'www.gamenostalgia.id')) {
+          var s = document.createElement('script');
+          s.defer = true;
+          s.src = '/_vercel/insights/script.js';
+          document.head.appendChild(s);
+        }
+      } catch(_) {}
+    })();
+  </script>
+  <link rel="preload" href="/assets/fonts/zen-maru-gothic-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/zen-maru-gothic-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/styles.css?v=253" />
 </head>
 <body>
 
@@ -469,6 +487,14 @@
                 <button type="button" class="kura-seg-btn" data-kcomp="aura">Aura Clash</button>
                 <button type="button" class="kura-seg-btn" data-kcomp="calm">Kalem</button>
               </div>
+            </div>
+
+            <div class="set-row" id="row-manga-fx">
+              <div>
+                <div class="set-label" id="lbl-manga-fx">Efek Manga</div>
+                <div class="set-sub" id="sub-manga-fx">Efek komik, panel manga &amp; teks aksi di 15 game (termasuk Catur)</div>
+              </div>
+              <button class="switch-btn on" id="sw-manga-fx" aria-label="Toggle Efek Manga"><span class="switch-knob">✓</span></button>
             </div>
           </div>
             </div>
@@ -4272,7 +4298,7 @@
       <p class="subtitle">Meja billiard 8-Ball asli! Masukkan semua bola targetmu lalu tutup dengan bola 8 hitam!</p>
       <div class="steps">
         <div class="step"><span class="step-num">1</span><span><strong>Tarik mundur &amp; lepas</strong> di meja buat atur arah &amp; tenaga sodokan stik cue.</span></div>
-        <div class="step"><span class="step-num">2</span><span>Sapu bersih <strong>15 bola penuh</strong> sebelum <strong>waktu habis!</strong> Hati-hati bola putih masuk lubang (-5 detik).</span></div>
+        <div class="step"><span class="step-num">2</span><span>Sapu bersih <strong>semua bola target</strong> (tutup dengan <strong>Bola 8</strong>) sebelum <strong>waktu habis!</strong> Hati-hati bola putih masuk lubang (-5 detik).</span></div>
         <div class="step"><span class="step-num">3</span><span>Bisa main solo lawan Bot atau <strong>Duel 1 vs 1</strong> bergantian bareng teman di 1 layar!</span></div>
       </div>
       <button class="btn-primary" id="btn-bp-intro-ok">Gas Main!</button>
@@ -4426,9 +4452,14 @@
         <button type="button" class="ct-side-btn" data-ctside="r">⇄ Acak</button>
       </div>
       <div class="ct-side-head" style="margin:2px 0 6px;"><span id="ct-col-cam-lbl">Sudut Kamera</span></div>
-      <div class="ct-side-pills" id="ct-modal-cam-pills" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+      <div class="ct-side-pills" id="ct-modal-cam-pills" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
         <button type="button" class="ct-side-btn active" data-ctcam="3d">◉ Klasik</button>
         <button type="button" class="ct-side-btn" data-ctcam="high">◉ Tinggi</button>
+      </div>
+      <div class="ct-side-head" style="margin:2px 0 6px;"><span id="ct-col-fx-lbl">Efek Manga</span></div>
+      <div class="ct-side-pills" id="ct-modal-fx-pills" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+        <button type="button" class="ct-side-btn active" data-ctfx="on">✦ Aktif</button>
+        <button type="button" class="ct-side-btn" data-ctfx="off">○ Biasa</button>
       </div>
       <button type="button" class="btn-primary" id="btn-ct-color-done">Selesai ✓</button>
     </div>
@@ -5525,6 +5556,7 @@
         </div>
         <button class="btn-secondary hidden" id="btn-pause-layout" style="display:none;" aria-label="Jeda / Menu">Atur Tampilan</button>
         <button class="btn-secondary" id="btn-pause-howto" aria-label="Jeda / Menu">Cara Main</button>
+        <button class="btn-secondary hidden" id="btn-pause-manga-fx" style="display:none;" aria-label="Toggle Efek Manga">Efek Manga: ✦ Aktif</button>
         <button class="btn-secondary" id="btn-pause-settings" aria-label="Jeda / Menu">Pengaturan</button>
         <button class="btn-danger" id="btn-pause-quit" aria-label="Jeda / Menu">Menu Utama</button>
       </div>
@@ -5572,8 +5604,36 @@
     </div>
   </div>
 
-  <script src="js/kura.js?v=242" defer></script>
+  <script src="js/kura.js?v=253" defer></script>
   <!-- v207: sakuga-vfx scripts lazy-loaded on idle/demand via gnEnsureSakugaVfx() -->
-  <script src="js/core.js?v=242" defer></script>
-  <script type="module" src="/legacy/aura-clash-ui/input/input.js?v=242"></script>
-<script defer src="bridge.js"></script></body></html>
+  <script src="js/manga-fx.js?v=253" defer></script>
+  <script src="js/core.js?v=253" defer></script>
+  <script type="module" src="/legacy/aura-clash-ui/input/input.js?v=253"></script>
+  <script>
+    (function(){
+      setTimeout(function(){
+        if (window.__gnBootLoopStarted) return;
+        try {
+          if (!sessionStorage.getItem('gn_boot_recover')) {
+            sessionStorage.setItem('gn_boot_recover', '1');
+            var done = function(){ location.reload(); };
+            var tasks = [];
+            if ('caches' in window) {
+              tasks.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).catch(function(){}));
+            }
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).catch(function(){}));
+            }
+            Promise.all(tasks).then(done, done);
+            return;
+          }
+        } catch (_) {}
+        var st = document.getElementById('splash-status');
+        if (st) st.textContent = 'Tap layar buat muat ulang...';
+        var sp = document.getElementById('view-splash');
+        if (sp) sp.addEventListener('click', function(){ location.reload(); }, { once: true });
+      }, 6000);
+    })();
+  </script>
+<script defer src="bridge.js"></script></body>
+</html>
