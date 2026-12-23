@@ -34,7 +34,7 @@ function gnEnsureGame(gid, cb) {
   _gnLoadingGames.set(gid, q);
   var retryN = _gnRetryCounts[gid] || 0;
   var s = document.createElement('script');
-  s.src = 'js/games/' + gid + '.js?v=253' + (retryN > 0 ? '&r=' + Date.now() : '');
+  s.src = 'js/games/' + gid + '.js?v=253w2' + (retryN > 0 ? '&r=' + Date.now() : '');
   s.async = false;
   s.onload = function() {
     _gnLoadingGames.delete(gid);
@@ -1243,7 +1243,7 @@ function gnEnsureGame(gid, cb) {
       const STORAGE_CONGKLAK = 'gn_congklak_stats_v1';
       const STORAGE_META = 'gn_meta_v2';
       const GN_CAP_PRIOR_PLAYER = (function () {
-        try { return ['gn_settings_v1', 'gn_kelereng_progress_v1', 'gn_meta_v2', 'gn_congklak_stats_v1'].some(k => localStorage.getItem(k) !== null); }
+        try { return ['gn_settings_v1', 'gn_kelereng_progress_v1', 'gn_meta_v2', 'gn_congklak_stats_v1'].some(k => worldLocal.getItem(k) !== null); }
         catch (_) { return true; }
       })();
       const TOTAL_LEVELS = 100;
@@ -2105,8 +2105,8 @@ function gnEnsureGame(gid, cb) {
         stars: {} // { "1": 3, "2": 2, ... }
       };
 
-      function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
-      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+      function safeGet(k) { try { return worldLocal.getItem(k); } catch (_) { return null; } }
+      function safeSet(k, v) { try { worldLocal.setItem(k, v); } catch (_) {} }
 
       function loadSettings() {
         try {
@@ -4290,7 +4290,7 @@ function gnEnsureGame(gid, cb) {
           if (!cache[key]) {
             const im = new Image();
             im.decoding = 'async';
-            im.src = MAP[key] + '?v=253';
+            im.src = MAP[key] + '?v=253w2';
             cache[key] = im;
           }
           const im = cache[key];
@@ -4967,15 +4967,15 @@ function gnEnsureGame(gid, cb) {
         _targetMusicGain() {
           if (!settings.music) return 0.0;
           const base = this._bgmMood === 'chiptune' ? 0.21 : (this._bgmMood === 'duel' ? 0.24 : 0.26);
-          return this._bgmDucked ? base * 0.48 : base;
+          return (typeof worldOptions !== 'undefined' ? worldOptions.music : 1) * (this._bgmDucked ? base * 0.48 : base);
         }
 
         applySettings() {
           this._syncAudioSession();
           if (!this.ctx || !this.masterGain) return;
           const now = this.ctx.currentTime;
-          this.masterGain.gain.setTargetAtTime(settings.volume, now, 0.04);
-          this.sfxGain.gain.setTargetAtTime(settings.sfx ? 1.0 : 0.0, now, 0.04);
+          this.masterGain.gain.setTargetAtTime(settings.volume * (typeof worldOptions !== 'undefined' ? worldOptions.master : 1), now, 0.04);
+          this.sfxGain.gain.setTargetAtTime(settings.sfx ? (typeof worldOptions !== 'undefined' ? worldOptions.effects : 1.0) : 0.0, now, 0.04);
           this.musicGain.gain.setTargetAtTime(this._targetMusicGain(), now, 0.09);
           if (!settings.sfx && this.rollGain) {
             this.rollGain.gain.setTargetAtTime(0, now, 0.04);
@@ -7920,13 +7920,13 @@ function gnEnsureGame(gid, cb) {
 
       function gnGetDevicePid() {
         try {
-          let pid = localStorage.getItem(GN_COMM_PID_KEY);
+          let pid = worldLocal.getItem(GN_COMM_PID_KEY);
           if (pid && /^[a-zA-Z0-9_-]{6,64}$/.test(pid)) return pid;
           const rnd = (typeof crypto !== 'undefined' && crypto.getRandomValues)
             ? Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('')
             : (Math.random().toString(36).slice(2) + Date.now().toString(36));
           pid = 'gn_' + rnd.slice(0, 24);
-          localStorage.setItem(GN_COMM_PID_KEY, pid);
+          worldLocal.setItem(GN_COMM_PID_KEY, pid);
           return pid;
         } catch (_) {
           return 'gn_guest_' + Date.now().toString(36);
@@ -7936,7 +7936,7 @@ function gnEnsureGame(gid, cb) {
       const gnCommunityState = (function loadCommunityCache() {
         const base = { players: 1, plays: 0, online: 1, games: {} };
         try {
-          const raw = localStorage.getItem(GN_COMM_CACHE_KEY);
+          const raw = worldLocal.getItem(GN_COMM_CACHE_KEY);
           if (raw) {
             const p = JSON.parse(raw);
             if (p && typeof p === 'object') {
@@ -7952,7 +7952,7 @@ function gnEnsureGame(gid, cb) {
 
       function gnSaveCommunityCache() {
         try {
-          localStorage.setItem(GN_COMM_CACHE_KEY, JSON.stringify({
+          worldLocal.setItem(GN_COMM_CACHE_KEY, JSON.stringify({
             players: gnCommunityState.players,
             plays: gnCommunityState.plays,
             online: gnCommunityState.online,
@@ -8237,8 +8237,8 @@ function gnEnsureGame(gid, cb) {
         document.getElementById('hub-total-stars').textContent = String(getAvailableStars());
         if (typeof gnRenderCommunityStatsUI === 'function') gnRenderCommunityStatsUI();
         if (typeof updateStarQuestBadges === 'function') updateStarQuestBadges();
-        const soloGames = HUB_GAMES;
-        const duoGames = HUB_GAMES.filter(g => PVP_GAME_IDS.has(g.id));
+        const soloGames = (typeof worldEntry !== 'undefined' && worldEntry) ? HUB_GAMES.filter(g => g.id === worldEntry) : HUB_GAMES;
+        const duoGames = (typeof worldEntry !== 'undefined' && worldEntry) ? [] : HUB_GAMES.filter(g => PVP_GAME_IDS.has(g.id));
         hubPlayerFilter = 'solo';
         const activeCount = soloGames.length;
         const countLabel = settings.lang === 'en' ? `${activeCount} Games` : `${activeCount} Game`;
@@ -11247,7 +11247,7 @@ function gnEnsureGame(gid, cb) {
         if (!_gnCoachScriptPromise) {
           _gnCoachScriptPromise = new Promise((resolve) => {
             const s = document.createElement('script');
-            s.src = 'js/coachmark.js?v=253';
+            s.src = 'js/coachmark.js?v=253w2';
             s.onload = () => { window._gnCoachLoaded = true; resolve(); };
             s.onerror = () => resolve();
             document.head.appendChild(s);
@@ -11277,7 +11277,7 @@ function gnEnsureGame(gid, cb) {
           if (activeView !== 'hub') return;
           // v210: Wait until first-visit user has saved or skipped the Welcome / Name modal
           if (!settings.playerName && !settings.skippedNamePrompt) return;
-          const raw = localStorage.getItem('gn_coach_v1');
+          const raw = worldLocal.getItem('gn_coach_v1');
           const seen = raw ? JSON.parse(raw) : {};
           if (seen && seen.hub) return;
           if (document.querySelector('.overlay:not(.hidden)')) return;
@@ -11755,7 +11755,7 @@ function gnEnsureGame(gid, cb) {
       // Open a link outside the game (Instagram, Saweria, ...) WITHOUT leaving a blank tab behind, and remember
       // where to come back to: when the player returns (or the page reloads), land on the same Settings section.
       function gnOpenExternal(url, backTo) {
-        try { sessionStorage.setItem('gn_ext_ret', JSON.stringify({ to: backTo || '', t: Date.now() })); } catch (_) {}
+        try { worldSession.setItem('gn_ext_ret', JSON.stringify({ to: backTo || '', t: Date.now() })); } catch (_) {}
         const a = document.createElement('a');
         a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
         document.body.appendChild(a); a.click();
@@ -11763,10 +11763,10 @@ function gnEnsureGame(gid, cb) {
       }
       function gnReturnFromExternal(force) {
         let r = null;
-        try { r = JSON.parse(sessionStorage.getItem('gn_ext_ret') || 'null'); } catch (_) {}
+        try { r = JSON.parse(worldSession.getItem('gn_ext_ret') || 'null'); } catch (_) {}
         if (!r) return;
         if (!force && Date.now() - r.t < 1200) return; // still in the middle of opening the link
-        try { sessionStorage.removeItem('gn_ext_ret'); } catch (_) {}
+        try { worldSession.removeItem('gn_ext_ret'); } catch (_) {}
         if (Date.now() - r.t > 60 * 60 * 1000) return;
         try {
           document.querySelectorAll('.overlay').forEach(o => { if (!o.classList.contains('hidden') && o.id !== 'overlay-install') o.classList.add('hidden'); });
@@ -12914,7 +12914,7 @@ function gnEnsureGame(gid, cb) {
       function loop(now) {
         if (!window.__gnBootLoopStarted) {
           window.__gnBootLoopStarted = true;
-          try { sessionStorage.removeItem('gn_boot_recover'); } catch (_) {}
+          try { worldSession.removeItem('gn_boot_recover'); } catch (_) {}
         }
         requestAnimationFrame(loop);
 
@@ -13172,7 +13172,7 @@ function gnEnsureGame(gid, cb) {
       }
       function gnCapLoad() {
         try {
-          const raw = localStorage.getItem(GN_CAP_KEY);
+          const raw = worldLocal.getItem(GN_CAP_KEY);
           if (raw) {
             const s = JSON.parse(raw);
             return {
@@ -13472,7 +13472,7 @@ function gnEnsureGame(gid, cb) {
         return promise;
       }
       function gnCapPreloadCovers() {
-        try { HUB_GAMES.forEach(g => { if (g && g.img) gnCapEnsureCoverReady(g.img); }); } catch (_) {}
+        try { HUB_GAMES.forEach(g => { if (g && g.img && (!(typeof worldEntry !== 'undefined' && worldEntry) || g.id === worldEntry)) gnCapEnsureCoverReady(g.img); }); } catch (_) {}
       }
 
       function gnCapMount(keepMachine, slide, dir = -1) {
@@ -13837,11 +13837,11 @@ function gnEnsureGame(gid, cb) {
       function gnEnsureSakugaVfx() {
         if (_gnSakugaPromise) return _gnSakugaPromise;
         const files = [
-          '/vendor/sakuga-vfx/core.js?v=253',
-          '/vendor/sakuga-vfx/slider/slider.js?v=253',
-          '/vendor/sakuga-vfx/accordion/accordion.js?v=253',
-          '/vendor/sakuga-vfx/progress/progress.js?v=253',
-          '/vendor/sakuga-vfx/swipe-deck/swipe-deck.js?v=253'
+          'vendor/sakuga-vfx/core.js?v=253w2',
+          'vendor/sakuga-vfx/slider/slider.js?v=253w2',
+          'vendor/sakuga-vfx/accordion/accordion.js?v=253w2',
+          'vendor/sakuga-vfx/progress/progress.js?v=253w2',
+          'vendor/sakuga-vfx/swipe-deck/swipe-deck.js?v=253w2'
         ];
         _gnSakugaPromise = files.reduce((p, src) => p.then(() => new Promise((res) => {
           const s = document.createElement('script');
@@ -13866,7 +13866,7 @@ function gnEnsureGame(gid, cb) {
 
 
       /* =====================================================================
-         SIMPAN & MUAT PROGRESS: save every gn_* localStorage key to a file
+         SIMPAN & MUAT PROGRESS: save every gn_* worldLocal key to a file
          - Chromium desktop: pick a file once, later saves overwrite it, optional auto-save.
          - Phones: share sheet with the file (Files, Drive, ...) or a plain download.
          - Fallback: a text code in "advanced".
@@ -13928,9 +13928,9 @@ function gnEnsureGame(gid, cb) {
       function gnSaveCollect() {
         const data = {};
         try {
-          for (let i = 0; i < localStorage.length; i++) {
-            const k = localStorage.key(i);
-            if (k && k.startsWith('gn_')) data[k] = localStorage.getItem(k);
+          for (let i = 0; i < worldLocal.length; i++) {
+            const k = worldLocal.key(i);
+            if (k && k.startsWith('gn_')) data[k] = worldLocal.getItem(k);
           }
         } catch (_) {}
         try { data[STORAGE_SETTINGS] = JSON.stringify(settings); } catch (_) {}
@@ -14088,14 +14088,14 @@ function gnEnsureGame(gid, cb) {
         const backup = [];
         try {
           const old = [];
-          for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('gn_')) old.push(k); }
-          old.forEach(k => backup.push([k, localStorage.getItem(k)]));
-          old.forEach(k => localStorage.removeItem(k));
-          Object.entries(p.data).forEach(([k, v]) => localStorage.setItem(k, v));
+          for (let i = 0; i < worldLocal.length; i++) { const k = worldLocal.key(i); if (k && k.startsWith('gn_')) old.push(k); }
+          old.forEach(k => backup.push([k, worldLocal.getItem(k)]));
+          old.forEach(k => worldLocal.removeItem(k));
+          Object.entries(p.data).forEach(([k, v]) => worldLocal.setItem(k, v));
           // Heal & migrate imported save so older or newer schema versions boot cleanly with zero errors
           try {
-            const mRaw = localStorage.getItem(STORAGE_META);
-            const sRaw = localStorage.getItem(STORAGE_SETTINGS);
+            const mRaw = worldLocal.getItem(STORAGE_META);
+            const sRaw = worldLocal.getItem(STORAGE_SETTINGS);
             const mObj = mRaw ? JSON.parse(mRaw) : {};
             const sObj = sRaw ? JSON.parse(sRaw) : {};
             if (!mObj.unlocked || typeof mObj.unlocked !== 'object') mObj.unlocked = {};
@@ -14105,14 +14105,14 @@ function gnEnsureGame(gid, cb) {
             if (sObj.kuraSkin && !mObj.unlocked.kuraSkins.includes(sObj.kuraSkin)) {
               mObj.unlocked.kuraSkins.push(sObj.kuraSkin);
             }
-            localStorage.setItem(STORAGE_META, JSON.stringify(mObj));
+            worldLocal.setItem(STORAGE_META, JSON.stringify(mObj));
           } catch (_) {}
         } catch (_) {
           try {
             const cur = [];
-            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('gn_')) cur.push(k); }
-            cur.forEach(k => localStorage.removeItem(k));
-            backup.forEach(([k, v]) => { if (v !== null) localStorage.setItem(k, v); });
+            for (let i = 0; i < worldLocal.length; i++) { const k = worldLocal.key(i); if (k && k.startsWith('gn_')) cur.push(k); }
+            cur.forEach(k => worldLocal.removeItem(k));
+            backup.forEach(([k, v]) => { if (v !== null) worldLocal.setItem(k, v); });
           } catch (__) {}
           gnSaveStatus(saveT('bad'), 'err');
           return;
@@ -14175,7 +14175,7 @@ function gnEnsureGame(gid, cb) {
 
       // Offline support
       (function gnRegisterSW() {
-        if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+        return; // serviceWorker disabled inside World iframe
         // Update otomatis: tiap deploy mengganti versi SW. Halaman lama di HP langsung diganti sendiri.
         // Saat sedang main, reload ditunda sampai layar dikunci / ditinggal supaya permainan tidak hilang.
         const hadController = !!navigator.serviceWorker.controller;
@@ -14273,7 +14273,7 @@ function gnEnsureGame(gid, cb) {
       // Backup reminder: nudge once in a while when there is progress but no recent save file
       (function gnBackupReminder() {
         const DAY = 86400000;
-        const num = (k) => { try { return Number(localStorage.getItem(k)) || 0; } catch (_) { return 0; } };
+        const num = (k) => { try { return Number(worldLocal.getItem(k)) || 0; } catch (_) { return 0; } };
         function maybeShow() {
           if (document.getElementById('gn-backup-banner')) return;
           if (activeView !== 'hub' || document.querySelector('.overlay:not(.hidden)')) { setTimeout(maybeShow, 20000); return; }
@@ -15467,7 +15467,7 @@ function gnEnsureGame(gid, cb) {
           if (gameId === 'kelereng') {
             try {
               const tot = typeof TOTAL_LEVELS === 'number' ? TOTAL_LEVELS : 100;
-              const p = (typeof progress !== 'undefined' && progress && progress.stars) ? progress : JSON.parse(localStorage.getItem('kelereng_pro_progress_v1') || '{}');
+              const p = (typeof progress !== 'undefined' && progress && progress.stars) ? progress : JSON.parse(worldLocal.getItem('kelereng_pro_progress_v1') || '{}');
               const stars = p.stars || {};
               let cleared = 0;
               for (let i = 1; i <= tot; i++) if ((Number(stars[String(i)]) || 0) >= 1) cleared++;

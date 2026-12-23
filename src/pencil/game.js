@@ -1,6 +1,9 @@
 import './pencil.css'
-import { selectCourse } from './track.js'
-import { load, save, stock, parts, color } from './setup.js'
+import { selectCourse, MAPS } from './track.js'
+import {
+  load, save, stock, parts, color,
+  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, dailySpec,
+} from './setup.js'
 import { tick, race, dt, recover, order } from './race.js'
 import { dashboard, panel } from './ui.js'
 import { view } from './view.js'
@@ -11,12 +14,44 @@ import { createMangaFX } from './manga.js'
 export function mount(root, opt, exit, win, tour) {
   const life = new AbortController(),
     { signal } = life
-  selectCourse(tour?.course)
   const p = load(opt.quality, matchMedia('(prefers-reduced-motion: reduce)').matches, tour?.key)
   Object.defineProperty(p, 'tour', { value: tour })
   let boardStarted = 0,
-    boarded = false
+    boarded = false,
+    currentMapIdx = 0
+
+  function getActiveMapIdx() {
+    if (p.mode === 'endless') return (p.endlessMap || 0) % MAPS.length
+    if (p.mode === 'daily') return dailySpec().mapIdx
+    const lv = CAMPAIGN[Math.max(0, Math.min(CAMPAIGN.length - 1, (p.campaignLevel || 1) - 1))]
+    return lv.mapIdx
+  }
+
+  function applySkinToVehicle(skinId) {
+    if (tour) {
+      const s = BAJAJ_SKINS.find((x) => x.id === skinId)
+      if (!s) return
+      if (s.customColors) {
+        tour.choose('oranye-klasik')
+        s.customColors.forEach((hex, idx) => tour.tint(idx, hex))
+      } else {
+        tour.choose(s.id)
+      }
+    } else {
+      const s = MINI_SKINS.find((x) => x.id === skinId)
+      if (!s) return
+      p.shell = s.shell
+      p.paint = s.paint
+      p.rim = s.rim
+    }
+  }
+
   if (tour) p.shell = 0
+  if (p.equippedSkin) applySkinToVehicle(p.equippedSkin)
+
+  currentMapIdx = getActiveMapIdx()
+  selectCourse(MAPS[currentMapIdx].course)
+
   let r = race(p),
     state,
     mode = 0,
@@ -31,11 +66,13 @@ export function mount(root, opt, exit, win, tour) {
     notice = '',
     until = 0,
     hudTime = 0
+
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('/pencil-worker.js').catch(() => {})
   }
   root.replaceChildren()
   const scene = view(root, p, signal, lost)
+  scene.rebuildTrack(MAPS[currentMapIdx])
   const manga = createMangaFX(root, tour ? tour.en : opt.lang === 'en')
   const pages = document.createElement('div')
   root.append(pages)
@@ -43,6 +80,15 @@ export function mount(root, opt, exit, win, tour) {
   const input = controls(root, signal, action, sound.unlock)
   const stats = new URLSearchParams(location.search).has('stats')
   const samples = []
+
+  function switchMapIfNeeded(mapIdx) {
+    const idx = ((mapIdx % MAPS.length) + MAPS.length) % MAPS.length
+    if (idx === currentMapIdx) return
+    currentMapIdx = idx
+    selectCourse(MAPS[idx].course)
+    scene.rebuildTrack(MAPS[idx])
+  }
+
   function set(next) {
     state = next
     root.style.opacity = next === 'boarding' ? '0' : '1'
@@ -60,7 +106,6 @@ export function mount(root, opt, exit, win, tour) {
       'pages' +
       (p.touch || navigator.maxTouchPoints || matchMedia('(pointer:coarse)').matches ? ' touch' : '')
     pages.innerHTML = panel(next, p, r)
-    tour?.translate(pages)
     if (next === 'running') {
       hud = dashboard(pages, p)
       hud(r, '')
@@ -68,6 +113,68 @@ export function mount(root, opt, exit, win, tour) {
     root.focus({ preventScroll: true })
     last = 0
   }
+
+  function finishRace(forcedEndless = false) {
+    const c = r.cars[0]
+    const table = order(r)
+    const pos = table.indexOf(c) + 1
+    let stars = pos === 1 ? 3 : pos === 2 ? 2 : 1
+    let coins = 0
+    let bonus = ''
+    let nextLevel = null
+
+    if (r.mode === 'endless') {
+      const lapsDone = c.laps.length
+      coins = lapsDone * 12 + (pos === 1 && lapsDone > 0 ? 15 : 0)
+      if (lapsDone > (p.endlessBestLaps || 0)) p.endlessBestLaps = lapsDone
+      p.coins = (p.coins || 0) + coins
+      stars = lapsDone >= 3 ? 3 : lapsDone >= 1 ? 2 : 1
+    } else if (r.mode === 'daily') {
+      const d = dailySpec()
+      const firstTime = p.dailyDone !== d.key
+      coins = pos === 1 ? (firstTime ? d.rewardCoins : 25) : 15
+      if (pos === 1 && firstTime) {
+        p.dailyDone = d.key
+        bonus = tour?.en ? 'Daily Bonus!' : 'Bonus Harian!'
+        win()
+      }
+      p.coins = (p.coins || 0) + coins
+    } else {
+      const lv = CAMPAIGN[Math.max(0, Math.min(CAMPAIGN.length - 1, (r.campaignLevel || 1) - 1))]
+      const prevStars = Number(p.stars?.[lv.num] || 0)
+      if (stars > prevStars) p.stars[lv.num] = stars
+      coins = Math.round(lv.reward * (pos === 1 ? 1 : pos === 2 ? 0.65 : 0.4))
+      if (pos <= 2 && lv.num >= (p.unlockedLevel || 1) && lv.num < CAMPAIGN.length) {
+        p.unlockedLevel = lv.num + 1
+      }
+      if (lv.num < CAMPAIGN.length && lv.num + 1 <= p.unlockedLevel) nextLevel = lv.num + 1
+      if (pos === 1) win()
+      p.coins = (p.coins || 0) + coins
+      p.bests[p.level] = [...p.bests[p.level], c.finish || r.time].sort((a, b) => a - b).slice(0, 5)
+    }
+    r.summary = { stars, coins, bonus, nextLevel }
+    r.mapIdx = currentMapIdx
+    save(p)
+    sound.playWin(stars)
+    set('results')
+  }
+
+  function startRace() {
+    const mIdx = getActiveMapIdx()
+    switchMapIfNeeded(mIdx)
+    r = race(p)
+    r.mapIdx = mIdx
+    acc = 0
+    notice = ''
+    mode = 0
+    if (tour && !boarded) {
+      set('boarding')
+      return
+    }
+    set('running')
+    sound.beep(false)
+  }
+
   function back() {
     if (state === 'boarding') return exit()
     if (state === 'running') set('paused')
@@ -75,6 +182,7 @@ export function mount(root, opt, exit, win, tour) {
     else if (state === 'menu' || state === 'lost') exit()
     else set('menu')
   }
+
   function action(k) {
     if (signal.aborted || (state === 'lost' && !['back', 'exit'].includes(k))) return
     if (k === 'back') return back()
@@ -83,27 +191,83 @@ export function mount(root, opt, exit, win, tour) {
     if (k === 'accept')
       k =
         state === 'menu' || state === 'results' || state === 'confirm' || state === 'garage'
-          ? 'start'
+          ? 'play:current'
           : state === 'paused'
             ? 'resume'
             : ''
+
     if (k === 'mute') {
       p.mute = 1 - p.mute
       save(p)
       if (!p.mute) sound.unlock()
       sound.update(r, state === 'running')
-      if (state !== 'running') set(state)
-    } else if (k === 'start' && state !== 'running') {
-      r = race(p)
-      acc = 0
-      notice = ''
-      mode = 0
-      if (tour && !boarded) {
-        set('boarding')
-        return
+      set(state)
+    } else if (k?.startsWith('tab:')) {
+      p.hubTab = k.slice(4)
+      if (p.hubTab === 'endless') p.mode = 'endless'
+      else if (p.hubTab === 'daily') p.mode = 'daily'
+      else if (p.hubTab === 'levels') p.mode = 'campaign'
+      switchMapIfNeeded(getActiveMapIdx())
+      save(p)
+      set('menu')
+    } else if (k?.startsWith('picklvl:')) {
+      const num = Number(k.slice(8))
+      if (num >= 1 && num <= (p.unlockedLevel || 1)) {
+        p.mode = 'campaign'
+        p.campaignLevel = num
+        switchMapIfNeeded(getActiveMapIdx())
+        save(p)
+        set('menu')
       }
-      set('running')
-      sound.beep(false)
+    } else if (k?.startsWith('pickplay:')) {
+      const num = Number(k.slice(9))
+      p.mode = 'campaign'
+      p.campaignLevel = Math.min(CAMPAIGN.length, num)
+      save(p)
+      startRace()
+    } else if (k?.startsWith('emap:')) {
+      p.mode = 'endless'
+      p.endlessMap = Number(k.slice(5)) % MAPS.length
+      switchMapIfNeeded(p.endlessMap)
+      save(p)
+      set('menu')
+    } else if (k?.startsWith('play:')) {
+      const m = k.slice(5)
+      if (m === 'campaign' || m === 'endless' || m === 'daily') p.mode = m
+      save(p)
+      startRace()
+    } else if (k?.startsWith('skin:')) {
+      const sid = k.slice(5)
+      const list = tour ? BAJAJ_SKINS : MINI_SKINS
+      const item = list.find((x) => x.id === sid)
+      if (!item) return
+      const owned = item.cost === 0 || (p.ownedSkins || []).includes(sid)
+      if (!owned) {
+        if ((p.coins || 0) < item.cost) return
+        p.coins -= item.cost
+        p.ownedSkins = [...(p.ownedSkins || []), sid]
+      }
+      p.equippedSkin = sid
+      applySkinToVehicle(sid)
+      scene.rebuild()
+      save(p)
+      set('menu')
+    } else if (k?.startsWith('up:')) {
+      const uid = k.slice(3)
+      const u = UPGRADES.find((x) => x.id === uid)
+      if (!u) return
+      const cur = p[uid] || 0
+      if (cur >= u.max) return
+      const cost = u.costs[cur]
+      if ((p.coins || 0) < cost) return
+      p.coins -= cost
+      p[uid] = cur + 1
+      save(p)
+      set('menu')
+    } else if (k === 'finish-endless' && state === 'paused') {
+      finishRace(true)
+    } else if (k === 'start' && state !== 'running') {
+      startRace()
     } else if (k === 'pause' && ['running', 'paused'].includes(state)) back()
     else if (k === 'resume') set('running')
     else if (k === 'restart' && ['running', 'paused'].includes(state)) set('confirm')
@@ -114,10 +278,12 @@ export function mount(root, opt, exit, win, tour) {
       set(k)
     } else if (k === 'cam' && state === 'running') {
       mode = (mode + 1) % 3
-      notice = ['Chase', 'Onboard', 'Bumper'][mode]
+      notice = tour && !tour.en ? ['Belakang', 'Pengemudi', 'Depan'][mode] : ['Chase', 'Onboard', 'Bumper'][mode]
       until = r.time + 1.2
-    } else if (k === 'reset' && state === 'running' && r.time >= 0) recover(r.cars[0])
-    else if (k === 'turn') angle += Math.PI / 3
+    } else if (k === 'reset' && ['running', 'paused'].includes(state) && r.time >= 0) {
+      recover(r.cars[0])
+      if (state === 'paused') set('running')
+    } else if (k === 'turn') angle += Math.PI / 3
     else if (k === 'zoom') zoom = zoom === 1 ? 0.78 : zoom < 1 ? 1.25 : 1
     else if (k === 'stock') {
       Object.assign(p, stock)
@@ -131,6 +297,7 @@ export function mount(root, opt, exit, win, tour) {
       set(state)
     }
   }
+
   pages.onclick = (e) => {
     const k = e.target.closest('[data-do]')?.dataset.do
     if (k) {
@@ -212,7 +379,7 @@ export function mount(root, opt, exit, win, tour) {
     state = 'lost'
     cancelAnimationFrame(raf)
     pages.innerHTML =
-      '<div class="sheet card">Graphics context lost. Reopen Mini 4WD to retry.<button data-do="exit">Back to World</button></div>'
+      '<div class="sheet card">Graphics context lost. Reopen to retry.<button data-do="exit">Back to World</button></div>'
   }
   function frame(now) {
     input.poll()
@@ -245,19 +412,27 @@ export function mount(root, opt, exit, win, tour) {
         if (r.events && r.events.length) {
           const accent = tour ? tour.color(0) : color(c.setup)
           for (const ev of r.events) {
-            if (ev.type === 'clash') manga.clash(ev.side, ev.power, accent)
-            else if (ev.type === 'wall') manga.wall(ev.side, accent)
-            else if (ev.type === 'boost') manga.boost(accent, tour ? (tour.en ? 'NITRO!!' : 'NGEBUT!!') : 'BOLT!!')
+            if (ev.type === 'clash') {
+              manga.clash(ev.side, ev.power, accent)
+              sound.playCrash(ev.power)
+            } else if (ev.type === 'wall') {
+              manga.wall(ev.side, accent)
+              sound.playWall()
+            } else if (ev.type === 'boost') {
+              manga.boost(accent, tour ? (tour.en ? 'NITRO!!' : 'NGEBUT!!') : 'BOLT!!')
+              sound.playBoost()
+            } else if (ev.type === 'lap' && r.mode === 'endless') {
+              notice = `+12 🪙 (Lap ${ev.lap})`
+              until = r.time + 1.8
+              sound.beep(true)
+            }
           }
           r.events.length = 0
         }
         acc -= dt
         if (before < 0 && Math.floor(before / 0.6) !== Math.floor(r.time / 0.6)) sound.beep(r.time >= 0)
-        if (c.finish && (r.time > c.finish + 3 || r.cars.every((x) => x.finish))) {
-          if (order(r)[0] === c) win()
-          p.bests[p.level] = [...p.bests[p.level], c.finish].sort((a, b) => a - b).slice(0, 5)
-          save(p)
-          set('results')
+        if (c.finish && (r.time > c.finish + 2.4 || r.cars.every((x) => x.finish))) {
+          finishRace(false)
           break
         }
       }
@@ -280,15 +455,8 @@ export function mount(root, opt, exit, win, tour) {
   window.addEventListener('resize', () => (dirty = true), { signal })
   if (stats)
     window.pencilStats = () => ({
-      state,
-      mode,
-      time: r.time,
-      cars: r.cars,
-      settings: p,
-      samples,
-      draw: scene.info(),
-      sound: sound.state(),
-      controls: input.read(p),
+      state, mode, time: r.time, cars: r.cars, settings: p, samples,
+      draw: scene.info(), sound: sound.state(), controls: input.read(p),
     })
   set('menu')
   raf = requestAnimationFrame(frame)

@@ -39,7 +39,7 @@
 
   function loadPrefs() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = (typeof worldLocal !== 'undefined' ? worldLocal : localStorage).getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (typeof parsed.global === 'boolean') prefs.global = parsed.global;
@@ -50,7 +50,7 @@
 
   function savePrefs() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      (typeof worldLocal !== 'undefined' ? worldLocal : localStorage).setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch (_) {}
   }
 

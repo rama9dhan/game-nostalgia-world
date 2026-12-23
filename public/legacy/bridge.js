@@ -1,18 +1,41 @@
 ;(() => {
   const { sid, id, menu } = frameElement.dataset
-  const send = (type) => parent.postMessage({ type, id, sid }, location.origin)
-  if (typeof worldOptions === 'undefined' || typeof HUB_GAMES === 'undefined') return send('error')
-  if (!HUB_GAMES.some((g) => g.id === id) || gnViewToGameId(menu) !== id) return send('error')
-  // Boot builds the cards once. Do not start the hidden hub's intro, audio and timers.
-  splashDone = true
-  gnEnsureGame(id, () => {
-    document.querySelector('#hub-game-grid [data-game-id="' + id + '"]').click()
-    if (activeView !== menu || !_gnIsGameReady(id)) return send('error')
-    send('ready')
-    new MutationObserver(() => {
-      if (activeView === 'hub') send('exit')
-    }).observe(views.hub, { attributes: true, attributeFilter: ['class'] })
-  })
+  const send = (type, detail) => parent.postMessage({ type, id, sid, detail }, location.origin)
+  try {
+    if (typeof worldOptions === 'undefined' || typeof HUB_GAMES === 'undefined') return send('error', 'missing-globals')
+    if (!HUB_GAMES.some((g) => g.id === id) || gnViewToGameId(menu) !== id) return send('error', 'invalid-game')
+    // Ensure capsule never locks any game inside Kampung Melati World
+    try {
+      if (typeof gnCap !== 'undefined' && gnCap) gnCap.mode = 'all'
+      if (typeof settings !== 'undefined' && settings) settings.unlockAll = true
+    } catch (_) {}
+    splashDone = true
+    gnEnsureGame(id, () => {
+      try {
+        let card = document.querySelector('#hub-game-grid [data-game-id="' + id + '"]')
+        if (!card && typeof renderHub === 'function') {
+          renderHub()
+          card = document.querySelector('#hub-game-grid [data-game-id="' + id + '"]')
+        }
+        if (card) card.click()
+        if (activeView !== menu && typeof showView === 'function') {
+          try { if (typeof currentGameId !== 'undefined') currentGameId = id } catch (_) {}
+          showView(menu)
+        }
+        if (activeView !== menu || !_gnIsGameReady(id)) return send('error', 'view-mismatch:' + activeView + ':' + _gnIsGameReady(id))
+        send('ready')
+        new MutationObserver(() => {
+          if (activeView === 'hub') send('exit')
+        }).observe(views.hub, { attributes: true, attributeFilter: ['class'] })
+      } catch (err) {
+        console.error('[bridge launch]', err)
+        send('error', String(err && err.message || err))
+      }
+    })
+  } catch (err) {
+    console.error('[bridge init]', err)
+    send('error', String(err && err.message || err))
+  }
   addEventListener(
     'keydown',
     (e) => {

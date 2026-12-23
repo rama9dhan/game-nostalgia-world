@@ -22,9 +22,21 @@ export function view(root, p, signal, onLost) {
   const key = new T.DirectionalLight('#fff8dd', 1.51)
   key.position.set(-6, 11, -4)
   scene.add(key)
-  const animate = circuit(scene, tour),
-    pass = paperPass(renderer, tour),
+  let trackGroup = new T.Group()
+  scene.add(trackGroup)
+  let animate = circuit(trackGroup, tour)
+  const pass = paperPass(renderer, tour),
     models = []
+  function rebuildTrack(map) {
+    if (trackGroup) release(trackGroup)
+    trackGroup = new T.Group()
+    scene.add(trackGroup)
+    animate = circuit(trackGroup, tour)
+    if (map) {
+      scene.background.set(tour ? map.bajajSky : map.sky)
+      scene.fog.color.set(tour ? map.bajajFog : map.fog)
+    }
+  }
   const fx = Array.from({ length: 120 }, (_, i) => {
     const m = mesh(
       scene,
@@ -277,6 +289,7 @@ export function view(root, p, signal, onLost) {
     draw,
     resize,
     rebuild,
+    rebuildTrack,
     canvas,
     info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale }),
     dispose() {

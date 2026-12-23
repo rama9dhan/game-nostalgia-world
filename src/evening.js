@@ -578,79 +578,79 @@ export function evening(scene, renderer) {
     }
   })
 
-  // Balanced Pagi / Siang / Sore / Malam lighting presets (never overly dark even at night!)
+  // 4 distinct Pagi / Siang / Sore / Malam lighting moods sharing the same crisp village hills backdrop
   const PRESETS = {
     morning: {
-      // PAGI: Bright, fresh, realistic golden-morning sunlight — crisp blue sky & warm sunlit kampung!
+      // PAGI: Fresh cool-golden morning sunrise, soft misty pastel sky
       skyMap: hillsDay,
-      skyRgb: [1.02, 1.02, 1.04],
-      bg: new T.Color(0x84c4f2),
-      fog: new T.Color(0xdbeeff),
-      fogDensity: 0.0036,
-      hemiSky: new T.Color(0xe6f4ff),
+      skyRgb: [1.05, 0.99, 0.94],
+      bg: new T.Color(0x9bd2f5),
+      fog: new T.Color(0xe6f2ff),
+      fogDensity: 0.0040,
+      hemiSky: new T.Color(0xfff0d9),
       hemiGround: new T.Color(0x9e9478),
-      hemiI: 1.24,
-      sunCol: new T.Color(0xfff1cc),
-      sunI: 2.55,
-      sunPos: [44, 34, 32],
+      hemiI: 1.22,
+      sunCol: new T.Color(0xffe7b3),
+      sunI: 2.48,
+      sunPos: [48, 30, 32],
       nightAmt: 0.0,
     },
     noon: {
-      // SIANG: Bright, natural, realistic tropical daylight — clear sunlit colors, zero muddy shadows!
+      // SIANG: Bright crisp tropical daylight, vibrant sky & clean shadows
       skyMap: hillsDay,
-      skyRgb: [1.04, 1.04, 1.06],
-      bg: new T.Color(0x6ab8f2),
-      fog: new T.Color(0xe2f1fc),
-      fogDensity: 0.0024,
-      hemiSky: new T.Color(0xf0f8ff),
+      skyRgb: [1.06, 1.08, 1.12],
+      bg: new T.Color(0x5eb4f5),
+      fog: new T.Color(0xdcf0ff),
+      fogDensity: 0.0022,
+      hemiSky: new T.Color(0xeef8ff),
       hemiGround: new T.Color(0xa89d82),
-      hemiI: 1.34,
-      sunCol: new T.Color(0xfffaf0),
-      sunI: 2.75,
-      sunPos: [12, 62, 18],
+      hemiI: 1.38,
+      sunCol: new T.Color(0xfffdf5),
+      sunI: 2.85,
+      sunPos: [10, 64, 16],
       nightAmt: 0.0,
     },
     evening: {
-      // SORE: Warm realistic golden-hour sunlight matching Cozy Nintendo 3D reference!
-      skyMap: hills,
-      skyRgb: [1.06, 0.94, 0.84],
-      bg: new T.Color(0xd98a56),
-      fog: new T.Color(0xf0be8e),
-      fogDensity: 0.0052,
-      hemiSky: new T.Color(0xffe4c4),
-      hemiGround: new T.Color(0x96765e),
-      hemiI: 1.06,
-      sunCol: new T.Color(0xffb562),
-      sunI: 2.58,
-      sunPos: [42, 20, 36],
-      nightAmt: 0.22,
+      // SORE: Warm golden-amber sunset glow across the same village backdrop
+      skyMap: hillsDay,
+      skyRgb: [1.14, 0.78, 0.56],
+      bg: new T.Color(0xd97d48),
+      fog: new T.Color(0xf2b580),
+      fogDensity: 0.0054,
+      hemiSky: new T.Color(0xffd6a8),
+      hemiGround: new T.Color(0x8c6852),
+      hemiI: 1.04,
+      sunCol: new T.Color(0xffa44c),
+      sunI: 2.62,
+      sunPos: [44, 18, 36],
+      nightAmt: 0.25,
     },
     night: {
-      // MALAM: Rich readable moonlit twilight-indigo kampung with cozy warm glowing lanterns!
-      skyMap: hills,
-      skyRgb: [0.36, 0.46, 0.72],
-      bg: new T.Color(0x1f2f54),
-      fog: new T.Color(0x2a3d66),
-      fogDensity: 0.0064,
-      hemiSky: new T.Color(0x92b4ea),
-      hemiGround: new T.Color(0x4e5672),
-      hemiI: 0.94,
-      sunCol: new T.Color(0x9ec4ff),
-      sunI: 0.92,
+      // MALAM: Darker atmospheric moonlit indigo (same backdrop) so lanterns & fireflies truly shine
+      skyMap: hillsDay,
+      skyRgb: [0.20, 0.28, 0.52],
+      bg: new T.Color(0x131d38),
+      fog: new T.Color(0x1a2748),
+      fogDensity: 0.0068,
+      hemiSky: new T.Color(0x6d92d6),
+      hemiGround: new T.Color(0x303852),
+      hemiI: 0.68,
+      sunCol: new T.Color(0x88b4ff),
+      sunI: 0.64,
       sunPos: [-28, 36, 32],
       nightAmt: 1.0,
     },
   }
 
-  // Floating golden HD-2D fireflies & sunset motes
-  const fireflyCount = 48
+  // Floating golden HD-2D fireflies (kunang-kunang) — lush & luminous at night!
+  const fireflyCount = 180
   const ffBase = []
   const ffPos = new Float32Array(fireflyCount * 3)
   for (let i = 0; i < fireflyCount; i++) {
-    const fx = -19 + rnd() * 54
-    const fy = 0.65 + rnd() * 2.65
-    const fz = -2.5 + rnd() * 33
-    ffBase.push([fx, fy, fz, rnd() * pi * 2, 0.45 + rnd() * 0.65])
+    const fx = -22 + rnd() * 62
+    const fy = 0.52 + rnd() * 3.1
+    const fz = -4.0 + rnd() * 38
+    ffBase.push([fx, fy, fz, rnd() * pi * 2, 0.42 + rnd() * 0.72])
     ffPos[i * 3] = fx
     ffPos[i * 3 + 1] = fy
     ffPos[i * 3 + 2] = fz
@@ -660,9 +660,9 @@ export function evening(scene, renderer) {
   const ffMat = new T.PointsMaterial({
     map: glow,
     color: 0xffdf7a,
-    size: 0.34,
+    size: 0.42,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.88,
     blending: T.AdditiveBlending,
     depthWrite: false,
   })
@@ -714,47 +714,55 @@ export function evening(scene, renderer) {
     rayGroup.add(shaft)
   }
 
-  // 1. Fluttering colorful butterflies (kupu-kupu) with organic rounded spotted wings (no blocky squares!)
-  const bfCount = 18
-  const bfTex = paint(64, 64, (c) => {
-    c.clearRect(0, 0, 64, 64)
-    // Upper rounded forewing
-    c.fillStyle = '#ffffff'
-    c.beginPath()
-    c.ellipse(34, 22, 24, 17, -0.25, 0, Math.PI * 2)
-    c.fill()
-    // Lower rounded hindwing
-    c.beginPath()
-    c.ellipse(28, 44, 17, 14, 0.22, 0, Math.PI * 2)
-    c.fill()
-    // Soft warm shading & cute cream wing spots (like the front garden butterfly)
-    c.fillStyle = 'rgba(255, 255, 255, 0.92)'
-    c.beginPath()
-    c.arc(40, 20, 6.5, 0, Math.PI * 2)
-    c.arc(32, 43, 4.5, 0, Math.PI * 2)
-    c.fill()
-    c.strokeStyle = 'rgba(70, 35, 18, 0.35)'
-    c.lineWidth = 2.5
-    c.beginPath()
-    c.ellipse(34, 22, 23, 16, -0.25, 0, Math.PI * 2)
-    c.stroke()
+  // 1. Fluttering 3D rounded butterflies (copied from the 3D orange butterfly in details.js) in 4 vibrant colors!
+  const bfCount = 24
+  const bfPalette = [0xff7a30, 0xffd54f, 0x4fc3f7, 0xf48fb1]
+  const bfWingGeo = new T.SphereGeometry(1, 7, 7)
+  const bfBodyMat = new T.MeshStandardMaterial({ color: 0x3b2718, roughness: 0.78 })
+  const bfSpotMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 })
+  const bfColorMats = bfPalette.map((hex) => new T.MeshStandardMaterial({ color: hex, roughness: 0.52 }))
+  const bfGroup = new T.Group()
+  const bfItems = Array.from({ length: bfCount }, (_, i) => {
+    const root = new T.Group()
+    const wingMat = bfColorMats[i % bfColorMats.length]
+    const body = new T.Mesh(bfWingGeo, bfBodyMat)
+    body.scale.set(0.032, 0.032, 0.13)
+    root.add(body)
+    const wings = [-1, 1].map((s) => {
+      const piv = new T.Group()
+      const wMain = new T.Mesh(bfWingGeo, wingMat)
+      wMain.position.set(0.084 * s, 0, 0)
+      wMain.scale.set(0.204, 0.049, 0.137)
+      const wSpot = new T.Mesh(bfWingGeo, bfSpotMat)
+      wSpot.position.set(0.109 * s, 0.012, 0)
+      wSpot.scale.set(0.071, 0.048, 0.074)
+      piv.add(wMain, wSpot)
+      root.add(piv)
+      return piv
+    })
+    const sc = 0.85 + (i % 3) * 0.16
+    root.scale.setScalar(sc)
+    bfGroup.add(root)
+    const cx =
+      i < 8 ? -18 + i * 5.4 :
+      i < 16 ? -10 + (i - 8) * 3.2 :
+      16 + (i - 16) * 2.4
+    const cz =
+      i < 8 ? 2.5 + (i % 3) * 2.4 :
+      i < 16 ? 13.5 + (i % 4) * 3.1 :
+      10.5 + (i % 3) * 4.2
+    return {
+      root,
+      wings,
+      cx,
+      cz,
+      rx: 1.5 + (i % 3) * 0.85,
+      rz: 1.3 + ((i + 1) % 3) * 0.75,
+      sp: 0.45 + (i % 4) * 0.14,
+      ph: i * 1.37,
+    }
   })
-  const bfMat = new T.MeshBasicMaterial({ map: bfTex, color: 0xffffff, transparent: true, alphaTest: 0.2, side: T.DoubleSide })
-  const bfGeo = new T.PlaneGeometry(0.22, 0.22)
-  const bfL = new T.InstancedMesh(bfGeo, bfMat, bfCount)
-  const bfR = new T.InstancedMesh(bfGeo, bfMat, bfCount)
-  const bfPalette = [0xffd54f, 0xff8a65, 0x81d4fa, 0xf48fb1, 0xfff59d, 0xce93d8]
-  const bfSeeds = Array.from({ length: bfCount }, (_, i) => {
-    const col = new T.Color(bfPalette[i % bfPalette.length])
-    bfL.setColorAt(i, col)
-    bfR.setColorAt(i, col)
-    const cx = i < 6 ? -16 + i * 6.5 : i < 12 ? -6 + (i - 6) * 2.5 : 22 + (i - 12) * 2.2
-    const cz = i < 6 ? 3.2 : i < 12 ? 15.2 : 12.5 + ((i % 3) * 3.5)
-    return { cx, cz, rx: 1.4 + (i % 3) * 0.8, rz: 1.2 + ((i + 1) % 3) * 0.7, sp: 0.48 + (i % 4) * 0.14, ph: i * 1.37 }
-  })
-  if (bfL.instanceColor) bfL.instanceColor.needsUpdate = true
-  if (bfR.instanceColor) bfR.instanceColor.needsUpdate = true
-  scene.add(bfL, bfR)
+  scene.add(bfGroup)
 
   // 2. Soaring little village birds gliding high across the sky during Pagi/Siang/Sore
   const birdCount = 10
@@ -987,42 +995,41 @@ export function evening(scene, renderer) {
         rayUniforms.uColor.value.setHex(isEve ? 0xffbe68 : 0xfff2cc)
       }
 
-      // Sunlit drifting pollen motes by day -> glowing golden fireflies at dusk & night!
+      // Subtle sunlit pollen motes by day -> abundant glowing golden fireflies (kunang-kunang) at night!
       fireflies.visible = q > 0
       if (fireflies.visible) {
         const arr = ffGeo.attributes.position.array
+        const activeCount = k > 0.35 ? fireflyCount : 36
         for (let i = 0; i < fireflyCount; i++) {
+          if (i >= activeCount) {
+            arr[i * 3 + 1] = -20
+            continue
+          }
           const [bx, by, bz, ph, sp] = ffBase[i]
-          arr[i * 3] = bx + Math.sin(t * sp + ph) * 0.45
-          arr[i * 3 + 1] = by + Math.sin(t * sp * 1.35 + ph * 1.7) * 0.28
-          arr[i * 3 + 2] = bz + Math.cos(t * sp * 0.9 + ph) * 0.42
+          arr[i * 3] = bx + Math.sin(t * sp + ph) * 0.55
+          arr[i * 3 + 1] = by + Math.sin(t * sp * 1.35 + ph * 1.7) * 0.34
+          arr[i * 3 + 2] = bz + Math.cos(t * sp * 0.9 + ph) * 0.52
         }
         ffGeo.attributes.position.needsUpdate = true
-        ffMat.opacity = (0.28 + 0.56 * lampK) * (0.82 + 0.18 * Math.sin(t * 2.4))
+        ffMat.size = 0.28 + 0.22 * lampK
+        ffMat.opacity = (0.18 + 0.78 * lampK) * (0.80 + 0.20 * Math.sin(t * 2.8))
       }
-      // Animate fluttering butterflies (daytime/golden hour)
+      // Animate fluttering 3D butterflies (daytime & golden hour)
       const showDayLife = q > 0 && k < 0.72
-      bfL.visible = bfR.visible = showDayLife
+      bfGroup.visible = showDayLife
       if (showDayLife) {
         for (let i = 0; i < bfCount; i++) {
-          const b = bfSeeds[i]
+          const b = bfItems[i]
           const bx = b.cx + Math.sin(t * b.sp + b.ph) * b.rx
           const bz = b.cz + Math.cos(t * b.sp * 0.85 + b.ph) * b.rz
-          const by = 0.85 + Math.sin(t * 2.6 + b.ph) * 0.34
-          const flap = Math.sin(t * 14.5 + b.ph) * 0.85
+          const by = 0.92 + Math.sin(t * 2.5 + b.ph) * 0.36
           const yaw = Math.atan2(Math.cos(t * b.sp + b.ph) * b.rx, -Math.sin(t * b.sp * 0.85 + b.ph) * b.rz)
-          lifeObj.position.set(bx - 0.06, by, bz)
-          lifeObj.rotation.set(0, yaw, flap)
-          lifeObj.scale.set(1, 1, 1)
-          lifeObj.updateMatrix()
-          bfL.setMatrixAt(i, lifeObj.matrix)
-          lifeObj.position.set(bx + 0.06, by, bz)
-          lifeObj.rotation.set(0, yaw, -flap)
-          lifeObj.updateMatrix()
-          bfR.setMatrixAt(i, lifeObj.matrix)
+          b.root.position.set(bx, by, bz)
+          b.root.rotation.set(0, yaw, 0)
+          const fl = 0.43 + Math.sin(t * 20 + b.ph) * 0.72
+          b.wings[0].rotation.z = -fl
+          b.wings[1].rotation.z = fl
         }
-        bfL.instanceMatrix.needsUpdate = true
-        bfR.instanceMatrix.needsUpdate = true
       }
 
       // Animate soaring village birds

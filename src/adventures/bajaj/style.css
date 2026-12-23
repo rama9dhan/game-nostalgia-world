@@ -66,8 +66,11 @@
 #pencil.bajaj-prix .board strong {
   color: #ffcf52;
 }
-#pencil.bajaj-prix .tools button {
-  color: #fff5d2;
-  background: #115857;
-  border-radius: 14px;
+#pencil.bajaj-prix .hud-top-tools {
+  background: rgba(17, 88, 87, 0.84);
+  border-color: rgba(255, 207, 82, 0.55);
+}
+#pencil.bajaj-prix .gn-tabs button.active {
+  background: #0f625a;
+  color: #fff8dc;
 }

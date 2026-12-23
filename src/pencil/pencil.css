@@ -9,9 +9,9 @@
   --r: #bf2836;
   --y: #ffdb4f;
   --t: max(9px, env(safe-area-inset-top));
-  --b: max(10px, env(safe-area-inset-bottom));
-  --l: max(10px, env(safe-area-inset-left));
-  --e: max(10px, env(safe-area-inset-right));
+  --b: max(12px, env(safe-area-inset-bottom));
+  --l: max(12px, env(safe-area-inset-left));
+  --e: max(12px, env(safe-area-inset-right));
   font:
     900 clamp(14px, 2.05vmin, 18px) / 1.25 Nunito,
     sans-serif;
@@ -33,6 +33,15 @@
   padding: var(--t) var(--e) var(--b) var(--l);
   pointer-events: none;
   touch-action: auto;
+  z-index: 4;
+}
+#pencil .manga-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
 }
 #pencil .sheet {
   background-color: #fffdf2f5;
@@ -40,7 +49,7 @@
     linear-gradient(#6292b92b 1px, transparent 1px), linear-gradient(90deg, #6292b92b 1px, transparent 1px);
   background-size: 21px 21px;
   border: 2px solid var(--p);
-  border-radius: 8px 14px 6px 12px;
+  border-radius: 12px 16px 10px 14px;
   box-shadow: 3px 4px 0 #30314288;
 }
 #pencil .card {
@@ -48,19 +57,19 @@
   touch-action: pan-y;
   max-height: 100%;
   overflow: auto;
-  padding: clamp(12px, 2.7vmin, 28px);
-  width: min(100%, 432px);
+  padding: clamp(12px, 2.4vmin, 22px);
+  width: min(100%, 440px);
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   overscroll-behavior: contain;
-  animation: sketch-in 0.29s ease-out;
+  animation: sketch-in 0.26s ease-out;
 }
 @keyframes sketch-in {
   from {
     opacity: 0;
-    transform: translateY(11px) rotate(-3deg);
+    transform: translateY(10px) rotate(-1.5deg);
   }
 }
 #pencil .card > * {
@@ -68,24 +77,24 @@
 }
 #pencil .side {
   margin-right: auto;
-  margin-left: clamp(4px, 5vw, 100px);
-  width: min(43vw, 434px);
+  margin-left: clamp(4px, 4.5vw, 88px);
+  width: min(46vw, 446px);
 }
 #pencil h1,
 #pencil h2,
 #pencil .primary,
 #pencil .signal {
   font:
-    700 italic clamp(30px, 5.6vmin, 60px) / 1.02 Kalam,
+    700 italic clamp(26px, 4.8vmin, 50px) / 1.02 Kalam,
     Nunito,
     sans-serif;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
   margin: 0;
-  transform: rotate(-2deg);
+  transform: rotate(-1.4deg);
 }
 #pencil h1 {
-  padding-top: 0.14em;
+  padding-top: 0.1em;
   text-shadow:
     1px 2px 0 #fff,
     2px 3px 0 #515a7399;
@@ -93,37 +102,34 @@
 #pencil h1 i {
   display: inline-block;
   transform: skewX(-13deg);
-  width: 0.9em;
-  height: 0.65em;
+  width: 0.85em;
+  height: 0.6em;
   background: repeating-conic-gradient(var(--p) 0 25%, transparent 25% 50%) 0/40% 66%;
   border-left: 4px solid;
 }
 #pencil em {
   display: block;
   color: var(--r);
-  font-size: 0.72em;
-  letter-spacing: 0.015em;
-}
-#pencil .course {
-  font-size: 0.73em;
-  letter-spacing: 0.12em;
+  font-size: 0.56em;
+  letter-spacing: 0.02em;
 }
 #pencil h2 {
-  font-size: 2.05em;
+  font-size: 1.75em;
 }
 #pencil button,
 #pencil select {
   pointer-events: auto;
   background: #fffdf4;
   color: var(--p);
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 40px;
+  min-width: 40px;
   border: 2px solid var(--p);
-  border-radius: 7px 4px 10px 5px;
+  border-radius: 9px;
   cursor: pointer;
   box-shadow: 1px 2px var(--p);
-  padding: 4px 8px;
+  padding: 5px 9px;
   touch-action: manipulation;
+  font: inherit;
 }
 #pencil button:focus-visible,
 #pencil select:focus-visible {
@@ -131,28 +137,25 @@
   outline-offset: 1px;
 }
 #pencil .primary,
-#pencil button[aria-pressed='true'],
-#pencil .charged {
+#pencil button[aria-pressed='true'] {
   background: var(--y);
 }
 #pencil .primary {
-  padding: 10px 6px 6px;
-  font-size: 1.65em;
-  transform: rotate(-0.7deg);
-  letter-spacing: 0.025em;
+  padding: 9px 10px 6px;
+  font-size: 1.45em;
+  transform: rotate(-0.6deg);
+  letter-spacing: 0.03em;
+  box-shadow: 2px 3px var(--p);
 }
 #pencil button:active,
 #pencil button.down {
   box-shadow: none;
   translate: 1px 2px;
-  background: #79dce0;
 }
 #pencil .buttons,
 #pencil label,
 #pencil .line,
-#pencil .tools,
-#pencil .leftpad,
-#pencil .rightpad {
+#pencil .leftpad {
   display: flex;
   gap: 7px;
   align-items: center;
@@ -162,212 +165,592 @@
   flex: 1;
 }
 #pencil select {
-  width: 63%;
-  font-size: 0.92em;
+  width: 60%;
+  font-size: 0.9em;
 }
 #pencil .line {
   border-bottom: 1px dashed #706855;
   text-align: left;
   padding-block: 5px;
+  font-size: 0.9em;
 }
 #pencil .you,
 #pencil .tuning b {
   color: var(--r);
 }
 #pencil p {
-  margin: 4px 0;
-  line-height: 1.46;
+  margin: 3px 0;
+  line-height: 1.42;
+  font-size: 0.88em;
 }
 #pencil .tuning {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   text-transform: capitalize;
-  font-size: 0.8em;
+  font-size: 0.78em;
   gap: 5px;
 }
+
+/* ===== GAME NOSTALGIA HUB ===== */
+#pencil .gn-wallet {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+#pencil .gn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--p);
+  font-size: 0.85em;
+  box-shadow: 1px 2px 0 rgba(41, 42, 64, 0.35);
+}
+#pencil .gn-pill.star {
+  background: #fff3b0;
+  color: #6b4500;
+}
+#pencil .gn-pill.coin {
+  background: #ffe0a3;
+  color: #5c3100;
+}
+#pencil .gn-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+#pencil .gn-tabs button {
+  min-height: 36px;
+  padding: 5px 4px;
+  font-size: 0.8em;
+  border-radius: 10px;
+  background: #f5efe0;
+}
+#pencil .gn-tabs button.active {
+  background: var(--p);
+  color: #fffdf4;
+  box-shadow: none;
+}
+#pencil .gn-info-box {
+  background: rgba(255, 248, 224, 0.9);
+  border: 2px solid var(--p);
+  border-radius: 12px;
+  padding: 8px 11px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#pencil .gn-info-box.daily {
+  background: linear-gradient(135deg, #fff5cc, #ffe5b4);
+}
+#pencil .gn-info-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88em;
+}
+#pencil .gn-info-top span {
+  background: var(--p);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78em;
+}
+#pencil .gn-info-map {
+  font-size: 0.84em;
+  color: #3d3e57;
+}
+#pencil .gn-info-map small {
+  opacity: 0.78;
+}
+#pencil .gn-info-rew {
+  font-size: 0.8em;
+  color: var(--r);
+}
+#pencil .gn-lvl-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+#pencil .gn-lvl {
+  min-height: 46px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 10px;
+  background: #fffdf4;
+}
+#pencil .gn-lvl .lv-num {
+  font-size: 0.96em;
+  line-height: 1.1;
+}
+#pencil .gn-lvl .lv-st {
+  font-size: 0.65em;
+  line-height: 1;
+}
+#pencil .gn-lvl.sel {
+  background: var(--y);
+  border-color: var(--r);
+  box-shadow: 0 0 0 2px var(--r);
+}
+#pencil .gn-lvl.locked {
+  opacity: 0.45;
+  background: #e2dfd5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+#pencil .gn-stars {
+  color: #e69d00;
+  letter-spacing: 1px;
+}
+#pencil .gn-stars .dim {
+  color: #cbbba0;
+}
+#pencil .gn-map-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+#pencil .gn-map-chip {
+  min-height: 36px;
+  font-size: 0.78em;
+  padding: 5px 7px;
+  text-align: left;
+  border-radius: 10px;
+}
+#pencil .gn-map-chip.sel {
+  background: var(--y);
+  border-color: var(--r);
+}
+#pencil .gn-subhead {
+  font-size: 0.78em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: left;
+  color: var(--r);
+  margin-top: 2px;
+}
+#pencil .gn-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#pencil .gn-shop-item {
+  min-height: 68px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 11px;
+  font-size: 0.74em;
+}
+#pencil .gn-shop-item .swatch {
+  width: 24px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--p);
+  display: block;
+}
+#pencil .gn-shop-item .sname {
+  line-height: 1.1;
+}
+#pencil .gn-shop-item .sprice {
+  font-size: 0.9em;
+  color: var(--r);
+}
+#pencil .gn-shop-item.eq {
+  background: var(--y);
+  border-color: var(--r);
+}
+#pencil .gn-up-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#pencil .gn-up-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 7px 10px;
+  min-height: 44px;
+  border-radius: 11px;
+}
+#pencil .gn-up-item .up-l {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.82em;
+}
+#pencil .gn-up-item .up-l small {
+  font-weight: 700;
+  opacity: 0.76;
+  font-size: 0.85em;
+}
+#pencil .gn-up-item .sprice {
+  font-size: 0.82em;
+  background: var(--y);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--p);
+}
+#pencil .gn-up-item.max {
+  opacity: 0.65;
+  cursor: default;
+}
+#pencil .gn-foot button {
+  min-height: 38px;
+  font-size: 0.84em;
+}
+#pencil .res-stars {
+  font-size: 2.1em;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(41, 42, 64, 0.25);
+}
+#pencil .res-reward {
+  font-size: 0.95em;
+  color: var(--r);
+  background: #fff3c4;
+  border: 2px solid var(--p);
+  border-radius: 999px;
+  padding: 4px 12px;
+  display: inline-block;
+  margin: 0 auto;
+}
+#pencil .res-sub {
+  font-size: 0.82em;
+  opacity: 0.82;
+}
+
+/* ===== IN-GAME RACING HUD ===== */
 #pencil .board,
 #pencil .dial,
-#pencil .tools,
+#pencil .hud-top-tools,
 #pencil .signal,
 #pencil .leftpad,
 #pencil .rightpad {
   position: absolute;
 }
+#pencil .dial {
+  top: var(--t);
+  left: var(--l);
+  width: clamp(92px, 19vmin, 172px);
+}
 #pencil .board {
   top: var(--t);
   right: var(--e);
-  padding: 6px;
+  padding: 6px 8px;
   text-align: center;
-  font-size: clamp(11px, 1.5vmin, 15px);
+  font-size: clamp(11px, 1.45vmin, 14px);
   font-variant-numeric: tabular-nums;
 }
 #pencil .board strong {
   color: var(--r);
-  font-size: 1.15em;
+  font-size: 1.12em;
   white-space: pre;
 }
 #pencil .board canvas {
   display: block;
-  width: clamp(87px, 16vmin, 164px);
-  margin: auto;
+  width: clamp(82px, 15vmin, 150px);
+  margin: 2px auto 0;
 }
-#pencil .dial {
+
+/* Minimal top-center 3-icon utility pill */
+#pencil .hud-top-tools {
   top: var(--t);
-  left: var(--l);
-  width: clamp(100px, 21vmin, 185px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(20, 24, 38, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
 }
-#pencil .tools {
-  top: var(--t);
-  font-size: 14px;
+#pencil .hud-ico {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.15s ease;
 }
+#pencil .hud-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  display: block;
+  pointer-events: none;
+}
+#pencil .hud-ico:active {
+  transform: scale(0.92);
+  translate: 0 0;
+  background: rgba(255, 219, 79, 0.35);
+}
+
 #pencil .signal {
-  top: 24%;
+  top: 23%;
   color: var(--r);
   letter-spacing: 0.03em;
-  padding: 5px 10px;
-  background: #fffcecdd;
-  border-radius: 9px;
-  font-size: clamp(26px, 5vmin, 62px);
+  padding: 5px 14px;
+  background: #fffcece6;
+  border: 2px solid var(--p);
+  border-radius: 12px;
+  font-size: clamp(26px, 5vmin, 58px);
+  box-shadow: 2px 3px 0 rgba(41, 42, 64, 0.4);
 }
 #pencil .signal:empty {
   display: none;
 }
-#pencil .leftpad,
+
+/* ===== REALISTIC MOBILE RACING CONTROLS ===== */
+#pencil .leftpad {
+  bottom: var(--b);
+  left: var(--l);
+  gap: 10px;
+}
 #pencil .rightpad {
   bottom: var(--b);
-}
-#pencil .leftpad {
-  left: var(--l);
-}
-#pencil .rightpad {
   right: var(--e);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
 }
-#pencil [data-hold] {
-  width: clamp(51px, 10vmin, 84px);
-  height: clamp(56px, 11vmin, 86px);
-  padding: 0;
-  border-radius: 35%;
+#pencil .pedal-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+#pencil .rc-btn {
   touch-action: none;
-  opacity: 0.94;
-  font-size: 1.1em;
+  user-select: none;
+  -webkit-user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #ffffff;
+  font-family: Nunito, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
 }
-#pencil [data-hold='gas'] {
-  background: #8ee6b2;
+#pencil .rc-btn:active,
+#pencil .rc-btn.down {
+  transform: scale(0.93) translateY(2px);
+  translate: 0 0;
+  filter: brightness(1.18);
 }
-#pencil [data-hold='brake'] {
-  background: #ffabab;
+
+/* Steering Paddles */
+#pencil .steer-btn {
+  width: clamp(66px, 14vmin, 92px);
+  height: clamp(66px, 14vmin, 92px);
+  border-radius: 22px;
+  border: 2.5px solid rgba(255, 255, 255, 0.36);
+  background: linear-gradient(180deg, rgba(42, 48, 68, 0.86), rgba(18, 22, 34, 0.92));
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.38),
+    inset 0 2px 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
-#pencil [data-hold='boost'] {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 9px);
+#pencil .steer-btn .tri {
+  width: 50%;
+  height: 50%;
+  fill: #ffffff;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
 }
+#pencil .steer-btn.down {
+  background: linear-gradient(180deg, #ffb92b, #e86b1c);
+  border-color: #fff6c2;
+}
+
+/* Nitro / Boost Trigger */
+#pencil .nitro-btn {
+  min-width: clamp(104px, 22vmin, 146px);
+  height: clamp(44px, 8.5vmin, 56px);
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.32);
+  background: linear-gradient(180deg, rgba(48, 52, 68, 0.85), rgba(24, 26, 36, 0.92));
+  color: rgba(255, 255, 255, 0.65);
+  font-size: clamp(12px, 2.2vmin, 15px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+#pencil .nitro-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  pointer-events: none;
+}
+#pencil .nitro-btn.charged {
+  background: linear-gradient(135deg, #ffdd33 0%, #ff7b14 55%, #e62e2e 100%);
+  border-color: #fff8cc;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 18px rgba(255, 118, 20, 0.85),
+    0 4px 14px rgba(0, 0, 0, 0.4),
+    inset 0 2px 2px rgba(255, 255, 255, 0.45);
+  animation: nitro-pulse 0.85s ease-in-out infinite alternate;
+}
+@keyframes nitro-pulse {
+  from {
+    box-shadow:
+      0 0 12px rgba(255, 118, 20, 0.7),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  to {
+    box-shadow:
+      0 0 24px rgba(255, 214, 51, 0.98),
+      0 4px 16px rgba(230, 46, 46, 0.55);
+  }
+}
+
+/* Brake & Gas Automotive Pedals */
+#pencil .brake-pedal {
+  width: clamp(58px, 12.5vmin, 82px);
+  height: clamp(64px, 13.5vmin, 88px);
+  border-radius: 16px 16px 12px 12px;
+  border: 2.5px solid rgba(255, 210, 210, 0.55);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.16) 0 4px,
+      transparent 4px 10px
+    ),
+    linear-gradient(180deg, #ff5b5b 0%, #c91d2b 100%);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    inset 0 2px 2px rgba(255, 255, 255, 0.35);
+  font-size: clamp(11px, 2vmin, 14px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+#pencil .gas-pedal {
+  width: clamp(62px, 13.5vmin, 88px);
+  height: clamp(82px, 17vmin, 112px);
+  border-radius: 18px 18px 12px 12px;
+  border: 2.5px solid rgba(205, 255, 220, 0.62);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 4px,
+      transparent 4px 10px
+    ),
+    linear-gradient(180deg, #35dc7c 0%, #0f8a46 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.42),
+    inset 0 2px 2px rgba(255, 255, 255, 0.4);
+  font-size: clamp(12px, 2.2vmin, 15px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
 #pencil .pages:not(.touch) [data-hold] {
   display: none;
 }
+
+/* ===== RESPONSIVE PORTRAIT & COMPACT SCREENS ===== */
 @media (orientation: portrait) {
   #pencil .pages {
     align-items: end;
   }
   #pencil .side {
     margin: 0 auto;
-    max-height: 63%;
+    max-height: 70%;
     width: min(100%, 440px);
   }
   #pencil .card:not(.side) {
     margin: auto;
   }
-  #pencil .tools {
-    top: auto;
-    bottom: var(--b);
-    gap: 5px;
-  }
-  #pencil .touch .tools {
-    bottom: calc(var(--b) + clamp(56px, 11vmin, 86px) + 10px);
-  }
   #pencil .signal {
-    top: 27%;
-  }
-  #pencil .rightpad [data-hold='boost'] {
-    position: static;
+    top: 26%;
   }
   #pencil .board canvas {
-    width: 95px;
+    width: 86px;
   }
 }
 @media (max-height: 660px), (max-width: 430px) {
   #pencil .card {
-    padding: 9px;
+    padding: 9px 10px;
     gap: 6px;
-    font-size: 14px;
+    font-size: 13.5px;
   }
   #pencil .side {
     margin-left: 0;
-    width: min(48vw, 360px);
-  }
-  #pencil .course {
-    display: none;
+    width: min(50vw, 370px);
   }
   #pencil .primary {
-    padding-block: 5px 2px;
-  }
-  #pencil .tools button {
-    padding: 4px;
-    font-size: 13px;
+    padding-block: 6px 4px;
+    font-size: 1.3em;
   }
 }
-@media (orientation: portrait) and (max-width: 430px) {
+@media (orientation: portrait) and (max-width: 480px) {
   #pencil .side {
     margin: auto auto 0;
     width: 100%;
-    max-height: 63%;
+    max-height: 72%;
   }
   #pencil .dial {
-    width: 99px;
+    width: 88px;
+  }
+  #pencil .hud-top-tools {
+    gap: 4px;
+    padding: 3px 5px;
+  }
+  #pencil .hud-ico {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  #pencil .hud-ico svg {
+    width: 16px;
+    height: 16px;
+  }
+  #pencil .steer-btn {
+    width: clamp(60px, 16vw, 76px);
+    height: clamp(60px, 16vw, 76px);
+  }
+  #pencil .brake-pedal {
+    width: clamp(54px, 14vw, 68px);
+    height: clamp(60px, 15.5vw, 74px);
+  }
+  #pencil .gas-pedal {
+    width: clamp(58px, 15vw, 74px);
+    height: clamp(76px, 20vw, 96px);
+  }
+  #pencil .nitro-btn {
+    min-width: 96px;
+    height: 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #pencil .card {
+  #pencil .card,
+  #pencil .nitro-btn.charged {
     animation: none;
-  }
-}
-
-#pencil .manga-fx {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 3;
-}
-#pencil .pages {
-  z-index: 4;
-}
-#pencil .leftpad [data-hold] {
-  width: clamp(64px, 13.5vmin, 96px);
-  height: clamp(64px, 13.5vmin, 96px);
-  border-radius: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-#pencil [data-hold] .tri {
-  width: 54%;
-  height: 54%;
-  fill: currentColor;
-  display: block;
-  pointer-events: none;
-}
-@media (max-width: 520px) {
-  #pencil .leftpad {
-    gap: 10px;
-  }
-  #pencil .leftpad [data-hold] {
-    width: clamp(62px, 17vw, 82px);
-    height: clamp(62px, 17vw, 82px);
-  }
-  #pencil .rightpad [data-hold] {
-    width: clamp(54px, 14.5vw, 76px);
-    height: clamp(56px, 15vw, 78px);
   }
 }

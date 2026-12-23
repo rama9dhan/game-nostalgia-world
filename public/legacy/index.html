@@ -2,7 +2,7 @@
 <html lang="id" data-skin="nostalgia">
 <head>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'">
-  <script src="isolate.js"></script>
+  <script src="isolate.js?v=253w2w2"></script>
   <style>.share-soc-btn:not(.soc-dl),#acc-install,#acc-feedback,#acc-support,#acc-social,#acc-wa-community,#gn-set-footer,.gn-lobby-stats-bar,#acc-save,#acc-faq { display:none!important }</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -22,96 +22,18 @@
   <meta property="og:site_name" content="Game Nostalgia" />
   <meta property="og:title" content="Game Nostalgia" />
   <meta property="og:description" content="Kelereng, karambol, congklak, gasing, billiard, dan permainan masa kecil lainnya. Gratis, langsung main di HP." />
-  <meta property="og:image" content="https://gamenostalgia.id/og-image.png?v=253" />
+  <meta property="og:image" content="https://gamenostalgia.id/og-image.png?v=253w2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Game Nostalgia" />
-  <meta name="twitter:image" content="https://gamenostalgia.id/og-image.png?v=253" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=253" />
-  <link rel="apple-touch-icon" id="gn-apple-touch-icon" href="/apple-touch-icon.png?v=253" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <script>
-    (function(){
-      try {
-        var sysDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        // v210: Production PWA & iOS icon always stays light (dev/preview branches swap icon files to dark at build time)
-        var isStandalone = Boolean(window.navigator && window.navigator.standalone) ||
-          (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
-        if (isStandalone) {
-          document.documentElement.classList.add('gn-standalone');
-          var ih = window.innerHeight || document.documentElement.clientHeight || 0;
-          var isPort = window.innerHeight >= window.innerWidth;
-          var sh = window.screen ? (isPort ? Math.max(window.screen.height, window.screen.width) : Math.min(window.screen.height, window.screen.width)) : ih;
-          var isIosSa = Boolean(window.navigator && window.navigator.standalone);
-          var fullH = (isIosSa && sh > ih && (sh - ih) <= 68) ? sh : ih;
-          if (fullH > 0) document.documentElement.style.setProperty('--gn-full-h', fullH + 'px');
-          var bleed = isIosSa ? Math.max(28, sh > ih ? (sh - ih) : 28) : 0;
-          document.documentElement.style.setProperty('--gn-bot-bleed', bleed + 'px');
-        }
-      } catch (_) {}
-    })();
-    (function(){
-      try {
-        var raw = localStorage.getItem('gn_settings_v1') || localStorage.getItem('gnSettings');
-        if (raw) {
-          var s = JSON.parse(raw);
-          var isDark = s.kuraMode === 'dark' || (s.kuraMode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || Boolean(s.darkMode);
-          var topCol = isDark ? '#3a2a1e' : '#3b2a1e';
-          var initSk = (s.kuraSkin && s.kuraSkin !== 'glass' && s.kuraSkin !== 'kertas') ? s.kuraSkin : 'nostalgia';
-          document.documentElement.dataset.skin = initSk;
-          if (isDark) document.documentElement.dataset.mode = 'dark';
-          if (s.lang === 'en') window.__gnInitLang = 'en';
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content', topCol); });
-          document.documentElement.style.backgroundColor = isDark ? '#2d1f16' : '#efe5cf';
-        } else {
-          document.documentElement.dataset.skin = 'nostalgia';
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content', '#3b2a1e'); });
-          document.documentElement.style.backgroundColor = '#efe5cf';
-        }
-      } catch (_) {}
-    })();
-    (function(){
-      var done = false;
-      function markReady() {
-        if (done) return;
-        done = true;
-        document.documentElement.classList.add('gn-fonts-ready');
-      }
-      if (document.fonts && document.fonts.ready) {
-        Promise.all([
-          document.fonts.load('700 16px "Zen Maru Gothic"').catch(function(){}),
-          document.fonts.load('900 24px "Zen Maru Gothic"').catch(function(){})
-        ]).then(markReady, markReady);
-        document.fonts.ready.then(markReady);
-      } else {
-        markReady();
-      }
-      setTimeout(markReady, 280);
-    })();
-    try {
-      var nav = navigator, cn = nav.connection || {};
-      if (cn.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4 && /Android/i.test(nav.userAgent))) document.documentElement.classList.add('gn-lite');
-    } catch (_) {}
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script>
-    (function(){
-      try {
-        var h = String(location.hostname || '').toLowerCase();
-        if (location.protocol.indexOf('http') === 0 && (h.endsWith('.vercel.app') || h === 'gamenostalgia.id' || h === 'www.gamenostalgia.id')) {
-          var s = document.createElement('script');
-          s.defer = true;
-          s.src = '/_vercel/insights/script.js';
-          document.head.appendChild(s);
-        }
-      } catch(_) {}
-    })();
-  </script>
-  <link rel="preload" href="/assets/fonts/zen-maru-gothic-500.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/fonts/zen-maru-gothic-700.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="css/styles.css?v=253" />
+  <meta name="twitter:image" content="https://gamenostalgia.id/og-image.png?v=253w2" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=253w2" />
+  <link rel="apple-touch-icon" id="gn-apple-touch-icon" href="/apple-touch-icon.png?v=253w2" />
+  <link rel="preload" href="assets/fonts/zen-maru-gothic-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/zen-maru-gothic-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/zen-maru-gothic-900.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/styles.css?v=253w2" />
 </head>
 <body>
 
@@ -5604,36 +5526,10 @@
     </div>
   </div>
 
-  <script src="js/kura.js?v=253" defer></script>
+  <script src="js/kura.js?v=253w2" defer></script>
   <!-- v207: sakuga-vfx scripts lazy-loaded on idle/demand via gnEnsureSakugaVfx() -->
-  <script src="js/manga-fx.js?v=253" defer></script>
-  <script src="js/core.js?v=253" defer></script>
-  <script type="module" src="/legacy/aura-clash-ui/input/input.js?v=253"></script>
-  <script>
-    (function(){
-      setTimeout(function(){
-        if (window.__gnBootLoopStarted) return;
-        try {
-          if (!sessionStorage.getItem('gn_boot_recover')) {
-            sessionStorage.setItem('gn_boot_recover', '1');
-            var done = function(){ location.reload(); };
-            var tasks = [];
-            if ('caches' in window) {
-              tasks.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).catch(function(){}));
-            }
-            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-              tasks.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).catch(function(){}));
-            }
-            Promise.all(tasks).then(done, done);
-            return;
-          }
-        } catch (_) {}
-        var st = document.getElementById('splash-status');
-        if (st) st.textContent = 'Tap layar buat muat ulang...';
-        var sp = document.getElementById('view-splash');
-        if (sp) sp.addEventListener('click', function(){ location.reload(); }, { once: true });
-      }, 6000);
-    })();
-  </script>
-<script defer src="bridge.js"></script></body>
+  <script src="js/manga-fx.js?v=253w2" defer></script>
+  <script src="js/core.js?v=253w2" defer></script>
+  <script type="module" src="/legacy/aura-clash-ui/input/input.js?v=253w2"></script>
+<script defer src="bridge.js?v=253w2w2"></script></body>
 </html>

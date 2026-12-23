@@ -78,7 +78,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     panel.hidden = true
     return busy
   }
-  const adjust = (n) => (zoom = clamp(zoom * n, 0.55, 1.85))
+  const adjust = (n) => (zoom = clamp(zoom * n, 0.5, 2.0))
   function command(k, yaw) {
     hint.hidden = true
     if (k === 'clean') {
@@ -143,8 +143,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     command,
     stop,
     follow(yaw, dt) {
-      if ((opt.camera === 'third' || opt.camera === 'close') && !touches.size)
-        az = wrap(az + wrap(yaw - Math.PI - az) * (1 - Math.exp(-dt * 2.7)))
+      // Camera locked to user's manual angle & zoom — no automatic rotation or zoom
     },
     enable(on) {
       active = on
@@ -200,14 +199,12 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         cam.fov = fov + portrait * 29
         origin.set(x, height, z)
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
-        let reach = range + portrait * 1.4
-        for (const box of solids)
-          if (ray.intersectBox(box, hit))
-            reach = Math.min(reach, Math.max(0.84, hit.distanceTo(origin) - 0.16))
-        arm = reach < arm ? reach : ease(arm, reach)
+        // Strictly lock camera distance to user's zoom in/out (zero automatic zoom pull-in!)
+        const reach = range + portrait * 1.4
+        arm = ease(arm, reach)
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.lookAt(origin)
-        hero.visible = arm > 1.05
+        hero.visible = true
       }
       cam.updateProjectionMatrix()
     },

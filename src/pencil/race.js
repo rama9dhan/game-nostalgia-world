@@ -1,5 +1,5 @@
 import { length, node, gap, clamp } from './track.js'
-import { stock, stats } from './setup.js'
+import { stock, stats, CAMPAIGN, dailySpec } from './setup.js'
 
 export const dt = 1 / 60,
   gate = length / 35
@@ -8,9 +8,22 @@ const grid = [
   [-1, -3.5],
   [-6, 4],
 ]
+
 export function race(p) {
+  const isEndless = p.mode === 'endless'
+  const isDaily = p.mode === 'daily'
+  const camp = CAMPAIGN[clamp((p.campaignLevel || 1) - 1, 0, CAMPAIGN.length - 1)]
+  const dly = dailySpec()
+  const targetLaps = isEndless ? Infinity : isDaily ? dly.laps : camp.laps
+  const level = isEndless ? p.level : isDaily ? dly.diff : camp.diff
+  const aiBoost = isEndless ? 1.0 : isDaily ? 1.04 : camp.aiBoost
+
   return {
-    level: p.level,
+    mode: p.mode || 'campaign',
+    campaignLevel: camp.num,
+    level,
+    aiBoost,
+    targetLaps,
     time: -3,
     events: [],
     cars: grid.map(([s, d], i) => {
@@ -39,17 +52,19 @@ export function race(p) {
     }),
   }
 }
+
 export function recover(c) {
   if (c.finish) return
-  // A gate is earned only in the forward direction. Never move a reversed car forward.
   c.s = c.prev = c.s < 0 ? grid[c.i][0] : Math.min(c.gate, Math.floor(c.s / gate)) * gate
   c.d = c.prevD = c.side = c.input = c.v = c.boost = 0
 }
+
 export function order(r) {
   return [...r.cars].sort((a, b) =>
     a.finish || b.finish ? (a.finish || Infinity) - (b.finish || Infinity) : b.s - a.s,
   )
 }
+
 export function pilot(r, c, level = r.level) {
   let bend = 0,
     peak = 0
@@ -61,8 +76,10 @@ export function pilot(r, c, level = r.level) {
   const mistake = Math.sin(c.s * 0.021 + c.i * 4 + r.time * 0.36) > [0.86, 0.956, 0.991][level]
   const avoid = c.i === 1 ? -1 : 1
   let target = clamp(bend * 320, -4, 4) + Math.sin(c.s * 0.007 + c.i * 2) * 1.7 + (mistake ? avoid * 3 : 0)
+  const scale = r.aiBoost || 1
   let speed =
-    Math.min([58, 72, 88][level], Math.sqrt([19, 25, 32][level] / (0.0007 + peak))) * (mistake ? 0.81 : 1)
+    Math.min([56, 70, 86][level] * scale, Math.sqrt([19, 25, 32][level] / (0.0007 + peak)) * scale) *
+    (mistake ? 0.81 : 1)
   for (const b of r.cars) {
     if (c === b || b.finish) continue
     const dist = gap(b.s, c.s)
@@ -83,6 +100,7 @@ export function pilot(r, c, level = r.level) {
     boost: level > 0 && peak < 0.003 && c.v > 49 && Math.abs(c.d) < 5,
   }
 }
+
 function drive(r, c, k) {
   c.prev = c.s
   c.prevD = c.d
@@ -95,27 +113,26 @@ function drive(r, c, k) {
     brake = +k.brake || 0
   c.hit = Math.max(0, c.hit - dt)
   if (k.boost && c.charge >= 1 && c.v > 8 && !off) {
-    c.boost = 1.75
+    c.boost = 1.85
     c.charge = 0
     if (c.i === 0) r.events.push({ type: 'boost' })
   }
   c.boost = Math.max(0, c.boost - dt)
-  if (!c.boost && !off && c.v > 10) c.charge = Math.min(1, c.charge + dt / 10)
+  if (!c.boost && !off && c.v > 10) c.charge = Math.min(1, c.charge + dt / (t.nitroCharge || 10))
   const drag = off ? (gravel ? 0.78 : 0.45) : 0
   let acc =
     throttle * t.force +
-    (c.boost ? 15 : 0) -
+    (c.boost ? t.nitroPower || 15 : 0) -
     (t.force * c.v * Math.abs(c.v)) / (t.top * t.top) -
     c.v * drag -
     9.81 * n.f.y
-  // Tire scrub under lateral load makes braking and apex choice matter.
   const scrub = Math.max(0, (Math.abs(n.k) * c.v * c.v) / t.grip - 16)
   if (!brake && c.v > 0) acc -= Math.min(34, scrub * 1.25)
   if (brake) acc = -(c.v > 0 ? t.brake : 7) * brake
   else if (!throttle) acc -= Math.sign(c.v) * 3
   if (!brake && !throttle && Math.abs(c.v) < 0.15) acc = c.v = 0
   c.acc = acc
-  c.v = clamp(c.v + acc * dt, -10, t.top + 13)
+  c.v = clamp(c.v + acc * dt, -10, t.top + 14)
   const grip = t.grip * (off ? 0.55 : 1),
     v = Math.abs(c.v)
   c.input += ((k.steer || 0) - c.input) * dt * 10 * t.turn
@@ -141,10 +158,12 @@ function drive(r, c, k) {
       const crossed = r.time + (dt * (marker - c.prev)) / (c.s - c.prev)
       c.laps.push(crossed - c.last)
       c.last = crossed
-      if (c.laps.length === 3) c.finish = crossed
+      if (c.i === 0) r.events.push({ type: 'lap', lap: c.laps.length })
+      if (c.laps.length >= r.targetLaps) c.finish = crossed
     }
   }
 }
+
 export function tick(r, input) {
   if (r.time >= 0) {
     for (const c of r.cars) drive(r, c, c.i || !input ? pilot(r, c) : input)
