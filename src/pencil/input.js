@@ -14,6 +14,23 @@ export function controls(root, signal, action, unlock) {
     root.querySelectorAll('.down').forEach((el) => el.classList.remove('down'))
   }
   const on = (el, event, fn) => el.addEventListener(event, fn, { signal })
+  // Block iOS/iPadOS Safari pinch-zoom & double-tap zoom that can get stuck mid-race
+  const preventZoom = (e) => e.preventDefault()
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
+    root.addEventListener(ev, preventZoom, { signal, passive: false })
+    document.addEventListener(ev, preventZoom, { signal, passive: false })
+  }
+  root.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1 || root.dataset.phase === 'running') {
+      if (!e.target.closest('select, input')) e.preventDefault()
+    }
+  }, { signal, passive: false })
+  root.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1 || root.dataset.phase === 'running') {
+      if (!e.target.closest('.card')) e.preventDefault()
+    }
+  }, { signal, passive: false })
+
   const shortcuts = {
     c: 'cam',
     t: 'reset',

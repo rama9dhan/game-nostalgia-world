@@ -408,8 +408,20 @@ export function createFujiEnv(scene, renderer, tour) {
   const hemi = new T.HemisphereLight(defaultTheme.hemiSky, defaultTheme.hemiGround, defaultTheme.hemiIntensity)
   scene.add(hemi)
   const sun = new T.DirectionalLight(defaultTheme.sunColor, defaultTheme.sunIntensity)
-  sun.position.set(...defaultTheme.sunDir).multiplyScalar(140)
+  sun.position.set(...defaultTheme.sunDir).multiplyScalar(65)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.camera.near = 5
+  sun.shadow.camera.far = 160
+  const sSpan = 26
+  sun.shadow.camera.left = -sSpan
+  sun.shadow.camera.right = sSpan
+  sun.shadow.camera.top = sSpan
+  sun.shadow.camera.bottom = -sSpan
+  sun.shadow.bias = -0.0005
+  sun.shadow.normalBias = 0.03
   scene.add(sun)
+  scene.add(sun.target)
   const rim = new T.DirectionalLight(defaultTheme.sunGlow, 0.55)
   rim.position.set(-defaultTheme.sunDir[0] * 90, 35, -defaultTheme.sunDir[2] * 90)
   scene.add(rim)
@@ -457,10 +469,15 @@ export function createFujiEnv(scene, renderer, tour) {
 
   return {
     setTheme,
-    update(time, camera) {
+    update(time, camera, focusPos) {
       skyUniforms.uTime.value = time
       waterUniforms.uTime.value = time
       skyDome.position.copy(camera.position)
+      if (focusPos) {
+        sun.target.position.copy(focusPos)
+        sun.position.copy(focusPos).addScaledVector(skyUniforms.uSunDir.value, 65)
+        sun.target.updateMatrixWorld()
+      }
       // Project sun direction to screen UV for cinematic sunbeam / lens glare
       sunPosWorld.copy(camera.position).addScaledVector(skyUniforms.uSunDir.value, 900)
       sunNdc.copy(sunPosWorld).project(camera)

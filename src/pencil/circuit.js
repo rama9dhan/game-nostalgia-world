@@ -1,117 +1,164 @@
 import { boulevard } from './boulevard.js'
 import * as T from 'three'
 import { at, node, nodes, step, segments } from './track.js'
-import { batch, mesh, V, paper, red, ink } from './art.js'
+import { batch, mesh, paper, red, ink } from './art.js'
+import {
+  createRoadPBR,
+  createGrassPBR,
+  createGravelPBR,
+  createCurbPBR,
+  createGuardrailPBR,
+  createBarkPBR,
+  createFoliageCardTex,
+  createFacadePBR,
+} from './textures.js'
 
-function createRoadTextures(tour, rnd) {
-  const size = 512
-  const cv = document.createElement('canvas')
-  cv.width = cv.height = size
-  const ctx = cv.getContext('2d')
-
-  // Rich weathered tarmac / rally road base
-  ctx.fillStyle = tour ? '#3b3744' : '#4a4d54'
-  ctx.fillRect(0, 0, size, size)
-
-  // Subtle dual tire-wear ruts (darker polished lanes like Fuji Drift)
-  const rutGrad = ctx.createLinearGradient(0, 0, size, 0)
-  rutGrad.addColorStop(0, 'rgba(28,24,20,0.22)')
-  rutGrad.addColorStop(0.18, 'rgba(18,18,22,0.12)')
-  rutGrad.addColorStop(0.32, 'rgba(12,14,18,0.28)')
-  rutGrad.addColorStop(0.5, 'rgba(65,68,75,0.08)')
-  rutGrad.addColorStop(0.68, 'rgba(12,14,18,0.28)')
-  rutGrad.addColorStop(0.82, 'rgba(18,18,22,0.12)')
-  rutGrad.addColorStop(1, 'rgba(28,24,20,0.22)')
-  ctx.fillStyle = rutGrad
-  ctx.fillRect(0, 0, size, size)
-
-  // Fine asphalt gravel & longitudinal wear streaks
-  for (let i = 0; i < 9500; i++) {
-    const bright = i % 3 === 0
-    ctx.fillStyle = bright ? 'rgba(235,232,222,0.085)' : 'rgba(16,18,24,0.15)'
-    const x = rnd() * size
-    const y = rnd() * size
-    ctx.fillRect(x, y, 1.5 + rnd() * 2.2, 2 + rnd() * 14)
+function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridge = false, receiveShadow = true } = {}) {
+  const pos = []
+  const uv = []
+  const indices = []
+  let vtx = 0
+  for (let i = 0; i < segments; i++) {
+    const n = nodes[i]
+    if (skipBridge && n.bridge) continue
+    const s0 = i * step
+    const s1 = (i + 1) * step
+    const [d1, h1, d2, h2] = sideFn(i, n)
+    const p00 = at(s0, d1, h1)
+    const p10 = at(s0, d2, h2)
+    const p01 = at(s1, d1, h1)
+    const p11 = at(s1, d2, h2)
+    pos.push(p00.x, p00.y, p00.z, p10.x, p10.y, p10.z, p01.x, p01.y, p01.z, p11.x, p11.y, p11.z)
+    const v0 = i * vScale
+    const v1 = (i + 1) * vScale
+    uv.push(0, v0, uScale, v0, 0, v1, uScale, v1)
+    indices.push(vtx, vtx + 1, vtx + 2, vtx + 2, vtx + 1, vtx + 3)
+    vtx += 4
   }
-  // Subtle damp/glossy tire-line streaks for specular sun glint
-  for (let i = 0; i < 650; i++) {
-    ctx.strokeStyle = i % 2 ? 'rgba(255,250,235,0.06)' : 'rgba(10,12,18,0.11)'
-    const x = (i % 2 ? 0.31 : 0.69) * size + (rnd() - 0.5) * 95
-    const y = rnd() * size
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(x + (rnd() - 0.5) * 2.5, y + 25 + rnd() * 55)
-    ctx.stroke()
-  }
-
-  // Roughness map: smoother/shinier along tire-wear tracks & subtle damp patches (Fuji Drift sheen!)
-  const rcv = document.createElement('canvas')
-  rcv.width = rcv.height = 256
-  const rctx = rcv.getContext('2d')
-  rctx.fillStyle = '#c8c8c8' // ~0.78 roughness base
-  rctx.fillRect(0, 0, 256, 256)
-  const rGrad = rctx.createLinearGradient(0, 0, 256, 0)
-  rGrad.addColorStop(0, 'rgba(220,220,220,0.5)')
-  rGrad.addColorStop(0.32, 'rgba(95,95,95,0.55)')
-  rGrad.addColorStop(0.5, 'rgba(180,180,180,0.3)')
-  rGrad.addColorStop(0.68, 'rgba(95,95,95,0.55)')
-  rGrad.addColorStop(1, 'rgba(220,220,220,0.5)')
-  rctx.fillStyle = rGrad
-  rctx.fillRect(0, 0, 256, 256)
-  for (let i = 0; i < 1400; i++) {
-    rctx.fillStyle = i % 4 === 0 ? 'rgba(85,85,85,0.35)' : 'rgba(215,215,215,0.22)'
-    rctx.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 4, 8 + rnd() * 24)
-  }
-
-  const map = new T.CanvasTexture(cv)
-  map.wrapT = T.RepeatWrapping
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
-
-  const roughnessMap = new T.CanvasTexture(rcv)
-  roughnessMap.wrapT = T.RepeatWrapping
-  roughnessMap.anisotropy = 4
-
-  return { map, roughnessMap }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  const m = mesh(scene, g, mat)
+  m.receiveShadow = receiveShadow
+  return m
 }
 
 export function circuit(scene, tour) {
   let seed = 420
   const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
-  const grass = tour ? '#6e7b56' : '#6f9c4b',
-    grassDeep = tour ? '#4e6343' : '#4d7c38',
-    flags = []
+  const flags = []
+
+  // Shared photorealistic PBR materials
+  const roadTex = createRoadPBR(tour)
+  const asphaltMat = new T.MeshStandardMaterial({
+    map: roadTex.map,
+    roughnessMap: roadTex.roughnessMap,
+    bumpMap: roadTex.bumpMap,
+    bumpScale: 0.055,
+    roughness: 0.76,
+    metalness: 0.08,
+    envMapIntensity: 1.25,
+    side: T.DoubleSide,
+  })
+  const grassTex = createGrassPBR(tour)
+  const grassMat = new T.MeshStandardMaterial({
+    map: grassTex.map,
+    bumpMap: grassTex.bumpMap,
+    bumpScale: 0.08,
+    roughness: 0.94,
+    metalness: 0.02,
+    side: T.DoubleSide,
+  })
+  const gravelTex = createGravelPBR()
+  const gravelMat = new T.MeshStandardMaterial({
+    map: gravelTex.map,
+    bumpMap: gravelTex.bumpMap,
+    bumpScale: 0.09,
+    roughness: 0.95,
+    metalness: 0.02,
+    side: T.DoubleSide,
+  })
+  const curbMat = new T.MeshStandardMaterial({
+    map: createCurbPBR(tour),
+    roughness: 0.86,
+    metalness: 0.04,
+    side: T.DoubleSide,
+  })
+  const railMat = new T.MeshStandardMaterial({
+    map: createGuardrailPBR(tour),
+    roughness: 0.42,
+    metalness: 0.56,
+    envMapIntensity: 1.2,
+    side: T.DoubleSide,
+  })
+
+  // 1. Main photorealistic asphalt road ribbon
+  buildRibbon(scene, asphaltMat, () => [-9, 0, 9, 0], { uScale: 1, vScale: 1 / 6, receiveShadow: true })
+
+  // 2. Textured curbs, lush meadow shoulders, gravel verges & galvanized steel guardrails
+  for (const t of [-1, 1]) {
+    const order = (d1, h1, d2, h2) => (t > 0 ? [d1, h1, d2, h2] : [d2, h2, d1, h1])
+    buildRibbon(scene, curbMat, () => order(t * 9, 0.01, t * 9.96, 0.055), { uScale: 1, vScale: 0.25 })
+    buildRibbon(scene, grassMat, () => order(t * 9.96, 0.055, t * 11.35, 0.01), { uScale: 0.4, vScale: 0.35 })
+    buildRibbon(scene, gravelMat, () => order(t * 11.35, 0.01, t * 14.23, 0.01), { uScale: 0.75, vScale: 0.35 })
+    buildRibbon(scene, railMat, () => order(t * 14.22, -0.05, t * 14.22, 0.95), { uScale: 1, vScale: 0.35, receiveShadow: false })
+    buildRibbon(scene, grassMat, () => order(t * 14.1, -0.03, t * 23.5, -0.45), { uScale: 1.8, vScale: 0.35, skipBridge: true })
+    buildRibbon(scene, grassMat, () => order(t * 23.5, -0.45, t * 28.5, -55), { uScale: 3.0, vScale: 0.35, skipBridge: true, receiveShadow: false })
+  }
+
+  // 3. Instanced roadside wild grass & wildflower tufts lining both edges (Fuji Drift look!)
+  const tuftTex = createFoliageCardTex('grassTuft')
+  const tuftMat = new T.MeshStandardMaterial({
+    map: tuftTex,
+    alphaTest: 0.38,
+    roughness: 0.88,
+    metalness: 0.02,
+    side: T.DoubleSide,
+  })
+  const tuftMatrices = []
+  const dummy = new T.Object3D()
+  const bridgeUnder = (n) => Math.hypot(n.p.x, n.p.z) < 82 && n.p.y < 12
+  for (let i = 0; i < segments; i += 3) {
+    const n = nodes[i]
+    if (n.bridge || bridgeUnder(n)) continue
+    const s = i * step
+    for (const t of [-1, 1]) {
+      const dist = 14.95 + rnd() * 2.8
+      const pos = at(s, t * dist, 0.52)
+      const sc = 0.85 + rnd() * 0.65
+      const baseRot = rnd() * Math.PI
+      for (let k = 0; k < 2; k++) {
+        dummy.position.copy(pos)
+        dummy.rotation.set(0, baseRot + k * (Math.PI * 0.5), 0)
+        dummy.scale.set(1.65 * sc, 1.15 * sc, 1)
+        dummy.updateMatrix()
+        tuftMatrices.push(dummy.matrix.clone())
+      }
+    }
+  }
+  const tuftGeo = new T.PlaneGeometry(1, 1)
+  const tuftInst = new T.InstancedMesh(tuftGeo, tuftMat, tuftMatrices.length)
+  tuftMatrices.forEach((m, idx) => tuftInst.setMatrixAt(idx, m))
+  tuftInst.instanceMatrix.needsUpdate = true
+  scene.add(tuftInst)
 
   if (!tour) {
-    // Lakeside wooded shoreline & iconic distant Monas tower (Lake & Mountains come from fujiEnv.js)
-    const world = batch(scene, { roughness: 0.88, metalness: 0.04 })
-    for (let i = 0; i < 56; i++) {
+    // Distant shoreline hills & iconic Monas silhouette (Lake & Mountains come from fujiEnv.js)
+    const world = batch(scene, { roughness: 0.9, metalness: 0.04 })
+    for (let i = 0; i < 48; i++) {
       const a = i * 2.4,
         x = Math.sin(a),
         z = Math.cos(a),
         d = 760 + rnd() * 240
-      world.ball(i % 2 ? '#4d7850' : '#658c58', x * d, -18, z * d, 160, 48 + rnd() * 75, 175)
-      if (i % 4 === 0) {
-        const h = 28 + 85 * rnd()
-        world.box(i % 8 ? '#7c96ad' : '#d6d0be', x * 690, h * 0.5 - 18, z * 690, 30, h, 28)
-      }
+      world.ball(i % 2 ? '#3f6845' : '#537b4c', x * d, -18, z * d, 160, 44 + rnd() * 68, 175)
     }
-    // Iconic Monas silhouette on the horizon
     world.box(paper, -385, 70, -620, 23, 175, 23)
     world.box(paper, -385, 155, -620, 44, 13, 44)
     world.ball('#ffcc4e', -385, 176, -620, 12, 22, 12)
     world.end()
   }
-
-  const { map, roughnessMap } = createRoadTextures(tour, rnd)
-  const asphalt = new T.MeshStandardMaterial({
-    map,
-    roughnessMap,
-    roughness: 0.72,
-    metalness: 0.08,
-    envMapIntensity: 1.15,
-    side: T.DoubleSide,
-  })
 
   function banner(word, p, w, h) {
     const c = document.createElement('canvas')
@@ -120,7 +167,7 @@ export function circuit(scene, tour) {
     const g = c.getContext('2d')
     g.fillStyle = '#fff7d3'
     g.fillRect(0, 0, 512, 80)
-    g.fillStyle = '#d33b37'
+    g.fillStyle = '#c4312d'
     g.textAlign = 'center'
     g.font = 'italic bold 54px Nunito, sans-serif'
     g.fillText(word, 256, 59)
@@ -135,61 +182,45 @@ export function circuit(scene, tour) {
     return label
   }
 
-  const bridgeUnder = (n) => Math.hypot(n.p.x, n.p.z) < 82 && n.p.y < 12
+  // Structural rail backing, bridge pillars, fences, tire stacks, flags & utility poles
+  const poleTops = []
+  const barkTex = createBarkPBR()
+  const barkMat = new T.MeshStandardMaterial({
+    map: barkTex.map,
+    bumpMap: barkTex.bumpMap,
+    bumpScale: 0.12,
+    roughness: 0.92,
+    metalness: 0.02,
+  })
+  const trunkMatrices = []
+  const sakuraCards = []
+  const leafCards = []
+  const pineCards = []
+
   for (let start = 0; start < segments; start += 50) {
-    const b = batch(scene, { roughness: 0.84, metalness: 0.05 }),
-      pos = [],
-      uv = [],
-      indices = []
-    for (let i = start; i <= start + 50; i++) {
+    const b = batch(scene, { roughness: 0.78, metalness: 0.14 })
+    for (let i = start; i < Math.min(start + 50, segments); i++) {
       const s = i * step,
-        n = nodes[i % segments],
-        a = at(s, -9),
-        e = at(s, 9)
-      pos.push(...a, ...e)
-      uv.push(0, i / 6, 1, i / 6)
-      if (i === start + 50) break
-      const j = (i - start) * 2
-      indices.push(j, j + 1, j + 2, j + 2, j + 1, j + 3)
-      function strip(c, d1, h1, d2, h2) {
-        const a = at(s, d1, h1),
-          b1 = at(s, d2, h2),
-          a2 = at(s + step, d1, h1),
-          b2 = at(s + step, d2, h2)
-        b.face(c, a, b1, a2, b1, b2, a2)
-      }
-      const az = Math.atan2(n.r.z, -n.r.x) + Math.PI
+        n = nodes[i],
+        az = Math.atan2(n.r.z, -n.r.x) + Math.PI
       for (const t of [-1, 1]) {
-        // Crisp painted edge line & vibrant kerbs
-        strip('#f7f4ea', t * 8.68, 0.026, t * 9, 0.026)
-        strip(i % 2 ? (tour ? '#f5b335' : '#d9383a') : '#f4efe2', t * 9, 0, t * 9.94, 0.05)
-        // Lush grassy shoulder + earthy gravel verge
-        strip(grass, t * 9.94, 0.05, t * 11.2, 0)
-        strip(tour ? '#8a7c6d' : '#9c8b6e', t * 11.2, 0, t * 14.23, 0)
-        // Guardrail
-        strip(
-          tour ? (i % 3 ? '#1f5a63' : '#f29f33') : i % 4 === 0 ? '#d9383a' : '#ece7dc',
-          t * 14.22,
-          -0.1,
-          t * 14.22,
-          0.93,
-        )
-        strip('#9aa8b6', t * 14.22, 0.93, t * 14.64, 0.93)
-        strip('#6e7482', t * 14.64, 0.93, t * 14.64, -1.1)
+        // Guardrail cap & back support
+        const a0 = at(s, t * 14.22, 0.95),
+          a1 = at(s, t * 14.56, 0.95),
+          a2 = at(s + step, t * 14.22, 0.95),
+          a3 = at(s + step, t * 14.56, 0.95)
+        b.face('#8e98a3', a0, a1, a2, a1, a3, a2)
         if (n.bridge) {
-          strip('#777c8a', 0, -1.05, t * 14.65, -1.05)
-          if (i % 14 === 0) b.box('#9d9589', ...at(s, t * 10, -13), 3, 24, 3)
+          const u0 = at(s, 0, -1.05),
+            u1 = at(s, t * 14.65, -1.05),
+            u2 = at(s + step, 0, -1.05),
+            u3 = at(s + step, t * 14.65, -1.05)
+          b.face('#6b707d', u0, u1, u2, u1, u3, u2)
+          if (i % 14 === 0) b.box('#8d867c', ...at(s, t * 10, -13), 3, 24, 3)
           continue
         }
-        strip(grass, t * 14, -0.03, t * 22, -0.4)
-        strip(grassDeep, t * 22, -0.4, t * 26, -55)
-        if (tour) {
-          if (i % 3 === 0) strip('#ffe79e', t * 3.23, 0.032, t * 3.4, 0.032)
-          continue
-        }
-        if (bridgeUnder(n)) continue
-        if (i % 2 === 0) b.box('#72808a', ...at(s, t * 14.52, 1.47), 0.113, 2.6, 0.13)
-        strip('#8792a1', t * 14.48, 2.54, t * 14.48, 2.61)
+        if (tour || bridgeUnder(n)) continue
+        if (i % 2 === 0) b.box('#677580', ...at(s, t * 14.52, 1.47), 0.113, 2.6, 0.13)
         if (i % 6 === 0 && Math.abs(n.k) > 0.009) {
           for (let j = 0; j < 5; j++)
             b.cyl(j % 2 ? paper : ink, ...at(s + j * 1.25, t * 15.43, 0.63), 0.62, 1.24, 0, 0, 8)
@@ -203,59 +234,133 @@ export function circuit(scene, tour) {
           flag.position.copy(at(s, t * 16, 5.5))
           flags.push(flag)
         }
-
         if (s < 162 || s > 3770) continue
 
-        // Fuji Drift-inspired roadside wildflowers & grass tufts along the verge
-        if (i % 2 === 0) {
-          const fx = 15.4 + rnd() * 2.4
-          b.ball(i % 4 ? '#5a8f3e' : '#7cb04c', ...at(s, t * fx, 0.35), 1.1, 0.55, 1.2)
-          if (i % 6 === 0) {
-            b.ball(i % 12 ? '#fff6d6' : '#ffd25a', ...at(s, t * (fx - 0.3), 0.65), 0.36, 0.32, 0.36)
-          }
-        }
-
-        // Fuji Drift-inspired wooden utility poles with crossarms along the outer verge
+        // Wooden utility poles + crossarms + collect wire attachment points (Fuji Drift frame_05!)
         if (t === 1 && i % 16 === 0) {
-          b.cyl('#5c4534', ...at(s, 17.2, 5.4), 0.18, 11.2, 0, 0, 7)
-          b.box('#4a392c', ...at(s, 17.2, 10.4), 2.4, 0.18, 0.18, 0, az)
-          b.box('#4a392c', ...at(s, 17.2, 9.4), 1.9, 0.15, 0.15, 0, az)
+          const basePos = at(s, 17.3, 0)
+          dummy.position.set(basePos.x, basePos.y + 5.6, basePos.z)
+          dummy.rotation.set(0, 0, 0)
+          dummy.scale.set(0.52, 11.4, 0.52)
+          dummy.updateMatrix()
+          trunkMatrices.push(dummy.matrix.clone())
+          b.box('#453528', ...at(s, 17.3, 10.6), 2.5, 0.18, 0.18, 0, az)
+          b.box('#453528', ...at(s, 17.3, 9.6), 2.0, 0.15, 0.15, 0, az)
+          poleTops.push([at(s, 16.4, 10.6), at(s, 18.2, 10.6), at(s, 17.3, 9.6)])
         }
 
-        // Lush layered trees: alternating Sakura/Tabebuya pink blossom trees & sunlit conifers/tropical canopies!
+        // Photorealistic Alpha-Cutout Foliage Trees (ZERO faceted geometric balls!)
         if (i % 4 === 0) {
-          const x = 18.8 + rnd() * 4.5,
-            h = 5.5 + rnd() * 6.5
-          const isSakura = (i + (t > 0 ? 1 : 0)) % 12 === 0
-          b.cyl('#5e412e', ...at(s, t * x, h * 0.28), 0.36, h * 0.65, 0, 0, 7)
-          if (isSakura) {
-            // Blooming pink Sakura / Tabebuya canopy clusters
-            b.ball('#eba0ba', ...at(s, t * x, h * 0.66), 3.9 + rnd(), h * 0.44, 4.2)
-            b.ball('#f9c7d9', ...at(s + 1.4, t * (x - 1.1), h * 0.80), 3.0, h * 0.36, 3.2)
-            b.ball('#ffeef5', ...at(s - 1.1, t * (x + 0.8), h * 0.96), 2.3, h * 0.26, 2.5)
-          } else {
-            // Sunlit multi-tier green foliage
-            b.ball('#3c6e37', ...at(s, t * x, h * 0.58), 3.5 + rnd(), h * 0.46, 3.7)
-            b.ball('#5d9444', ...at(s + 0.9, t * (x - 0.7), h * 0.78), 2.8, h * 0.38, 3.0)
-            b.ball('#96bd5b', ...at(s - 0.7, t * (x + 0.5), h * 0.96), 2.0, h * 0.25, 2.2)
+          const x = 18.8 + rnd() * 5.2
+          const h = 6.2 + rnd() * 6.5
+          const pos = at(s, t * x, 0)
+          const kindRoll = (i + (t > 0 ? 1 : 0)) % 12
+          const isSakura = kindRoll === 0 || kindRoll === 5
+          const isPine = !isSakura && kindRoll % 3 === 0
+
+          // Tapered bark trunk
+          dummy.position.set(pos.x, pos.y + h * 0.34, pos.z)
+          dummy.rotation.set((rnd() - 0.5) * 0.08, rnd() * Math.PI, (rnd() - 0.5) * 0.08)
+          dummy.scale.set(1.0 + rnd() * 0.35, h * 0.72, 1.0 + rnd() * 0.35)
+          dummy.updateMatrix()
+          trunkMatrices.push(dummy.matrix.clone())
+
+          // 6 volumetric intersecting alpha-cutout canopy cards per tree
+          const targetArr = isSakura ? sakuraCards : isPine ? pineCards : leafCards
+          const crownY = pos.y + h * (isPine ? 0.64 : 0.78)
+          const crownR = (isSakura ? 5.8 : isPine ? 4.4 : 5.4) + rnd() * 2.2
+          for (let c = 0; c < 6; c++) {
+            const ang = (c / 6) * Math.PI * 2 + rnd() * 0.45
+            const rad = c < 2 ? 0.4 : crownR * 0.26
+            dummy.position.set(
+              pos.x + Math.cos(ang) * rad,
+              crownY + (c === 0 ? crownR * 0.18 : (rnd() - 0.4) * crownR * 0.36),
+              pos.z + Math.sin(ang) * rad,
+            )
+            dummy.rotation.set(
+              (rnd() - 0.5) * 0.55,
+              ang + Math.PI * 0.25,
+              (rnd() - 0.5) * 0.4,
+            )
+            const sCard = crownR * (c === 0 ? 0.92 : 0.72 + rnd() * 0.32)
+            dummy.scale.set(sCard, sCard * (isPine ? 1.25 : 0.92), 1)
+            dummy.updateMatrix()
+            targetArr.push(dummy.matrix.clone())
           }
-        }
-        if (i % 18 === 0 && Math.abs(n.k) < 0.009) {
-          const p = at(s, t * 44, -6)
-          if (nodes.every((v, j) => Math.abs(j - i) < 22 || Math.hypot(v.p.x - p.x, v.p.z - p.z) > 39))
-            b.ball(i % 36 ? '#5c8c42' : '#709e4e', ...p, 27, 13 + rnd() * 14, 34, 0, az)
         }
       }
     }
     b.end()
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-    g.setIndex(indices)
-    g.computeVertexNormals()
-    mesh(scene, g, asphalt)
   }
 
+  // Build InstancedMeshes for tree trunks & photorealistic alpha-cutout canopies (fast 4 draw calls!)
+  if (trunkMatrices.length) {
+    const trunkGeo = new T.CylinderGeometry(0.18, 0.38, 1, 8)
+    const trunkInst = new T.InstancedMesh(trunkGeo, barkMat, trunkMatrices.length)
+    trunkMatrices.forEach((m, i) => trunkInst.setMatrixAt(i, m))
+    trunkInst.instanceMatrix.needsUpdate = true
+    scene.add(trunkInst)
+  }
+  const addCanopyLayer = (cards, kind) => {
+    if (!cards.length) return
+    const mat = new T.MeshStandardMaterial({
+      map: createFoliageCardTex(kind),
+      alphaTest: 0.42,
+      roughness: 0.85,
+      metalness: 0.02,
+      side: T.DoubleSide,
+    })
+    const inst = new T.InstancedMesh(new T.PlaneGeometry(1, 1), mat, cards.length)
+    const tint = new T.Color()
+    cards.forEach((m, i) => {
+      inst.setMatrixAt(i, m)
+      const shade = 0.88 + ((i * 37) % 24) * 0.01
+      tint.setRGB(shade, shade, shade)
+      inst.setColorAt(i, tint)
+    })
+    inst.instanceMatrix.needsUpdate = true
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true
+    scene.add(inst)
+  }
+  addCanopyLayer(sakuraCards, 'sakura')
+  addCanopyLayer(leafCards, 'leaf')
+  addCanopyLayer(pineCards, 'pine')
+
+  // Real sagging catenary power lines connecting consecutive utility poles!
+  if (poleTops.length > 1) {
+    const wirePos = []
+    for (let i = 0; i < poleTops.length - 1; i++) {
+      const cur = poleTops[i]
+      const nxt = poleTops[i + 1]
+      if (cur[0].distanceTo(nxt[0]) > 95) continue
+      for (let wIdx = 0; wIdx < 3; wIdx++) {
+        const pA = cur[wIdx]
+        const pB = nxt[wIdx]
+        const steps = 6
+        for (let k = 0; k < steps; k++) {
+          const t0 = k / steps
+          const t1 = (k + 1) / steps
+          const sag0 = -Math.sin(t0 * Math.PI) * 1.35
+          const sag1 = -Math.sin(t1 * Math.PI) * 1.35
+          wirePos.push(
+            pA.x + (pB.x - pA.x) * t0,
+            pA.y + (pB.y - pA.y) * t0 + sag0,
+            pA.z + (pB.z - pA.z) * t0,
+            pA.x + (pB.x - pA.x) * t1,
+            pA.y + (pB.y - pA.y) * t1 + sag1,
+            pA.z + (pB.z - pA.z) * t1,
+          )
+        }
+      }
+    }
+    if (wirePos.length) {
+      const wg = new T.BufferGeometry()
+      wg.setAttribute('position', new T.Float32BufferAttribute(wirePos, 3))
+      scene.add(new T.LineSegments(wg, new T.LineBasicMaterial({ color: '#1b1d24' })))
+    }
+  }
+
+  // Start/Finish checkered line
   const pit = batch(scene, { roughness: 0.76, metalness: 0.08 })
   for (let i = 0; i < 36; i++)
     for (let j = 0; j < 3; j++)
@@ -265,18 +370,26 @@ export function circuit(scene, tour) {
     boulevard(scene, banner)
     return () => {}
   }
-  for (let t of [-1, 1]) {
+
+  // Start/Finish Gantry + Textured Pit Shophouses + Grandstand + Ferris Wheel
+  for (const t of [-1, 1]) {
     pit.box(paper, ...at(23, t * 13.55, 4.6), 0.92, 9.2, 1)
     pit.box(ink, ...at(23, t * 13.55, 2.4), 1, 4.8, 1.2)
   }
   pit.box(paper, ...at(23, 0, 9), 28, 2.41, 1.2)
   banner('MELATI   //   4WD', at(22.37, 0, 9), 15, 2.3)
+
+  const pitFacadeMat = new T.MeshStandardMaterial({
+    map: createFacadePBR(0),
+    roughness: 0.82,
+    metalness: 0.06,
+  })
+  const pitBoxGeo = new T.BoxGeometry(10.8, 10, 11.8)
   for (let i = -5; i < 12; i++) {
     const s = i * 11
-    pit.box('#f2dbb3', ...at(s, -24, 4.6), 12, 10, 10.9)
-    pit.box('#55738a', ...at(s, -17.92, 6.77), 0.3, 2.94, 10)
-    pit.box(i % 3 === 0 ? red : paper, ...at(s, -24, 10), 14, 0.82, 10.9)
-    pit.box('#445366', ...at(s, -17.91, 2.21), 0.3, 4.4, 8.5)
+    const bldg = mesh(scene, pitBoxGeo, pitFacadeMat)
+    bldg.position.copy(at(s, -24, 4.6))
+    pit.box(i % 3 === 0 ? red : '#8c3b32', ...at(s, -24, 10), 13.2, 0.9, 11.4)
     pit.box('#cfc4b0', ...at(s, 24, 4), 13, 8, 11)
     pit.box('#f7eed0', ...at(s, 24, 12), 16, 0.46, 11, 0, 0, 0.076)
     pit.box('#43506a', ...at(s, 30, 8), 0.3, 8, 0.3)

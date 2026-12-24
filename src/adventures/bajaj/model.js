@@ -129,7 +129,28 @@ export function vehicle(avatar) {
   block(body, trim, 0, 0.93, 1.101, 1.26, 0.055, 0.02)
   for (let i = -2; i <= 2; i++) block(body, rubber, 0, 0.646 + i * 0.045, 1.102, 0.52, 0.024, 0.017)
   block(body, rubber, 0, 0.46, 1.103, 0.31, 0.093, 0.02)
-  for (let i = -3; i <= 3; i++) block(body, metal, i * 0.033, 0.46, 1.117, 0.016, 0.038, 0.01)
+  // Crisp Indonesian rear license plate (B 2005 GNW)
+  const plateCv = document.createElement('canvas')
+  plateCv.width = 256
+  plateCv.height = 96
+  const pg = plateCv.getContext('2d')
+  pg.fillStyle = '#181a1f'
+  pg.fillRect(0, 0, 256, 96)
+  pg.strokeStyle = '#e8ecf2'
+  pg.lineWidth = 6
+  pg.strokeRect(6, 6, 244, 84)
+  pg.fillStyle = '#f5f7fa'
+  pg.textAlign = 'center'
+  pg.textBaseline = 'middle'
+  pg.font = '900 38px sans-serif'
+  pg.fillText('B 2005 GNW', 128, 42)
+  pg.font = '700 16px sans-serif'
+  pg.fillStyle = '#cbd2dc'
+  pg.fillText('08 · 26', 128, 74)
+  const plateTex = new T.CanvasTexture(plateCv)
+  plateTex.colorSpace = T.SRGBColorSpace
+  const plateMesh = mesh(body, new T.PlaneGeometry(0.36, 0.135), new T.MeshStandardMaterial({ map: plateTex, roughness: 0.35, metalness: 0.2 }), 0, 0.46, 1.118)
+  plateMesh.name = 'license-plate'
   for (const s of [-1, 1]) block(body, rubber, s * 0.566, 0.282, 0.965, 0.177, 0.308, 0.04)
   block(door, paint, 0, 0, -0.255, 0.068, 0.48, 0.55, 0.03)
   block(door, trim, 0, 0.226, -0.255, 0.075, 0.037, 0.54)

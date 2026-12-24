@@ -50,7 +50,9 @@ function createGlowTexture() {
 
 export function view(root, p, signal, onLost) {
   const { tour } = p
-  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance', antialias: true })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
   const canvas = renderer.domElement
   canvas.className = 'drawing'
   root.append(canvas)
@@ -135,6 +137,12 @@ export function view(root, p, signal, onLost) {
     models.length = 0
     for (let i = 0; i < 3; i++) {
       const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3 } : p)
+      car.root.traverse((o) => {
+        if (o.isMesh && o !== car.shadow && o !== car.shade && o !== car.glow) {
+          o.castShadow = true
+          o.receiveShadow = true
+        }
+      })
       scene.add(car.root)
       models.push(car)
     }
@@ -161,6 +169,8 @@ export function view(root, p, signal, onLost) {
     if (root.clientWidth !== w || root.clientHeight !== h) resize()
   })
   ro.observe(root)
+  const onVvResize = () => resize()
+  window.visualViewport?.addEventListener('resize', onVvResize, { signal })
   const eye = new V(),
     look = new V(),
     smoothLook = new V(),
@@ -389,7 +399,8 @@ export function view(root, p, signal, onLost) {
     camera.lookAt(smoothLook)
     camera.updateProjectionMatrix()
 
-    const envState = env.update(timer, camera)
+    at(s, d, 0, carPos)
+    const envState = env.update(timer, camera, carPos)
     renderer.info.reset()
     pass.draw(
       scene,

@@ -14,6 +14,11 @@ import { launch, leave, playing as legacyPlaying, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
 import { valid } from './motion.js'
+// Global iOS/iPadOS Safari anti-zoom guard (prevents stuck half-screen pinch/double-tap zoom)
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false })
+}
+window.addEventListener('load', () => window.scrollTo(0, 0))
 let ride, pendingLegacy=false
 const playing=()=>!!ride||pendingLegacy||legacyPlaying()
 const defaults = {
