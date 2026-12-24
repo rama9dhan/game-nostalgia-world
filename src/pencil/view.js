@@ -163,10 +163,14 @@ export function view(root, p, signal, onLost) {
   ro.observe(root)
   const eye = new V(),
     look = new V(),
+    smoothLook = new V(),
+    carPos = new V(),
+    fwd = new V(),
     v = new V(),
     m = new T.Matrix4(),
     a = new V(),
     b = new V()
+  let smoothFov = 64
   function orient(obj, s, d, y) {
     at(s, d, y, obj.position)
     const n = node(s),
@@ -323,8 +327,8 @@ export function view(root, p, signal, onLost) {
       sk.m.material.opacity = Math.min(0.48, (sk.life / sk.maxLife) * 0.55)
     }
 
-    // === ORIGINAL CAMERA MATH — STRICTLY PRESERVED ===
-    let fov
+    // === ROCK-STEADY CAR-ANCHORED RACING CAMERA (NO HILL-DIP / NO WOBBLE) ===
+    let targetFov
     camera.clearViewOffset()
     if (menu) {
       const az = garage ? angle : 2.34 + (p.motion ? 0 : 0.29 * Math.sin(timer * 0.48)),
@@ -337,25 +341,27 @@ export function view(root, p, signal, onLost) {
       )
       at(s, 0, rise + (tour ? 1.32 : 0.49), look)
       camera.setViewOffset(w, h, portrait ? 0 : -Math.min(w * 0.246, 240), portrait ? h * 0.303 : 0, w, h)
-      fov = portrait ? 64 : 43
+      targetFov = portrait ? 64 : 43
     } else if (mode === 0) {
-      const dist = tour ? (portrait ? 11 : 9) + speed * 2 : portrait ? 9.5 + speed * 1.7 : 6.75 + speed * 3.25
-      at(
-        s - dist,
-        d - c.side * (portrait ? 0.012 : 0.033),
-        tour ? 5.1 : portrait ? 3.88 : 2.89 + speed * 0.6,
-        eye,
-      )
-      // Keep the arm inside the rails and above the surface, including crests.
-      if (Math.abs(d) > 11) at(s - dist, d * 0.98, tour ? 5.2 : 3.8, eye)
-      at(
-        s + (portrait ? 8 : 10) + speed * 4,
-        d * (portrait ? 0.975 : 0.9) + c.side * (portrait ? 0.053 : 0.14),
-        tour ? 1.49 : 0.65,
-        look,
-      )
-      fov = portrait ? 69 : 51
-      if (portrait) camera.setViewOffset(w, h, 0, h * 0.055, w, h)
+      // Anchor directly to the car's 3D position + horizontal track heading so uphills/downhills NEVER dip the camera!
+      at(s, d, 0, carPos)
+      at(s + 2.5, d, 0, a)
+      at(s - 2.5, d, 0, b)
+      fwd.subVectors(a, b)
+      fwd.y = 0
+      if (fwd.lengthSq() > 1e-6) fwd.normalize()
+      else fwd.set(0, 0, -1)
+
+      const dist = tour ? (portrait ? 9.8 : 8.2) : portrait ? 8.8 : 7.1
+      const camH = tour ? (portrait ? 4.45 : 3.9) : portrait ? 3.55 : 2.85
+      eye.copy(carPos).addScaledVector(fwd, -dist)
+      eye.y = carPos.y + camH
+
+      look.copy(carPos).addScaledVector(fwd, portrait ? 10.5 : 12.0)
+      look.y = carPos.y + (tour ? 1.55 : 0.85)
+
+      targetFov = (portrait ? 66 : 52) + (!p.motion && c.boost > 0 ? 3.5 : 0)
+      if (portrait) camera.setViewOffset(w, h, 0, h * 0.045, w, h)
     } else {
       const onboard = mode === 1
       if (onboard && tour) {
@@ -363,23 +369,24 @@ export function view(root, p, signal, onLost) {
         player.updateMatrixWorld()
         eye.set(0, 1.39, -0.29).applyMatrix4(player.matrixWorld)
       } else at(s + (onboard ? 0.02 : 1.94), d, onboard ? 1.39 : 0.52, eye)
-      at(s + 11, d + c.side * 0.15, onboard ? (tour ? 1.24 : 0.17) : 0.66, look)
-      fov = portrait ? 87 : 72
+      at(s + 12, d, onboard ? (tour ? 1.24 : 0.32) : 0.66, look)
+      targetFov = portrait ? 82 : 68
     }
-    // Damp camera rotation separately from the car. Constrain the framing on tight bends.
-    if (!menu && !mode) {
-      const aim = at(s, d, tour ? 1.29 : 0.62, v).sub(eye)
-      a.copy(look).sub(eye)
-      const mix = portrait ? 0.78 : 0.35
-      const k = Math.hypot(a.x, a.z) / Math.hypot(aim.x, aim.z)
-      look.x += (eye.x + aim.x * k - look.x) * mix
-      look.z += (eye.z + aim.z * k - look.z) * mix
-    }
+
     const key = menu ? state : mode
-    camera.position.lerp(eye, key !== prev || mode || p.motion || menu ? 1 : 1 - Math.exp(-dt * 42))
+    const snap = key !== prev || mode !== 0 || p.motion || menu || dt <= 0
+    if (snap) {
+      camera.position.copy(eye)
+      smoothLook.copy(look)
+      smoothFov = targetFov
+    } else {
+      camera.position.lerp(eye, 1 - Math.exp(-dt * 11))
+      smoothLook.lerp(look, 1 - Math.exp(-dt * 14))
+      smoothFov += (targetFov - smoothFov) * (1 - Math.exp(-dt * 6))
+    }
     prev = key
-    camera.fov = fov + (p.motion || menu ? 0 : speed * 5 + (c.boost ? 2 : 0))
-    camera.lookAt(look)
+    camera.fov = smoothFov
+    camera.lookAt(smoothLook)
     camera.updateProjectionMatrix()
 
     const envState = env.update(timer, camera)
