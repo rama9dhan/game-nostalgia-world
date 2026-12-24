@@ -284,12 +284,25 @@ export function mount(root, opt, exit, win, tour) {
     }
   }
 
+  let lastDoAt = 0
   pages.onclick = (e) => {
     const k = e.target.closest('[data-do]')?.dataset.do
-    if (k) {
-      sound.unlock()
-      action(k)
-    }
+    if (!k) return
+    const now = performance.now()
+    if (now - lastDoAt < 180) return
+    lastDoAt = now
+    sound.unlock()
+    action(k)
+  }
+  pages.onpointerup = (e) => {
+    const btn = e.target.closest('.hud-ico[data-do]')
+    if (!btn) return
+    const k = btn.dataset.do
+    const now = performance.now()
+    if (now - lastDoAt < 180) return
+    lastDoAt = now
+    sound.unlock()
+    action(k)
   }
   pages.onchange = (e) => {
     const k = e.target.dataset.part
@@ -456,7 +469,7 @@ export function mount(root, opt, exit, win, tour) {
       manga.dispose()
       scene.dispose()
       canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = canvas.onwheel = null
-      pages.oninput = pages.onclick = pages.onchange = null
+      pages.oninput = pages.onclick = pages.onpointerup = pages.onchange = null
       pages.replaceChildren()
       if (stats) delete window.pencilStats
     },

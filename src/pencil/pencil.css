@@ -64,6 +64,7 @@
 }
 #pencil .pages {
   display: flex;
+  z-index: 10;
   align-items: center;
   justify-content: center;
   padding: var(--t) var(--e) var(--b) var(--l);
@@ -567,6 +568,8 @@
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   pointer-events: auto;
+  z-index: 20;
+  touch-action: manipulation;
 }
 #pencil .hud-ico {
   width: 36px;

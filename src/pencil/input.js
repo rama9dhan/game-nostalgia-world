@@ -14,21 +14,28 @@ export function controls(root, signal, action, unlock) {
     root.querySelectorAll('.down').forEach((el) => el.classList.remove('down'))
   }
   const on = (el, event, fn) => el.addEventListener(event, fn, { signal })
-  // Block iOS/iPadOS Safari pinch-zoom & double-tap zoom that can get stuck mid-race
-  const preventZoom = (e) => e.preventDefault()
-  for (const ev of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) {
-    root.addEventListener(ev, preventZoom, { signal, passive: false })
-    document.addEventListener(ev, preventZoom, { signal, passive: false })
+  // Block iOS/iPadOS Safari pinch-zoom WITHOUT blocking clicks on buttons/menus/HUD tools!
+  const preventGesture = (e) => e.preventDefault()
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+    root.addEventListener(ev, preventGesture, { signal, passive: false })
+    document.addEventListener(ev, preventGesture, { signal, passive: false })
   }
   root.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 1 || root.dataset.phase === 'running') {
-      if (!e.target.closest('select, input')) e.preventDefault()
+    if (e.touches.length > 1) {
+      e.preventDefault()
+      return
     }
+    // Never preventDefault on buttons/menus/HUD icons so Safari always fires click!
+    if (e.target.closest('button, [data-do], .hud-top-tools, .hud-ico, .card, select, input')) return
+    if (root.dataset.phase === 'running' && !e.target.closest('[data-hold]')) e.preventDefault()
   }, { signal, passive: false })
   root.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 1 || root.dataset.phase === 'running') {
-      if (!e.target.closest('.card')) e.preventDefault()
+    if (e.touches.length > 1) {
+      e.preventDefault()
+      return
     }
+    if (e.target.closest('.card, select, input')) return
+    if (root.dataset.phase === 'running') e.preventDefault()
   }, { signal, passive: false })
 
   const shortcuts = {
@@ -59,6 +66,7 @@ export function controls(root, signal, action, unlock) {
   on(window, 'keyup', (e) => keys.delete(e.key.toLowerCase()))
   on(root, 'pointerdown', (e) => {
     unlock()
+    if (e.target.closest('[data-do], .hud-top-tools, .hud-ico')) return
     const b = e.target.closest('[data-hold]')
     if (b) {
       e.preventDefault()
