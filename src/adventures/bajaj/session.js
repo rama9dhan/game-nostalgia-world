@@ -58,7 +58,7 @@ const words = {
   'BOLT!': 'NITRO!',
   'GO!': 'GAS!',
 }
-const rivals = ['biru-langit', 'merah-merdeka', 'hijau-betawi', 'kuning-retro']
+const rivals = ['biru-langit', 'merah-merdeka', 'hijau-betawi', 'kuning-retro', 'oranye-klasik']
 // Batch siblings that share material and pivot, keeping the fork, wheels, bar and brake lights live.
 function combine(parent) {
   const groups = new Map()
@@ -98,7 +98,11 @@ export function adventure(world, opt, done) {
       localStorage.setItem(key, JSON.stringify(skin))
     } catch {}
   }
-  const livery = (i) => (i ? validate({ id: rivals.filter((k) => k !== skin.id)[i - 1] }) : skin)
+  const livery = (i) => {
+    if (!i) return skin
+    const pool = rivals.filter((k) => k !== skin.id)
+    return validate({ id: pool[(i - 1) % pool.length] })
+  }
   const tour = {
     cat: !!world?.gear?.some?.((g) => g.active),
     course,

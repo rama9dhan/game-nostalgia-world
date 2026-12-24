@@ -5,16 +5,14 @@ export const length = 3850,
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 export const wrap = (s) => ((s % length) + length) % length
 
-// Original Mini 4WD Figure-8 Overpass (Kampung Melati)
+// Scenic Non-Crossing Sakura Circuit (Kampung Melati — Zero Overpass)
 export const melati = [
-  [-440, 12, 40], [-440, 12, -155], [-405, 16, -285], [-282, 21, -362],
-  [-165, 17, -360], [-92, 2, -315], [-114, -9, -234], [-122, -9, -149],
-  [0, 0, 0], [146, 8, 158], [255, 30, 279], [408, 35, 305],
-  [500, 34, 202], [467, 25, 119], [333, 14, 106], [279, 8, 51],
-  [325, 6, -18], [471, 2, -130], [503, 9, -225], [456, 22, -322],
-  [356, 34, -347], [261, 30, -288], [155, 27, -166], [0, 26, 0],
-  [-127, 19, 152], [-142, 12, 253], [-212, 8, 336], [-310, 15, 340],
-  [-407, 11, 271], [-440, 12, 171],
+  [-440, 8, 40], [-440, 8, -155], [-405, 12, -295], [-285, 16, -370],
+  [-140, 14, -365], [-15, 8, -320], [110, 6, -355], [255, 14, -375],
+  [395, 18, -335], [490, 16, -235], [505, 10, -110], [445, 6, -10],
+  [365, 4, 65], [445, 10, 155], [485, 16, 265], [395, 18, 345],
+  [255, 14, 345], [145, 8, 265], [40, 4, 225], [-75, 6, 285],
+  [-185, 10, 345], [-315, 12, 340], [-410, 10, 265], [-440, 8, 165],
 ]
 
 export const MAPS = [
@@ -108,7 +106,7 @@ export function selectCourse(course = melati) {
     n.k = (a.x * b.z - a.z * b.x) / (6 * step)
     n.r = new V(-n.f.z, 0, n.f.x).normalize().applyAxisAngle(n.f, clamp(n.k * 11, -0.14, 0.14))
     n.up = n.r.clone().cross(n.f).normalize()
-    n.bridge = course === melati && n.p.y > 15 && Math.hypot(n.p.x, n.p.z) < 75
+    n.bridge = false
   }
 }
 selectCourse()

@@ -15,7 +15,9 @@ export function boulevard(scene, banner) {
   banyanTex.colorSpace = T.SRGBColorSpace
   const banyanMat = new T.MeshBasicMaterial({
     map: banyanTex,
-    alphaTest: 0.25,
+    color: '#f5e8d3',
+    alphaTest: 0.34,
+    fog: true,
     side: T.DoubleSide,
   })
 

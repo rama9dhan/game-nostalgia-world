@@ -4,9 +4,14 @@ import { stock, stats, CAMPAIGN } from './setup.js'
 export const dt = 1 / 60,
   gate = length / 35
 const grid = [
-  [-12, 0],
-  [-1, -3.5],
-  [-6, 4],
+  [-20, -3.4],
+  [-17, 3.4],
+  [-14, -3.4],
+  [-11, 3.4],
+  [-8, -3.4],
+  [-5, 3.4],
+  [-2, -3.4],
+  [1, 3.4],
 ]
 export function race(p) {
   const isEndless = p.mode === 'endless'

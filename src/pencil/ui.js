@@ -315,7 +315,7 @@ export function dashboard(el, p) {
       r.mode === 'endless'
         ? `LAP ${c.laps.length + 1} ∞`
         : `LAP ${Math.min(r.targetLaps, c.laps.length + 1)}/${r.targetLaps}`
-    text.textContent = `POS ${order(r).indexOf(c) + 1}/3   ${lapStr}`
+    text.textContent = `POS ${order(r).indexOf(c) + 1}/${r.cars.length}   ${lapStr}`
     lap.textContent =
       time(Math.max(0.01, r.time - c.last)) + ' · ' + (c.laps.length ? time(Math.min(...c.laps)) : '—')
     map.clearRect(0, 0, 258, 165)

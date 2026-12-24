@@ -541,7 +541,8 @@ export function createWorld(opt, callbacks) {
       bridge ? 0.1 * T.MathUtils.smoothstep(Math.min(z - 5.78, 8.71 - z), 0, 0.42) : 0,
       z,
     )
-    gear.update(t, player.root, d, false, rig.az, curNight, dt)
+    const heroPitch = Math.atan2(Math.max(0, cam.position.y - 0.85), Math.max(0.001, Math.hypot(cam.position.x - x, cam.position.z - z)))
+    gear.update(t, player.root, d, false, rig.az, curNight, dt, heroPitch)
     const state = { ...gear.state(), ...toys.pose(player.root, t, dt) }
     if (near && d < 0.002) {
       const a = Math.atan2(near.x - x, near.z - z) - yaw
@@ -550,6 +551,7 @@ export function createWorld(opt, callbacks) {
     }
     if (gear.cat.from && !gear.cat.active) state.mood = 'sad'
     state.camAz = Math.atan2(cam.position.x - x, cam.position.z - z)
+    state.camPitch = heroPitch
     state.night = curNight
     player.animate(t, dt, d / dt, yaw, state)
     if (auto) rig.follow(yaw, dt)
@@ -608,13 +610,15 @@ export function createWorld(opt, callbacks) {
           lookAt: nearPlayer ? Math.sin(Math.atan2(x - n.x, z - n.z) - n.rig.root.rotation.y) : undefined,
           mood: talking === n || distance(n) < 2.6 ? 'talk' : undefined,
           camAz: Math.atan2(cam.position.x - n.x, cam.position.z - n.z),
+          camPitch: Math.atan2(Math.max(0, cam.position.y - 0.85), Math.max(0.001, Math.hypot(cam.position.x - n.x, cam.position.z - n.z))),
           night: curNight,
         },
       )
     }
     toys.draw(t, dt, player.root)
     rig.update(fx, fz, dt, player.root, talking)
-    gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight, 0)
+    const drawPitch = Math.atan2(Math.max(0, cam.position.y - 0.85), Math.max(0.001, Math.hypot(cam.position.x - x, cam.position.z - z)))
+    gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight, 0, drawPitch)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
     memory.root.visible = rig.filming

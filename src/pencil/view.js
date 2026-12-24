@@ -188,9 +188,13 @@ export function view(root, p, signal, onLost) {
   function rebuild() {
     for (const m of models) release(m.root)
     models.length = 0
-    for (let i = 0; i < 3; i++) {
-      const rivalIds = ['sonic_saber', 'tridagger_x', 'dash_1_emperor', 'cyclone_magnum', 'beak_spider', 'brocken_gigant'].filter((id) => id !== (p.equippedSkin || 'magnum_saber'))
-      const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3, equippedSkin: rivalIds[(i - 1) % rivalIds.length] } : p)
+    const rivalPool = [
+      'sonic_saber', 'tridagger_x', 'dash_1_emperor', 'cyclone_magnum',
+      'beak_spider', 'brocken_gigant', 'ray_stinger', 'beat_magnum_trf',
+      'dash_2_burning_sun', 'gun_bluster_xto', 'max_breaker', 'proto_saber_jb',
+    ].filter((id) => id !== (p.equippedSkin || 'magnum_saber'))
+    for (let i = 0; i < 8; i++) {
+      const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3, equippedSkin: rivalPool[(i - 1) % rivalPool.length] } : p)
       car.root.traverse((o) => {
         if (o.isMesh && o !== car.shadow && o !== car.shade && o !== car.glow) {
           o.castShadow = true

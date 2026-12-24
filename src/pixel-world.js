@@ -158,19 +158,26 @@ export function pixelCompanionSprite(parent, key, scaleW, scaleH, shadeW, shadeD
 export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW = 0.56, shadeD = 0.48) {
   const root = group(parent)
   const tex = getPropTexture(key, true)
+  tex.magFilter = T.LinearFilter
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.anisotropy = 8
+  tex.generateMipmaps = true
   tex.repeat.set(1 / 3, 1 / 4)
   tex.offset.set(1 / 3, 3 / 4)
   const mat = new T.MeshLambertMaterial({
     map: tex,
     emissiveMap: tex,
     emissive: new T.Color(0xffffff),
-    emissiveIntensity: 0.32,
+    emissiveIntensity: 0.30,
     transparent: true,
-    alphaTest: 0.06,
+    alphaTest: 0.20,
     side: T.DoubleSide,
   })
-  const mesh = new T.Mesh(new T.PlaneGeometry(scaleW, scaleH), mat)
-  mesh.position.y = scaleH * 0.5 - 0.03
+  const geo = new T.PlaneGeometry(scaleW, scaleH)
+  geo.translate(0, scaleH * 0.5, 0)
+  const mesh = new T.Mesh(geo, mat)
+  mesh.position.y = -0.02
+  mesh.rotation.order = 'YXZ'
   mesh.castShadow = true
   root.add(mesh)
   const shade = shadow(root, 0, 0, shadeW, shadeD, 0.022)
@@ -179,8 +186,11 @@ export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW 
   return {
     root,
     shade,
-    updateView(camAz, night = 0, walkFrame = -1) {
+    updateView(camAz, night = 0, walkFrame = -1, camPitch = 0.28) {
+      const pitch = Number.isFinite(camPitch) ? Math.max(0, Math.min(1.38, camPitch)) : 0.28
       mesh.rotation.y = camAz - root.rotation.y
+      // Feet-anchored spherical pitch tilt so the following cat stays plump & 3D even from top-down view!
+      mesh.rotation.x = -Math.min(pitch * 0.72, 0.94)
       // Determine true 4-direction row relative to camera (Row 0: Front, Row 1: Left, Row 2: Right, Row 3: Back)
       const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
       const absRel = Math.abs(rel)
@@ -194,7 +204,12 @@ export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW 
         curRow = row
         tex.offset.set(col / 3, (3 - row) / 4)
       }
-      mat.emissiveIntensity = 0.32 - night * 0.06
+      // Subtle 3D volume compensation + lively walk squash/lean
+      const pitchComp = 1 + Math.sin(pitch) * 0.16
+      const bob = walkFrame >= 0 ? Math.sin(walkFrame * 2.2) * 0.05 : 0
+      mesh.scale.set(1 - bob * 0.5, (1 + bob) * pitchComp, 1)
+      mesh.rotation.z = walkFrame >= 0 ? Math.sin(walkFrame * 1.1) * 0.055 : 0
+      mat.emissiveIntensity = 0.30 - night * 0.06
     },
   }
 }

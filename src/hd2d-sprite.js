@@ -652,23 +652,25 @@ export function hd2dActor(scene, look = -1, config) {
   const shade = shadow(root, 0, 0, player ? (isGirl ? 0.78 : 0.88) : adult ? 0.98 : 0.84, 0.56, 0.022)
 
   const geo = new T.PlaneGeometry(scaleW, scaleH)
+  geo.translate(0, scaleH * 0.5, 0)
   const mat = new T.MeshLambertMaterial({
     map: tex,
     emissiveMap: tex,
     color: 0xffffff,
     transparent: true,
-    alphaTest: 0.06,
+    alphaTest: 0.18,
     side: T.DoubleSide,
     emissive: new T.Color(0xffffff),
-    emissiveIntensity: 0.22,
+    emissiveIntensity: 0.24,
   })
   const depthMat = new T.MeshDepthMaterial({
     depthPacking: T.RGBADepthPacking,
     map: tex,
-    alphaTest: 0.35,
+    alphaTest: 0.38,
   })
   const sprite = new T.Mesh(geo, mat)
-  sprite.position.y = scaleH * 0.5 - 0.04
+  sprite.position.y = -0.02
+  sprite.rotation.order = 'YXZ'
   sprite.castShadow = true
   sprite.receiveShadow = false
   sprite.customDepthMaterial = depthMat
@@ -733,8 +735,14 @@ export function hd2dActor(scene, look = -1, config) {
     root.userData.riding = false
 
     const camAz = Number.isFinite(state.camAz) ? state.camAz : 0
+    const camPitch = Number.isFinite(state.camPitch) ? Math.max(0, Math.min(1.38, state.camPitch)) : 0.26
+    // Feet-anchored 3D spherical pitch tilt so hero (normal & carrying cat) stays full & 3D even from top-down!
+    const tiltX = -Math.min(camPitch * 0.72, 0.94)
     sprite.rotation.y = camAz - root.rotation.y
+    sprite.rotation.x = tiltX
+    emoteMesh.rotation.order = 'YXZ'
     emoteMesh.rotation.y = sprite.rotation.y
+    emoteMesh.rotation.x = tiltX * 0.5
 
     const rel = Math.atan2(Math.sin(root.rotation.y - camAz), Math.cos(root.rotation.y - camAz))
     const absRel = Math.abs(rel)
@@ -816,8 +824,8 @@ export function hd2dActor(scene, look = -1, config) {
 
     const yOff = sitting ? 0.15 : 0
     const squashOffset = (curSy - 1) * scaleH * 0.45
-    sprite.position.y = scaleH * 0.5 - 0.04 + hopY + yOff + squashOffset
-    sprite.scale.set(curSx, curSy, 1)
+    sprite.position.y = -0.02 + hopY + yOff + squashOffset
+    const pitchComp = 1 + Math.sin(camPitch) * 0.16; sprite.scale.set(curSx, curSy * pitchComp, 1)
     sprite.rotation.z = curLean
     const shScale = Math.max(0.45, 1 - hopY * 1.15)
     shade.scale.set(shScale, 1, shScale)

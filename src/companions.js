@@ -146,7 +146,7 @@ export function companions(parent, street, onMeow = () => {}) {
     poseYaw = camAz
     poseTimer = 3.4
   }
-  function update(t, hero, _delta, isFilm, camAz = 0, night = 0, dt = 0) {
+  function update(t, hero, _delta, isFilm, camAz = 0, night = 0, dt = 0, camPitch = 0.28) {
     time = t
     stoop = 0
     const yaw = hero.rotation.y
@@ -179,7 +179,7 @@ export function companions(parent, street, onMeow = () => {}) {
           stoop = Math.sin(pi * u)
         }
       }
-      cat.rig.updateView(camAz, night, -1)
+      cat.rig.updateView(camAz, night, -1, camPitch)
     } else {
       const hx = hero.position.x
       const hz = hero.position.z
@@ -256,7 +256,7 @@ export function companions(parent, street, onMeow = () => {}) {
       const hop = moving ? Math.abs(Math.sin(cat.walkCycle * 1.25)) * 0.045 : 0
       model.position.set(cat.x, hop, cat.z)
       model.rotation.y = cat.yaw
-      cat.rig.updateView(camAz, night, moving ? cat.walkCycle : -1)
+      cat.rig.updateView(camAz, night, moving ? cat.walkCycle : -1, camPitch)
     }
 
     // 2. 6 roaming village cats strolling freely along unobstructed Kampung Melati paths
@@ -297,7 +297,7 @@ export function companions(parent, street, onMeow = () => {}) {
       const hop = moving ? Math.abs(Math.sin(sc.walkCycle * 1.25)) * 0.032 : 0
       sc.rig.root.position.set(sc.x, hop, sc.z)
       sc.rig.root.rotation.y = sc.yaw
-      sc.rig.updateView(camAz, night, moving ? sc.walkCycle : -1)
+      sc.rig.updateView(camAz, night, moving ? sc.walkCycle : -1, camPitch)
       const sd = Math.hypot(hero.position.x - sc.x, hero.position.z - sc.z)
       if (sd < 2.15 && strayHeartTimers[si] <= 0) {
         strayHeartTimers[si] = 2.2
