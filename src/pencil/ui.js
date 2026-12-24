@@ -1,7 +1,7 @@
 import { at, node, nodes, clamp, MAPS } from './track.js'
 import {
   levels, parts, names, stock, stats, color,
-  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, dailySpec, totalStars,
+  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, totalStars,
 } from './setup.js'
 import { order } from './race.js'
 
@@ -48,7 +48,6 @@ function hubHeader(p) {
   const tabs = [
     ['levels', L(p, 'Level', 'Levels')],
     ['endless', 'Endless'],
-    ['daily', L(p, 'Harian', 'Daily')],
     ['shop', L(p, 'Toko', 'Shop')],
   ]
   const tabBar = `<div class="gn-tabs">${tabs
@@ -93,17 +92,6 @@ function endlessTab(p) {
     <div class="gn-map-list">${mapBtns}</div>
     <div class="buttons">${diffBtns}</div>
     ${button('play:endless', L(p, 'MULAI ENDLESS', 'START ENDLESS'), 'primary')}`
-}
-
-function dailyTab(p) {
-  const d = dailySpec()
-  const done = p.dailyDone === d.key
-  return `<div class="gn-info-box daily">
-      <div class="gn-info-top"><b>📅 ${L(p, 'Tantangan Harian', 'Daily Challenge')}</b><span>${d.key}</span></div>
-      <div class="gn-info-map">🗺️ ${mapName(p, d.mapIdx)} · ${d.laps} Lap</div>
-      <div class="gn-info-rew">${done ? '✅ ' + L(p, 'Sudah selesai hari ini!', 'Completed today!') : L(p, 'Menang Juara #1', 'Win 1st Place') + ` → 🪙 +${d.rewardCoins} & ★ +${d.rewardStars}`}</div>
-    </div>
-    ${button('play:daily', done ? L(p, 'MAIN LAGI', 'PLAY AGAIN') : L(p, 'TERIMA TANTANGAN!', 'START CHALLENGE!'), 'primary')}`
 }
 
 function shopTab(p) {
@@ -240,11 +228,9 @@ export function panel(state, p, r) {
     const tabContent =
       p.hubTab === 'endless'
         ? endlessTab(p)
-        : p.hubTab === 'daily'
-          ? dailyTab(p)
-          : p.hubTab === 'shop'
-            ? shopTab(p)
-            : levelsTab(p)
+        : p.hubTab === 'shop'
+          ? shopTab(p)
+          : levelsTab(p)
     body = `${hubHeader(p)}
       ${tabContent}
       <div class="buttons gn-foot">

@@ -27,6 +27,11 @@ export function view(root, p, signal, onLost) {
   let animate = circuit(trackGroup, tour)
   const pass = paperPass(renderer, tour),
     models = []
+  function setAtmosphere(map) {
+    if (!map) return
+    scene.background.set(tour ? map.bajajSky : map.sky)
+    scene.fog.color.set(tour ? map.bajajFog : map.fog)
+  }
   function rebuildTrack(map) {
     if (trackGroup) release(trackGroup)
     trackGroup = new T.Group()
@@ -290,6 +295,7 @@ export function view(root, p, signal, onLost) {
     resize,
     rebuild,
     rebuildTrack,
+    setAtmosphere,
     canvas,
     info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale }),
     dispose() {

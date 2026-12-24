@@ -38,7 +38,7 @@ export function boulevard(scene, banner) {
   sky.ball('#ffdf46', x + 2, 129, z, 4, 10, 4, 0, 0, -0.26)
   sky.end()
   // Streetside buildings, awnings, illuminated windows, palms and decorative lights.
-  const colors = ['#e8d8be', '#c5d6bf', '#80b8a2', '#d67858', '#e3c78a', '#86b4c5']
+  const colors = ['#ffbe71', '#fab060', '#80b8a2', '#e07053', '#eed7a1', '#86b4c5']
   for (let sector = 0; sector < 11; sector++) {
     const b = batch(scene)
     for (let j = 0; j < 25; j++)
@@ -54,7 +54,7 @@ export function boulevard(scene, banner) {
         if (clear && !(i > 5 && i < 11 && t === 1) && i % 7 !== 3) {
           const h = 7 + ((i * 7 + t + 1) % 5) * 3
           const col = colors[(i + t + 6) % 6]
-          item(col, 27, h * 0.5 - 16, 0, 6, h + 36, 12.9)
+          item(col, 27, h * 0.5 - 1, 0, 6, h + 6, 12.9)
           item(i % 2 ? brick : petrol, 27, h + 2, 0, 6.7, 1.16, 13.6)
           item(navy, 23.9, 1.97, 0, 0.3, 4.86, 10)
           for (let y = 6; y < h + 1; y += 3.1) {

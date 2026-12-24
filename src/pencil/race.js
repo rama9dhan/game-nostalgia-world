@@ -1,5 +1,5 @@
 import { length, node, gap, clamp } from './track.js'
-import { stock, stats, CAMPAIGN, dailySpec } from './setup.js'
+import { stock, stats, CAMPAIGN } from './setup.js'
 
 export const dt = 1 / 60,
   gate = length / 35
@@ -11,12 +11,10 @@ const grid = [
 
 export function race(p) {
   const isEndless = p.mode === 'endless'
-  const isDaily = p.mode === 'daily'
   const camp = CAMPAIGN[clamp((p.campaignLevel || 1) - 1, 0, CAMPAIGN.length - 1)]
-  const dly = dailySpec()
-  const targetLaps = isEndless ? Infinity : isDaily ? dly.laps : camp.laps
-  const level = isEndless ? p.level : isDaily ? dly.diff : camp.diff
-  const aiBoost = isEndless ? 1.0 : isDaily ? 1.04 : camp.aiBoost
+  const targetLaps = isEndless ? Infinity : camp.laps
+  const level = isEndless ? p.level : camp.diff
+  const aiBoost = isEndless ? 1.0 : camp.aiBoost
 
   return {
     mode: p.mode || 'campaign',

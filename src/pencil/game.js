@@ -1,8 +1,8 @@
 import './pencil.css'
-import { selectCourse, MAPS } from './track.js'
+import { selectCourse, melati, MAPS } from './track.js'
 import {
   load, save, stock, parts, color,
-  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, dailySpec,
+  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES,
 } from './setup.js'
 import { tick, race, dt, recover, order } from './race.js'
 import { dashboard, panel } from './ui.js'
@@ -20,9 +20,10 @@ export function mount(root, opt, exit, win, tour) {
     boarded = false,
     currentMapIdx = 0
 
+  if (p.hubTab === 'daily') p.hubTab = 'levels'
+  if (p.mode === 'daily') p.mode = 'campaign'
   function getActiveMapIdx() {
     if (p.mode === 'endless') return (p.endlessMap || 0) % MAPS.length
-    if (p.mode === 'daily') return dailySpec().mapIdx
     const lv = CAMPAIGN[Math.max(0, Math.min(CAMPAIGN.length - 1, (p.campaignLevel || 1) - 1))]
     return lv.mapIdx
   }
@@ -50,7 +51,7 @@ export function mount(root, opt, exit, win, tour) {
   if (p.equippedSkin) applySkinToVehicle(p.equippedSkin)
 
   currentMapIdx = getActiveMapIdx()
-  selectCourse(MAPS[currentMapIdx].course)
+  selectCourse(tour ? tour.course : melati)
 
   let r = race(p),
     state,
@@ -72,7 +73,7 @@ export function mount(root, opt, exit, win, tour) {
   }
   root.replaceChildren()
   const scene = view(root, p, signal, lost)
-  scene.rebuildTrack(MAPS[currentMapIdx])
+  scene.setAtmosphere(MAPS[currentMapIdx])
   const manga = createMangaFX(root, tour ? tour.en : opt.lang === 'en')
   const pages = document.createElement('div')
   root.append(pages)
@@ -85,8 +86,7 @@ export function mount(root, opt, exit, win, tour) {
     const idx = ((mapIdx % MAPS.length) + MAPS.length) % MAPS.length
     if (idx === currentMapIdx) return
     currentMapIdx = idx
-    selectCourse(MAPS[idx].course)
-    scene.rebuildTrack(MAPS[idx])
+    scene.setAtmosphere(MAPS[idx])
   }
 
   function set(next) {
@@ -129,16 +129,6 @@ export function mount(root, opt, exit, win, tour) {
       if (lapsDone > (p.endlessBestLaps || 0)) p.endlessBestLaps = lapsDone
       p.coins = (p.coins || 0) + coins
       stars = lapsDone >= 3 ? 3 : lapsDone >= 1 ? 2 : 1
-    } else if (r.mode === 'daily') {
-      const d = dailySpec()
-      const firstTime = p.dailyDone !== d.key
-      coins = pos === 1 ? (firstTime ? d.rewardCoins : 25) : 15
-      if (pos === 1 && firstTime) {
-        p.dailyDone = d.key
-        bonus = tour?.en ? 'Daily Bonus!' : 'Bonus Harian!'
-        win()
-      }
-      p.coins = (p.coins || 0) + coins
     } else {
       const lv = CAMPAIGN[Math.max(0, Math.min(CAMPAIGN.length - 1, (r.campaignLevel || 1) - 1))]
       const prevStars = Number(p.stars?.[lv.num] || 0)
@@ -202,7 +192,6 @@ export function mount(root, opt, exit, win, tour) {
     } else if (k?.startsWith('tab:')) {
       p.hubTab = k.slice(4)
       if (p.hubTab === 'endless') p.mode = 'endless'
-      else if (p.hubTab === 'daily') p.mode = 'daily'
       else if (p.hubTab === 'levels') p.mode = 'campaign'
       switchMapIfNeeded(getActiveMapIdx())
       save(p)
@@ -230,7 +219,7 @@ export function mount(root, opt, exit, win, tour) {
       set('menu')
     } else if (k?.startsWith('play:')) {
       const m = k.slice(5)
-      if (m === 'campaign' || m === 'endless' || m === 'daily') p.mode = m
+      if (m === 'campaign' || m === 'endless') p.mode = m
       save(p)
       startRace()
     } else if (k?.startsWith('skin:')) {
