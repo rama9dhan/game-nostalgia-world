@@ -400,14 +400,14 @@ export function mount(root, opt, exit, win, tour) {
     }
     const elapsed = last ? Math.max(0, (now - last) * 0.001) : 0
     last = now
-    const delta = Math.min(elapsed, 0.2)
+    const delta = Math.min(elapsed, 0.05)
     const c = r.cars[0]
     if (state === 'running') {
       if (stats && elapsed) {
         samples.push(elapsed * 1000)
         if (samples.length > 240) samples.shift()
       }
-      acc += delta
+      acc = Math.min(acc + delta, dt * 3)
       const cmd = input.read(p)
       while (acc >= dt) {
         const before = r.time
@@ -439,7 +439,7 @@ export function mount(root, opt, exit, win, tour) {
           break
         }
       }
-      if (state === 'running' && now - hudTime > 42) {
+      if (state === 'running' && now - hudTime > 66) {
         hud(r, r.time < until ? notice : '')
         hudTime = now
       }
@@ -449,7 +449,7 @@ export function mount(root, opt, exit, win, tour) {
     if (!document.hidden && (!frozen || !elapsed || dirty)) {
       const accentCol = tour ? tour.color(0) : color(c.setup)
       if (state === 'running') manga.draw(frozen ? 0 : delta, Math.min(1, Math.abs(c.v) / 88), c.boost > 0, accentCol, !!p.motion)
-      scene.draw(frozen ? 0 : delta, state, r, mode, angle, zoom, acc / dt, tilt)
+      scene.draw(frozen ? 0 : delta, state, r, mode, angle, zoom, Math.min(1, acc / dt), tilt)
       dirty = false
     }
     raf = requestAnimationFrame(frame)

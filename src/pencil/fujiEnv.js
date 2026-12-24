@@ -253,7 +253,8 @@ export function createFujiEnv(scene, renderer, tour) {
   const sun = new T.DirectionalLight(defaultTheme.sunColor, defaultTheme.sunIntensity)
   sun.position.set(...defaultTheme.sunDir).multiplyScalar(65)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  const sRes = navigator.maxTouchPoints > 0 ? 512 : 1024
+  sun.shadow.mapSize.set(sRes, sRes)
   sun.shadow.camera.near = 5
   sun.shadow.camera.far = 160
   const sSpan = 26

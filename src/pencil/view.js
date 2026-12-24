@@ -103,7 +103,7 @@ export function view(root, p, signal, onLost) {
   const { tour } = p
   const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance', antialias: true })
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.type = T.PCFShadowMap
   const canvas = renderer.domElement
   canvas.className = 'drawing'
   root.append(canvas)
@@ -197,7 +197,7 @@ export function view(root, p, signal, onLost) {
       const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3, equippedSkin: rivalPool[(i - 1) % rivalPool.length] } : p)
       car.root.traverse((o) => {
         if (o.isMesh && o !== car.shadow && o !== car.shade && o !== car.glow) {
-          o.castShadow = true
+          o.castShadow = i === 0
           o.receiveShadow = true
         }
       })
@@ -206,28 +206,34 @@ export function view(root, p, signal, onLost) {
     }
   }
   rebuild()
-  function resize() {
+  const isTouch = navigator.maxTouchPoints > 0
+  function resize(keepCam = false) {
     w = root.clientWidth || 1
     h = root.clientHeight || 1
     portrait = w < h
     camera.aspect = w / h
+    camera.updateProjectionMatrix()
+    const dprCaps = isTouch ? [0.9, 1.15, 1.35] : [1, 1.35, 1.65]
+    const pxCaps = isTouch ? [4.5e5, 8.5e5, 1.35e6] : [6e5, 1.2e6, 2.0e6]
     const ratio =
       Math.min(
         devicePixelRatio,
-        [1, 1.35, 1.7][p.quality],
-        Math.sqrt([6e5, 1.2e6, 2.1e6][p.quality] / (w * h)),
+        dprCaps[p.quality] ?? 1.15,
+        Math.sqrt((pxCaps[p.quality] ?? 8.5e5) / (w * h)),
       ) * scale
     renderer.setPixelRatio(ratio)
     renderer.setSize(w, h, false)
     pass.resize(canvas.width, canvas.height, p.quality)
-    prev = ''
+    if (!keepCam) prev = ''
   }
   resize()
   const ro = new ResizeObserver(() => {
     if (root.clientWidth !== w || root.clientHeight !== h) resize()
   })
   ro.observe(root)
-  const onVvResize = () => resize()
+  const onVvResize = () => {
+    if (root.clientWidth !== w || root.clientHeight !== h) resize()
+  }
   window.visualViewport?.addEventListener('resize', onVvResize, { signal })
   const eye = new V(),
     look = new V(),
@@ -252,22 +258,16 @@ export function view(root, p, signal, onLost) {
     if (w !== root.clientWidth || h !== root.clientHeight) resize()
     timer += dt
     frameCount++
-    if (dt > 0.038) {
+    if (dt > 0.042) {
       slow++
-      fast = 0
-    } else if (dt > 0 && dt < 0.021) {
-      fast++
+    } else if (dt > 0 && dt < 0.024) {
       slow = Math.max(0, slow - 1)
     }
-    if (slow > 18 && scale > 0.58) {
-      scale *= 0.82
+    // Single smooth downscale without oscillating or snapping camera
+    if (slow > 40 && scale > 0.78) {
+      scale = 0.78
       slow = 0
-      resize()
-    }
-    if (fast > 180 && scale < 1) {
-      scale = Math.min(1, scale + 0.12)
-      fast = 0
-      resize()
+      resize(true)
     }
     const menu = ['menu', 'garage', 'help'].includes(state),
       garage = state === 'garage'
@@ -465,9 +465,11 @@ export function view(root, p, signal, onLost) {
       smoothFov += (targetFov - smoothFov) * (1 - Math.exp(-dt * 6))
     }
     prev = key
-    camera.fov = smoothFov
     camera.lookAt(smoothLook)
-    camera.updateProjectionMatrix()
+    if (Math.abs(camera.fov - smoothFov) > 0.015 || snap) {
+      camera.fov = smoothFov
+      camera.updateProjectionMatrix()
+    }
 
     at(s, d, 0, carPos)
     const envState = env.update(timer, camera, carPos)

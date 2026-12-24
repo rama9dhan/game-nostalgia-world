@@ -24,11 +24,12 @@ export function createMangaFX(root, en = false) {
   let speedAlpha = 0
   let speedColor = '#12121a'
   let wordIdx = 0
+  let hasContent = false
 
   function resize() {
     const rw = root.clientWidth || window.innerWidth || 1
     const rh = root.clientHeight || window.innerHeight || 1
-    dpr = Math.min(window.devicePixelRatio || 1, 2)
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25)
     w = rw
     h = rh
     canvas.width = Math.max(1, Math.round(rw * dpr))
@@ -198,12 +199,21 @@ export function createMangaFX(root, en = false) {
 
   function draw(dt, speedNorm = 0, boosting = false, accentColor = '#ff2e3b', reduced = false) {
     if (root.clientWidth !== w || root.clientHeight !== h) resize()
+    const targetSpeed = reduced ? 0 : (boosting ? 0.92 : speedNorm > 0.74 ? (speedNorm - 0.74) * 1.65 : 0)
+    speedAlpha += (targetSpeed - speedAlpha) * Math.min(1, dt * 8)
+    const active = !reduced && (speedAlpha > 0.02 || impactFlash > 0 || bursts.length > 0 || shards.length > 0 || words.length > 0)
+    if (!active) {
+      if (hasContent) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx.clearRect(0, 0, w, h)
+        hasContent = false
+      }
+      shake = Math.max(0, shake - dt * 26)
+      return shake
+    }
+    hasContent = true
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    if (reduced) return 0
-
-    const targetSpeed = boosting ? 0.92 : speedNorm > 0.74 ? (speedNorm - 0.74) * 1.65 : 0
-    speedAlpha += (targetSpeed - speedAlpha) * Math.min(1, dt * 8)
     if (boosting) speedColor = accentColor
     if (speedAlpha > 0.02) drawSpeedlines(speedAlpha, speedColor)
 

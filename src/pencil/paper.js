@@ -8,7 +8,6 @@ export function paperPass(renderer, tour) {
   const rt = new T.WebGLRenderTarget(1, 1, {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
-    depthTexture: new T.DepthTexture(1, 1),
   })
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -70,20 +69,15 @@ export function paperPass(renderer, tour) {
 
         // Soft bright-highlight bloom (tail lights, sun, boost flames, streetlights)
         if (quality > 0.5) {
-          vec2 o1 = px * 3.5;
-          vec2 o2 = px * 7.5;
+          vec2 o1 = px * 4.5;
           vec3 s1 = texture2D(picture, uv + vec2(o1.x, o1.y)).rgb;
           vec3 s2 = texture2D(picture, uv + vec2(-o1.x, o1.y)).rgb;
           vec3 s3 = texture2D(picture, uv + vec2(o1.x, -o1.y)).rgb;
           vec3 s4 = texture2D(picture, uv + vec2(-o1.x, -o1.y)).rgb;
-          vec3 s5 = texture2D(picture, uv + vec2(o2.x, 0.0)).rgb;
-          vec3 s6 = texture2D(picture, uv + vec2(-o2.x, 0.0)).rgb;
-          vec3 s7 = texture2D(picture, uv + vec2(0.0, o2.y)).rgb;
-          vec3 s8 = texture2D(picture, uv + vec2(0.0, -o2.y)).rgb;
-          vec3 avg = (s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) * 0.125;
+          vec3 avg = (s1 + s2 + s3 + s4) * 0.25;
           float lum = dot(avg, vec3(0.2126, 0.7152, 0.0722));
           vec3 bloom = avg * smoothstep(0.64, 0.98, lum);
-          col += bloom * (night > 0.5 ? 0.52 : 0.30);
+          col += bloom * (night > 0.5 ? 0.50 : 0.28);
         }
 
         // Warm golden sunbeam / atmospheric lens glare when facing the sun
