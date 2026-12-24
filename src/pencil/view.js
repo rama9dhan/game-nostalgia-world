@@ -22,26 +22,14 @@ export function view(root, p, signal, onLost) {
   const key = new T.DirectionalLight('#fff8dd', 1.51)
   key.position.set(-6, 11, -4)
   scene.add(key)
-  let trackGroup = new T.Group()
-  scene.add(trackGroup)
-  let animate = circuit(trackGroup, tour)
-  const pass = paperPass(renderer, tour),
-    models = []
   function setAtmosphere(map) {
     if (!map) return
     scene.background.set(tour ? map.bajajSky : map.sky)
     scene.fog.color.set(tour ? map.bajajFog : map.fog)
   }
-  function rebuildTrack(map) {
-    if (trackGroup) release(trackGroup)
-    trackGroup = new T.Group()
-    scene.add(trackGroup)
-    animate = circuit(trackGroup, tour)
-    if (map) {
-      scene.background.set(tour ? map.bajajSky : map.sky)
-      scene.fog.color.set(tour ? map.bajajFog : map.fog)
-    }
-  }
+  const animate = circuit(scene, tour),
+    pass = paperPass(renderer, tour),
+    models = []
   const fx = Array.from({ length: 120 }, (_, i) => {
     const m = mesh(
       scene,
@@ -106,7 +94,7 @@ export function view(root, p, signal, onLost) {
     v.crossVectors(f, n.up).normalize()
     obj.quaternion.setFromRotationMatrix(m.makeBasis(v, n.up, f.negate()))
   }
-  function draw(dt, state, r, mode, angle, zoom, alpha, tilt, shake = 0) {
+  function draw(dt, state, r, mode, angle, zoom, alpha, tilt) {
     if (w !== root.clientWidth || h !== root.clientHeight) resize()
     timer += dt
     if (dt > 0.038) {
@@ -178,39 +166,20 @@ export function view(root, p, signal, onLost) {
               puff.m.material.color.set('#fff9e8')
               puff.m.scale.set(0.62, 0.39, 0.78)
             }
-            const spark = x.hit > 0
-            const bolt = !spark && x.boost > 0
-            const bodyHex = tour ? tour.color(x.i) : color(x.setup)
-            if (bolt) {
-              // Gear Crash-style car-colored fiery/plasma boost aura + golden core sparks
-              const flame = fx[slot++ % fx.length]
-              flame.m.visible = true
-              flame.life = 0.24
-              const jitter = (Math.random() - 0.5) * 0.28
-              orient(flame.m, ss - 1.45, dd + j * 0.42 + jitter, 0.36 + Math.random() * 0.18)
-              flame.vel.copy(node(ss).r).multiplyScalar(j * (0.9 + Math.random() * 1.4))
-              flame.vel.y = 0.7 + Math.random() * 1.3
-              flame.m.material.color.set(slot % 3 === 0 ? '#ffe44d' : bodyHex)
-              flame.m.scale.set(0.24 + Math.random() * 0.14, 0.2 + Math.random() * 0.14, 1.15 + Math.random() * 0.95)
-              const ember = fx[slot++ % fx.length]
-              ember.m.visible = true
-              ember.life = 0.28
-              orient(ember.m, ss - 1.25, dd + j * 0.72, 0.32 + Math.random() * 0.24)
-              ember.vel.copy(node(ss).r).multiplyScalar(j * (2.6 + Math.random() * 2.2))
-              ember.vel.y = 2.1 + Math.random() * 2.4
-              ember.m.material.color.set(slot % 2 === 0 ? '#fff6b0' : '#ff4d1a')
-              ember.m.scale.set(0.11, 0.11, 0.45)
-            } else {
-              const q = fx[slot++ % fx.length]
-              q.m.visible = true
-              q.life = spark ? 0.26 : 0.36
-              orient(q.m, ss - 1.52, dd + j * 0.86, spark ? 0.48 : dust ? 0.32 : 0.061)
-              q.vel.copy(node(ss).r).multiplyScalar(j * (spark ? 4.2 : dust ? 1 : 0))
-              q.vel.y = spark ? 4.8 : dust ? 2 : 0
-              q.m.material.color.set(spark ? (slot % 2 ? '#ffe03b' : '#ff3d24') : dust ? '#f2d5ad' : '#343343')
-              q.m.scale.setScalar(dust ? 0.53 : spark ? 0.18 : 0.12)
-              q.m.scale.z = spark ? 0.62 : dust ? 0.5 : 1.7
-            }
+            const spark = x.hit > 0,
+              bolt = !spark && x.boost > 0,
+              bodyHex = tour ? tour.color(x.i) : color(x.setup)
+            const q = fx[slot++ % fx.length]
+            q.m.visible = true
+            q.life = spark ? 0.24 : bolt ? 0.26 : 0.36
+            orient(q.m, ss - 1.55, dd + j * (bolt ? 0.42 : 0.86), spark || bolt ? 0.42 : dust ? 0.32 : 0.061)
+            q.vel.copy(node(ss).r).multiplyScalar(j * (spark ? 3.8 : bolt ? 1.2 : dust ? 1 : 0))
+            q.vel.y = spark ? 4.2 : bolt ? 1.1 : dust ? 2 : 0
+            q.m.material.color.set(
+              spark ? '#ffb617' : bolt ? (slot % 3 === 0 ? '#ffe44d' : bodyHex) : dust ? '#f2d5ad' : '#343343',
+            )
+            q.m.scale.setScalar(dust ? 0.53 : bolt ? 0.22 : 0.12)
+            q.m.scale.z = spark ? 0.55 : bolt ? 1.5 : dust ? 0.5 : 1.7
           }
       }
     }
@@ -275,11 +244,7 @@ export function view(root, p, signal, onLost) {
     const key = menu ? state : mode
     camera.position.lerp(eye, key !== prev || mode || p.motion || menu ? 1 : 1 - Math.exp(-dt * 42))
     prev = key
-    if (shake > 0.05 && !p.motion && !menu) {
-      camera.position.x += (Math.random() - 0.5) * shake * 0.045
-      camera.position.y += (Math.random() - 0.5) * shake * 0.045
-    }
-    camera.fov = fov + (p.motion || menu ? 0 : speed * 5 + (c.boost ? 3.5 : 0))
+    camera.fov = fov + (p.motion || menu ? 0 : speed * 5 + (c.boost ? 2 : 0))
     camera.lookAt(look)
     camera.updateProjectionMatrix()
     renderer.info.reset()
@@ -294,7 +259,6 @@ export function view(root, p, signal, onLost) {
     draw,
     resize,
     rebuild,
-    rebuildTrack,
     setAtmosphere,
     canvas,
     info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale }),

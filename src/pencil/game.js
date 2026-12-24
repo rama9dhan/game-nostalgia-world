@@ -14,6 +14,7 @@ import { createMangaFX } from './manga.js'
 export function mount(root, opt, exit, win, tour) {
   const life = new AbortController(),
     { signal } = life
+  selectCourse(tour?.course)
   const p = load(opt.quality, matchMedia('(prefers-reduced-motion: reduce)').matches, tour?.key)
   Object.defineProperty(p, 'tour', { value: tour })
   let boardStarted = 0,
@@ -51,7 +52,6 @@ export function mount(root, opt, exit, win, tour) {
   if (p.equippedSkin) applySkinToVehicle(p.equippedSkin)
 
   currentMapIdx = getActiveMapIdx()
-  selectCourse(tour ? tour.course : melati)
 
   let r = race(p),
     state,
@@ -431,8 +431,8 @@ export function mount(root, opt, exit, win, tour) {
     const frozen = ['paused', 'confirm', 'results'].includes(state)
     if (!document.hidden && (!frozen || !elapsed || dirty)) {
       const accentCol = tour ? tour.color(0) : color(c.setup)
-      const shake = state === 'running' ? manga.draw(frozen ? 0 : delta, Math.min(1, Math.abs(c.v) / 88), c.boost > 0, accentCol, !!p.motion) : 0
-      scene.draw(frozen ? 0 : delta, state, r, mode, angle, zoom, acc / dt, tilt, shake)
+      if (state === 'running') manga.draw(frozen ? 0 : delta, Math.min(1, Math.abs(c.v) / 88), c.boost > 0, accentCol, !!p.motion)
+      scene.draw(frozen ? 0 : delta, state, r, mode, angle, zoom, acc / dt, tilt)
       dirty = false
     }
     raf = requestAnimationFrame(frame)
