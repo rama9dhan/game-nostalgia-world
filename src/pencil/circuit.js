@@ -1,17 +1,17 @@
 import { boulevard } from './boulevard.js'
-import { createJakartaTraffic } from './traffic.js'
 import * as T from 'three'
 import { at, nodes, step, segments } from './track.js'
-import { batch, mesh, paper, ink } from './art.js'
+import { batch, mesh, paper, red, ink } from './art.js'
 import {
   createRoadPBR,
+  createGrassPBR,
+  createGravelPBR,
   createCurbPBR,
-  createSidewalkPBR,
-  createViaductConcreteTex,
-  createGreenFenceTex,
+  createGuardrailPBR,
+  createFoliageCardTex,
 } from './textures.js'
 
-function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridge = false, onlyBridge = false, receiveShadow = true } = {}) {
+function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridge = false, receiveShadow = true } = {}) {
   const pos = []
   const uv = []
   const indices = []
@@ -19,7 +19,6 @@ function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridg
   for (let i = 0; i < segments; i++) {
     const n = nodes[i]
     if (skipBridge && n.bridge) continue
-    if (onlyBridge && !n.bridge) continue
     const s0 = i * step
     const s1 = (i + 1) * step
     const [d1, h1, d2, h2] = sideFn(i, n)
@@ -34,7 +33,6 @@ function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridg
     indices.push(vtx, vtx + 1, vtx + 2, vtx + 2, vtx + 1, vtx + 3)
     vtx += 4
   }
-  if (!pos.length) return null
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
@@ -45,189 +43,245 @@ function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridg
   return m
 }
 
-function buildVerticalRibbon(scene, mat, side, dWall, yBot, yTop, repeatPerSeg, skipBridge = true) {
-  const pos = []
-  const uv = []
-  const indices = []
-  let vtx = 0
-  for (let i = 0; i < segments; i++) {
-    const n = nodes[i]
-    if (skipBridge && n.bridge) continue
-    const s0 = i * step
-    const s1 = (i + 1) * step
-    const p00 = at(s0, side * dWall, yBot)
-    const p01 = at(s0, side * dWall, yTop)
-    const p10 = at(s1, side * dWall, yBot)
-    const p11 = at(s1, side * dWall, yTop)
-    pos.push(p00.x, p00.y, p00.z, p01.x, p01.y, p01.z, p10.x, p10.y, p10.z, p11.x, p11.y, p11.z)
-    const u0 = i * repeatPerSeg
-    const u1 = (i + 1) * repeatPerSeg
-    uv.push(u0, 0, u0, 1, u1, 0, u1, 1)
-    if (side > 0) {
-      indices.push(vtx, vtx + 1, vtx + 2, vtx + 2, vtx + 1, vtx + 3)
-    } else {
-      indices.push(vtx, vtx + 2, vtx + 1, vtx + 2, vtx + 3, vtx + 1)
-    }
-    vtx += 4
-  }
-  if (!pos.length) return null
-  const g = new T.BufferGeometry()
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  g.setIndex(indices)
-  g.computeVertexNormals()
-  const m = mesh(scene, g, mat)
-  m.receiveShadow = false
-  return m
-}
-
 export function circuit(scene, tour) {
+  let seed = 420
+  const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+  const flags = []
   const loader = new T.TextureLoader()
+  const loadSprite = (url) => {
+    const tex = loader.load(url)
+    tex.colorSpace = T.SRGBColorSpace
+    return tex
+  }
 
-  // 1. Dark 4-lane damp Jakarta asphalt, black-white kanstin curb & konblok trotoar
+  // Shared photorealistic PBR road/shoulder/guardrail materials
   const roadTex = createRoadPBR(tour)
   const asphaltMat = new T.MeshStandardMaterial({
     map: roadTex.map,
     roughnessMap: roadTex.roughnessMap,
     bumpMap: roadTex.bumpMap,
-    bumpScale: 0.05,
-    roughness: 0.62,
-    metalness: 0.14,
-    envMapIntensity: 1.35,
+    bumpScale: 0.055,
+    roughness: tour ? 0.64 : 0.72,
+    metalness: tour ? 0.14 : 0.08,
+    envMapIntensity: tour ? 1.55 : 1.3,
+    side: T.DoubleSide,
+  })
+  const grassTex = createGrassPBR(tour)
+  const grassMat = new T.MeshStandardMaterial({
+    map: grassTex.map,
+    bumpMap: grassTex.bumpMap,
+    bumpScale: 0.08,
+    roughness: 0.94,
+    metalness: 0.02,
+    side: T.DoubleSide,
+  })
+  const gravelTex = createGravelPBR()
+  const gravelMat = new T.MeshStandardMaterial({
+    map: gravelTex.map,
+    bumpMap: gravelTex.bumpMap,
+    bumpScale: 0.09,
+    roughness: 0.95,
+    metalness: 0.02,
     side: T.DoubleSide,
   })
   const curbMat = new T.MeshStandardMaterial({
-    map: createCurbPBR(),
-    roughness: 0.85,
+    map: createCurbPBR(tour),
+    roughness: 0.86,
     metalness: 0.04,
     side: T.DoubleSide,
   })
-  const sidewalkTex = createSidewalkPBR()
-  const sidewalkMat = new T.MeshStandardMaterial({
-    map: sidewalkTex.map,
-    bumpMap: sidewalkTex.bumpMap,
-    bumpScale: 0.06,
-    roughness: 0.9,
-    metalness: 0.03,
-    side: T.DoubleSide,
-  })
-  const viaductTex = createViaductConcreteTex()
-  const viaductMat = new T.MeshStandardMaterial({
-    map: viaductTex,
-    roughness: 0.88,
-    metalness: 0.06,
-    side: T.DoubleSide,
-  })
-  const viaductUndersideMat = new T.MeshStandardMaterial({
-    color: '#52504c',
-    roughness: 0.94,
-    metalness: 0.04,
-    side: T.DoubleSide,
-  })
-  const fenceMat = new T.MeshStandardMaterial({
-    map: createGreenFenceTex(),
-    alphaTest: 0.35,
-    roughness: 0.55,
-    metalness: 0.35,
-    side: T.DoubleSide,
-  })
-  const hedgeMat = new T.MeshStandardMaterial({
-    color: '#2d4c26',
-    roughness: 0.92,
-    metalness: 0.02,
-    side: T.DoubleSide,
-  })
-  const underRoadMat = new T.MeshStandardMaterial({
-    color: '#3c3e42',
-    roughness: 0.94,
-    metalness: 0.02,
+  const railMat = new T.MeshStandardMaterial({
+    map: createGuardrailPBR(tour),
+    roughness: 0.42,
+    metalness: 0.52,
+    envMapIntensity: 1.2,
     side: T.DoubleSide,
   })
 
-  // Main 4-lane Jakarta Avenue
+  // 1. Main photorealistic asphalt road ribbon
   buildRibbon(scene, asphaltMat, () => [-9, 0, 9, 0], { uScale: 1, vScale: 1 / 6, receiveShadow: true })
 
-  // Both sides: Black-and-white Jakarta kanstin curb
+  // 2. Textured curbs, lush shoulders, gravel verges & steel guardrails
   for (const t of [-1, 1]) {
     const order = (d1, h1, d2, h2) => (t > 0 ? [d1, h1, d2, h2] : [d2, h2, d1, h1])
-    buildRibbon(scene, curbMat, () => order(t * 9.0, 0.0, t * 9.06, 0.18), { uScale: 0.2, vScale: 0.3 })
-    buildRibbon(scene, curbMat, () => order(t * 9.06, 0.18, t * 9.95, 0.18), { uScale: 0.8, vScale: 0.3 })
-    // Low concrete parapet on bridge segments
-    buildRibbon(scene, viaductMat, () => order(t * 14.2, 0.0, t * 14.2, 1.15), {
-      uScale: 1,
-      vScale: 0.35,
-      onlyBridge: true,
-      receiveShadow: false,
-    })
+    buildRibbon(scene, curbMat, () => order(t * 9, 0.01, t * 9.96, 0.055), { uScale: 1, vScale: 0.25 })
+    buildRibbon(scene, grassMat, () => order(t * 9.96, 0.055, t * 11.35, 0.01), { uScale: 0.4, vScale: 0.35 })
+    buildRibbon(scene, gravelMat, () => order(t * 11.35, 0.01, t * 14.23, 0.01), { uScale: 0.75, vScale: 0.35 })
+    buildRibbon(scene, railMat, () => order(t * 14.22, -0.05, t * 14.22, 0.95), { uScale: 1, vScale: 0.35, receiveShadow: false })
+    buildRibbon(scene, grassMat, () => order(t * 14.1, -0.03, t * 28.0, -0.5), { uScale: 2.2, vScale: 0.35, skipBridge: true })
+    buildRibbon(scene, grassMat, () => order(t * 28.0, -0.5, t * 36.0, -55), { uScale: 3.0, vScale: 0.35, skipBridge: true, receiveShadow: false })
   }
 
-  // LEFT SIDE (t = -1): Wide Konblok Trotoar + Gap-Free Skyline Backdrop Wall behind 3D Rukos
-  buildRibbon(scene, sidewalkMat, () => [-15.8, 0.18, -9.95, 0.18], { uScale: 1.5, vScale: 0.35 })
-
-  const wallTex = loader.load(tour ? '/assets/racing/monas_wall.jpg' : '/assets/racing/thamrin_wall.jpg')
-  wallTex.colorSpace = T.SRGBColorSpace
-  wallTex.wrapS = T.MirroredRepeatWrapping
-  wallTex.wrapT = T.ClampToEdgeWrapping
-  wallTex.anisotropy = 8
-  const wallMat = new T.MeshStandardMaterial({
-    map: wallTex,
-    roughness: 0.8,
-    metalness: 0.12,
+  // 3. Instanced roadside wild grass tufts
+  const tuftTex = createFoliageCardTex('grassTuft')
+  const tuftMat = new T.MeshStandardMaterial({
+    map: tuftTex,
+    alphaTest: 0.38,
+    roughness: 0.88,
+    metalness: 0.02,
     side: T.DoubleSide,
   })
-  // Continuous backdrop city facade behind the 3D left-side rukos so there is ZERO empty hole anywhere!
-  buildVerticalRibbon(scene, wallMat, -1, 18.8, -0.5, tour ? 21 : 28, 0.095, true)
-  buildRibbon(scene, underRoadMat, () => [-34, -36, -15.8, -0.4], { uScale: 1, vScale: 0.2, skipBridge: true, receiveShadow: false })
+  const tuftMatrices = []
+  const dummy = new T.Object3D()
+  const bridgeUnder = (n) => Math.hypot(n.p.x, n.p.z) < 82 && n.p.y < 12
+  for (let i = 0; i < segments; i += 3) {
+    const n = nodes[i]
+    if (n.bridge || bridgeUnder(n)) continue
+    const s = i * step
+    for (const t of [-1, 1]) {
+      const dist = 15.0 + rnd() * 2.5
+      const pos = at(s, t * dist, 0.48)
+      const sc = 0.85 + rnd() * 0.65
+      const baseRot = rnd() * Math.PI
+      for (let k = 0; k < 2; k++) {
+        dummy.position.copy(pos)
+        dummy.rotation.set(0, baseRot + k * (Math.PI * 0.5), 0)
+        dummy.scale.set(1.65 * sc, 1.15 * sc, 1)
+        dummy.updateMatrix()
+        tuftMatrices.push(dummy.matrix.clone())
+      }
+    }
+  }
+  const tuftInst = new T.InstancedMesh(new T.PlaneGeometry(1, 1), tuftMat, tuftMatrices.length)
+  tuftMatrices.forEach((m, idx) => tuftInst.setMatrixAt(idx, m))
+  tuftInst.instanceMatrix.needsUpdate = true
+  scene.add(tuftInst)
 
-  // RIGHT SIDE (t = +1): TB SIMATUPANG SIGNATURE CONTINUOUS ELEVATED JORR TOLL VIADUCT!
-  // 1) Narrow concrete curb & shaded ground strip under the viaduct
-  buildRibbon(scene, sidewalkMat, () => [9.95, 0.18, 11.4, 0.18], { uScale: 0.5, vScale: 0.35 })
-  buildRibbon(scene, underRoadMat, () => [11.4, 0.12, 34.0, 0.05], { uScale: 2, vScale: 0.3, skipBridge: true })
-  // 2) Continuous dark-green iron fence (pagar hijau) right along the right curb
-  buildVerticalRibbon(scene, fenceMat, 1, 10.65, 0.18, 1.85, 0.65, true)
-  // 3) Planter shrub hedge behind the green fence
-  buildVerticalRibbon(scene, hedgeMat, 1, 11.35, 0.18, 1.35, 0.3, true)
-  // 4) CONTINUOUS ELEVATED CONCRETE JORR TOLL VIADUCT RUNNING ALONG THE ENTIRE RIGHT SIDE!
-  // Outer facing concrete box-girder beam (y = 6.8 .. 10.8m)
-  buildVerticalRibbon(scene, viaductMat, 1, 12.2, 6.8, 10.9, 0.22, true)
-  // Shaded underside ceiling of the elevated toll deck (d = 12.2 .. 28.0 at y = 6.8m)
-  buildRibbon(scene, viaductUndersideMat, () => [12.2, 6.8, 28.0, 6.8], { uScale: 1, vScale: 0.25, skipBridge: true, receiveShadow: false })
-  // Top deck cap
-  buildRibbon(scene, viaductMat, () => [12.2, 10.9, 28.0, 10.9], { uScale: 1, vScale: 0.25, skipBridge: true, receiveShadow: false })
+  function banner(word, p, w, h) {
+    const c = document.createElement('canvas')
+    c.width = 512
+    c.height = 80
+    const g = c.getContext('2d')
+    g.fillStyle = '#fff7d3'
+    g.fillRect(0, 0, 512, 80)
+    g.fillStyle = '#c4312d'
+    g.textAlign = 'center'
+    g.font = 'italic bold 54px Nunito, sans-serif'
+    g.fillText(word, 256, 59)
+    const tex = new T.CanvasTexture(c)
+    tex.colorSpace = T.SRGBColorSpace
+    const label = mesh(
+      scene,
+      new T.PlaneGeometry(w, h),
+      new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide }),
+    )
+    label.position.copy(p)
+    return label
+  }
 
-  // Bridge underside & concrete piers on elevated sections
+  // Structural rail backing, bridge pillars & race flags
   for (let start = 0; start < segments; start += 50) {
-    const b = batch(scene, { roughness: 0.84, metalness: 0.08 })
+    const b = batch(scene, { roughness: 0.78, metalness: 0.14 })
     for (let i = start; i < Math.min(start + 50, segments); i++) {
-      const s = i * step
-      const n = nodes[i]
-      if (!n.bridge) continue
+      const s = i * step,
+        n = nodes[i]
       for (const t of [-1, 1]) {
-        const u0 = at(s, 0, -1.05),
-          u1 = at(s, t * 14.5, -1.05),
-          u2 = at(s + step, 0, -1.05),
-          u3 = at(s + step, t * 14.5, -1.05)
-        b.face('#5f636a', u0, u1, u2, u1, u3, u2)
-        if (i % 14 === 0) b.box('#76787c', ...at(s, t * 10, -13), 2.8, 24, 2.8)
+        const a0 = at(s, t * 14.22, 0.95),
+          a1 = at(s, t * 14.56, 0.95),
+          a2 = at(s + step, t * 14.22, 0.95),
+          a3 = at(s + step, t * 14.56, 0.95)
+        b.face('#8e98a3', a0, a1, a2, a1, a3, a2)
+        if (n.bridge) {
+          const u0 = at(s, 0, -1.05),
+            u1 = at(s, t * 14.65, -1.05),
+            u2 = at(s + step, 0, -1.05),
+            u3 = at(s + step, t * 14.65, -1.05)
+          b.face('#6b707d', u0, u1, u2, u1, u3, u2)
+          if (i % 14 === 0) b.box('#8d867c', ...at(s, t * 10, -13), 3, 24, 3)
+          continue
+        }
+        if (tour || bridgeUnder(n)) continue
+        if (i % 2 === 0) b.box('#677580', ...at(s, t * 14.52, 1.47), 0.113, 2.6, 0.13)
+        if (i % 6 === 0 && Math.abs(n.k) > 0.009) {
+          for (let j = 0; j < 5; j++)
+            b.cyl(j % 2 ? paper : ink, ...at(s + j * 1.25, t * 15.43, 0.63), 0.62, 1.24, 0, 0, 8)
+        }
+        if (i % 26 === 0) {
+          b.cyl(ink, ...at(s, t * 16, 2.9), 0.077, 6, 0, 0, 6)
+          const f = batch(scene, { roughness: 0.7 })
+          f.box(red, 1, 0, 0, 2, 0.6, 0.08)
+          f.box(paper, 1, -0.6, 0, 2, 0.6, 0.08)
+          const flag = f.end()
+          flag.position.copy(at(s, t * 16, 5.5))
+          flags.push(flag)
+        }
       }
     }
     b.end()
   }
 
   // Start/Finish checkered line
-  const pit = batch(scene, { roughness: 0.78, metalness: 0.08 })
+  const pit = batch(scene, { roughness: 0.76, metalness: 0.08 })
   for (let i = 0; i < 36; i++)
     for (let j = 0; j < 3; j++)
       pit.box((i + j) % 2 ? ink : paper, ...at(j * 0.5, i * 0.5 - 8.75, 0.04), 0.51, 0.028, 0.51)
+
+  if (tour) {
+    pit.end()
+    boulevard(scene, banner)
+    return () => {}
+  }
+
+  // === MINI 4WD (TAMIYA): 100% LUSH SAKURA TREES LINING BOTH SIDES (ZERO BUILDINGS!) ===
+  const sakuraMat = new T.MeshBasicMaterial({
+    map: loadSprite('/assets/racing/mini4wd_tree_sakura.webp'),
+    alphaTest: 0.25,
+    side: T.DoubleSide,
+  })
+
+  const sakuraMats = []
+  for (let i = 0; i < segments; i += 3) {
+    const s = i * step
+    const n = nodes[i]
+    if (n.bridge || bridgeUnder(n)) continue
+    for (const t of [-1, 1]) {
+      // Foreground sakura row right beside the guardrail
+      const dist1 = 17.6 + rnd() * 2.8
+      const base1 = at(s, t * dist1, -0.35)
+      const h1 = 12.0 + rnd() * 6.0
+      const rot1 = rnd() * Math.PI
+      for (let k = 0; k < 2; k++) {
+        dummy.position.set(base1.x, base1.y + h1 * 0.47, base1.z)
+        dummy.rotation.set(0, rot1 + k * Math.PI * 0.5, 0)
+        dummy.scale.set(h1 * 1.04, h1, 1)
+        dummy.updateMatrix()
+        sakuraMats.push(dummy.matrix.clone())
+      }
+      // Second lush sakura row behind for dense cherry-blossom forest depth
+      if (i % 6 === 0) {
+        const dist2 = 24.5 + rnd() * 4.5
+        const base2 = at(s, t * dist2, -0.55)
+        const h2 = 15.0 + rnd() * 6.5
+        const rot2 = rnd() * Math.PI
+        for (let k = 0; k < 2; k++) {
+          dummy.position.set(base2.x, base2.y + h2 * 0.47, base2.z)
+          dummy.rotation.set(0, rot2 + k * Math.PI * 0.5, 0)
+          dummy.scale.set(h2 * 1.06, h2, 1)
+          dummy.updateMatrix()
+          sakuraMats.push(dummy.matrix.clone())
+        }
+      }
+    }
+  }
+  if (sakuraMats.length) {
+    const inst = new T.InstancedMesh(new T.PlaneGeometry(1, 1), sakuraMat, sakuraMats.length)
+    sakuraMats.forEach((m, idx) => inst.setMatrixAt(idx, m))
+    inst.instanceMatrix.needsUpdate = true
+    scene.add(inst)
+  }
+
+  // Clean Start/Finish Arch
+  for (const t of [-1, 1]) {
+    pit.box(paper, ...at(23, t * 13.55, 4.6), 0.92, 9.2, 1)
+    pit.box(ink, ...at(23, t * 13.55, 2.4), 1, 4.8, 1.2)
+  }
+  pit.box(paper, ...at(23, 0, 9), 28, 2.41, 1.2)
   pit.end()
-
-  // 3D Left-side Rukos/Bengkel, Warung kiosks, Right-side JORR Viaduct Piers, Rambu Hijau & Billboards
-  boulevard(scene, tour)
-
-  // LIVE 3D JAKARTA TRAFFIC FLEET (Blue Taxis, Red/White/Black MPVs with glowing brake lights, Box Trucks!)
-  const animateTraffic = createJakartaTraffic(scene, tour)
+  banner('MELATI   //   4WD', at(22.37, 0, 9), 15, 2.3)
 
   return (time) => {
-    animateTraffic(time)
+    flags.forEach((f, i) => {
+      f.rotation.y = 0.52 * Math.sin(time * 3 + i)
+    })
   }
 }

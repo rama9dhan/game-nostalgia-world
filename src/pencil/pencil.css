@@ -518,70 +518,74 @@
   color: var(--gn-ink-dim);
 }
 
-/* ===== IN-GAME RACING HUD (TB SIMATUPANG / NYELIP! STYLE) ===== */
-#pencil .tbs-top-left,
-#pencil .tbs-top-right,
-#pencil .tbs-progress-wrap,
-#pencil .tbs-speed-box,
+/* ===== IN-GAME RACING HUD ===== */
+#pencil .board,
+#pencil .dial,
+#pencil .hud-top-tools,
 #pencil .signal,
 #pencil .leftpad,
 #pencil .rightpad {
   position: absolute;
 }
-
-/* Top-Left Gold Stopwatch Timer & Race Meta */
-#pencil .tbs-top-left {
+#pencil .dial {
   top: var(--t);
   left: var(--l);
-  z-index: 16;
-  pointer-events: none;
-  text-align: left;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  width: clamp(92px, 19vmin, 172px);
 }
-#pencil .tbs-timer {
-  color: #facc15;
-  font-size: clamp(19px, 3.6vmin, 27px);
-  font-weight: 900;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-#pencil .tbs-meta {
-  color: #ffffff;
-  font-size: clamp(11px, 1.9vmin, 14px);
-  font-weight: 800;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Top-Right Circular Dark-Glass Utility Icons (Cam, Sound, Pause) */
-#pencil .tbs-top-right {
+#pencil .board {
   top: var(--t);
   right: var(--e);
+  padding: 6px 8px;
+  text-align: center;
+  font-size: clamp(11px, 1.45vmin, 14px);
+  font-variant-numeric: tabular-nums;
+  border-radius: 14px;
+}
+#pencil .board strong {
+  color: var(--gn-accent);
+  font-size: 1.1em;
+  white-space: pre;
+}
+#pencil .board canvas {
+  display: block;
+  width: clamp(82px, 15vmin, 150px);
+  margin: 2px auto 0;
+}
+
+/* Minimal top-center 3-icon utility pill */
+#pencil .hud-top-tools {
+  top: var(--t);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(59, 38, 22, 0.82);
+  border: 1.5px solid rgba(251, 246, 235, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   pointer-events: auto;
-  z-index: 24;
+  z-index: 20;
   touch-action: manipulation;
 }
 #pencil .hud-ico {
-  width: clamp(36px, 7.2vmin, 42px);
-  height: clamp(36px, 7.2vmin, 42px);
+  width: 36px;
+  height: 36px;
   min-width: 36px;
   min-height: 36px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background: rgba(14, 18, 24, 0.62);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(251, 246, 235, 0.3);
+  background: rgba(251, 246, 235, 0.14);
+  color: #fffdf7;
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.1s ease, background 0.14s ease;
+  transition: transform 0.12s ease, background 0.15s ease;
 }
 #pencil .hud-ico svg {
   width: 18px;
@@ -591,311 +595,174 @@
   pointer-events: none;
 }
 #pencil .hud-ico:active {
-  transform: scale(0.9);
+  transform: scale(0.92);
   translate: 0 0;
-  background: rgba(250, 204, 21, 0.4);
-}
-
-/* Full-Width Dashed Horizontal Route Progress Line + Green Highway Sign Pill */
-#pencil .tbs-progress-wrap {
-  top: calc(var(--t) + 46px);
-  left: var(--l);
-  right: var(--e);
-  z-index: 14;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-#pencil .tbs-track-line {
-  position: relative;
-  width: 100%;
-  height: 12px;
-  border-radius: 999px;
-  background: rgba(14, 18, 24, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  display: flex;
-  align-items: center;
-}
-#pencil .tbs-track-line::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 50%;
-  height: 2px;
-  transform: translateY(-50%);
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0 7px, transparent 7px 14px);
-}
-#pencil .tbs-dot {
-  position: absolute;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  border: 1.5px solid #064e3b;
-  box-shadow: 0 0 6px #22c55e;
-  transform: translate(-50%, -50%);
-}
-#pencil .tbs-player-dot {
-  position: absolute;
-  top: 50%;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ef4444;
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.95);
-  transform: translate(-50%, -50%);
-  transition: left 0.08s linear;
-  z-index: 2;
-}
-#pencil .tbs-route-labels {
-  position: relative;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-#pencil .tbs-green-sign {
-  background: #0d6b3f;
-  color: #ffffff;
-  border: 1.5px solid #e2f5ea;
-  border-radius: 6px;
-  padding: 2px 12px;
-  font-size: clamp(11px, 1.75vmin, 13px);
-  font-weight: 800;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-}
-#pencil .tbs-dest {
-  position: absolute;
-  right: 2px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: clamp(10.5px, 1.65vmin, 12.5px);
-  font-weight: 700;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-/* Bottom-Center Compact Dark Speed Pill (km/j) */
-#pencil .tbs-speed-box {
-  bottom: var(--b);
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 60px;
-  padding: 5px 12px 7px;
-  border-radius: 12px;
-  background: rgba(14, 18, 24, 0.78);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #ffffff;
-  text-align: center;
-  z-index: 15;
-  pointer-events: none;
-  overflow: hidden;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
-}
-#pencil .tbs-spd-num {
-  font-size: clamp(20px, 3.8vmin, 26px);
-  font-weight: 900;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-#pencil .tbs-spd-unit {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.75);
-}
-#pencil .tbs-boost-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3.5px;
-  background: rgba(255, 255, 255, 0.14);
-}
-#pencil .tbs-boost-fill {
-  height: 100%;
-  width: 0%;
-  background: #38bdf8;
-  transition: width 0.08s linear;
-}
-#pencil .tbs-boost-fill.ready {
-  background: #facc15;
-  box-shadow: 0 0 8px #facc15;
+  background: rgba(255, 219, 79, 0.35);
 }
 
 #pencil .signal {
-  top: 26%;
-  color: #ffffff;
+  top: 23%;
+  color: var(--gn-accent);
   font-family: 'Zen Maru Gothic', sans-serif;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  padding: 6px 18px;
-  background: rgba(14, 18, 24, 0.85);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.03em;
+  padding: 6px 16px;
+  background: var(--gn-surface);
+  border: 2.5px solid var(--gn-border);
   border-radius: 14px;
-  font-size: clamp(24px, 4.8vmin, 46px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: clamp(24px, 4.8vmin, 52px);
+  box-shadow: 0 4px 0 rgba(59, 38, 22, 0.3);
 }
 #pencil .signal:empty {
   display: none;
 }
 
-/* ===== BOTTOM-LEFT: TRANSLUCENT CIRCULAR STEERING PAD (TB SIMATUPANG STYLE) ===== */
-#pencil .tbs-stick {
+/* ===== REALISTIC MOBILE RACING CONTROLS ===== */
+#pencil .leftpad {
   bottom: var(--b);
   left: var(--l);
-  width: clamp(104px, 23vmin, 134px);
-  height: clamp(104px, 23vmin, 134px);
-  border-radius: 50%;
-  border: 1.8px solid rgba(255, 255, 255, 0.42);
-  background: rgba(16, 20, 28, 0.36);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  display: flex;
-  align-items: stretch;
-  overflow: hidden;
-  z-index: 16;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+  gap: 10px;
 }
-#pencil .tbs-stick-knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 44%;
-  height: 44%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1.5px solid rgba(255, 255, 255, 0.65);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  transition: transform 0.06s linear;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-#pencil .tbs-stick-half {
-  flex: 1;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: clamp(22px, 4.8vmin, 30px);
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  padding: 0 11px;
-  min-width: 0;
-  min-height: 0;
-  border-radius: 0;
-  z-index: 2;
-}
-#pencil .tbs-stick-half.left {
-  justify-content: flex-start;
-}
-#pencil .tbs-stick-half.right {
-  justify-content: flex-end;
-}
-#pencil .tbs-stick-half.down {
-  background: rgba(255, 255, 255, 0.16);
-  transform: none;
-}
-
-/* ===== BOTTOM-RIGHT: SLEEK CIRCULAR TRANSLUCENT ACTION BUTTONS ===== */
-#pencil .tbs-actions {
+#pencil .rightpad {
   bottom: var(--b);
   right: var(--e);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
-  z-index: 16;
 }
-#pencil .tbs-act-row {
+#pencil .pedal-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 10px;
 }
 #pencil .rc-btn {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
-}
-#pencil .tbs-circle-btn {
-  width: clamp(58px, 13.5vmin, 74px);
-  height: clamp(58px, 13.5vmin, 74px);
-  border-radius: 50%;
-  border: 1.8px solid rgba(255, 255, 255, 0.58);
-  background: rgba(16, 20, 28, 0.48);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #ffffff;
-  font-size: clamp(11px, 2.2vmin, 13.5px);
-  font-weight: 900;
-  letter-spacing: 0.04em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-}
-#pencil .tbs-circle-btn:active,
-#pencil .tbs-circle-btn.down {
-  transform: scale(0.91);
-  translate: 0 0;
-  background: rgba(255, 255, 255, 0.28);
-}
-#pencil .tbs-circle-btn.gas-c {
-  border-color: rgba(125, 224, 255, 0.85);
-  background: rgba(24, 92, 128, 0.56);
-}
-#pencil .tbs-circle-btn.gas-c.down {
-  background: rgba(56, 189, 248, 0.72);
-}
-#pencil .tbs-circle-btn.rem-c.down {
-  background: rgba(239, 68, 68, 0.68);
-  border-color: #fecaca;
-}
-#pencil .tbs-circle-btn.boost-c.charged {
-  background: linear-gradient(135deg, rgba(250, 204, 21, 0.92), rgba(234, 88, 12, 0.92));
-  border-color: #fef9c3;
-  color: #181006;
-  text-shadow: none;
-  box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
-  animation: tbs-boost-pulse 0.8s ease-in-out infinite alternate;
-}
-@keyframes tbs-boost-pulse {
-  from { box-shadow: 0 0 10px rgba(250, 204, 21, 0.7); }
-  to { box-shadow: 0 0 22px rgba(250, 204, 21, 1); }
-}
-
-#pencil .auto-pill {
-  min-width: 54px;
-  min-height: 32px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.42);
-  background: rgba(16, 20, 28, 0.58);
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 12px;
-  font-weight: 800;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  touch-action: manipulation;
-}
-#pencil .auto-pill.on {
-  background: rgba(13, 107, 63, 0.85);
-  border-color: #86efac;
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
+}
+#pencil .rc-btn:active,
+#pencil .rc-btn.down {
+  transform: scale(0.93) translateY(2px);
+  translate: 0 0;
+  filter: brightness(1.18);
 }
 
-#pencil .pages:not(.touch) .tbs-stick,
+/* Steering Paddles */
+#pencil .steer-btn {
+  width: clamp(66px, 14vmin, 92px);
+  height: clamp(66px, 14vmin, 92px);
+  border-radius: 22px;
+  border: 2.5px solid rgba(255, 255, 255, 0.36);
+  background: linear-gradient(180deg, rgba(42, 48, 68, 0.86), rgba(18, 22, 34, 0.92));
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.38),
+    inset 0 2px 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#pencil .steer-btn .tri {
+  width: 50%;
+  height: 50%;
+  fill: #ffffff;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+#pencil .steer-btn.down {
+  background: linear-gradient(180deg, #ffb92b, #e86b1c);
+  border-color: #fff6c2;
+}
+
+/* Nitro / Boost Trigger */
+#pencil .nitro-btn {
+  min-width: clamp(104px, 22vmin, 146px);
+  height: clamp(44px, 8.5vmin, 56px);
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.32);
+  background: linear-gradient(180deg, rgba(48, 52, 68, 0.85), rgba(24, 26, 36, 0.92));
+  color: rgba(255, 255, 255, 0.65);
+  font-size: clamp(12px, 2.2vmin, 15px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+#pencil .nitro-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  pointer-events: none;
+}
+#pencil .nitro-btn.charged {
+  background: linear-gradient(135deg, #ffdd33 0%, #ff7b14 55%, #e62e2e 100%);
+  border-color: #fff8cc;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 18px rgba(255, 118, 20, 0.85),
+    0 4px 14px rgba(0, 0, 0, 0.4),
+    inset 0 2px 2px rgba(255, 255, 255, 0.45);
+  animation: nitro-pulse 0.85s ease-in-out infinite alternate;
+}
+@keyframes nitro-pulse {
+  from {
+    box-shadow:
+      0 0 12px rgba(255, 118, 20, 0.7),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  to {
+    box-shadow:
+      0 0 24px rgba(255, 214, 51, 0.98),
+      0 4px 16px rgba(230, 46, 46, 0.55);
+  }
+}
+
+/* Brake & Gas Automotive Pedals */
+#pencil .brake-pedal {
+  width: clamp(58px, 12.5vmin, 82px);
+  height: clamp(64px, 13.5vmin, 88px);
+  border-radius: 16px 16px 12px 12px;
+  border: 2.5px solid rgba(255, 210, 210, 0.55);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.16) 0 4px,
+      transparent 4px 10px
+    ),
+    linear-gradient(180deg, #ff5b5b 0%, #c91d2b 100%);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    inset 0 2px 2px rgba(255, 255, 255, 0.35);
+  font-size: clamp(11px, 2vmin, 14px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+#pencil .gas-pedal {
+  width: clamp(62px, 13.5vmin, 88px);
+  height: clamp(82px, 17vmin, 112px);
+  border-radius: 18px 18px 12px 12px;
+  border: 2.5px solid rgba(205, 255, 220, 0.62);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 4px,
+      transparent 4px 10px
+    ),
+    linear-gradient(180deg, #35dc7c 0%, #0f8a46 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.42),
+    inset 0 2px 2px rgba(255, 255, 255, 0.4);
+  font-size: clamp(12px, 2.2vmin, 15px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
 #pencil .pages:not(.touch) [data-hold] {
   display: none;
 }
@@ -914,7 +781,10 @@
     margin: auto;
   }
   #pencil .signal {
-    top: 28%;
+    top: 26%;
+  }
+  #pencil .board canvas {
+    width: 86px;
   }
 }
 @media (max-height: 660px), (max-width: 430px) {
@@ -926,5 +796,51 @@
   #pencil .side {
     margin-left: 0;
     width: min(50vw, 370px);
+  }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  #pencil .side {
+    margin: auto auto 0;
+    width: 100%;
+    max-height: 72%;
+  }
+  #pencil .dial {
+    width: 88px;
+  }
+  #pencil .hud-top-tools {
+    gap: 4px;
+    padding: 3px 5px;
+  }
+  #pencil .hud-ico {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+  #pencil .hud-ico svg {
+    width: 16px;
+    height: 16px;
+  }
+  #pencil .steer-btn {
+    width: clamp(60px, 16vw, 76px);
+    height: clamp(60px, 16vw, 76px);
+  }
+  #pencil .brake-pedal {
+    width: clamp(54px, 14vw, 68px);
+    height: clamp(60px, 15.5vw, 74px);
+  }
+  #pencil .gas-pedal {
+    width: clamp(58px, 15vw, 74px);
+    height: clamp(76px, 20vw, 96px);
+  }
+  #pencil .nitro-btn {
+    min-width: 96px;
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pencil .card,
+  #pencil .nitro-btn.charged {
+    animation: none;
   }
 }
