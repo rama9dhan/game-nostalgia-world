@@ -1,10 +1,52 @@
 import * as T from 'three'
 import { at, node, clamp, gap } from './track.js'
 import { circuit } from './circuit.js'
+import { createFujiEnv } from './fujiEnv.js'
 import { paperPass } from './paper.js'
 import { buildCar } from './car.js'
 import { release, V, mesh } from './art.js'
 import { stock, color } from './setup.js'
+
+function createPuffTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  // Soft layered billowing cloud puff (Fuji Drift dust/smoke)
+  const blobs = [
+    [64, 64, 52, 0.52],
+    [46, 56, 34, 0.36],
+    [82, 58, 36, 0.34],
+    [62, 46, 32, 0.30],
+    [54, 78, 30, 0.28],
+  ]
+  for (const [x, y, r, a] of blobs) {
+    const grad = g.createRadialGradient(x, y, r * 0.1, x, y, r)
+    grad.addColorStop(0, `rgba(255,255,255,${a})`)
+    grad.addColorStop(0.55, `rgba(245,240,232,${a * 0.55})`)
+    grad.addColorStop(1, 'rgba(245,240,232,0)')
+    g.fillStyle = grad
+    g.fillRect(0, 0, 128, 128)
+  }
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+function createGlowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30)
+  grad.addColorStop(0, 'rgba(255,255,240,1)')
+  grad.addColorStop(0.35, 'rgba(255,180,65,0.85)')
+  grad.addColorStop(0.75, 'rgba(255,95,20,0.3)')
+  grad.addColorStop(1, 'rgba(255,60,10,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 64, 64)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
 
 export function view(root, p, signal, onLost) {
   const { tour } = p
@@ -16,30 +58,70 @@ export function view(root, p, signal, onLost) {
   renderer.info.autoReset = false
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(55, 1, 0.125, 1700)
-  scene.background = new T.Color(tour ? '#fc996e' : '#adc8e7')
-  scene.fog = new T.FogExp2(tour ? '#f59b74' : '#e9e6d9', tour ? 0.0029 : 0.00148)
-  scene.add(new T.HemisphereLight(tour ? '#ffe5cc' : '#fffaff', tour ? '#c08ea4' : '#e8d6c9', 2.15))
-  const key = new T.DirectionalLight('#fff8dd', 1.51)
-  key.position.set(-6, 11, -4)
-  scene.add(key)
+
+  // Fuji Drift Atmospheric Environment (Sky Dome, Volumetric Clouds, Lake, Mountains, Lights, PMREM)
+  const env = createFujiEnv(scene, renderer, tour)
   function setAtmosphere(map) {
     if (!map) return
-    scene.background.set(tour ? map.bajajSky : map.sky)
-    scene.fog.color.set(tour ? map.bajajFog : map.fog)
+    env.setTheme(map)
   }
+
   const animate = circuit(scene, tour),
     pass = paperPass(renderer, tour),
     models = []
-  const fx = Array.from({ length: 120 }, (_, i) => {
-    const m = mesh(
-      scene,
-      new T.BoxGeometry(1, 1, 1),
-      new T.MeshBasicMaterial({ transparent: true, depthWrite: false }),
-    )
-    m.visible = false
-    return { m, life: 0, vel: new V() }
+
+  // Soft billowing drift smoke / dust sprites (replaces boxy cubes)
+  const puffTex = createPuffTexture()
+  const glowTex = createGlowTexture()
+  const puffs = Array.from({ length: 90 }, () => {
+    const mat = new T.SpriteMaterial({
+      map: puffTex,
+      color: '#f2e4ce',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+    const sp = new T.Sprite(mat)
+    sp.visible = false
+    scene.add(sp)
+    return { m: sp, life: 0, maxLife: 0.7, baseScale: 1, grow: 2.2, vel: new V() }
   })
-  let slot = 0,
+  // Additive glowing exhaust backfire & boost/collision spark sprites
+  const sparks = Array.from({ length: 48 }, () => {
+    const mat = new T.SpriteMaterial({
+      map: glowTex,
+      color: '#ff9a2e',
+      transparent: true,
+      opacity: 0,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    })
+    const sp = new T.Sprite(mat)
+    sp.visible = false
+    scene.add(sp)
+    return { m: sp, life: 0, maxLife: 0.25, vel: new V() }
+  })
+  // Persistent dark tire skidmarks on road surface (Fuji Drift signature!)
+  const skidGeo = new T.PlaneGeometry(0.46, 2.25)
+  skidGeo.rotateX(-Math.PI / 2)
+  const skids = Array.from({ length: 96 }, () => {
+    const mat = new T.MeshBasicMaterial({
+      color: '#1b191d',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    })
+    const m = mesh(scene, skidGeo, mat)
+    m.visible = false
+    return { m, life: 0, maxLife: 4.5 }
+  })
+
+  let puffSlot = 0,
+    sparkSlot = 0,
+    skidSlot = 0,
+    frameCount = 0,
     scale = 1,
     slow = 0,
     fast = 0,
@@ -97,6 +179,7 @@ export function view(root, p, signal, onLost) {
   function draw(dt, state, r, mode, angle, zoom, alpha, tilt) {
     if (w !== root.clientWidth || h !== root.clientHeight) resize()
     timer += dt
+    frameCount++
     if (dt > 0.038) {
       slow++
       fast = 0
@@ -149,47 +232,98 @@ export function view(root, p, signal, onLost) {
         car.shadow.visible = true
         car.glow.visible = !menu && x.boost > 0
         if (car.glow.visible && car.glow.material?.color) car.glow.material.color.set(color(x.setup))
+        if (car.tailMat) car.tailMat.emissiveIntensity = !menu && x.acc < -10 ? 2.8 : 1.1
         car.wheels.forEach((t) => (t.rotation.x = demo ? -timer * 95 : menu ? 0 : x.spin))
         if (Math.abs(dd) > 12.7) car.rollers.forEach((t) => (t.rotation.y += (dt * x.v) / 0.16))
       }
-      if (!menu && dt && Math.abs(gap(ss, s)) < 65 && !x.finish && Math.abs(x.v) > 4) {
+
+      // Fuji Drift Particles: Billowing Drift Dust/Smoke + Persistent Skidmarks + Exhaust Backfire
+      if (!menu && dt && Math.abs(gap(ss, s)) < 75 && !x.finish && Math.abs(x.v) > 4) {
         const dust = Math.abs(dd) > 9,
-          skid = x.acc < -18 || Math.abs(x.side) > 10
-        if (x.hit || x.boost || dust || skid)
-          for (let j of [-1, 1]) {
-            if (skid && !dust && !p.motion && p.quality > 0 && slot % 4 === 0) {
-              const puff = fx[slot++ % fx.length]
-              puff.m.visible = true
-              puff.life = 0.45
-              orient(puff.m, ss - 1.4, dd + j * 0.82, 0.3)
-              puff.vel.set(0, 1.68, 0).addScaledVector(node(ss).r, j * 0.82)
-              puff.m.material.color.set('#fff9e8')
-              puff.m.scale.set(0.62, 0.39, 0.78)
+          skid = x.acc < -16 || Math.abs(x.side) > 7.5
+        if (skid || dust) {
+          for (const j of [-1, 1]) {
+            // Persistent dark tire skidmarks on road surface
+            if (frameCount % 2 === 0) {
+              const sk = skids[skidSlot++ % skids.length]
+              sk.m.visible = true
+              sk.life = sk.maxLife
+              orient(sk.m, ss - 1.35, dd + j * (tour ? 0.58 : 0.84), 0.055)
+              sk.m.material.color.set(dust ? '#4d3c28' : '#18171c')
+              sk.m.material.opacity = dust ? 0.42 : 0.52
             }
-            const spark = x.hit > 0,
-              bolt = !spark && x.boost > 0,
-              bodyHex = tour ? tour.color(x.i) : color(x.setup)
-            const q = fx[slot++ % fx.length]
-            q.m.visible = true
-            q.life = spark ? 0.24 : bolt ? 0.26 : 0.36
-            orient(q.m, ss - 1.55, dd + j * (bolt ? 0.42 : 0.86), spark || bolt ? 0.42 : dust ? 0.32 : 0.061)
-            q.vel.copy(node(ss).r).multiplyScalar(j * (spark ? 3.8 : bolt ? 1.2 : dust ? 1 : 0))
-            q.vel.y = spark ? 4.2 : bolt ? 1.1 : dust ? 2 : 0
-            q.m.material.color.set(
-              spark ? '#ffb617' : bolt ? (slot % 3 === 0 ? '#ffe44d' : bodyHex) : dust ? '#f2d5ad' : '#343343',
-            )
-            q.m.scale.setScalar(dust ? 0.53 : bolt ? 0.22 : 0.12)
-            q.m.scale.z = spark ? 0.55 : bolt ? 1.5 : dust ? 0.5 : 1.7
+            // Billowing sunlit drift smoke / rally dust plumes
+            if (!p.motion && (frameCount + (j > 0 ? 1 : 0)) % 2 === 0) {
+              const pf = puffs[puffSlot++ % puffs.length]
+              pf.m.visible = true
+              pf.maxLife = dust ? 0.85 : 0.68
+              pf.life = pf.maxLife
+              pf.baseScale = dust ? 1.15 : 0.95
+              pf.grow = dust ? 3.2 : 2.6
+              at(ss - 1.65, dd + j * (tour ? 0.62 : 0.88), 0.34, pf.m.position)
+              pf.vel
+                .set(0, 1.55 + Math.random() * 0.8, 0)
+                .addScaledVector(node(ss).r, j * (1.1 + Math.random() * 0.9))
+              pf.m.material.color.set(dust ? '#d6b68a' : '#f2ede4')
+              pf.m.scale.setScalar(pf.baseScale)
+              pf.m.material.opacity = 0.62
+            }
           }
+        }
+        if (x.hit > 0 || x.boost > 0) {
+          const spark = x.hit > 0
+          const bodyHex = tour ? tour.color(x.i) : color(x.setup)
+          for (const j of [-1, 1]) {
+            const sp = sparks[sparkSlot++ % sparks.length]
+            sp.m.visible = true
+            sp.maxLife = spark ? 0.24 : 0.22
+            sp.life = sp.maxLife
+            at(ss - 1.65, dd + j * (spark ? 0.82 : 0.34), spark ? 0.48 : 0.44, sp.m.position)
+            sp.vel.copy(node(ss).r).multiplyScalar(j * (spark ? 4.4 : 1.1))
+            sp.vel.y = spark ? 3.8 + Math.random() * 2.0 : 0.6 + Math.random() * 0.8
+            sp.m.material.color.set(spark ? '#ffc233' : sparkSlot % 2 === 0 ? '#ffdd55' : bodyHex)
+            sp.m.scale.setScalar(spark ? 0.72 : 0.92)
+            sp.m.material.opacity = 0.95
+          }
+        }
       }
     }
-    for (const q of fx)
-      if (q.m.visible) {
-        q.life -= dt
-        q.m.visible = !menu && q.life > 0
-        q.m.material.opacity = q.life * (q.m.scale.z > 2 ? 2.5 : 1.4)
-        q.m.position.addScaledVector(q.vel, dt)
+    for (const pf of puffs) {
+      if (!pf.m.visible) continue
+      pf.life -= dt
+      if (menu || pf.life <= 0) {
+        pf.m.visible = false
+        continue
       }
+      const prog = 1 - pf.life / pf.maxLife
+      pf.m.position.addScaledVector(pf.vel, dt)
+      pf.vel.multiplyScalar(Math.max(0, 1 - dt * 1.8))
+      pf.m.scale.setScalar(pf.baseScale + prog * pf.grow)
+      pf.m.material.opacity = (1 - prog) * (1 - prog) * 0.62
+    }
+    for (const sp of sparks) {
+      if (!sp.m.visible) continue
+      sp.life -= dt
+      if (menu || sp.life <= 0) {
+        sp.m.visible = false
+        continue
+      }
+      const prog = 1 - sp.life / sp.maxLife
+      sp.m.position.addScaledVector(sp.vel, dt)
+      sp.m.scale.setScalar(Math.max(0.15, (1 - prog) * 0.95))
+      sp.m.material.opacity = 1 - prog
+    }
+    for (const sk of skids) {
+      if (!sk.m.visible) continue
+      sk.life -= dt
+      if (menu || sk.life <= 0) {
+        sk.m.visible = false
+        continue
+      }
+      sk.m.material.opacity = Math.min(0.48, (sk.life / sk.maxLife) * 0.55)
+    }
+
+    // === ORIGINAL CAMERA MATH — STRICTLY PRESERVED ===
     let fov
     camera.clearViewOffset()
     if (menu) {
@@ -247,11 +381,14 @@ export function view(root, p, signal, onLost) {
     camera.fov = fov + (p.motion || menu ? 0 : speed * 5 + (c.boost ? 2 : 0))
     camera.lookAt(look)
     camera.updateProjectionMatrix()
+
+    const envState = env.update(timer, camera)
     renderer.info.reset()
     pass.draw(
       scene,
       camera,
       p.motion || !p.quality || menu ? 0 : clamp((speed - 0.61) * 1.6 + (c.boost ? 0.63 : 0), 0, 1),
+      envState,
     )
   }
   return {
@@ -264,6 +401,10 @@ export function view(root, p, signal, onLost) {
     info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale }),
     dispose() {
       ro.disconnect()
+      env.dispose()
+      puffTex.dispose()
+      glowTex.dispose()
+      skidGeo.dispose()
       release(scene)
       pass.dispose()
       renderer.dispose()

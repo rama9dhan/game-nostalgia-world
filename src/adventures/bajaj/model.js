@@ -30,6 +30,23 @@ export function saved() {
     return validate()
   }
 }
+
+let bajajShadowTex
+function getBajajShadowTex() {
+  if (bajajShadowTex) return bajajShadowTex
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createRadialGradient(64, 64, 12, 64, 64, 62)
+  grad.addColorStop(0, 'rgba(18, 12, 10, 0.72)')
+  grad.addColorStop(0.58, 'rgba(18, 12, 10, 0.34)')
+  grad.addColorStop(1, 'rgba(18, 12, 10, 0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  bajajShadowTex = new T.CanvasTexture(c)
+  return bajajShadowTex
+}
+
 // Forward is local -Z. All movable parts have their pivot at the mechanical joint.
 export function vehicle(avatar) {
   const root = new T.Group(),
@@ -39,15 +56,36 @@ export function vehicle(avatar) {
     bar = group(chassis, 0, 1.081, -0.665),
     door = group(chassis, -0.63, 0.64, 0.48),
     seat = group(chassis, 0, 0.39, -0.27)
-  const material = (color, name) => Object.assign(new T.MeshLambertMaterial({ color }), { name })
-  const paint = material(0xff6611, 'body'),
-    cloth = material(0x232224, 'canvas'),
-    trim = material(0xffda91, 'trim'),
-    rubber = material(0x28242a, 'rubber'),
-    metal = material(0xabb5af, 'steel'),
-    lamp = material(0xffebac, 'lamp'),
-    tail = material(0xd62e23, 'brake'),
-    leather = material(0x613829, 'leather')
+
+  const material = (color, name, opts = {}) =>
+    Object.assign(
+      new T.MeshStandardMaterial({
+        color,
+        roughness: opts.roughness ?? 0.62,
+        metalness: opts.metalness ?? 0.08,
+        envMapIntensity: opts.envMapIntensity ?? 0.9,
+      }),
+      { name },
+    )
+  // Glossy clearcoat automotive paint on the Bajaj body
+  const paint = Object.assign(
+    new T.MeshPhysicalMaterial({
+      color: 0xff6611,
+      roughness: 0.22,
+      metalness: 0.2,
+      clearcoat: 0.88,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.35,
+    }),
+    { name: 'body' },
+  )
+  const cloth = material(0x232224, 'canvas', { roughness: 0.88, metalness: 0.02 }),
+    trim = material(0xffda91, 'trim', { roughness: 0.32, metalness: 0.35, envMapIntensity: 1.15 }),
+    rubber = material(0x221f24, 'rubber', { roughness: 0.82, metalness: 0.04 }),
+    metal = material(0xc6d0cb, 'steel', { roughness: 0.22, metalness: 0.82, envMapIntensity: 1.4 }),
+    lamp = material(0xffebac, 'lamp', { roughness: 0.18, metalness: 0.1 }),
+    tail = material(0xd62e23, 'brake', { roughness: 0.2, metalness: 0.1 }),
+    leather = material(0x613829, 'leather', { roughness: 0.65, metalness: 0.05 })
   const mesh = (p, g, m, x, y, z) => {
     const a = new T.Mesh(g, m)
     a.position.set(x, y, z)
@@ -83,7 +121,7 @@ export function vehicle(avatar) {
   block(body, cloth, 0, 1.74, 0.06, 1.395, 0.235, 2.13, 0.113)
   block(body, cloth, 0, 1.31, 0.989, 1.32, 0.84, 0.17, 0.08)
   block(body, rubber, 0, 1.354, 1.08, 0.94, 0.39, 0.03, 0.015)
-  block(body, material(0x526263, 'rear glass'), 0, 1.354, 1.1, 0.84, 0.3, 0.02)
+  block(body, material(0x3a4d54, 'rear glass', { roughness: 0.12, metalness: 0.3, envMapIntensity: 1.5 }), 0, 1.354, 1.1, 0.84, 0.3, 0.02)
   block(body, metal, 0, 1.475, 1.114, 0.804, 0.018, 0.01)
   for (let i = -1; i <= 1; i++) block(body, rubber, i * 0.29, 1.592, 1.089, 0.037, 0.102, 0.024)
   block(body, trim, 0, 0.414, 1.111, 1.13, 0.021, 0.026)
@@ -98,8 +136,8 @@ export function vehicle(avatar) {
   block(body, paint, 0.63, 0.64, 0.22, 0.068, 0.48, 0.55, 0.03)
   block(bar, rubber, 0, 0, 0, 0.82, 0.055, 0.06)
   if (avatar) {
-    const hand = material(complexions[avatar.skin], 'hands'),
-      shirt = material(avatar.tint[0], 'sleeve')
+    const hand = material(complexions[avatar.skin], 'hands', { roughness: 0.72 }),
+      shirt = material(avatar.tint[0], 'sleeve', { roughness: 0.8 })
     for (const s of [-1, 1]) {
       block(bar, hand, s * 0.313, 0.017, 0.012, 0.134, 0.123, 0.144, 0.059)
       block(bar, hand, s * 0.262, 0.014, 0.068, 0.059, 0.08, 0.075, 0.029)
@@ -116,10 +154,13 @@ export function vehicle(avatar) {
   block(fork, paint, 0, 0.29, 0, 0.32, 0.155, 0.73, 0.077)
   disk(body, metal, 0, 0.737, -1.113, 0.168, 0.092)
   disk(body, lamp, 0, 0.737, -1.17, 0.132, 0.04)
-  const glass = new T.MeshBasicMaterial({
-    color: 0xadedff,
+  const glass = new T.MeshPhysicalMaterial({
+    color: 0xbdeeff,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.24,
+    roughness: 0.08,
+    metalness: 0.1,
+    clearcoat: 1.0,
     depthWrite: false,
   })
   block(body, glass, 0, 1.31, -0.928, 1.065, 0.66, 0.015).rotation.x = 0.17
@@ -144,22 +185,21 @@ export function vehicle(avatar) {
     block(motifs, trim, j * 0.124, 0.825, 1.109, 0.074, 0.074, 0.016).rotation.z = Math.PI / 4
     disk(bulbs, lamp, j * 0.137, 1.735, 1.133, 0.045, 0.04)
   }
-  const shade = disk(
+  const shade = mesh(
     root,
-    new T.MeshBasicMaterial({ color: 0x321c19, transparent: true, opacity: 0.27 }),
+    new T.PlaneGeometry(1.95, 2.85),
+    new T.MeshBasicMaterial({ map: getBajajShadowTex(), transparent: true, opacity: 0.72, depthWrite: false }),
     0,
-    0.014,
-    0,
-    1,
-    0.008,
+    0.018,
+    0.02,
   )
-  shade.rotation.x = 0
-  shade.scale.set(0.86, 1, 1.33)
+  shade.rotation.x = -Math.PI / 2
   function apply(skin) {
     ;[paint, cloth, trim].forEach((m, i) => m.color.set(skin.colors[i]))
     motifs.visible = skin.id === 'batik-nusantara'
     bulbs.visible = skin.id === 'pasar-malam'
-    lamp.emissive.set(bulbs.visible ? 0xff9720 : 0x8c550f)
+    lamp.emissive.set(bulbs.visible ? 0xffaa2b : 0x996014)
+    lamp.emissiveIntensity = bulbs.visible ? 1.8 : 1.0
   }
   apply(saved())
   return {
@@ -171,7 +211,8 @@ export function vehicle(avatar) {
     update(ds, turn, brake, time, speed, reduced) {
       for (const w of wheels) w.rotation.x -= ds / 0.26
       fork.rotation.y = bar.rotation.y = -turn * 0.45
-      tail.emissive.set(brake ? 0xff1700 : 0x510500)
+      tail.emissive.set(brake ? 0xff1e00 : 0x700800)
+      tail.emissiveIntensity = brake ? 2.4 : 0.9
       chassis.rotation.z = reduced ? 0 : turn * speed * 0.003
       chassis.rotation.x = reduced ? 0 : brake ? 0.023 : 0
       chassis.position.y = reduced

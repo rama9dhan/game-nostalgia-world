@@ -4,7 +4,7 @@ export const V = T.Vector3,
   paper = '#fffce4',
   red = '#e54349'
 const cube = new T.BoxGeometry(),
-  round = new T.IcosahedronGeometry(1, 0)
+  round = new T.IcosahedronGeometry(1, 1)
 const discs = new Map()
 export function mesh(parent, g, mat) {
   const m = new T.Mesh(g, mat)
@@ -12,7 +12,7 @@ export function mesh(parent, g, mat) {
   return m
 }
 // Bake transformed primitives into one colored triangle soup per independently moving part.
-export function batch(parent) {
+export function batch(parent, matOpts) {
   const positions = [],
     colors = [],
     tint = new T.Color(),
@@ -50,7 +50,25 @@ export function batch(parent) {
       g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
       g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
       g.computeVertexNormals()
-      return mesh(parent, g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+      const opts = matOpts || {}
+      const material = opts.clearcoat
+        ? new T.MeshPhysicalMaterial({
+            vertexColors: true,
+            side: T.DoubleSide,
+            roughness: opts.roughness ?? 0.24,
+            metalness: opts.metalness ?? 0.22,
+            clearcoat: 0.92,
+            clearcoatRoughness: 0.08,
+            envMapIntensity: opts.envMapIntensity ?? 1.25,
+          })
+        : new T.MeshStandardMaterial({
+            vertexColors: true,
+            side: T.DoubleSide,
+            roughness: opts.roughness ?? 0.78,
+            metalness: opts.metalness ?? 0.06,
+            envMapIntensity: opts.envMapIntensity ?? 0.75,
+          })
+      return mesh(parent, g, material)
     },
   }
 }
@@ -61,6 +79,8 @@ export function release(root) {
     if (o.material) {
       list.add(o.material)
       if (o.material.map) list.add(o.material.map)
+      if (o.material.roughnessMap) list.add(o.material.roughnessMap)
+      if (o.material.bumpMap) list.add(o.material.bumpMap)
     }
   })
   for (const a of list) a.dispose()

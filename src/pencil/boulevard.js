@@ -1,32 +1,24 @@
 import * as T from 'three'
-import { batch, mesh, paper } from './art.js'
+import { batch, paper } from './art.js'
 import { at, node, nodes } from './track.js'
 
-// Festival route in a fictional Jakarta. All facades share a single vertex-color batch per sector.
+// Festival route in a cinematic golden-hour Jakarta (lake, sky dome & mountains come from fujiEnv.js).
 export function boulevard(scene, banner) {
   const amber = '#ffb241',
     petrol = '#226775',
-    navy = '#323454',
+    navy = '#2b2d4a',
     brick = '#bd4542'
-  const sky = batch(scene)
-  sky.box('#417c81', 0, -16, 0, 3800, 0.5, 3800)
-  for (let i = 0; i < 120; i++) {
+  const sky = batch(scene, { roughness: 0.72, metalness: 0.14 })
+  for (let i = 0; i < 96; i++) {
     const a = i * 2.4,
-      r = 755 + Math.sin(i * 12) * 56,
+      r = 745 + Math.sin(i * 12) * 56,
       x = Math.sin(a) * r,
       z = Math.cos(a) * r,
       h = 66 + ((i * 79) % 135)
-    sky.box([navy, '#725975', '#a37978'][i % 3], x, h * 0.5 - 18, z, 38, h, 36)
-    for (let j = 0; j < h - 29; j += 13) sky.box(i % 4 ? amber : '#963d58', x, j, z, 39, 2.4, 37)
+    sky.box([navy, '#5f4e6b', '#8f6c6e'][i % 3], x, h * 0.5 - 18, z, 36, h, 34)
+    for (let j = 0; j < h - 29; j += 15) sky.box(i % 4 ? amber : '#963d58', x, j, z, 37, 2.2, 35)
     if (i % 4 === 0) sky.cyl(navy, x, h - 14, z, 1.6, 39)
   }
-  const sun = mesh(
-    scene,
-    new T.SphereGeometry(48, 36, 18),
-    new T.MeshBasicMaterial({ color: '#ffe5a0', fog: false }),
-  )
-  const horizon = at(0)
-  sun.position.set(horizon.x - 122, 118, -578)
   const monument = at(118, 55)
   const { x, z } = monument
   sky.box('#ffdb94', x, 18, z, 26, 14, 26)
@@ -37,10 +29,11 @@ export function boulevard(scene, banner) {
   sky.ball('#ffb212', x, 122, z, 7, 9, 7)
   sky.ball('#ffdf46', x + 2, 129, z, 4, 10, 4, 0, 0, -0.26)
   sky.end()
-  // Streetside buildings, awnings, illuminated windows, palms and decorative lights.
-  const colors = ['#ffbe71', '#fab060', '#80b8a2', '#e07053', '#eed7a1', '#86b4c5']
+
+  // Streetside shophouses, awnings, illuminated windows, lush palms, Tabebuya blossom accents, and decorative lights.
+  const colors = ['#f5b469', '#eba459', '#75ad98', '#d6694d', '#e6ce97', '#7aa7b8']
   for (let sector = 0; sector < 11; sector++) {
-    const b = batch(scene)
+    const b = batch(scene, { roughness: 0.78, metalness: 0.06 })
     for (let j = 0; j < 25; j++)
       for (const t of [-1, 1]) {
         const i = sector * 25 + j,
@@ -59,32 +52,39 @@ export function boulevard(scene, banner) {
           item(navy, 23.9, 1.97, 0, 0.3, 4.86, 10)
           for (let y = 6; y < h + 1; y += 3.1) {
             for (const m of [-4, 0, 4])
-              item((i + m) % 3 === 0 ? navy : '#ffe2a4', 23.92, y, m, 0.27, 1.73, 2.8)
+              item((i + m) % 3 === 0 ? navy : '#ffe599', 23.92, y, m, 0.27, 1.73, 2.8)
           }
           for (let m = -4; m < 5; m++)
             item(m % 2 ? paper : i % 3 ? brick : petrol, 22.86, 4.66, m * 1.4, 3, 0.6, 1.42)
         }
         if (i % 2 === 0) {
-          b.cyl('#744039', ...off(18, 4.32), 0.38, 9.5, 0, 0, 7)
-          for (let k = 0; k < 8; k++)
-            b.ball(
-              k % 2 ? '#37816c' : '#216457',
-              ...off(18, 8.83),
-              0.96,
-              0.55,
-              4.7,
-              k % 2 ? 0.29 : -0.4,
-              (k * Math.PI) / 4,
-            )
+          if (i % 6 === 0) {
+            // Blooming pink/gold Tabebuya ornamental tree along Jakarta avenues
+            b.cyl('#663c33', ...off(18, 3.6), 0.34, 7.6, 0, 0, 7)
+            b.ball('#eb9ab8', ...off(18, 7.2), 3.4, 2.4, 3.6)
+            b.ball('#f9c6d8', ...off(17.2, 8.2, 0.8), 2.5, 1.8, 2.7)
+          } else {
+            b.cyl('#744039', ...off(18, 4.32), 0.38, 9.5, 0, 0, 7)
+            for (let k = 0; k < 8; k++)
+              b.ball(
+                k % 2 ? '#37816c' : '#216457',
+                ...off(18, 8.83),
+                0.96,
+                0.55,
+                4.7,
+                k % 2 ? 0.29 : -0.4,
+                (k * Math.PI) / 4,
+              )
+          }
         } else {
           item(navy, 15.64, 3.55, 0, 0.17, 7.3, 0.17)
           item(navy, 14.51, 7.1, 0, 2.35, 0.18, 0.24)
-          b.ball('#ffdc84', ...off(13.45, 6.55), 0.55, 0.74, 0.55)
+          b.ball('#ffe594', ...off(13.45, 6.55), 0.58, 0.78, 0.58)
         }
       }
     b.end()
   }
-  const arch = batch(scene)
+  const arch = batch(scene, { roughness: 0.72, metalness: 0.1 })
   for (const t of [-1, 1]) {
     for (let i = 0; i < 6; i++)
       arch.box(i % 2 ? brick : amber, ...at(23, t * 13.25, i * 1.8 + 0.9), 1.9, 1.8, 2.1)

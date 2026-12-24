@@ -336,30 +336,100 @@ export function dashboard(el, p) {
       circle(map, x(v), y(v), i ? 9 : 11, ink)
       circle(map, x(v), y(v), i ? 6 : 8, p.tour ? p.tour.color(i) : color(other.setup))
     }
+    // Fuji Drift-inspired dark-glass motorsport tachometer + Gear badge + Boost arc + Drift score
+    const rpmFrac = clamp(speed / 340, 0, 1)
+    const gear = Math.min(6, 1 + Math.floor(speed / 54))
+    const drifting = Math.abs(c.side) > 6.5 && Math.abs(c.v) > 15
+    if (drifting) c._driftPts = (c._driftPts || 0) + Math.round(Math.abs(c.side) * 2.2)
+
     dial.clearRect(0, 0, 300, 300)
-    circle(dial, 150, 150, 145, p.tour ? '#fff1cb' : '#fffef4ed')
-    ring(143, 0, 6.29, 5, ink)
-    ring(118, 2.4, 6, 14, '#3da791')
-    ring(118, 6, 7.02, 14, red)
-    for (let i = 0; i <= 28; i++)
-      ring(i % 4 ? 100 : 104, 2.4 + 0.165 * i, 2.42 + 0.165 * i, i % 4 ? 9 : 18, ink)
-    const a = 2.4 + 4.62 * clamp(speed / 360, 0, 1)
-    ring(95, a - 0.04, a + 0.04, 62, red)
+    // Dark smoked motorsport glass face
+    const bgGrad = dial.createRadialGradient(150, 130, 18, 150, 150, 146)
+    bgGrad.addColorStop(0, 'rgba(30, 36, 48, 0.90)')
+    bgGrad.addColorStop(1, 'rgba(12, 15, 22, 0.94)')
+    circle(dial, 150, 150, 144, bgGrad)
+    ring(142, 0, Math.PI * 2, 4, 'rgba(255, 255, 255, 0.22)')
+
+    // Base RPM track + dynamic active RPM arc + crimson redline
+    const aStart = 2.38, aEnd = 7.04, aRed = 6.18
+    ring(124, aStart, aRed, 11, 'rgba(255, 255, 255, 0.16)')
+    ring(124, aRed, aEnd, 11, '#e82c42')
+    const aCur = aStart + (aEnd - aStart) * rpmFrac
+    if (rpmFrac > 0.01) {
+      ring(124, aStart, Math.min(aCur, aRed), 12, '#f7f9fc')
+      if (aCur > aRed) ring(124, aRed, aCur, 13, '#ff334b')
+    }
+    // Crisp motorsport ticks & numbers 0..8
     dial.textAlign = 'center'
-    dial.fillStyle = ink
-    dial.font = '900 66px Nunito'
-    dial.fillText(speed, 150, 161)
-    dial.font = '900 25px Nunito'
-    dial.fillText('km/h', 150, 193)
-    const band = Math.min(7, 1 + Math.floor(speed / 48))
-    dial.fillStyle = red
-    dial.fillText('P' + band, 150, 222)
-    for (let i = 0; i < 7; i++)
-      circle(dial, 114 + i * 12, 91, 4.5, i >= band ? '#bcc0bb' : i < 4 ? '#21875a' : i < 6 ? '#d69519' : red)
-    dial.fillStyle = '#34374a'
-    dial.fillRect(79, 235, 142, 17)
-    dial.fillStyle = c.charge >= 1 ? '#f9ce21' : '#4fbec1'
-    dial.fillRect(82, 238, 136 * c.charge, 11)
+    dial.textBaseline = 'middle'
+    for (let i = 0; i <= 24; i++) {
+      const ang = aStart + ((aEnd - aStart) * i) / 24
+      const major = i % 3 === 0
+      ring(major ? 109 : 112, ang - 0.014, ang + 0.014, major ? 13 : 7, i >= 20 ? '#ff4a5e' : 'rgba(255,255,255,0.85)')
+      if (major) {
+        const num = i / 3
+        dial.fillStyle = i >= 20 ? '#ff5c6e' : 'rgba(255,255,255,0.88)'
+        dial.font = '800 17px "Zen Maru Gothic", Nunito, sans-serif'
+        dial.fillText(String(num), 150 + Math.cos(ang) * 92, 150 + Math.sin(ang) * 92)
+      }
+    }
+    // Glowing RPM needle
+    dial.save()
+    dial.translate(150, 150)
+    dial.rotate(aCur)
+    dial.fillStyle = '#ffcf33'
+    dial.beginPath()
+    dial.moveTo(74, -3)
+    dial.lineTo(132, -1.5)
+    dial.lineTo(132, 1.5)
+    dial.lineTo(74, 3)
+    dial.closePath()
+    dial.fill()
+    dial.restore()
+
+    // Fuji Drift bold yellow Gear Badge (left-center)
+    dial.fillStyle = '#f5c52b'
+    dial.beginPath()
+    if (dial.roundRect) dial.roundRect(78, 126, 48, 60, 10)
+    else dial.rect(78, 126, 48, 60)
+    dial.fill()
+    dial.fillStyle = '#151821'
+    dial.font = '900 40px "Zen Maru Gothic", Nunito, sans-serif'
+    dial.fillText(String(gear), 102, 158)
+
+    // Crisp digital KM/H (right-center)
+    dial.fillStyle = '#ffffff'
+    dial.font = '900 50px "Zen Maru Gothic", Nunito, sans-serif'
+    dial.fillText(String(speed), 178, 148)
+    dial.fillStyle = 'rgba(255,255,255,0.68)'
+    dial.font = '800 16px "Zen Maru Gothic", Nunito, sans-serif'
+    dial.fillText('KM/H', 178, 179)
+
+    // Curved BOOST gauge at top inner arc
+    const bStart = 4.05, bEnd = 5.38
+    ring(72, bStart, bEnd, 7, 'rgba(255,255,255,0.16)')
+    if (c.charge > 0.01) {
+      ring(72, bStart, bStart + (bEnd - bStart) * clamp(c.charge, 0, 1), 8, c.charge >= 1 ? '#ffcf33' : '#40d9ff')
+    }
+    dial.fillStyle = c.charge >= 1 ? '#ffcf33' : 'rgba(255,255,255,0.72)'
+    dial.font = '800 13px "Zen Maru Gothic", Nunito, sans-serif'
+    dial.fillText(c.charge >= 1 ? 'BOOST READY' : 'BOOST', 150, 96)
+
+    // Drift Points pill at bottom of dial
+    const pts = c._driftPts || 0
+    if (pts > 0) {
+      dial.fillStyle = drifting ? '#ffcf33' : 'rgba(255,255,255,0.82)'
+      dial.font = '900 17px "Zen Maru Gothic", Nunito, sans-serif'
+      dial.fillText(`${pts.toLocaleString()} PTS`, 150, 232)
+      dial.fillStyle = drifting ? '#ff9f2e' : 'rgba(255,255,255,0.48)'
+      dial.font = '800 12px "Zen Maru Gothic", Nunito, sans-serif'
+      dial.fillText(drifting ? 'DRIFTING!' : 'DRIFT', 150, 250)
+    } else {
+      dial.fillStyle = 'rgba(255,255,255,0.45)'
+      dial.font = '800 12px "Zen Maru Gothic", Nunito, sans-serif'
+      dial.fillText('RPM × 1000', 150, 240)
+    }
+    dial.textBaseline = 'alphabetic'
     // Never duplicate BOLT! in .signal while MangaFX already renders comic BOLT!!/NGEBUT!!
     const message =
       r.time < 0

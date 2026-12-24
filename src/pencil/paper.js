@@ -1,60 +1,128 @@
 import * as T from 'three'
-// Diffuse color is rendered in linear light. Draw graphite in display space.
+
+// Cinematic Fuji Drift-inspired filmic post-processing pass:
+// Universally safe 8-bit WebGLRenderTarget (works on all iOS Safari / Android / Desktop GPUs),
+// ACES Filmic tone mapping, soft highlight bloom, golden sunbeam lens glare,
+// vibrant atmospheric color grading, subtle vignette, and boost speed rush.
 export function paperPass(renderer, tour) {
-  const rt = new T.WebGLRenderTarget(1, 1, { depthTexture: new T.DepthTexture(1, 1) })
+  const rt = new T.WebGLRenderTarget(1, 1, {
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
+    depthTexture: new T.DepthTexture(1, 1),
+  })
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const uniforms = {
     picture: { value: rt.texture },
-    depthTex: { value: rt.depthTexture },
     px: { value: new T.Vector2() },
     rush: { value: 0 },
     quality: { value: 1 },
+    sunUv: { value: new T.Vector2(0.5, 0.72) },
+    sunGlare: { value: 0.25 },
+    warmth: { value: tour ? 0.26 : 0.08 },
+    night: { value: 0 },
   }
   const mat = new T.ShaderMaterial({
-    defines: tour ? { SUNSET: 1 } : {},
     uniforms,
     vertexShader: `
- varying vec2 v;
- void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}
- `,
+      varying vec2 v;
+      void main() {
+        v = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
     fragmentShader: `
- varying vec2 v;
- uniform sampler2D picture,depthTex;
- uniform vec2 px;
- uniform float rush,quality;
- float noise(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
- float line(float a,float width){return 1.-smoothstep(width,width+.18,abs(fract(a)-.5));}
- void main(){
-   vec2 p=gl_FragCoord.xy;
-   float fiber=noise(floor(p)), scratch=noise(floor(vec2(p.x*.25,p.y+p.x*.43)));
-   vec2 h=px*vec2(1.,0.)*(.85+.5*scratch);
-   vec3 col=texture2D(picture,v).rgb;
-   vec3 dx=texture2D(picture,v+h).rgb-texture2D(picture,v-h).rgb;
-   vec3 dy=texture2D(picture,v+h.yx).rgb-texture2D(picture,v-h.yx).rgb;
-   float d=1.-texture2D(depthTex,v).r;
-   float dz=abs(texture2D(depthTex,v+h).r-texture2D(depthTex,v-h).r)+abs(texture2D(depthTex,v+h.yx).r-texture2D(depthTex,v-h.yx).r);
-   float edge=.38*smoothstep(.13,1.1,length(dx)+length(dy))+.5*smoothstep(.06,.45,dz/(d+.00052));
-   col=linearToOutputTexel(vec4(col,1.)).rgb;
-   #ifdef SUNSET
-   col=mix(col,vec3(.125,.063,.16),edge*.77);
-   col=mix(col,vec3(1.,.50,.24),.045);
-   col+=.025*(fiber-.5);
-   #else
-   float light=dot(col,vec3(.3,.58,.12));
-   float strokes=line((p.x+p.y*.76+fiber)*.164,.05)+line((p.x*.62-p.y+scratch)*.134,.036);
-   col=mix(col,vec3(.13,.112,.18),edge*(.65+.35*fiber));
-   col-=strokes*(.021+.10*pow(1.-light,2.))*(quality>.5?1.:.57);
-   col+=.073*(fiber-.42)+.054*(scratch-.45);
-   col+=.029*max(line(p.x/34.,.003),line(p.y/34.,.003))*vec3(-1.,-.48,.28);
-   #endif
-   if(rush>0.){
-     vec2 q=v-vec2(.5,.56);
-     float rays=noise(vec2(floor(atan(q.y,q.x)*118.),7.));
-     col+=rush*step(.87,rays)*smoothstep(.32,.63,length(q))*vec3(.39,.43,.47);
-   }
-   gl_FragColor=vec4(col*.959+vec3(.044,.041,.038),1.);
- }`,
+      varying vec2 v;
+      uniform sampler2D picture;
+      uniform vec2 px, sunUv;
+      uniform float rush, quality, sunGlare, warmth, night;
+
+      vec3 acesFilm(vec3 x) {
+        const float a = 2.51;
+        const float b = 0.03;
+        const float c = 2.43;
+        const float d = 0.59;
+        const float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
+
+      float hash(vec2 p) {
+        vec3 q = fract(vec3(p.xyx) * 0.1031);
+        q += dot(q, q.yzx + 33.33);
+        return fract((q.x + q.y) * q.z);
+      }
+
+      void main() {
+        vec2 uv = v;
+        vec2 q = uv - vec2(0.5, 0.52);
+        float dist = length(q);
+
+        // Subtle radial chromatic speed-rush during high speed / boost
+        vec3 col;
+        if (rush > 0.01) {
+          vec2 shift = q * rush * 0.011;
+          col.r = texture2D(picture, uv + shift).r;
+          col.g = texture2D(picture, uv).g;
+          col.b = texture2D(picture, uv - shift).b;
+        } else {
+          col = texture2D(picture, uv).rgb;
+        }
+
+        // Soft bright-highlight bloom (tail lights, sun, boost flames, streetlights)
+        if (quality > 0.5) {
+          vec2 o1 = px * 3.5;
+          vec2 o2 = px * 7.5;
+          vec3 s1 = texture2D(picture, uv + vec2(o1.x, o1.y)).rgb;
+          vec3 s2 = texture2D(picture, uv + vec2(-o1.x, o1.y)).rgb;
+          vec3 s3 = texture2D(picture, uv + vec2(o1.x, -o1.y)).rgb;
+          vec3 s4 = texture2D(picture, uv + vec2(-o1.x, -o1.y)).rgb;
+          vec3 s5 = texture2D(picture, uv + vec2(o2.x, 0.0)).rgb;
+          vec3 s6 = texture2D(picture, uv + vec2(-o2.x, 0.0)).rgb;
+          vec3 s7 = texture2D(picture, uv + vec2(0.0, o2.y)).rgb;
+          vec3 s8 = texture2D(picture, uv + vec2(0.0, -o2.y)).rgb;
+          vec3 avg = (s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) * 0.125;
+          float lum = dot(avg, vec3(0.2126, 0.7152, 0.0722));
+          vec3 bloom = avg * smoothstep(0.64, 0.98, lum);
+          col += bloom * (night > 0.5 ? 0.52 : 0.30);
+        }
+
+        // Warm golden sunbeam / atmospheric lens glare when facing the sun
+        if (sunGlare > 0.01) {
+          vec2 toSun = uv - sunUv;
+          float aspect = px.y / max(px.x, 0.0001);
+          toSun.x *= aspect;
+          float dSun = length(toSun);
+          float halo = exp(-dSun * 2.5) * 0.30 + exp(-dSun * 8.2) * 0.38;
+          float streak = exp(-abs(toSun.y) * 24.0) * exp(-abs(toSun.x) * 2.3) * 0.20;
+          vec3 glareCol = mix(vec3(1.0, 0.92, 0.74), vec3(1.0, 0.68, 0.38), clamp(warmth * 2.0, 0.0, 1.0));
+          col += glareCol * (halo + streak) * sunGlare;
+        }
+
+        // Speed-rush peripheral rays on Nitro/Boost
+        if (rush > 0.01) {
+          float rays = hash(vec2(floor(atan(q.y, q.x) * 110.0), 7.0));
+          col += rush * step(0.88, rays) * smoothstep(0.30, 0.64, dist) * vec3(0.68, 0.80, 0.98) * 0.38;
+        }
+
+        // Filmic exposure & ACES tone mapping
+        col *= (night > 0.5 ? 1.12 : 1.08);
+        col = acesFilm(col);
+
+        // Subtle atmospheric color grade (warm sunlight highlights + crisp saturation)
+        vec3 grade = vec3(1.0 + warmth * 0.12, 1.0 + warmth * 0.03, 1.0 - warmth * 0.10);
+        col *= grade;
+        float luma = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(vec3(luma), col, 1.14);
+
+        // Gentle cinematic vignette
+        float vig = 1.0 - smoothstep(0.50, 1.0, dist) * (0.18 + rush * 0.12);
+        col *= vig;
+
+        // Convert linear -> sRGB display output
+        col = linearToOutputTexel(vec4(col, 1.0)).rgb;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
   })
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), mat)
   scene.add(quad)
@@ -64,8 +132,14 @@ export function paperPass(renderer, tour) {
       uniforms.px.value.set(1 / w, 1 / h)
       uniforms.quality.value = q
     },
-    draw(world, camera, rush) {
+    draw(world, camera, rush, envState) {
       uniforms.rush.value = rush
+      if (envState) {
+        uniforms.sunUv.value.set(envState.u, envState.v)
+        uniforms.sunGlare.value = envState.glare
+        uniforms.warmth.value = envState.warmth
+        uniforms.night.value = envState.night
+      }
       renderer.setRenderTarget(rt)
       renderer.render(world, camera)
       renderer.setRenderTarget(null)

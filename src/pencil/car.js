@@ -1,18 +1,41 @@
 import * as T from 'three'
 import { batch, V, ink, paper, mesh } from './art.js'
 import { color } from './setup.js'
+
+let softShadowTex
+function getSoftShadowTex() {
+  if (softShadowTex) return softShadowTex
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createRadialGradient(64, 64, 10, 64, 64, 62)
+  grad.addColorStop(0, 'rgba(12, 14, 24, 0.72)')
+  grad.addColorStop(0.55, 'rgba(12, 14, 24, 0.36)')
+  grad.addColorStop(1, 'rgba(12, 14, 24, 0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  softShadowTex = new T.CanvasTexture(c)
+  return softShadowTex
+}
+
 export function buildCar(setup) {
   const root = new T.Group(),
     body = new T.Group()
   root.add(body)
-  const { box, cyl, face, end } = batch(body),
+  // Glossy clearcoat automotive finish inspired by Fuji Drift Skyline GT-R
+  const { box, cyl, face, end } = batch(body, {
+      clearcoat: true,
+      roughness: 0.19,
+      metalness: 0.28,
+      envMapIntensity: 1.45,
+    }),
     shell = setup.shell,
     paint = color(setup)
   const trim = ['#ffdc31', paper, ink][shell],
     rim = [trim, '#c9e2ed', ink][setup.rim]
   const base = [ink, '#475382', '#433738'][setup.frame],
-    chrome = '#c3cddd',
-    rubber = ['#292633', '#443647', '#373d47'][setup.tire]
+    chrome = '#dce5f2',
+    rubber = ['#24222c', '#3b303e', '#2f353f'][setup.tire]
   const wheels = [],
     rollers = []
   // Cross sections [fore/aft, centre, half beam, keel, crown].
@@ -58,7 +81,7 @@ export function buildCar(setup) {
     ],
     true,
   )
-  mold('#233951', [
+  mold('#192c45', [
     [-0.69, 0, 0.27, 0.65, 0.72],
     [-0.11, 0, 0.405, 0.73, 0.975],
     [0.35, 0, 0.37, 0.76, 1.02],
@@ -71,7 +94,7 @@ export function buildCar(setup) {
     for (const side of [-1, 1]) {
       const x = side * 0.863
       box(base, x * 0.89, 0.27, z * 1.47, 0.12, 0.099, 0.69, 0, side * z * 0.68)
-      const r = batch(root)
+      const r = batch(root, { roughness: 0.25, metalness: 0.65, envMapIntensity: 1.3 })
       r.cyl(chrome, 0, 0.01, 0, 0.056, 0.33)
       for (let i = 0; i <= setup.roller; i++) {
         r.cyl(ink, 0, i * 0.145, 0, 0.169, 0.092)
@@ -82,7 +105,7 @@ export function buildCar(setup) {
       const disc = r.end()
       disc.position.set(side * 1.065, 0.37, z * 1.675)
       rollers.push(disc)
-      const b = batch(root)
+      const b = batch(root, { roughness: 0.52, metalness: 0.25, envMapIntensity: 1.0 })
       b.cyl(rubber, 0, 0, 0, 0.335, 0.371, 0, Math.PI / 2, 24)
       b.cyl(rim, side * 0.189, 0, 0, 0.239, 0.02, 0, Math.PI / 2)
       b.cyl(ink, side * 0.201, 0, 0, 0.182, 0.015, 0, Math.PI / 2)
@@ -142,15 +165,41 @@ export function buildCar(setup) {
   if (setup.decal !== 2) box(shell === 1 ? paint : trim, 0, 1.164, 1.37, 2, 0.02, 0.133, -0.1)
   if (shell === 2) box(ink, 0, 0.973, 1.51, 2, 0.055, 0.16)
   end()
-  const glow = mesh(root, new T.BoxGeometry(0.64, 0.092, 0.07), new T.MeshBasicMaterial({ color: '#55faff' }))
-  glow.position.set(0, 0.44, 1.67)
+
+  // Twin Skyline GT-R style glowing round LED tail lights
+  const tailMat = new T.MeshStandardMaterial({
+    color: '#ff2b2b',
+    emissive: '#ff1e1e',
+    emissiveIntensity: 1.4,
+    roughness: 0.2,
+  })
+  for (const side of [-1, 1]) {
+    for (const off of [0.32, 0.52]) {
+      const lamp = mesh(body, new T.CylinderGeometry(0.068, 0.068, 0.04, 14), tailMat)
+      lamp.rotation.x = Math.PI / 2
+      lamp.position.set(side * off, 0.52, 1.54)
+    }
+  }
+
+  // Fiery Boost afterburner glow bar & dual exhaust cones
+  const glowMat = new T.MeshBasicMaterial({ color: '#ff6a1a' })
+  const glow = mesh(root, new T.BoxGeometry(0.68, 0.11, 0.12), glowMat)
+  glow.position.set(0, 0.44, 1.69)
+  const coneGeo = new T.ConeGeometry(0.14, 0.65, 10)
+  coneGeo.rotateX(Math.PI / 2)
+  for (const side of [-0.26, 0.26]) {
+    const flame = new T.Mesh(coneGeo, new T.MeshBasicMaterial({ color: '#ffdd66', transparent: true, opacity: 0.88 }))
+    flame.position.set(side, 0, 0.34)
+    glow.add(flame)
+  }
+
+  // Soft radial contact shadow
   const shadow = mesh(
     root,
-    new T.CircleGeometry(1, 28),
-    new T.MeshBasicMaterial({ color: '#211e32', transparent: true, opacity: 0.42, depthWrite: false }),
+    new T.PlaneGeometry(2.85, 4.45),
+    new T.MeshBasicMaterial({ map: getSoftShadowTex(), transparent: true, opacity: 0.78, depthWrite: false }),
   )
   shadow.rotation.x = -Math.PI / 2
-  shadow.scale.set(1.32, 2.16, 1)
-  shadow.position.set(0.1, 0.045, 0.04)
-  return { root, body, wheels, rollers, glow, shadow }
+  shadow.position.set(0.06, 0.045, 0.04)
+  return { root, body, wheels, rollers, glow, shadow, tailMat }
 }
