@@ -518,70 +518,66 @@
   color: var(--gn-ink-dim);
 }
 
-/* ===== IN-GAME RACING HUD (V8 MODERN JAKARTA DRIVING UI) ===== */
-#pencil .hud-gps,
-#pencil .hud-center-stack,
-#pencil .hud-speed-pill,
+/* ===== IN-GAME RACING HUD (TB SIMATUPANG / NYELIP! STYLE) ===== */
+#pencil .tbs-top-left,
+#pencil .tbs-top-right,
+#pencil .tbs-progress-wrap,
+#pencil .tbs-speed-box,
 #pencil .signal,
 #pencil .leftpad,
 #pencil .rightpad {
   position: absolute;
 }
 
-/* Top-Left Circular Dark-Glass GPS Mini-Map */
-#pencil .hud-gps {
+/* Top-Left Gold Stopwatch Timer & Race Meta */
+#pencil .tbs-top-left {
   top: var(--t);
   left: var(--l);
-  width: clamp(74px, 16vmin, 112px);
-  height: clamp(74px, 16vmin, 112px);
-  border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
+  z-index: 16;
   pointer-events: none;
-  z-index: 12;
-  background: #0c131f;
+  text-align: left;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
 }
-#pencil .hud-gps canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
+#pencil .tbs-timer {
+  color: #facc15;
+  font-size: clamp(19px, 3.6vmin, 27px);
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+#pencil .tbs-meta {
+  color: #ffffff;
+  font-size: clamp(11px, 1.9vmin, 14px);
+  font-weight: 800;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Top-Center Utility Icons + Route Navigation Banner */
-#pencil .hud-center-stack {
+/* Top-Right Circular Dark-Glass Utility Icons (Cam, Sound, Pause) */
+#pencil .tbs-top-right {
   top: var(--t);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  z-index: 20;
-  pointer-events: none;
-  max-width: calc(100vw - 196px);
-}
-#pencil .hud-top-tools {
+  right: var(--e);
   display: flex;
   align-items: center;
   gap: 8px;
   pointer-events: auto;
-  z-index: 22;
+  z-index: 24;
   touch-action: manipulation;
 }
 #pencil .hud-ico {
-  width: clamp(36px, 7.5vmin, 42px);
-  height: clamp(36px, 7.5vmin, 42px);
+  width: clamp(36px, 7.2vmin, 42px);
+  height: clamp(36px, 7.2vmin, 42px);
   min-width: 36px;
   min-height: 36px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  background: rgba(12, 18, 30, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(14, 18, 24, 0.62);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -597,344 +593,310 @@
 #pencil .hud-ico:active {
   transform: scale(0.9);
   translate: 0 0;
-  background: rgba(60, 180, 255, 0.42);
+  background: rgba(250, 204, 21, 0.4);
 }
 
-/* Dark-Glass Navigation Route Banner Pill */
-#pencil .hud-route-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px 5px 7px;
-  border-radius: 12px;
-  background: rgba(12, 18, 30, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #ffffff;
-  font-size: clamp(11px, 1.85vmin, 13.5px);
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
-  pointer-events: none;
-}
-#pencil .route-badge {
-  background: #f5b638;
-  color: #16181f;
-  font-weight: 900;
-  font-size: 0.85em;
-  padding: 2px 6px;
-  border-radius: 6px;
-  letter-spacing: 0.03em;
-}
-#pencil .route-title {
-  color: #f4f7fb;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 24vw;
-}
-#pencil .route-meta {
-  color: #7ee3ff;
-  font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  font-size: 0.9em;
-  margin-left: 4px;
-}
-
-/* Top-Right Sleek Dark-Glass Digital Speedometer Pill */
-#pencil .hud-speed-pill {
-  top: var(--t);
+/* Full-Width Dashed Horizontal Route Progress Line + Green Highway Sign Pill */
+#pencil .tbs-progress-wrap {
+  top: calc(var(--t) + 46px);
+  left: var(--l);
   right: var(--e);
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 13px 9px;
-  border-radius: 16px;
-  background: rgba(12, 18, 30, 0.88);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
-  pointer-events: none;
   z-index: 14;
-  overflow: hidden;
-}
-#pencil .spd-val {
-  font-size: clamp(24px, 4.8vmin, 34px);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  min-width: 2.1ch;
-  text-align: right;
-}
-#pencil .spd-sub {
+  pointer-events: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.05;
+  align-items: center;
+  gap: 5px;
 }
-#pencil .spd-gear {
-  color: #5ee6ff;
-  font-size: clamp(13px, 2.3vmin, 16px);
-  font-weight: 900;
+#pencil .tbs-track-line {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(14, 18, 24, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
 }
-#pencil .spd-unit {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: clamp(10px, 1.6vmin, 11.5px);
+#pencil .tbs-track-line::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0 7px, transparent 7px 14px);
+}
+#pencil .tbs-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 1.5px solid #064e3b;
+  box-shadow: 0 0 6px #22c55e;
+  transform: translate(-50%, -50%);
+}
+#pencil .tbs-player-dot {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.95);
+  transform: translate(-50%, -50%);
+  transition: left 0.08s linear;
+  z-index: 2;
+}
+#pencil .tbs-route-labels {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#pencil .tbs-green-sign {
+  background: #0d6b3f;
+  color: #ffffff;
+  border: 1.5px solid #e2f5ea;
+  border-radius: 6px;
+  padding: 2px 12px;
+  font-size: clamp(11px, 1.75vmin, 13px);
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+#pencil .tbs-dest {
+  position: absolute;
+  right: 2px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(10.5px, 1.65vmin, 12.5px);
   font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
-#pencil .spd-boost-track {
+
+/* Bottom-Center Compact Dark Speed Pill (km/j) */
+#pencil .tbs-speed-box {
+  bottom: var(--b);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 60px;
+  padding: 5px 12px 7px;
+  border-radius: 12px;
+  background: rgba(14, 18, 24, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  text-align: center;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+#pencil .tbs-spd-num {
+  font-size: clamp(20px, 3.8vmin, 26px);
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+#pencil .tbs-spd-unit {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.75);
+}
+#pencil .tbs-boost-bar {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.14);
 }
-#pencil .spd-boost-fill {
+#pencil .tbs-boost-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #3bd4ff, #7af0ff);
+  background: #38bdf8;
   transition: width 0.08s linear;
 }
-#pencil .spd-boost-fill.ready {
-  background: linear-gradient(90deg, #ffd23f, #ff8c1a);
-  box-shadow: 0 0 10px #ffd23f;
+#pencil .tbs-boost-fill.ready {
+  background: #facc15;
+  box-shadow: 0 0 8px #facc15;
 }
 
 #pencil .signal {
-  top: 24%;
+  top: 26%;
   color: #ffffff;
   font-family: 'Zen Maru Gothic', sans-serif;
   font-weight: 900;
   letter-spacing: 0.04em;
   padding: 6px 18px;
-  background: rgba(12, 18, 30, 0.86);
+  background: rgba(14, 18, 24, 0.85);
   border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 16px;
-  font-size: clamp(24px, 4.8vmin, 48px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border-radius: 14px;
+  font-size: clamp(24px, 4.8vmin, 46px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 #pencil .signal:empty {
   display: none;
 }
 
-/* ===== BOTTOM-LEFT: CURVED CRESCENT STEER + LIVE STEERING WHEEL ===== */
-#pencil .steer-cluster {
+/* ===== BOTTOM-LEFT: TRANSLUCENT CIRCULAR STEERING PAD (TB SIMATUPANG STYLE) ===== */
+#pencil .tbs-stick {
   bottom: var(--b);
   left: var(--l);
+  width: clamp(104px, 23vmin, 134px);
+  height: clamp(104px, 23vmin, 134px);
+  border-radius: 50%;
+  border: 1.8px solid rgba(255, 255, 255, 0.42);
+  background: rgba(16, 20, 28, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  z-index: 16;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+}
+#pencil .tbs-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 0.06s linear;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+#pencil .tbs-stick-half {
+  flex: 1;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(22px, 4.8vmin, 30px);
+  font-weight: 900;
   display: flex;
   align-items: center;
-  gap: clamp(6px, 1.6vmin, 10px);
+  padding: 0 11px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+  z-index: 2;
+}
+#pencil .tbs-stick-half.left {
+  justify-content: flex-start;
+}
+#pencil .tbs-stick-half.right {
+  justify-content: flex-end;
+}
+#pencil .tbs-stick-half.down {
+  background: rgba(255, 255, 255, 0.16);
+  transform: none;
+}
+
+/* ===== BOTTOM-RIGHT: SLEEK CIRCULAR TRANSLUCENT ACTION BUTTONS ===== */
+#pencil .tbs-actions {
+  bottom: var(--b);
+  right: var(--e);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
   z-index: 16;
+}
+#pencil .tbs-act-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 #pencil .rc-btn {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+#pencil .tbs-circle-btn {
+  width: clamp(58px, 13.5vmin, 74px);
+  height: clamp(58px, 13.5vmin, 74px);
+  border-radius: 50%;
+  border: 1.8px solid rgba(255, 255, 255, 0.58);
+  background: rgba(16, 20, 28, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: clamp(11px, 2.2vmin, 13.5px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  color: #ffffff;
-  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
-#pencil .rc-btn:active,
-#pencil .rc-btn.down {
-  transform: scale(0.93);
+#pencil .tbs-circle-btn:active,
+#pencil .tbs-circle-btn.down {
+  transform: scale(0.91);
   translate: 0 0;
-  filter: brightness(1.22);
+  background: rgba(255, 255, 255, 0.28);
+}
+#pencil .tbs-circle-btn.gas-c {
+  border-color: rgba(125, 224, 255, 0.85);
+  background: rgba(24, 92, 128, 0.56);
+}
+#pencil .tbs-circle-btn.gas-c.down {
+  background: rgba(56, 189, 248, 0.72);
+}
+#pencil .tbs-circle-btn.rem-c.down {
+  background: rgba(239, 68, 68, 0.68);
+  border-color: #fecaca;
+}
+#pencil .tbs-circle-btn.boost-c.charged {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.92), rgba(234, 88, 12, 0.92));
+  border-color: #fef9c3;
+  color: #181006;
+  text-shadow: none;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
+  animation: tbs-boost-pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes tbs-boost-pulse {
+  from { box-shadow: 0 0 10px rgba(250, 204, 21, 0.7); }
+  to { box-shadow: 0 0 22px rgba(250, 204, 21, 1); }
 }
 
-#pencil .crescent-btn {
-  width: clamp(54px, 12.5vmin, 76px);
-  height: clamp(68px, 15.5vmin, 92px);
-  border: 1.8px solid rgba(255, 255, 255, 0.5);
-  background: linear-gradient(180deg, rgba(165, 174, 188, 0.42), rgba(78, 86, 98, 0.56));
-  box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.34),
-    inset 0 2px 3px rgba(255, 255, 255, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-#pencil .crescent-btn.left-c {
-  border-radius: 44px 18px 18px 44px;
-}
-#pencil .crescent-btn.right-c {
-  border-radius: 18px 44px 44px 18px;
-}
-#pencil .crescent-btn .tri {
-  width: 44%;
-  height: 44%;
-  fill: #ffffff;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-  pointer-events: none;
-}
-#pencil .crescent-btn.down {
-  background: linear-gradient(180deg, rgba(92, 218, 255, 0.72), rgba(34, 138, 214, 0.8));
-  border-color: #aef2ff;
-}
-
-#pencil .steer-wheel-ring {
-  width: clamp(56px, 13vmin, 76px);
-  height: clamp(56px, 13vmin, 76px);
-  border-radius: 50%;
-  border: 2.5px solid rgba(114, 228, 255, 0.85);
-  background: rgba(16, 24, 38, 0.58);
-  box-shadow:
-    0 0 14px rgba(84, 216, 255, 0.4),
-    inset 0 0 8px rgba(84, 216, 255, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-#pencil .wheel-svg {
-  width: 82%;
-  height: 82%;
-  transition: transform 0.06s linear;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
-}
-
-/* ===== BOTTOM-RIGHT: GOLD BOOST + GLASS BRAKE + AUTO PILL + CYAN GAS PEDAL ===== */
-#pencil .pedal-cluster {
-  bottom: var(--b);
-  right: var(--e);
-  display: flex;
-  align-items: flex-end;
-  gap: clamp(8px, 2vmin, 14px);
-  z-index: 16;
-}
-#pencil .pedal-col-left,
-#pencil .pedal-col-right {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(8px, 2vmin, 13px);
-}
-
-/* Slanted Gold-Trimmed Boost / Nitro Button */
-#pencil .boost-skew-btn {
-  width: clamp(64px, 14.5vmin, 86px);
-  height: clamp(48px, 10.5vmin, 62px);
-  border-radius: 14px;
-  transform: skewX(-14deg);
-  border: 2px solid rgba(242, 206, 130, 0.78);
-  background: linear-gradient(180deg, rgba(84, 72, 56, 0.74), rgba(38, 34, 28, 0.86));
-  color: #f3d289;
-  box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.36),
-    inset 0 1px 2px rgba(255, 236, 180, 0.35);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-#pencil .boost-skew-btn svg {
-  width: 58%;
-  height: 58%;
-  transform: skewX(14deg);
-  pointer-events: none;
-}
-#pencil .boost-skew-btn:active,
-#pencil .boost-skew-btn.down {
-  transform: skewX(-14deg) scale(0.92);
-}
-#pencil .boost-skew-btn.charged {
-  background: linear-gradient(135deg, #ffe066 0%, #f59e1b 60%, #d9531e 100%);
-  border-color: #fff6cc;
-  color: #1c1408;
-  box-shadow:
-    0 0 20px rgba(255, 190, 56, 0.9),
-    0 5px 14px rgba(0, 0, 0, 0.4);
-  animation: boost-glow 0.8s ease-in-out infinite alternate;
-}
-@keyframes boost-glow {
-  from {
-    box-shadow: 0 0 12px rgba(255, 190, 56, 0.72), 0 4px 12px rgba(0, 0, 0, 0.38);
-  }
-  to {
-    box-shadow: 0 0 24px rgba(255, 224, 96, 1), 0 5px 16px rgba(245, 158, 27, 0.55);
-  }
-}
-
-/* Frosted-Glass Horizontal Brake Pedal */
-#pencil .brake-glass-btn {
-  width: clamp(68px, 15vmin, 92px);
-  height: clamp(50px, 11vmin, 66px);
-  border-radius: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.65);
-  background: linear-gradient(180deg, rgba(215, 222, 232, 0.68), rgba(145, 154, 166, 0.72));
-  box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.34),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-#pencil .brake-glass-btn svg {
-  width: 76%;
-  height: 76%;
-  pointer-events: none;
-}
-#pencil .brake-glass-btn.down {
-  background: linear-gradient(180deg, rgba(255, 128, 128, 0.88), rgba(210, 48, 58, 0.92));
-  border-color: #ffd4d4;
-}
-
-/* Dark Auto Throttle Toggle Pill */
 #pencil .auto-pill {
-  min-width: clamp(56px, 12.5vmin, 72px);
+  min-width: 54px;
   min-height: 32px;
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: rgba(12, 18, 30, 0.86);
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 12.5px;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  background: rgba(16, 20, 28, 0.58);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
   font-weight: 800;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   touch-action: manipulation;
 }
 #pencil .auto-pill.on {
-  background: rgba(16, 56, 78, 0.92);
-  border-color: #6ee8ff;
-  color: #8df2ff;
-  box-shadow: 0 0 12px rgba(94, 230, 255, 0.45);
+  background: rgba(13, 107, 63, 0.85);
+  border-color: #86efac;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
 }
 
-/* Tall Cyan Slotted Metallic Gas Pedal */
-#pencil .gas-cyan-btn {
-  width: clamp(58px, 13vmin, 78px);
-  height: clamp(104px, 22vmin, 138px);
-  border-radius: 16px;
-  border: 2px solid rgba(215, 248, 255, 0.86);
-  background: linear-gradient(180deg, #88e6ff 0%, #58cde8 55%, #3ab0cf 100%);
-  box-shadow:
-    0 7px 18px rgba(0, 0, 0, 0.38),
-    inset 0 2px 3px rgba(255, 255, 255, 0.65);
-  transform: skewX(-4deg);
-}
-#pencil .gas-cyan-btn svg {
-  width: 84%;
-  height: 88%;
-  pointer-events: none;
-}
-#pencil .gas-cyan-btn:active,
-#pencil .gas-cyan-btn.down {
-  transform: skewX(-4deg) scale(0.94);
-  background: linear-gradient(180deg, #b8f4ff 0%, #6ee0ff 100%);
-}
-
-#pencil .pages:not(.touch) [data-hold],
-#pencil .pages:not(.touch) .steer-wheel-ring {
+#pencil .pages:not(.touch) .tbs-stick,
+#pencil .pages:not(.touch) [data-hold] {
   display: none;
 }
 
@@ -952,10 +914,7 @@
     margin: auto;
   }
   #pencil .signal {
-    top: 27%;
-  }
-  #pencil .route-title {
-    max-width: 28vw;
+    top: 28%;
   }
 }
 @media (max-height: 660px), (max-width: 430px) {
@@ -967,10 +926,5 @@
   #pencil .side {
     margin-left: 0;
     width: min(50vw, 370px);
-  }
-  #pencil .hud-route-bar {
-    padding: 4px 8px 4px 5px;
-    gap: 5px;
-    font-size: 10.5px;
   }
 }

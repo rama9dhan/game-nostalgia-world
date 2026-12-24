@@ -1,4 +1,4 @@
-import { at, node, nodes, clamp, MAPS } from './track.js'
+import { at, node, nodes, clamp, MAPS, length } from './track.js'
 import {
   levels, parts, names, stock, stats, color,
   CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, totalStars,
@@ -12,6 +12,13 @@ const select = (p, k, label, options, title = '') =>
 const time = (value) => {
   const t = Math.round(value * 100) / 100
   return t > 0 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : '–:––.––'
+}
+const stopwatch = (value) => {
+  const t = Math.max(0, value)
+  const mins = String(Math.floor(t / 60)).padStart(2, '0')
+  const secs = String(Math.floor(t % 60)).padStart(2, '0')
+  const tenths = Math.floor((t % 1) * 10)
+  return `${mins}:${secs},${tenths}`
 }
 
 const isEn = (p) => (p.tour ? p.tour.en : false)
@@ -187,7 +194,7 @@ function results(p, r) {
     <div class="buttons">${button('play:current', L(p, 'Ulangi', 'Retry'))}${button('tab:shop', L(p, 'Toko', 'Shop'))}${button('menu', 'Menu')}</div>`
 }
 
-// Modern Mobile Driving HUD & Controls (v8)
+// Authentic TB Simatupang ("NYELIP!") Minimalist Jakarta Racing HUD
 function hud(p) {
   const hold = (k, html, cls = '') => `<button class="rc-btn ${cls}" data-hold="${k}" aria-label="${k}">${html}</button>`
   const icoPause = `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>`
@@ -196,83 +203,50 @@ function hud(p) {
     ? `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`
     : `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
 
-  // Sleek steering wheel SVG (rotates live with player steering!)
-  const icoWheel = `<svg class="wheel-svg" viewBox="0 0 64 64" fill="none">
-    <circle cx="32" cy="32" r="24" stroke="#ffffff" stroke-width="6"/>
-    <path d="M10 30h44M32 32v23" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="32" cy="32" r="6" fill="#ffffff"/>
-    <circle cx="32" cy="32" r="2.2" fill="#182230"/>
-  </svg>`
+  const areaSign = p.tour ? 'Area Monas' : 'Jl. M.H. Thamrin'
+  const destLabel = p.tour ? 'Medan Merdeka' : 'Bundaran HI'
+  const dots = [12, 24, 36, 48, 60, 72, 84, 94]
+    .map((pct) => `<span class="tbs-dot" style="left:${pct}%"></span>`)
+    .join('')
 
-  const icoLeft = `<svg class="tri" viewBox="0 0 24 24"><path d="M16.5 4.5L7.5 12l9 7.5V4.5z"/></svg>`
-  const icoRight = `<svg class="tri" viewBox="0 0 24 24"><path d="M7.5 4.5l9 7.5-9 7.5V4.5z"/></svg>`
-
-  // Slanted gold Boost / Nitro lever icon
-  const icoBoost = `<svg viewBox="0 0 36 28" fill="none">
-    <path d="M7 22h22M11 22l12-13M23 9l-2 4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="11" cy="22" r="2.5" fill="currentColor"/>
-  </svg>`
-
-  // Foot brake pedal icon
-  const icoBrake = `<svg viewBox="0 0 40 30" fill="none">
-    <line x1="4" y1="4" x2="4" y2="26" stroke="#1e2430" stroke-width="2.6" stroke-linecap="round"/>
-    <line x1="36" y1="4" x2="36" y2="26" stroke="#1e2430" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M22 6h7v14c0 2.2-1.8 4-4 4H12.5c-1.4 0-2.5-1.1-2.5-2.5 0-1.1.7-2.1 1.8-2.4l7.2-2.1V6h3z" fill="#1e2430"/>
-  </svg>`
-
-  // Cyan metallic slotted Gas pedal SVG
-  const icoGas = `<svg viewBox="0 0 64 116" fill="none">
-    <rect x="13" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="23" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="33" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="43" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="52" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <path d="M22 54h20v7l-5 2v4h-6v-6l-9-2v-5z" fill="#1c4459"/>
-    <rect x="13" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="23" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="33" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="43" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-    <rect x="52" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
-  </svg>`
-
-  const routeCode = p.tour ? 'M1' : 'T1'
-  const routeTitle = p.tour ? 'Area Monas · Jakarta' : 'Jl. M.H. Thamrin · Jakarta'
-
-  return `<div class="hud-gps"><canvas width="180" height="180"></canvas></div>
-    <div class="hud-center-stack">
-      <div class="hud-top-tools">
-        <button class="hud-ico" data-do="pause" aria-label="Pause">${icoPause}</button>
-        <button class="hud-ico" data-do="cam" aria-label="Camera">${icoCam}</button>
-        <button class="hud-ico" data-do="mute" aria-label="Mute">${icoSound}</button>
-      </div>
-      <div class="hud-route-bar">
-        <span class="route-badge">${routeCode}</span>
-        <span class="route-title">${routeTitle}</span>
-        <span class="route-meta">POS 1/3 · LAP 1/2</span>
-      </div>
+  return `<div class="tbs-top-left">
+      <div class="tbs-timer">00:00,0</div>
+      <div class="tbs-meta">POS 1/3 · LAP 1/2</div>
     </div>
-    <div class="hud-speed-pill">
-      <span class="spd-val">0</span>
-      <div class="spd-sub">
-        <span class="spd-gear">D1</span>
-        <span class="spd-unit">km/h</span>
+    <div class="hud-top-tools tbs-top-right">
+      <button class="hud-ico" data-do="cam" aria-label="Camera">${icoCam}</button>
+      <button class="hud-ico" data-do="mute" aria-label="Mute">${icoSound}</button>
+      <button class="hud-ico" data-do="pause" aria-label="Pause">${icoPause}</button>
+    </div>
+    <div class="tbs-progress-wrap">
+      <div class="tbs-track-line">
+        ${dots}
+        <span class="tbs-player-dot" style="left:2%"></span>
       </div>
-      <div class="spd-boost-track"><div class="spd-boost-fill"></div></div>
+      <div class="tbs-route-labels">
+        <span class="tbs-green-sign">${areaSign}</span>
+        <span class="tbs-dest">${destLabel}</span>
+      </div>
     </div>
     <div class="signal" role="status"></div>
-    <div class="leftpad steer-cluster">
-      ${hold('left', icoLeft, 'crescent-btn left-c')}
-      <div class="steer-wheel-ring">${icoWheel}</div>
-      ${hold('right', icoRight, 'crescent-btn right-c')}
+    <div class="tbs-speed-box">
+      <div class="tbs-spd-num">0</div>
+      <div class="tbs-spd-unit">km/j</div>
+      <div class="tbs-boost-bar"><div class="tbs-boost-fill"></div></div>
     </div>
-    <div class="rightpad pedal-cluster">
-      <div class="pedal-col-left">
-        ${hold('boost', icoBoost, 'boost-skew-btn')}
-        ${hold('brake', icoBrake, 'brake-glass-btn')}
+    <div class="leftpad tbs-stick">
+      <div class="tbs-stick-knob"></div>
+      ${hold('left', '‹', 'tbs-stick-half left')}
+      ${hold('right', '›', 'tbs-stick-half right')}
+    </div>
+    <div class="rightpad tbs-actions">
+      <div class="tbs-act-row">
+        <button class="auto-pill ${p.auto ? 'on' : ''}" data-do="toggle-auto" aria-label="Auto">Auto</button>
+        ${hold('boost', p.tour ? 'NITRO' : 'BOOST', 'tbs-circle-btn boost-c')}
       </div>
-      <div class="pedal-col-right">
-        <button class="auto-pill ${p.auto ? 'on' : ''}" data-do="toggle-auto" aria-label="Auto Throttle">Auto</button>
-        ${hold('gas', icoGas, 'gas-cyan-btn')}
+      <div class="tbs-act-row">
+        ${hold('brake', L(p, 'REM', 'BRAKE'), 'tbs-circle-btn rem-c')}
+        ${hold('gas', L(p, 'GAS', 'GAS'), 'tbs-circle-btn gas-c')}
       </div>
     </div>`
 }
@@ -300,7 +274,7 @@ export function panel(state, p, r) {
   if (state === 'garage') body = garage(p)
   if (state === 'help')
     body = `<h2>${L(p, 'Cara Main & Setelan', 'How to Play & Options')}</h2>
-      <p>${L(p, 'Sentuh panah kiri/kanan untuk belok. Tekan pedal GAS biru untuk melaju, REM di tikungan, tombol NITRO emas saat penuh, atau aktifkan Auto!', 'Tap left/right arrows to steer. Hold the blue GAS pedal to accelerate, BRAKE on corners, gold BOOST when charged, or toggle Auto!')}</p>
+      <p>${L(p, 'Sentuh stik kiri untuk nyelip kiri/kanan. Tekan GAS untuk melaju, REM di tikungan, BOOST/NITRO saat penuh, atau nyalakan Auto!', 'Use the left pad to weave left/right. Hold GAS to accelerate, REM to brake, BOOST when full, or toggle Auto!')}</p>
       <p>WASD / Panah · Spasi Boost · C Kamera · Esc Jeda</p>
       ${settings(p)}
       ${button('menu', L(p, 'Selesai', 'Done'), 'primary')}`
@@ -322,142 +296,46 @@ export function panel(state, p, r) {
 }
 
 export function dashboard(el, p) {
-  const gpsCanvas = el.querySelector('.hud-gps canvas')
-  const map = gpsCanvas.getContext('2d')
-  const routeMeta = el.querySelector('.route-meta')
-  const spdVal = el.querySelector('.spd-val')
-  const spdGear = el.querySelector('.spd-gear')
-  const boostFill = el.querySelector('.spd-boost-fill')
-  const wheelSvg = el.querySelector('.wheel-svg')
+  const timerEl = el.querySelector('.tbs-timer')
+  const metaEl = el.querySelector('.tbs-meta')
+  const playerDot = el.querySelector('.tbs-player-dot')
+  const spdNum = el.querySelector('.tbs-spd-num')
+  const boostFill = el.querySelector('.tbs-boost-fill')
+  const stickKnob = el.querySelector('.tbs-stick-knob')
   const msg = el.querySelector('.signal')
   const boostBtn = el.querySelector('[data-hold=boost]')
   const autoBtn = el.querySelector('.auto-pill')
 
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity
-  for (const n of nodes) {
-    if (n.p.x < minX) minX = n.p.x
-    if (n.p.x > maxX) maxX = n.p.x
-    if (n.p.z < minZ) minZ = n.p.z
-    if (n.p.z > maxZ) maxZ = n.p.z
-  }
-  const spanX = Math.max(1, maxX - minX)
-  const spanZ = Math.max(1, maxZ - minZ)
-  const sc = Math.min(126 / spanX, 126 / spanZ)
-  const ox = 90 - ((minX + maxX) * 0.5) * sc
-  const oy = 90 - ((minZ + maxZ) * 0.5) * sc
-  const x = (v) => ox + v.x * sc
-  const y = (v) => oy + v.z * sc
-
-  const path = new Path2D()
-  for (const n of nodes) path.lineTo(x(n.p), y(n.p))
-  path.closePath()
-
-  function circle(g, cx, cy, rad, col) {
-    g.beginPath()
-    g.arc(cx, cy, rad, 0, Math.PI * 2)
-    g.fillStyle = col
-    g.fill()
-  }
-
   return (r, notice) => {
     const c = r.cars[0]
     const speed = Math.round(Math.abs(c.v) * 3.6)
-    const gear = Math.min(6, 1 + Math.floor(speed / 50))
     const lapStr =
       r.mode === 'endless'
         ? `LAP ${c.laps.length + 1} ∞`
         : `LAP ${Math.min(r.targetLaps, c.laps.length + 1)}/${r.targetLaps}`
 
-    // Update top-center Route Pill metadata
-    routeMeta.textContent = `POS ${order(r).indexOf(c) + 1}/3 · ${lapStr}`
+    timerEl.textContent = stopwatch(Math.max(0, r.time))
+    metaEl.textContent = `POS ${order(r).indexOf(c) + 1}/3 · ${lapStr}`
+    spdNum.textContent = String(speed)
 
-    // Update top-right Digital Speedometer Pill
-    spdVal.textContent = String(speed)
-    spdGear.textContent = `D${gear}`
+    // Move red player dot along horizontal dashed route progress line
+    if (playerDot) {
+      const totalDist = r.mode === 'endless' ? length : length * (r.targetLaps || 2)
+      const prog = clamp((c.lap * length + (c.s % length)) / Math.max(1, totalDist), 0, 1)
+      playerDot.style.left = `${(2 + prog * 96).toFixed(1)}%`
+    }
+
     if (boostFill) {
-      const pct = clamp(c.charge, 0, 1) * 100
-      boostFill.style.width = `${pct}%`
+      boostFill.style.width = `${clamp(c.charge, 0, 1) * 100}%`
       boostFill.classList.toggle('ready', c.charge >= 1)
     }
 
-    // Rotate live steering wheel icon smoothly with current steer input
-    if (wheelSvg) {
-      const deg = clamp((c.steer || 0) * 58, -46, 46)
-      wheelSvg.style.transform = `rotate(${deg.toFixed(1)}deg)`
+    if (stickKnob) {
+      const dx = clamp((c.steer || 0) * 26, -24, 24)
+      stickKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), -50%)`
     }
 
-    // Sync Auto button active state
     if (autoBtn) autoBtn.classList.toggle('on', !!p.auto)
-
-    // Draw Circular Dark-Glass GPS Mini-Map
-    map.clearRect(0, 0, 180, 180)
-    // Dark slate radar background
-    const bg = map.createRadialGradient(90, 90, 12, 90, 90, 90)
-    bg.addColorStop(0, '#1d2b3f')
-    bg.addColorStop(1, '#0c131f')
-    circle(map, 90, 90, 88, bg)
-
-    // Subtle city street grid lines inside GPS
-    map.strokeStyle = 'rgba(130, 175, 225, 0.14)'
-    map.lineWidth = 1.5
-    for (let g = 30; g < 180; g += 30) {
-      map.beginPath()
-      map.moveTo(g, 10)
-      map.lineTo(g, 170)
-      map.moveTo(10, g)
-      map.lineTo(170, g)
-      map.stroke()
-    }
-
-    // Glowing route track outline
-    map.lineJoin = 'round'
-    map.lineCap = 'round'
-    map.lineWidth = 9
-    map.strokeStyle = 'rgba(10, 16, 28, 0.9)'
-    map.stroke(path)
-    map.lineWidth = 4.5
-    map.strokeStyle = '#3cb4ff'
-    map.stroke(path)
-
-    // Start line marker
-    map.fillStyle = '#ffffff'
-    map.fillRect(x(nodes[0].p) - 6, y(nodes[0].p) - 2, 12, 4)
-
-    // Rivals & Player navigation chevron
-    for (let i = 2; i >= 0; i--) {
-      const other = r.cars[i]
-      if (i && other.finish) continue
-      const v = at(other.s)
-      const px = x(v), py = y(v)
-      if (i) {
-        circle(map, px, py, 6.5, '#0b1220')
-        circle(map, px, py, 4.5, p.tour ? p.tour.color(i) : color(other.setup))
-      } else {
-        const f = node(other.s).f
-        const ang = Math.atan2(f.z, f.x)
-        map.save()
-        map.translate(px, py)
-        map.rotate(ang)
-        map.beginPath()
-        map.moveTo(10, 0)
-        map.lineTo(-7, -6.5)
-        map.lineTo(-3.5, 0)
-        map.lineTo(-7, 6.5)
-        map.closePath()
-        map.fillStyle = '#ffaa2b'
-        map.strokeStyle = '#ffffff'
-        map.lineWidth = 1.6
-        map.fill()
-        map.stroke()
-        map.restore()
-      }
-    }
-
-    // Crisp N compass indicator
-    map.fillStyle = 'rgba(255,255,255,0.78)'
-    map.font = '800 13px "Zen Maru Gothic", sans-serif'
-    map.textAlign = 'center'
-    map.fillText('N', 90, 20)
 
     const message =
       r.time < 0

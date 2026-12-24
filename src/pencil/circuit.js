@@ -1,4 +1,5 @@
 import { boulevard } from './boulevard.js'
+import { createJakartaTraffic } from './traffic.js'
 import * as T from 'three'
 import { at, nodes, step, segments } from './track.js'
 import { batch, mesh, paper, ink } from './art.js'
@@ -6,7 +7,8 @@ import {
   createRoadPBR,
   createCurbPBR,
   createSidewalkPBR,
-  createGuardrailPBR,
+  createViaductConcreteTex,
+  createGreenFenceTex,
 } from './textures.js'
 
 function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridge = false, onlyBridge = false, receiveShadow = true } = {}) {
@@ -43,8 +45,7 @@ function buildRibbon(scene, mat, sideFn, { uScale = 1, vScale = 1 / 6, skipBridg
   return m
 }
 
-// Continuous gap-free vertical building facade ribbon along the street (u along road, v bottom->top)
-function buildFacadeRibbon(scene, mat, side, dWall, yBot, yTop, repeatPerSeg, skipBridge = true) {
+function buildVerticalRibbon(scene, mat, side, dWall, yBot, yTop, repeatPerSeg, skipBridge = true) {
   const pos = []
   const uv = []
   const indices = []
@@ -83,16 +84,16 @@ function buildFacadeRibbon(scene, mat, side, dWall, yBot, yTop, repeatPerSeg, sk
 export function circuit(scene, tour) {
   const loader = new T.TextureLoader()
 
-  // 1. Realistic Jakarta 3-lane urban asphalt, black-white kanstin curb & concrete trotoar
+  // 1. Dark 4-lane damp Jakarta asphalt, black-white kanstin curb & konblok trotoar
   const roadTex = createRoadPBR(tour)
   const asphaltMat = new T.MeshStandardMaterial({
     map: roadTex.map,
     roughnessMap: roadTex.roughnessMap,
     bumpMap: roadTex.bumpMap,
     bumpScale: 0.05,
-    roughness: 0.74,
-    metalness: 0.08,
-    envMapIntensity: 1.2,
+    roughness: 0.62,
+    metalness: 0.14,
+    envMapIntensity: 1.35,
     side: T.DoubleSide,
   })
   const curbMat = new T.MeshStandardMaterial({
@@ -101,7 +102,7 @@ export function circuit(scene, tour) {
     metalness: 0.04,
     side: T.DoubleSide,
   })
-  const sidewalkTex = createSidewalkPBR(tour)
+  const sidewalkTex = createSidewalkPBR()
   const sidewalkMat = new T.MeshStandardMaterial({
     map: sidewalkTex.map,
     bumpMap: sidewalkTex.bumpMap,
@@ -110,27 +111,49 @@ export function circuit(scene, tour) {
     metalness: 0.03,
     side: T.DoubleSide,
   })
-  const parapetMat = new T.MeshStandardMaterial({
-    map: createGuardrailPBR(),
-    roughness: 0.82,
-    metalness: 0.08,
+  const viaductTex = createViaductConcreteTex()
+  const viaductMat = new T.MeshStandardMaterial({
+    map: viaductTex,
+    roughness: 0.88,
+    metalness: 0.06,
+    side: T.DoubleSide,
+  })
+  const viaductUndersideMat = new T.MeshStandardMaterial({
+    color: '#52504c',
+    roughness: 0.94,
+    metalness: 0.04,
+    side: T.DoubleSide,
+  })
+  const fenceMat = new T.MeshStandardMaterial({
+    map: createGreenFenceTex(),
+    alphaTest: 0.35,
+    roughness: 0.55,
+    metalness: 0.35,
+    side: T.DoubleSide,
+  })
+  const hedgeMat = new T.MeshStandardMaterial({
+    color: '#2d4c26',
+    roughness: 0.92,
+    metalness: 0.02,
+    side: T.DoubleSide,
+  })
+  const underRoadMat = new T.MeshStandardMaterial({
+    color: '#3c3e42',
+    roughness: 0.94,
+    metalness: 0.02,
     side: T.DoubleSide,
   })
 
-  // Main 3-lane Jakarta avenue ribbon
+  // Main 4-lane Jakarta Avenue
   buildRibbon(scene, asphaltMat, () => [-9, 0, 9, 0], { uScale: 1, vScale: 1 / 6, receiveShadow: true })
 
-  // Continuous black-and-white Jakarta kanstin curb + concrete trotoar on BOTH sides
+  // Both sides: Black-and-white Jakarta kanstin curb
   for (const t of [-1, 1]) {
     const order = (d1, h1, d2, h2) => (t > 0 ? [d1, h1, d2, h2] : [d2, h2, d1, h1])
-    // Vertical face of kanstin curb
-    buildRibbon(scene, curbMat, () => order(t * 9.0, 0.0, t * 9.05, 0.16), { uScale: 0.2, vScale: 0.3 })
-    // Top face of kanstin curb
-    buildRibbon(scene, curbMat, () => order(t * 9.05, 0.16, t * 9.95, 0.16), { uScale: 0.8, vScale: 0.3 })
-    // Continuous pedestrian concrete trotoar (d = 9.95 .. 14.35)
-    buildRibbon(scene, sidewalkMat, () => order(t * 9.95, 0.16, t * 14.35, 0.16), { uScale: 1.0, vScale: 0.35 })
-    // Low concrete parapet on bridge/flyover segments so player sees the Jakarta skyline
-    buildRibbon(scene, parapetMat, () => order(t * 14.22, 0.0, t * 14.22, 1.15), {
+    buildRibbon(scene, curbMat, () => order(t * 9.0, 0.0, t * 9.06, 0.18), { uScale: 0.2, vScale: 0.3 })
+    buildRibbon(scene, curbMat, () => order(t * 9.06, 0.18, t * 9.95, 0.18), { uScale: 0.8, vScale: 0.3 })
+    // Low concrete parapet on bridge segments
+    buildRibbon(scene, viaductMat, () => order(t * 14.2, 0.0, t * 14.2, 1.15), {
       uScale: 1,
       vScale: 0.35,
       onlyBridge: true,
@@ -138,53 +161,43 @@ export function circuit(scene, tour) {
     })
   }
 
-  // 2. CONTINUOUS GAP-FREE WALL-TO-WALL JAKARTA BUILDING CORRIDORS ("DEMPET-DEMPET, GAADA BOLONG!")
-  // Mini 4WD -> Jl. M.H. Thamrin skyscrapers (thamrin_wall.jpg, tall 27m wall-to-wall)
-  // Balap Bajaj -> Area Monas / Medan Merdeka / Sabang shophouses & colonial heritage (monas_wall.jpg, 19m wall-to-wall)
+  // LEFT SIDE (t = -1): Wide Konblok Trotoar + Gap-Free Skyline Backdrop Wall behind 3D Rukos
+  buildRibbon(scene, sidewalkMat, () => [-15.8, 0.18, -9.95, 0.18], { uScale: 1.5, vScale: 0.35 })
+
   const wallTex = loader.load(tour ? '/assets/racing/monas_wall.jpg' : '/assets/racing/thamrin_wall.jpg')
   wallTex.colorSpace = T.SRGBColorSpace
   wallTex.wrapS = T.MirroredRepeatWrapping
   wallTex.wrapT = T.ClampToEdgeWrapping
   wallTex.anisotropy = 8
-
   const wallMat = new T.MeshStandardMaterial({
     map: wallTex,
-    roughness: 0.78,
-    metalness: tour ? 0.06 : 0.22,
+    roughness: 0.8,
+    metalness: 0.12,
     side: T.DoubleSide,
   })
-  const roofMat = new T.MeshStandardMaterial({
-    color: tour ? '#4a4542' : '#3a414d',
-    roughness: 0.92,
-    metalness: 0.08,
-    side: T.DoubleSide,
-  })
+  // Continuous backdrop city facade behind the 3D left-side rukos so there is ZERO empty hole anywhere!
+  buildVerticalRibbon(scene, wallMat, -1, 18.8, -0.5, tour ? 21 : 28, 0.095, true)
+  buildRibbon(scene, underRoadMat, () => [-34, -36, -15.8, -0.4], { uScale: 1, vScale: 0.2, skipBridge: true, receiveShadow: false })
 
-  const wallHeight = tour ? 19.5 : 27.5
-  const repeatPerSeg = tour ? 0.11 : 0.095
-  for (const t of [-1, 1]) {
-    const order = (d1, h1, d2, h2) => (t > 0 ? [d1, h1, d2, h2] : [d2, h2, d1, h1])
-    // Primary continuous wall-to-wall street facade flush with the trotoar edge (zero gap!)
-    buildFacadeRibbon(scene, wallMat, t, 14.3, -0.4, wallHeight, repeatPerSeg, true)
-    // Solid rooftop cap behind facade so elevated bridge views never see hollow walls
-    buildRibbon(scene, roofMat, () => order(t * 14.3, wallHeight, t * 28.0, wallHeight), {
-      uScale: 1,
-      vScale: 0.2,
-      skipBridge: true,
-      receiveShadow: false,
-    })
-    // Solid lower concrete skirt below ground so hills never show gaps under buildings
-    buildRibbon(scene, roofMat, () => order(t * 14.35, -0.4, t * 28.0, -40.0), {
-      uScale: 1,
-      vScale: 0.2,
-      skipBridge: true,
-      receiveShadow: false,
-    })
-  }
+  // RIGHT SIDE (t = +1): TB SIMATUPANG SIGNATURE CONTINUOUS ELEVATED JORR TOLL VIADUCT!
+  // 1) Narrow concrete curb & shaded ground strip under the viaduct
+  buildRibbon(scene, sidewalkMat, () => [9.95, 0.18, 11.4, 0.18], { uScale: 0.5, vScale: 0.35 })
+  buildRibbon(scene, underRoadMat, () => [11.4, 0.12, 34.0, 0.05], { uScale: 2, vScale: 0.3, skipBridge: true })
+  // 2) Continuous dark-green iron fence (pagar hijau) right along the right curb
+  buildVerticalRibbon(scene, fenceMat, 1, 10.65, 0.18, 1.85, 0.65, true)
+  // 3) Planter shrub hedge behind the green fence
+  buildVerticalRibbon(scene, hedgeMat, 1, 11.35, 0.18, 1.35, 0.3, true)
+  // 4) CONTINUOUS ELEVATED CONCRETE JORR TOLL VIADUCT RUNNING ALONG THE ENTIRE RIGHT SIDE!
+  // Outer facing concrete box-girder beam (y = 6.8 .. 10.8m)
+  buildVerticalRibbon(scene, viaductMat, 1, 12.2, 6.8, 10.9, 0.22, true)
+  // Shaded underside ceiling of the elevated toll deck (d = 12.2 .. 28.0 at y = 6.8m)
+  buildRibbon(scene, viaductUndersideMat, () => [12.2, 6.8, 28.0, 6.8], { uScale: 1, vScale: 0.25, skipBridge: true, receiveShadow: false })
+  // Top deck cap
+  buildRibbon(scene, viaductMat, () => [12.2, 10.9, 28.0, 10.9], { uScale: 1, vScale: 0.25, skipBridge: true, receiveShadow: false })
 
-  // 3. Bridge deck underside & concrete support piers
+  // Bridge underside & concrete piers on elevated sections
   for (let start = 0; start < segments; start += 50) {
-    const b = batch(scene, { roughness: 0.82, metalness: 0.1 })
+    const b = batch(scene, { roughness: 0.84, metalness: 0.08 })
     for (let i = start; i < Math.min(start + 50, segments); i++) {
       const s = i * step
       const n = nodes[i]
@@ -194,22 +207,27 @@ export function circuit(scene, tour) {
           u1 = at(s, t * 14.5, -1.05),
           u2 = at(s + step, 0, -1.05),
           u3 = at(s + step, t * 14.5, -1.05)
-        b.face('#6b7078', u0, u1, u2, u1, u3, u2)
-        if (i % 14 === 0) b.box('#7a7d82', ...at(s, t * 10, -13), 2.8, 24, 2.8)
+        b.face('#5f636a', u0, u1, u2, u1, u3, u2)
+        if (i % 14 === 0) b.box('#76787c', ...at(s, t * 10, -13), 2.8, 24, 2.8)
       }
     }
     b.end()
   }
 
-  // 4. Start/Finish checkered line
+  // Start/Finish checkered line
   const pit = batch(scene, { roughness: 0.78, metalness: 0.08 })
   for (let i = 0; i < 36; i++)
     for (let j = 0; j < 3; j++)
       pit.box((i + j) % 2 ? ink : paper, ...at(j * 0.5, i * 0.5 - 8.75, 0.04), 0.51, 0.028, 0.51)
   pit.end()
 
-  // 5. Jakarta street furniture: Angsana/Trembesi shade trees, Rambu Hijau overhead signs, MRT/Flyover viaducts & streetlamps
+  // 3D Left-side Rukos/Bengkel, Warung kiosks, Right-side JORR Viaduct Piers, Rambu Hijau & Billboards
   boulevard(scene, tour)
 
-  return () => {}
+  // LIVE 3D JAKARTA TRAFFIC FLEET (Blue Taxis, Red/White/Black MPVs with glowing brake lights, Box Trucks!)
+  const animateTraffic = createJakartaTraffic(scene, tour)
+
+  return (time) => {
+    animateTraffic(time)
+  }
 }

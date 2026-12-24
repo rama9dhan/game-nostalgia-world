@@ -28,107 +28,81 @@ function toTex(canvas, { srgb = true, repeat = false, anisotropy = 4 } = {}) {
   return tex
 }
 
-// Realistic 3-lane Jakarta urban asphalt with crisp white dashed lane dividers & subtle wet sheen
+// Realistic 4-lane dark damp Jakarta urban asphalt (TB Simatupang twilight style)
 export function createRoadPBR(tour) {
   const rnd = makeRnd(tour ? 701 : 420)
   const size = 1024
   const [cv, ctx] = makeCanvas(size, size)
 
-  // Deep realistic Jakarta urban asphalt
-  ctx.fillStyle = tour ? '#2b2d33' : '#2f3238'
+  // Deep moody Jakarta wet-dusk asphalt
+  ctx.fillStyle = '#25272d'
   ctx.fillRect(0, 0, size, size)
 
-  // Multi-lane tire-wear tracks (3 urban lanes)
+  // 4-lane worn tire tracks
   const rutGrad = ctx.createLinearGradient(0, 0, size, 0)
-  rutGrad.addColorStop(0.0, 'rgba(20,20,24,0.44)')
-  rutGrad.addColorStop(0.16, 'rgba(12,13,16,0.32)')
-  rutGrad.addColorStop(0.33, 'rgba(62,65,72,0.12)')
-  rutGrad.addColorStop(0.50, 'rgba(12,13,16,0.34)')
-  rutGrad.addColorStop(0.67, 'rgba(62,65,72,0.12)')
-  rutGrad.addColorStop(0.84, 'rgba(12,13,16,0.32)')
-  rutGrad.addColorStop(1.0, 'rgba(20,20,24,0.44)')
+  rutGrad.addColorStop(0.0, 'rgba(14,15,18,0.46)')
+  rutGrad.addColorStop(0.13, 'rgba(10,11,14,0.34)')
+  rutGrad.addColorStop(0.25, 'rgba(54,57,64,0.12)')
+  rutGrad.addColorStop(0.38, 'rgba(10,11,14,0.34)')
+  rutGrad.addColorStop(0.50, 'rgba(54,57,64,0.12)')
+  rutGrad.addColorStop(0.63, 'rgba(10,11,14,0.34)')
+  rutGrad.addColorStop(0.75, 'rgba(54,57,64,0.12)')
+  rutGrad.addColorStop(0.88, 'rgba(10,11,14,0.34)')
+  rutGrad.addColorStop(1.0, 'rgba(14,15,18,0.46)')
   ctx.fillStyle = rutGrad
   ctx.fillRect(0, 0, size, size)
 
-  // Fine basalt & quartz aggregate grain
-  for (let i = 0; i < 34000; i++) {
+  // Fine asphalt mineral grain
+  for (let i = 0; i < 32000; i++) {
     const t = rnd()
     ctx.fillStyle =
       t < 0.34
-        ? 'rgba(218,216,210,0.09)'
+        ? 'rgba(210,210,206,0.08)'
         : t < 0.72
-          ? 'rgba(10,11,15,0.20)'
-          : 'rgba(98,94,90,0.09)'
-    const x = rnd() * size
-    const y = rnd() * size
-    ctx.fillRect(x, y, 1.2 + rnd() * 2.2, 1.5 + rnd() * 4.6)
+          ? 'rgba(8,9,12,0.22)'
+          : 'rgba(92,90,88,0.08)'
+    ctx.fillRect(rnd() * size, rnd() * size, 1.2 + rnd() * 2.2, 1.5 + rnd() * 4.5)
   }
 
-  // Subtle longitudinal tarmac seams & weathered micro-cracks
-  for (let i = 0; i < 380; i++) {
-    ctx.strokeStyle = i % 3 === 0 ? 'rgba(8,9,12,0.22)' : 'rgba(185,182,176,0.05)'
-    ctx.lineWidth = 0.8 + rnd() * 1.5
-    let x = rnd() * size
-    let y = rnd() * size
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    for (let k = 0; k < 4; k++) {
-      x += (rnd() - 0.5) * 5
-      y += 14 + rnd() * 26
-      ctx.lineTo(x, y)
-    }
-    ctx.stroke()
-  }
+  // Solid white outer gutter lines
+  ctx.fillStyle = 'rgba(236, 238, 240, 0.85)'
+  ctx.fillRect(18, 0, 12, size)
+  ctx.fillRect(size - 30, 0, 12, size)
 
-  // Solid white urban gutter lines along both curbs
-  ctx.fillStyle = 'rgba(240, 240, 236, 0.86)'
-  ctx.fillRect(22, 0, 14, size)
-  ctx.fillRect(size - 36, 0, 14, size)
-
-  // Crisp Indonesian white dashed 3-lane markings (at 1/3 and 2/3 width)
-  ctx.fillStyle = 'rgba(242, 244, 248, 0.84)'
-  for (const lx of [Math.round(size * 0.34), Math.round(size * 0.66)]) {
+  // Crisp Indonesian white dashed lane markings (3 dividers = 4 lanes!)
+  ctx.fillStyle = 'rgba(238, 242, 246, 0.84)'
+  for (const frac of [0.25, 0.5, 0.75]) {
+    const lx = Math.round(size * frac)
     for (let y = 24; y < size; y += 256) {
-      ctx.fillRect(lx - 7, y, 14, 128)
+      ctx.fillRect(lx - 6, y, 12, 124)
     }
   }
-  // Subtle tire scuff weathering across painted lines
-  for (let i = 0; i < 140; i++) {
-    ctx.fillStyle = 'rgba(34,36,42,0.42)'
+  for (let i = 0; i < 120; i++) {
+    ctx.fillStyle = 'rgba(28,30,36,0.44)'
     ctx.fillRect(rnd() * size, rnd() * size, 3 + rnd() * 7, 4 + rnd() * 14)
   }
 
-  // Roughness & Bump maps (512x512): glossy tire paths + subtle damp urban patches
+  // Roughness & Bump maps (glossy damp tire paths for red taillight reflections!)
   const rSize = 512
   const [rcv, rctx] = makeCanvas(rSize, rSize)
   const [bcv, bctx] = makeCanvas(rSize, rSize)
-  rctx.fillStyle = '#c2c2c2'
+  rctx.fillStyle = '#a8a8a8'
   rctx.fillRect(0, 0, rSize, rSize)
   bctx.fillStyle = '#808080'
   bctx.fillRect(0, 0, rSize, rSize)
 
-  const rg = rctx.createLinearGradient(0, 0, rSize, 0)
-  rg.addColorStop(0.0, 'rgba(230,230,230,0.55)')
-  rg.addColorStop(0.18, 'rgba(84,84,84,0.6)')
-  rg.addColorStop(0.50, 'rgba(84,84,84,0.6)')
-  rg.addColorStop(0.82, 'rgba(84,84,84,0.6)')
-  rg.addColorStop(1.0, 'rgba(230,230,230,0.55)')
-  rctx.fillStyle = rg
-  rctx.fillRect(0, 0, rSize, rSize)
-
-  for (let i = 0; i < 40; i++) {
-    const px = [0.18, 0.5, 0.82][i % 3] * rSize + (rnd() - 0.5) * 48
+  for (let i = 0; i < 48; i++) {
+    const px = [0.13, 0.38, 0.63, 0.88][i % 4] * rSize + (rnd() - 0.5) * 40
     const py = rnd() * rSize
-    const rw = 10 + rnd() * 20
-    const rh = 38 + rnd() * 82
+    const rw = 12 + rnd() * 22
+    const rh = 42 + rnd() * 88
     const pg = rctx.createRadialGradient(px, py, 2, px, py, rh * 0.5)
-    pg.addColorStop(0, 'rgba(46,46,46,0.62)')
-    pg.addColorStop(1, 'rgba(160,160,160,0)')
+    pg.addColorStop(0, 'rgba(36,36,36,0.72)')
+    pg.addColorStop(1, 'rgba(150,150,150,0)')
     rctx.fillStyle = pg
     rctx.fillRect(px - rw, py - rh * 0.5, rw * 2, rh)
   }
-
-  for (let i = 0; i < 12000; i++) {
+  for (let i = 0; i < 10000; i++) {
     const v = 90 + Math.floor(rnd() * 80)
     bctx.fillStyle = `rgb(${v},${v},${v})`
     bctx.fillRect(rnd() * rSize, rnd() * rSize, 2, 2)
@@ -145,170 +119,277 @@ export function createRoadPBR(tour) {
 export function createCurbPBR() {
   const rnd = makeRnd(314)
   const [cv, ctx] = makeCanvas(256, 512)
-  const colA = '#1c1e22'
-  const colB = '#eae6dc'
-
   for (let k = 0; k < 2; k++) {
-    ctx.fillStyle = k === 0 ? colA : colB
+    ctx.fillStyle = k === 0 ? '#181a1e' : '#e6e3db'
     ctx.fillRect(0, k * 256, 256, 256)
-    ctx.fillStyle = 'rgba(12,12,16,0.42)'
+    ctx.fillStyle = 'rgba(10,10,14,0.45)'
     ctx.fillRect(0, k * 256, 256, 6)
-    ctx.fillStyle = 'rgba(255,255,255,0.18)'
-    ctx.fillRect(0, k * 256 + 6, 256, 4)
   }
-  for (let i = 0; i < 4200; i++) {
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(18,18,22,0.14)' : 'rgba(255,252,246,0.08)'
+  for (let i = 0; i < 3600; i++) {
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(16,16,20,0.16)' : 'rgba(255,252,246,0.08)'
     ctx.fillRect(rnd() * 256, rnd() * 512, 2 + rnd() * 3, 2 + rnd() * 4)
-  }
-  for (let i = 0; i < 16; i++) {
-    ctx.strokeStyle = 'rgba(20,20,24,0.32)'
-    ctx.lineWidth = 4 + rnd() * 8
-    ctx.beginPath()
-    ctx.moveTo(rnd() * 80, rnd() * 512)
-    ctx.lineTo(140 + rnd() * 110, rnd() * 512)
-    ctx.stroke()
   }
   return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
 }
 
-// Realistic Jakarta Concrete Trotoar (Pedestrian Sidewalk Tiles + Guiding Tactile Strip)
-export function createSidewalkPBR(tour) {
-  const rnd = makeRnd(tour ? 812 : 512)
+// Realistic Jakarta Konblok (Concrete Paving Block) Trotoar Sidewalk
+export function createSidewalkPBR() {
+  const rnd = makeRnd(512)
   const size = 512
   const [cv, ctx] = makeCanvas(size, size)
   const [bcv, bctx] = makeCanvas(size, size)
 
-  ctx.fillStyle = tour ? '#9c968b' : '#a8a6a0'
+  ctx.fillStyle = '#8b8a87'
   ctx.fillRect(0, 0, size, size)
   bctx.fillStyle = '#808080'
   bctx.fillRect(0, 0, size, size)
 
-  // Paving stone grid
-  const step = 64
-  for (let y = 0; y < size; y += step) {
-    for (let x = 0; x < size; x += step) {
-      const shade = Math.floor((rnd() - 0.5) * 18)
-      const base = tour ? 152 : 164
-      ctx.fillStyle = `rgb(${base + shade},${base - 4 + shade},${base - 9 + shade})`
-      ctx.fillRect(x + 2, y + 2, step - 4, step - 4)
-      ctx.strokeStyle = 'rgba(42,40,38,0.36)'
-      ctx.lineWidth = 2
-      ctx.strokeRect(x + 1, y + 1, step - 2, step - 2)
-      bctx.strokeStyle = '#404040'
-      bctx.lineWidth = 2
-      bctx.strokeRect(x + 1, y + 1, step - 2, step - 2)
+  // Interlocking brick-style konblok pattern (matches TB Simatupang screenshot!)
+  const bw = 32, bh = 16
+  for (let row = 0; row < size / bh; row++) {
+    const offset = (row % 2) * (bw / 2)
+    for (let col = -1; col < size / bw + 1; col++) {
+      const x = col * bw + offset
+      const y = row * bh
+      const shade = Math.floor((rnd() - 0.5) * 20)
+      ctx.fillStyle = `rgb(${136 + shade},${134 + shade},${130 + shade})`
+      ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2)
+      bctx.strokeStyle = '#484848'
+      bctx.strokeRect(x + 0.5, y + 0.5, bw - 1, bh - 1)
     }
   }
-
-  // Signature Jakarta yellow tactile guiding block strip along trotoar center
-  ctx.fillStyle = 'rgba(214, 172, 42, 0.72)'
-  ctx.fillRect(size * 0.44, 0, 28, size)
-  for (let y = 0; y < size; y += 32) {
-    ctx.fillStyle = 'rgba(130, 98, 16, 0.35)'
-    ctx.fillRect(size * 0.44, y, 28, 3)
-  }
-
-  // Subtle urban concrete grit & stains
-  for (let i = 0; i < 8000; i++) {
-    ctx.fillStyle = i % 2 ? 'rgba(30,28,26,0.09)' : 'rgba(255,252,245,0.07)'
+  for (let i = 0; i < 6500; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(24,24,22,0.10)' : 'rgba(255,252,245,0.06)'
     ctx.fillRect(rnd() * size, rnd() * size, 2, 2)
   }
-
   return {
     map: toTex(cv, { srgb: true, repeat: true, anisotropy: 4 }),
     bumpMap: toTex(bcv, { srgb: false, repeat: true, anisotropy: 2 }),
   }
 }
 
-// Indonesian Green Overhead Highway Direction Sign (Rambu Hijau Jakarta)
-export function createGantrySignTex(tour, variant = 0) {
-  const [cv, ctx] = makeCanvas(1024, 256)
-  // Signature Indonesian highway emerald green
-  ctx.fillStyle = '#0d6b3f'
-  ctx.fillRect(0, 0, 1024, 256)
+// Weathered Concrete JORR Toll Viaduct Texture
+export function createViaductConcreteTex() {
+  const rnd = makeRnd(619)
+  const [cv, ctx] = makeCanvas(512, 256)
+  ctx.fillStyle = '#7c7974'
+  ctx.fillRect(0, 0, 512, 256)
+  // Upper parapet lip shadow & expansion joints
+  ctx.fillStyle = '#5a5854'
+  ctx.fillRect(0, 0, 512, 20)
+  ctx.fillStyle = '#928e88'
+  ctx.fillRect(0, 20, 512, 16)
+  ctx.fillStyle = 'rgba(28,26,24,0.35)'
+  ctx.fillRect(0, 124, 512, 10)
+  for (const x of [0, 170, 340]) {
+    ctx.fillStyle = 'rgba(20,18,16,0.38)'
+    ctx.fillRect(x, 0, 4, 256)
+  }
+  // Tropical concrete rain streaks
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = 'rgba(32,30,26,0.14)'
+    ctx.fillRect(rnd() * 512, 20, 4 + rnd() * 14, 60 + rnd() * 180)
+  }
+  for (let i = 0; i < 5000; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(22,22,20,0.10)' : 'rgba(240,238,230,0.06)'
+    ctx.fillRect(rnd() * 512, rnd() * 256, 2 + rnd() * 4, 2 + rnd() * 4)
+  }
+  return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
+}
 
-  // Crisp white rounded border
+// Dark-Green Steel Roadside Fence (Pagar Besi Hijau di bawah jalan layang JORR)
+export function createGreenFenceTex() {
+  const [cv, ctx] = makeCanvas(256, 128)
+  ctx.clearRect(0, 0, 256, 128)
+  ctx.fillStyle = '#1d4d35'
+  // Top & bottom horizontal rails
+  ctx.fillRect(0, 8, 256, 8)
+  ctx.fillRect(0, 108, 256, 10)
+  // Thick end posts
+  ctx.fillRect(0, 0, 12, 128)
+  ctx.fillRect(244, 0, 12, 128)
+  // Vertical iron pickets
+  for (let x = 22; x < 240; x += 22) {
+    ctx.fillStyle = '#235c40'
+    ctx.fillRect(x, 8, 5, 110)
+    ctx.fillStyle = '#317854'
+    ctx.fillRect(x, 8, 2, 110)
+  }
+  const tex = new T.CanvasTexture(cv)
+  tex.colorSpace = T.SRGBColorSpace
+  tex.wrapS = T.RepeatWrapping
+  tex.wrapT = T.ClampToEdgeWrapping
+  return tex
+}
+
+// Authentic 3D Jakarta Ruko / Bengkel Servis / Warteg / Toko ATK Storefront Texture
+export function createRukoStorefrontTex(variant = 0) {
+  const rnd = makeRnd(900 + variant * 53)
+  const [cv, ctx] = makeCanvas(512, 512)
+
+  const themes = [
+    { wall: '#c7c5c0', fascia: '#b91c1c', sign: 'SERVIS', sub: 'BENGKEL & SPARE PART', open: false },
+    { wall: '#6e6c66', fascia: '#15803d', sign: 'WARTEG BAHARI', sub: 'NASI RAME · BUKA 24 JAM', open: true },
+    { wall: '#b8b2a6', fascia: '#1d4ed8', sign: 'TOKO ATK & PRINT', sub: 'FOTOKOPI · JILID · ALAT TULIS', open: true },
+    { wall: '#78746d', fascia: '#c2410c', sign: 'WARUNG KOPI', sub: 'KOPI TUBRUK · GORENGAN', open: true },
+    { wall: '#c2c5ca', fascia: '#0f766e', sign: 'APOTEK 24 JAM', sub: 'OBAT RESEP & KESEHATAN', open: true },
+  ]
+  const th = themes[variant % themes.length]
+
+  // Weathered Jakarta concrete upper wall
+  ctx.fillStyle = th.wall
+  ctx.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 6000; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(20,20,18,0.09)' : 'rgba(255,252,245,0.06)'
+    ctx.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 6, 2 + rnd() * 6)
+  }
+  // Tropical concrete rain streaks & grime
+  for (let i = 0; i < 55; i++) {
+    ctx.fillStyle = 'rgba(28,26,24,0.14)'
+    ctx.fillRect(rnd() * 512, 0, 5 + rnd() * 18, 50 + rnd() * 180)
+  }
+
+  // Upper floor dark reflective windows + AC outdoor units
+  for (const wx of [48, 204, 360]) {
+    ctx.fillStyle = '#232830'
+    ctx.fillRect(wx, 54, 104, 96)
+    ctx.fillStyle = rnd() > 0.45 ? '#3b4a5e' : '#f2cf88'
+    ctx.fillRect(wx + 6, 60, 92, 84)
+    ctx.fillStyle = '#232830'
+    ctx.fillRect(wx + 50, 60, 4, 84)
+    ctx.fillRect(wx + 6, 100, 92, 4)
+    // AC outdoor unit box
+    ctx.fillStyle = '#d4d4d0'
+    ctx.fillRect(wx + 12, 162, 46, 30)
+    ctx.fillStyle = '#33363b'
+    ctx.beginPath()
+    ctx.arc(wx + 28, 177, 10, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // Bold colorful Indonesian Fascia Signboard band
+  ctx.fillStyle = th.fascia
+  ctx.fillRect(0, 226, 512, 74)
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'
+  ctx.fillRect(0, 300, 512, 12)
+  ctx.fillStyle = '#ffffff'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = '900 44px "Plus Jakarta Sans", sans-serif'
+  ctx.fillText(th.sign, 256, 254)
+  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif'
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'
+  ctx.fillText(th.sub, 256, 286)
+
+  // Ground floor: Corrugated steel rolling door OR warm lit open Indonesian shop
+  ctx.fillStyle = '#34363a'
+  ctx.fillRect(28, 316, 456, 196)
+  if (!th.open) {
+    // Gray corrugated rolling door (like SERVIS in TB Simatupang!)
+    ctx.fillStyle = '#aeb3ba'
+    ctx.fillRect(42, 328, 428, 184)
+    for (let y = 336; y < 512; y += 11) {
+      ctx.fillStyle = 'rgba(28,32,38,0.34)'
+      ctx.fillRect(42, y, 428, 3)
+    }
+  } else {
+    // Warm lit shopfront interior + glass display + half rolling door
+    const sg = ctx.createLinearGradient(0, 328, 0, 512)
+    sg.addColorStop(0, '#ffdfa0')
+    sg.addColorStop(0.65, '#c78c48')
+    sg.addColorStop(1, '#4a321e')
+    ctx.fillStyle = sg
+    ctx.fillRect(44, 330, 250, 182)
+    // Display shelves / bottles
+    ctx.fillStyle = 'rgba(60,36,20,0.55)'
+    ctx.fillRect(54, 385, 230, 10)
+    ctx.fillRect(54, 435, 230, 10)
+    // Right half corrugated shutter
+    ctx.fillStyle = '#9aa0a8'
+    ctx.fillRect(304, 330, 166, 182)
+    for (let y = 338; y < 512; y += 11) {
+      ctx.fillStyle = 'rgba(28,32,38,0.32)'
+      ctx.fillRect(304, y, 166, 3)
+    }
+  }
+
+  return toTex(cv, { srgb: true, repeat: false, anisotropy: 4 })
+}
+
+// Indonesian Green Overhead Highway Direction Sign (Rambu Hijau)
+export function createGantrySignTex(tour, variant = 0) {
+  const [cv, ctx] = makeCanvas(1024, 280)
+  ctx.fillStyle = '#0d6b3f'
+  ctx.fillRect(0, 0, 1024, 280)
   ctx.strokeStyle = '#f4f7f5'
   ctx.lineWidth = 10
-  ctx.strokeRect(14, 14, 996, 228)
-
-  // Center vertical divider
+  ctx.strokeRect(14, 14, 996, 252)
   ctx.fillStyle = '#f4f7f5'
-  ctx.fillRect(508, 14, 8, 228)
+  ctx.fillRect(470, 14, 8, 252)
 
   const panels = tour
     ? [
         [
-          { arrow: 'left', l1: 'Monas', l2: 'St. Gambir' },
-          { arrow: 'up', l1: 'Merdeka Selatan', l2: 'Jl. Sabang' },
+          { l1: 'Monas', l2: 'St. Gambir' },
+          { l1: 'Merdeka Selatan', l2: 'Jl. Sabang · Thamrin' },
         ],
         [
-          { arrow: 'left', l1: 'Masjid Istiqlal', l2: 'Pasar Baru' },
-          { arrow: 'up', l1: 'Medan Merdeka', l2: 'Harmoni' },
+          { l1: 'Masjid Istiqlal', l2: 'Pasar Baru' },
+          { l1: 'Medan Merdeka', l2: 'Harmoni · Kota' },
         ],
       ][variant % 2]
     : [
         [
-          { arrow: 'left', l1: 'Bundaran HI', l2: 'Jl. M.H. Thamrin' },
-          { arrow: 'up', l1: 'Sudirman', l2: 'Semanggi' },
+          { l1: 'Bundaran HI', l2: 'Jl. M.H. Thamrin' },
+          { l1: 'Sudirman', l2: 'Semanggi · Senayan' },
         ],
         [
-          { arrow: 'left', l1: 'Tanah Abang', l2: 'Kebon Sirih' },
-          { arrow: 'up', l1: 'Dukuh Atas', l2: 'St. MRT Thamrin' },
+          { l1: 'Pondok Indah', l2: 'Lebak Bulus' },
+          { l1: 'Fatmawati', l2: 'Ps. Minggu · Kp. Rambutan' },
         ],
       ][variant % 2]
 
   ctx.fillStyle = '#ffffff'
   ctx.textBaseline = 'middle'
 
-  // Left panel
-  const left = panels[0]
-  ctx.save()
-  ctx.fillStyle = '#ffffff'
-  // Turn-left arrow icon
+  // Left panel with curved-left arrow
   ctx.beginPath()
-  ctx.moveTo(92, 170)
-  ctx.lineTo(114, 170)
-  ctx.lineTo(114, 102)
-  ctx.lineTo(74, 102)
-  ctx.lineTo(74, 122)
-  ctx.lineTo(38, 90)
-  ctx.lineTo(74, 58)
-  ctx.lineTo(74, 78)
-  ctx.lineTo(126, 78)
-  ctx.lineTo(126, 170)
+  ctx.moveTo(82, 186)
+  ctx.lineTo(106, 186)
+  ctx.lineTo(106, 108)
+  ctx.lineTo(68, 108)
+  ctx.lineTo(68, 128)
+  ctx.lineTo(32, 94)
+  ctx.lineTo(68, 60)
+  ctx.lineTo(68, 80)
+  ctx.lineTo(122, 80)
+  ctx.lineTo(122, 186)
   ctx.closePath()
   ctx.fill()
-  ctx.font = '800 40px "Plus Jakarta Sans", Nunito, sans-serif'
+  ctx.font = '800 42px "Plus Jakarta Sans", sans-serif'
   ctx.textAlign = 'left'
-  ctx.fillText(left.l1, 148, 102)
-  ctx.font = '700 34px "Plus Jakarta Sans", Nunito, sans-serif'
-  ctx.fillStyle = '#e4f5ec'
-  ctx.fillText(left.l2, 148, 158)
-  ctx.restore()
+  ctx.fillText(panels[0].l1, 142, 114)
+  ctx.font = '700 34px "Plus Jakarta Sans", sans-serif'
+  ctx.fillStyle = '#e2f5ea'
+  ctx.fillText(panels[0].l2, 142, 172)
 
-  // Right panel
-  const right = panels[1]
-  ctx.save()
+  // Right panel with straight-up arrow
   ctx.fillStyle = '#ffffff'
-  // Straight-up arrow icon
   ctx.beginPath()
-  ctx.moveTo(576, 52)
-  ctx.lineTo(616, 104)
-  ctx.lineTo(590, 104)
-  ctx.lineTo(590, 186)
-  ctx.lineTo(562, 186)
-  ctx.lineTo(562, 104)
-  ctx.lineTo(536, 104)
+  ctx.moveTo(542, 54)
+  ctx.lineTo(582, 108)
+  ctx.lineTo(556, 108)
+  ctx.lineTo(556, 206)
+  ctx.lineTo(528, 206)
+  ctx.lineTo(528, 108)
+  ctx.lineTo(502, 108)
   ctx.closePath()
   ctx.fill()
-  ctx.font = '800 40px "Plus Jakarta Sans", Nunito, sans-serif'
-  ctx.textAlign = 'left'
-  ctx.fillText(right.l1, 636, 102)
-  ctx.font = '700 34px "Plus Jakarta Sans", Nunito, sans-serif'
-  ctx.fillStyle = '#e4f5ec'
-  ctx.fillText(right.l2, 636, 158)
-  ctx.restore()
+  ctx.font = '800 42px "Plus Jakarta Sans", sans-serif'
+  ctx.fillText(panels[1].l1, 602, 114)
+  ctx.font = '700 34px "Plus Jakarta Sans", sans-serif'
+  ctx.fillStyle = '#e2f5ea'
+  ctx.fillText(panels[1].l2, 602, 172)
 
   const tex = new T.CanvasTexture(cv)
   tex.colorSpace = T.SRGBColorSpace
@@ -316,21 +397,35 @@ export function createGantrySignTex(tour, variant = 0) {
   return tex
 }
 
-export function createGuardrailPBR() {
-  const rnd = makeRnd(619)
-  const [cv, ctx] = makeCanvas(256, 256)
-  // Concrete Jakarta flyover parapet wall
-  ctx.fillStyle = '#8b8d91'
-  ctx.fillRect(0, 0, 256, 256)
-  ctx.fillStyle = '#686b70'
-  ctx.fillRect(0, 0, 256, 28)
-  ctx.fillStyle = '#a2a5aa'
-  ctx.fillRect(0, 28, 256, 14)
-  for (let i = 0; i < 2400; i++) {
-    ctx.fillStyle = i % 2 ? 'rgba(28,30,34,0.12)' : 'rgba(255,255,255,0.08)'
-    ctx.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 6, 2 + rnd() * 4)
-  }
-  return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
+// Authentic Jakarta Roadside Overhead Billboards (Baliho Jakarta)
+export function createBillboardTex(variant = 0) {
+  const [cv, ctx] = makeCanvas(512, 256)
+  const boards = [
+    { bg: '#f8fafc', border: '#dc2626', h1: 'DISEWAKAN', h1c: '#dc2626', h2: 'YANG PUNYA LAGI', h3: 'KEJEBAK MACET' },
+    { bg: '#b91c1c', border: '#fef08a', h1: 'LAMPU MERAHNYA LAMA', h1c: '#fef08a', h2: 'MENDING NGEGAS', h3: 'GAME NOSTALGIA WORLD' },
+    { bg: '#1e293b', border: '#38bdf8', h1: 'KOPI SORE JAKARTA', h1c: '#38bdf8', h2: 'ES KOPI SUSU GULA AREN', h3: 'BELOK KIRI 200M' },
+  ][variant % 3]
+
+  ctx.fillStyle = boards.bg
+  ctx.fillRect(0, 0, 512, 256)
+  ctx.strokeStyle = boards.border
+  ctx.lineWidth = 14
+  ctx.strokeRect(7, 7, 498, 242)
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = boards.h1c
+  ctx.font = '900 44px "Plus Jakarta Sans", sans-serif'
+  ctx.fillText(boards.h1, 256, 84)
+  ctx.fillStyle = boards.bg === '#f8fafc' ? '#1e293b' : '#ffffff'
+  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif'
+  ctx.fillText(boards.h2, 256, 152)
+  ctx.font = '900 30px "Plus Jakarta Sans", sans-serif'
+  ctx.fillText(boards.h3, 256, 200)
+
+  const tex = new T.CanvasTexture(cv)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
 }
 
 export function createLampGlowTex() {
