@@ -518,74 +518,74 @@
   color: var(--gn-ink-dim);
 }
 
-/* ===== IN-GAME RACING HUD ===== */
-#pencil .board,
-#pencil .dial,
-#pencil .hud-top-tools,
+/* ===== IN-GAME RACING HUD (V8 MODERN JAKARTA DRIVING UI) ===== */
+#pencil .hud-gps,
+#pencil .hud-center-stack,
+#pencil .hud-speed-pill,
 #pencil .signal,
 #pencil .leftpad,
 #pencil .rightpad {
   position: absolute;
 }
-#pencil .dial {
+
+/* Top-Left Circular Dark-Glass GPS Mini-Map */
+#pencil .hud-gps {
   top: var(--t);
   left: var(--l);
-  width: clamp(92px, 19vmin, 172px);
+  width: clamp(74px, 16vmin, 112px);
+  height: clamp(74px, 16vmin, 112px);
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 12;
+  background: #0c131f;
 }
-#pencil .board {
-  top: var(--t);
-  right: var(--e);
-  padding: 6px 8px;
-  text-align: center;
-  font-size: clamp(11px, 1.45vmin, 14px);
-  font-variant-numeric: tabular-nums;
-  border-radius: 14px;
-}
-#pencil .board strong {
-  color: var(--gn-accent);
-  font-size: 1.1em;
-  white-space: pre;
-}
-#pencil .board canvas {
+#pencil .hud-gps canvas {
+  width: 100%;
+  height: 100%;
   display: block;
-  width: clamp(82px, 15vmin, 150px);
-  margin: 2px auto 0;
 }
 
-/* Minimal top-center 3-icon utility pill */
-#pencil .hud-top-tools {
+/* Top-Center Utility Icons + Route Navigation Banner */
+#pencil .hud-center-stack {
   top: var(--t);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 4px 7px;
-  border-radius: 999px;
-  background: rgba(59, 38, 22, 0.82);
-  border: 1.5px solid rgba(251, 246, 235, 0.35);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  pointer-events: auto;
   z-index: 20;
+  pointer-events: none;
+  max-width: calc(100vw - 196px);
+}
+#pencil .hud-top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 22;
   touch-action: manipulation;
 }
 #pencil .hud-ico {
-  width: 36px;
-  height: 36px;
+  width: clamp(36px, 7.5vmin, 42px);
+  height: clamp(36px, 7.5vmin, 42px);
   min-width: 36px;
   min-height: 36px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(251, 246, 235, 0.3);
-  background: rgba(251, 246, 235, 0.14);
-  color: #fffdf7;
-  box-shadow: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 18, 30, 0.86);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, background 0.15s ease;
+  transition: transform 0.1s ease, background 0.14s ease;
 }
 #pencil .hud-ico svg {
   width: 18px;
@@ -595,46 +595,143 @@
   pointer-events: none;
 }
 #pencil .hud-ico:active {
-  transform: scale(0.92);
+  transform: scale(0.9);
   translate: 0 0;
-  background: rgba(255, 219, 79, 0.35);
+  background: rgba(60, 180, 255, 0.42);
+}
+
+/* Dark-Glass Navigation Route Banner Pill */
+#pencil .hud-route-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 7px;
+  border-radius: 12px;
+  background: rgba(12, 18, 30, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: clamp(11px, 1.85vmin, 13.5px);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
+  pointer-events: none;
+}
+#pencil .route-badge {
+  background: #f5b638;
+  color: #16181f;
+  font-weight: 900;
+  font-size: 0.85em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.03em;
+}
+#pencil .route-title {
+  color: #f4f7fb;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 24vw;
+}
+#pencil .route-meta {
+  color: #7ee3ff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-size: 0.9em;
+  margin-left: 4px;
+}
+
+/* Top-Right Sleek Dark-Glass Digital Speedometer Pill */
+#pencil .hud-speed-pill {
+  top: var(--t);
+  right: var(--e);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 9px;
+  border-radius: 16px;
+  background: rgba(12, 18, 30, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+  z-index: 14;
+  overflow: hidden;
+}
+#pencil .spd-val {
+  font-size: clamp(24px, 4.8vmin, 34px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.1ch;
+  text-align: right;
+}
+#pencil .spd-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+}
+#pencil .spd-gear {
+  color: #5ee6ff;
+  font-size: clamp(13px, 2.3vmin, 16px);
+  font-weight: 900;
+}
+#pencil .spd-unit {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(10px, 1.6vmin, 11.5px);
+  font-weight: 700;
+}
+#pencil .spd-boost-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+#pencil .spd-boost-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3bd4ff, #7af0ff);
+  transition: width 0.08s linear;
+}
+#pencil .spd-boost-fill.ready {
+  background: linear-gradient(90deg, #ffd23f, #ff8c1a);
+  box-shadow: 0 0 10px #ffd23f;
 }
 
 #pencil .signal {
-  top: 23%;
-  color: var(--gn-accent);
+  top: 24%;
+  color: #ffffff;
   font-family: 'Zen Maru Gothic', sans-serif;
   font-weight: 900;
-  letter-spacing: 0.03em;
-  padding: 6px 16px;
-  background: var(--gn-surface);
-  border: 2.5px solid var(--gn-border);
-  border-radius: 14px;
-  font-size: clamp(24px, 4.8vmin, 52px);
-  box-shadow: 0 4px 0 rgba(59, 38, 22, 0.3);
+  letter-spacing: 0.04em;
+  padding: 6px 18px;
+  background: rgba(12, 18, 30, 0.86);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  font-size: clamp(24px, 4.8vmin, 48px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 #pencil .signal:empty {
   display: none;
 }
 
-/* ===== REALISTIC MOBILE RACING CONTROLS ===== */
-#pencil .leftpad {
+/* ===== BOTTOM-LEFT: CURVED CRESCENT STEER + LIVE STEERING WHEEL ===== */
+#pencil .steer-cluster {
   bottom: var(--b);
   left: var(--l);
-  gap: 10px;
-}
-#pencil .rightpad {
-  bottom: var(--b);
-  right: var(--e);
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-#pencil .pedal-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
+  align-items: center;
+  gap: clamp(6px, 1.6vmin, 10px);
+  z-index: 16;
 }
 #pencil .rc-btn {
   touch-action: none;
@@ -645,125 +742,199 @@
   justify-content: center;
   padding: 0;
   color: #ffffff;
-  font-family: 'Zen Maru Gothic', sans-serif;
-  font-weight: 900;
-  letter-spacing: 0.05em;
   transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
 }
 #pencil .rc-btn:active,
 #pencil .rc-btn.down {
-  transform: scale(0.93) translateY(2px);
+  transform: scale(0.93);
   translate: 0 0;
-  filter: brightness(1.18);
+  filter: brightness(1.22);
 }
 
-/* Steering Paddles */
-#pencil .steer-btn {
-  width: clamp(66px, 14vmin, 92px);
-  height: clamp(66px, 14vmin, 92px);
-  border-radius: 22px;
-  border: 2.5px solid rgba(255, 255, 255, 0.36);
-  background: linear-gradient(180deg, rgba(42, 48, 68, 0.86), rgba(18, 22, 34, 0.92));
+#pencil .crescent-btn {
+  width: clamp(54px, 12.5vmin, 76px);
+  height: clamp(68px, 15.5vmin, 92px);
+  border: 1.8px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, rgba(165, 174, 188, 0.42), rgba(78, 86, 98, 0.56));
   box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.38),
-    inset 0 2px 1px rgba(255, 255, 255, 0.22);
+    0 6px 16px rgba(0, 0, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#pencil .crescent-btn.left-c {
+  border-radius: 44px 18px 18px 44px;
+}
+#pencil .crescent-btn.right-c {
+  border-radius: 18px 44px 44px 18px;
+}
+#pencil .crescent-btn .tri {
+  width: 44%;
+  height: 44%;
+  fill: #ffffff;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+#pencil .crescent-btn.down {
+  background: linear-gradient(180deg, rgba(92, 218, 255, 0.72), rgba(34, 138, 214, 0.8));
+  border-color: #aef2ff;
+}
+
+#pencil .steer-wheel-ring {
+  width: clamp(56px, 13vmin, 76px);
+  height: clamp(56px, 13vmin, 76px);
+  border-radius: 50%;
+  border: 2.5px solid rgba(114, 228, 255, 0.85);
+  background: rgba(16, 24, 38, 0.58);
+  box-shadow:
+    0 0 14px rgba(84, 216, 255, 0.4),
+    inset 0 0 8px rgba(84, 216, 255, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+#pencil .wheel-svg {
+  width: 82%;
+  height: 82%;
+  transition: transform 0.06s linear;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+/* ===== BOTTOM-RIGHT: GOLD BOOST + GLASS BRAKE + AUTO PILL + CYAN GAS PEDAL ===== */
+#pencil .pedal-cluster {
+  bottom: var(--b);
+  right: var(--e);
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 2vmin, 14px);
+  z-index: 16;
+}
+#pencil .pedal-col-left,
+#pencil .pedal-col-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2vmin, 13px);
+}
+
+/* Slanted Gold-Trimmed Boost / Nitro Button */
+#pencil .boost-skew-btn {
+  width: clamp(64px, 14.5vmin, 86px);
+  height: clamp(48px, 10.5vmin, 62px);
+  border-radius: 14px;
+  transform: skewX(-14deg);
+  border: 2px solid rgba(242, 206, 130, 0.78);
+  background: linear-gradient(180deg, rgba(84, 72, 56, 0.74), rgba(38, 34, 28, 0.86));
+  color: #f3d289;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.36),
+    inset 0 1px 2px rgba(255, 236, 180, 0.35);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
-#pencil .steer-btn .tri {
-  width: 50%;
-  height: 50%;
-  fill: #ffffff;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+#pencil .boost-skew-btn svg {
+  width: 58%;
+  height: 58%;
+  transform: skewX(14deg);
   pointer-events: none;
 }
-#pencil .steer-btn.down {
-  background: linear-gradient(180deg, #ffb92b, #e86b1c);
-  border-color: #fff6c2;
+#pencil .boost-skew-btn:active,
+#pencil .boost-skew-btn.down {
+  transform: skewX(-14deg) scale(0.92);
 }
-
-/* Nitro / Boost Trigger */
-#pencil .nitro-btn {
-  min-width: clamp(104px, 22vmin, 146px);
-  height: clamp(44px, 8.5vmin, 56px);
-  padding: 0 14px;
-  gap: 6px;
-  border-radius: 999px;
-  border: 2.5px solid rgba(255, 255, 255, 0.32);
-  background: linear-gradient(180deg, rgba(48, 52, 68, 0.85), rgba(24, 26, 36, 0.92));
-  color: rgba(255, 255, 255, 0.65);
-  font-size: clamp(12px, 2.2vmin, 15px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-#pencil .nitro-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  pointer-events: none;
-}
-#pencil .nitro-btn.charged {
-  background: linear-gradient(135deg, #ffdd33 0%, #ff7b14 55%, #e62e2e 100%);
-  border-color: #fff8cc;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+#pencil .boost-skew-btn.charged {
+  background: linear-gradient(135deg, #ffe066 0%, #f59e1b 60%, #d9531e 100%);
+  border-color: #fff6cc;
+  color: #1c1408;
   box-shadow:
-    0 0 18px rgba(255, 118, 20, 0.85),
-    0 4px 14px rgba(0, 0, 0, 0.4),
-    inset 0 2px 2px rgba(255, 255, 255, 0.45);
-  animation: nitro-pulse 0.85s ease-in-out infinite alternate;
+    0 0 20px rgba(255, 190, 56, 0.9),
+    0 5px 14px rgba(0, 0, 0, 0.4);
+  animation: boost-glow 0.8s ease-in-out infinite alternate;
 }
-@keyframes nitro-pulse {
+@keyframes boost-glow {
   from {
-    box-shadow:
-      0 0 12px rgba(255, 118, 20, 0.7),
-      0 4px 12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 12px rgba(255, 190, 56, 0.72), 0 4px 12px rgba(0, 0, 0, 0.38);
   }
   to {
-    box-shadow:
-      0 0 24px rgba(255, 214, 51, 0.98),
-      0 4px 16px rgba(230, 46, 46, 0.55);
+    box-shadow: 0 0 24px rgba(255, 224, 96, 1), 0 5px 16px rgba(245, 158, 27, 0.55);
   }
 }
 
-/* Brake & Gas Automotive Pedals */
-#pencil .brake-pedal {
-  width: clamp(58px, 12.5vmin, 82px);
-  height: clamp(64px, 13.5vmin, 88px);
-  border-radius: 16px 16px 12px 12px;
-  border: 2.5px solid rgba(255, 210, 210, 0.55);
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.16) 0 4px,
-      transparent 4px 10px
-    ),
-    linear-gradient(180deg, #ff5b5b 0%, #c91d2b 100%);
+/* Frosted-Glass Horizontal Brake Pedal */
+#pencil .brake-glass-btn {
+  width: clamp(68px, 15vmin, 92px);
+  height: clamp(50px, 11vmin, 66px);
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  background: linear-gradient(180deg, rgba(215, 222, 232, 0.68), rgba(145, 154, 166, 0.72));
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.4),
-    inset 0 2px 2px rgba(255, 255, 255, 0.35);
-  font-size: clamp(11px, 2vmin, 14px);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    0 6px 14px rgba(0, 0, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
-#pencil .gas-pedal {
-  width: clamp(62px, 13.5vmin, 88px);
-  height: clamp(82px, 17vmin, 112px);
-  border-radius: 18px 18px 12px 12px;
-  border: 2.5px solid rgba(205, 255, 220, 0.62);
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.14) 0 4px,
-      transparent 4px 10px
-    ),
-    linear-gradient(180deg, #35dc7c 0%, #0f8a46 100%);
-  box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.42),
-    inset 0 2px 2px rgba(255, 255, 255, 0.4);
-  font-size: clamp(12px, 2.2vmin, 15px);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+#pencil .brake-glass-btn svg {
+  width: 76%;
+  height: 76%;
+  pointer-events: none;
+}
+#pencil .brake-glass-btn.down {
+  background: linear-gradient(180deg, rgba(255, 128, 128, 0.88), rgba(210, 48, 58, 0.92));
+  border-color: #ffd4d4;
 }
 
-#pencil .pages:not(.touch) [data-hold] {
+/* Dark Auto Throttle Toggle Pill */
+#pencil .auto-pill {
+  min-width: clamp(56px, 12.5vmin, 72px);
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 18, 30, 0.86);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  touch-action: manipulation;
+}
+#pencil .auto-pill.on {
+  background: rgba(16, 56, 78, 0.92);
+  border-color: #6ee8ff;
+  color: #8df2ff;
+  box-shadow: 0 0 12px rgba(94, 230, 255, 0.45);
+}
+
+/* Tall Cyan Slotted Metallic Gas Pedal */
+#pencil .gas-cyan-btn {
+  width: clamp(58px, 13vmin, 78px);
+  height: clamp(104px, 22vmin, 138px);
+  border-radius: 16px;
+  border: 2px solid rgba(215, 248, 255, 0.86);
+  background: linear-gradient(180deg, #88e6ff 0%, #58cde8 55%, #3ab0cf 100%);
+  box-shadow:
+    0 7px 18px rgba(0, 0, 0, 0.38),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  transform: skewX(-4deg);
+}
+#pencil .gas-cyan-btn svg {
+  width: 84%;
+  height: 88%;
+  pointer-events: none;
+}
+#pencil .gas-cyan-btn:active,
+#pencil .gas-cyan-btn.down {
+  transform: skewX(-4deg) scale(0.94);
+  background: linear-gradient(180deg, #b8f4ff 0%, #6ee0ff 100%);
+}
+
+#pencil .pages:not(.touch) [data-hold],
+#pencil .pages:not(.touch) .steer-wheel-ring {
   display: none;
 }
 
@@ -781,10 +952,10 @@
     margin: auto;
   }
   #pencil .signal {
-    top: 26%;
+    top: 27%;
   }
-  #pencil .board canvas {
-    width: 86px;
+  #pencil .route-title {
+    max-width: 28vw;
   }
 }
 @media (max-height: 660px), (max-width: 430px) {
@@ -797,50 +968,9 @@
     margin-left: 0;
     width: min(50vw, 370px);
   }
-}
-@media (orientation: portrait) and (max-width: 480px) {
-  #pencil .side {
-    margin: auto auto 0;
-    width: 100%;
-    max-height: 72%;
-  }
-  #pencil .dial {
-    width: 88px;
-  }
-  #pencil .hud-top-tools {
-    gap: 4px;
-    padding: 3px 5px;
-  }
-  #pencil .hud-ico {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
-  }
-  #pencil .hud-ico svg {
-    width: 16px;
-    height: 16px;
-  }
-  #pencil .steer-btn {
-    width: clamp(60px, 16vw, 76px);
-    height: clamp(60px, 16vw, 76px);
-  }
-  #pencil .brake-pedal {
-    width: clamp(54px, 14vw, 68px);
-    height: clamp(60px, 15.5vw, 74px);
-  }
-  #pencil .gas-pedal {
-    width: clamp(58px, 15vw, 74px);
-    height: clamp(76px, 20vw, 96px);
-  }
-  #pencil .nitro-btn {
-    min-width: 96px;
-    height: 40px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #pencil .card,
-  #pencil .nitro-btn.charged {
-    animation: none;
+  #pencil .hud-route-bar {
+    padding: 4px 8px 4px 5px;
+    gap: 5px;
+    font-size: 10.5px;
   }
 }

@@ -28,122 +28,107 @@ function toTex(canvas, { srgb = true, repeat = false, anisotropy = 4 } = {}) {
   return tex
 }
 
+// Realistic 3-lane Jakarta urban asphalt with crisp white dashed lane dividers & subtle wet sheen
 export function createRoadPBR(tour) {
   const rnd = makeRnd(tour ? 701 : 420)
   const size = 1024
   const [cv, ctx] = makeCanvas(size, size)
 
-  // Deep weathered asphalt base
-  ctx.fillStyle = tour ? '#302e36' : '#383b42'
+  // Deep realistic Jakarta urban asphalt
+  ctx.fillStyle = tour ? '#2b2d33' : '#2f3238'
   ctx.fillRect(0, 0, size, size)
 
-  // Realistic tire-wear ruts & crowned center lane shading (Fuji Drift road depth)
+  // Multi-lane tire-wear tracks (3 urban lanes)
   const rutGrad = ctx.createLinearGradient(0, 0, size, 0)
-  rutGrad.addColorStop(0.0, 'rgba(34,28,22,0.38)')
-  rutGrad.addColorStop(0.09, 'rgba(22,22,26,0.16)')
-  rutGrad.addColorStop(0.27, 'rgba(10,12,16,0.34)')
-  rutGrad.addColorStop(0.44, 'rgba(72,76,84,0.12)')
-  rutGrad.addColorStop(0.56, 'rgba(72,76,84,0.12)')
-  rutGrad.addColorStop(0.73, 'rgba(10,12,16,0.34)')
-  rutGrad.addColorStop(0.91, 'rgba(22,22,26,0.16)')
-  rutGrad.addColorStop(1.0, 'rgba(34,28,22,0.38)')
+  rutGrad.addColorStop(0.0, 'rgba(20,20,24,0.44)')
+  rutGrad.addColorStop(0.16, 'rgba(12,13,16,0.32)')
+  rutGrad.addColorStop(0.33, 'rgba(62,65,72,0.12)')
+  rutGrad.addColorStop(0.50, 'rgba(12,13,16,0.34)')
+  rutGrad.addColorStop(0.67, 'rgba(62,65,72,0.12)')
+  rutGrad.addColorStop(0.84, 'rgba(12,13,16,0.32)')
+  rutGrad.addColorStop(1.0, 'rgba(20,20,24,0.44)')
   ctx.fillStyle = rutGrad
   ctx.fillRect(0, 0, size, size)
 
-  // Fine mineral asphalt aggregate grain (light quartz + dark basalt speckles)
-  for (let i = 0; i < 36000; i++) {
+  // Fine basalt & quartz aggregate grain
+  for (let i = 0; i < 34000; i++) {
     const t = rnd()
     ctx.fillStyle =
-      t < 0.35
-        ? 'rgba(225,222,214,0.10)'
+      t < 0.34
+        ? 'rgba(218,216,210,0.09)'
         : t < 0.72
-          ? 'rgba(14,15,19,0.18)'
-          : 'rgba(110,104,96,0.09)'
+          ? 'rgba(10,11,15,0.20)'
+          : 'rgba(98,94,90,0.09)'
     const x = rnd() * size
     const y = rnd() * size
-    const w = 1.2 + rnd() * 2.4
-    const h = 1.5 + rnd() * 5.0
-    ctx.fillRect(x, y, w, h)
+    ctx.fillRect(x, y, 1.2 + rnd() * 2.2, 1.5 + rnd() * 4.6)
   }
 
-  // Subtle longitudinal tarmac streaks & weathered micro-cracks
-  for (let i = 0; i < 420; i++) {
-    ctx.strokeStyle = i % 3 === 0 ? 'rgba(10,10,14,0.20)' : 'rgba(195,190,180,0.055)'
-    ctx.lineWidth = 0.8 + rnd() * 1.6
+  // Subtle longitudinal tarmac seams & weathered micro-cracks
+  for (let i = 0; i < 380; i++) {
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(8,9,12,0.22)' : 'rgba(185,182,176,0.05)'
+    ctx.lineWidth = 0.8 + rnd() * 1.5
     let x = rnd() * size
     let y = rnd() * size
     ctx.beginPath()
     ctx.moveTo(x, y)
     for (let k = 0; k < 4; k++) {
-      x += (rnd() - 0.5) * 6
-      y += 14 + rnd() * 28
+      x += (rnd() - 0.5) * 5
+      y += 14 + rnd() * 26
       ctx.lineTo(x, y)
     }
     ctx.stroke()
   }
 
-  // Dust / gravel edge feathering along road borders
-  for (const edge of [0, 1]) {
-    const gx = edge ? size : 0
-    const g = ctx.createLinearGradient(gx, 0, edge ? size - 70 : 70, 0)
-    g.addColorStop(0, 'rgba(138,116,88,0.42)')
-    g.addColorStop(0.5, 'rgba(118,100,78,0.14)')
-    g.addColorStop(1, 'rgba(118,100,78,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(edge ? size - 70 : 0, 0, 70, size)
-  }
+  // Solid white urban gutter lines along both curbs
+  ctx.fillStyle = 'rgba(240, 240, 236, 0.86)'
+  ctx.fillRect(22, 0, 14, size)
+  ctx.fillRect(size - 36, 0, 14, size)
 
-  // Weathered painted white side lines
-  ctx.fillStyle = 'rgba(242, 239, 228, 0.82)'
-  ctx.fillRect(28, 0, 16, size)
-  ctx.fillRect(size - 44, 0, 16, size)
-  // Scuff breaks over the painted lines for realism
-  for (let i = 0; i < 120; i++) {
-    ctx.fillStyle = 'rgba(42,44,50,0.45)'
-    ctx.fillRect(26 + rnd() * 20, rnd() * size, 3 + rnd() * 6, 4 + rnd() * 14)
-    ctx.fillRect(size - 46 + rnd() * 20, rnd() * size, 3 + rnd() * 6, 4 + rnd() * 14)
-  }
-
-  // Center road markings (Jakarta amber dashes for Bajaj, subtle racing centerline for 4WD)
-  if (tour) {
-    ctx.fillStyle = 'rgba(248, 202, 86, 0.78)'
-    for (let y = 32; y < size; y += 256) {
-      ctx.fillRect(size * 0.5 - 8, y, 16, 130)
+  // Crisp Indonesian white dashed 3-lane markings (at 1/3 and 2/3 width)
+  ctx.fillStyle = 'rgba(242, 244, 248, 0.84)'
+  for (const lx of [Math.round(size * 0.34), Math.round(size * 0.66)]) {
+    for (let y = 24; y < size; y += 256) {
+      ctx.fillRect(lx - 7, y, 14, 128)
     }
   }
+  // Subtle tire scuff weathering across painted lines
+  for (let i = 0; i < 140; i++) {
+    ctx.fillStyle = 'rgba(34,36,42,0.42)'
+    ctx.fillRect(rnd() * size, rnd() * size, 3 + rnd() * 7, 4 + rnd() * 14)
+  }
 
-  // Roughness & Bump maps (512x512): glossy tire ruts + subtle damp patches like Fuji Drift!
+  // Roughness & Bump maps (512x512): glossy tire paths + subtle damp urban patches
   const rSize = 512
   const [rcv, rctx] = makeCanvas(rSize, rSize)
   const [bcv, bctx] = makeCanvas(rSize, rSize)
-  rctx.fillStyle = '#c4c4c4'
+  rctx.fillStyle = '#c2c2c2'
   rctx.fillRect(0, 0, rSize, rSize)
   bctx.fillStyle = '#808080'
   bctx.fillRect(0, 0, rSize, rSize)
 
   const rg = rctx.createLinearGradient(0, 0, rSize, 0)
-  rg.addColorStop(0.0, 'rgba(235,235,235,0.6)')
-  rg.addColorStop(0.28, 'rgba(82,82,82,0.65)')
-  rg.addColorStop(0.5, 'rgba(185,185,185,0.35)')
-  rg.addColorStop(0.72, 'rgba(82,82,82,0.65)')
-  rg.addColorStop(1.0, 'rgba(235,235,235,0.6)')
+  rg.addColorStop(0.0, 'rgba(230,230,230,0.55)')
+  rg.addColorStop(0.18, 'rgba(84,84,84,0.6)')
+  rg.addColorStop(0.50, 'rgba(84,84,84,0.6)')
+  rg.addColorStop(0.82, 'rgba(84,84,84,0.6)')
+  rg.addColorStop(1.0, 'rgba(230,230,230,0.55)')
   rctx.fillStyle = rg
   rctx.fillRect(0, 0, rSize, rSize)
 
-  // Damp glossy puddle streaks along tire tracks (signature Fuji Drift road reflection!)
-  for (let i = 0; i < 45; i++) {
-    const px = (i % 2 ? 0.28 : 0.72) * rSize + (rnd() - 0.5) * 65
+  for (let i = 0; i < 40; i++) {
+    const px = [0.18, 0.5, 0.82][i % 3] * rSize + (rnd() - 0.5) * 48
     const py = rnd() * rSize
-    const rw = 10 + rnd() * 24
-    const rh = 40 + rnd() * 90
+    const rw = 10 + rnd() * 20
+    const rh = 38 + rnd() * 82
     const pg = rctx.createRadialGradient(px, py, 2, px, py, rh * 0.5)
-    pg.addColorStop(0, 'rgba(42,42,42,0.68)')
+    pg.addColorStop(0, 'rgba(46,46,46,0.62)')
     pg.addColorStop(1, 'rgba(160,160,160,0)')
     rctx.fillStyle = pg
     rctx.fillRect(px - rw, py - rh * 0.5, rw * 2, rh)
   }
 
-  for (let i = 0; i < 14000; i++) {
+  for (let i = 0; i < 12000; i++) {
     const v = 90 + Math.floor(rnd() * 80)
     bctx.fillStyle = `rgb(${v},${v},${v})`
     bctx.fillRect(rnd() * rSize, rnd() * rSize, 2, 2)
@@ -156,130 +141,27 @@ export function createRoadPBR(tour) {
   }
 }
 
-export function createGrassPBR(tour) {
-  const rnd = makeRnd(tour ? 802 : 502)
-  const size = 512
-  const [cv, ctx] = makeCanvas(size, size)
-  const [bcv, bctx] = makeCanvas(size, size)
-
-  ctx.fillStyle = tour ? '#3b5431' : '#3a612c'
-  ctx.fillRect(0, 0, size, size)
-  bctx.fillStyle = '#787878'
-  bctx.fillRect(0, 0, size, size)
-
-  // Organic dappled soil & moss patches
-  for (let i = 0; i < 90; i++) {
-    const x = rnd() * size,
-      y = rnd() * size,
-      r = 18 + rnd() * 55
-    const g = ctx.createRadialGradient(x, y, 2, x, y, r)
-    g.addColorStop(0, i % 3 === 0 ? 'rgba(32,52,22,0.34)' : i % 3 === 1 ? 'rgba(98,136,54,0.28)' : 'rgba(92,76,46,0.22)')
-    g.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(x - r, y - r, r * 2, r * 2)
-  }
-
-  // Thousands of fine multi-tone grass blades
-  const shades = tour
-    ? ['#283e20', '#3d5c2c', '#537538', '#6e8c45', '#879c52']
-    : ['#24441c', '#356127', '#4b8233', '#6ca142', '#8fbe52']
-  for (let i = 0; i < 16000; i++) {
-    const x = rnd() * size
-    const y = rnd() * size
-    const len = 5 + rnd() * 11
-    const ang = -Math.PI * 0.5 + (rnd() - 0.5) * 1.2
-    ctx.strokeStyle = shades[Math.floor(rnd() * shades.length)]
-    ctx.lineWidth = 0.8 + rnd() * 1.2
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len)
-    ctx.stroke()
-    if (i % 3 === 0) {
-      const bv = 100 + Math.floor(rnd() * 95)
-      bctx.fillStyle = `rgb(${bv},${bv},${bv})`
-      bctx.fillRect(x, y, 2, 4)
-    }
-  }
-  // Tiny scattered meadow wildflower flecks
-  for (let i = 0; i < 140; i++) {
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(255,248,220,0.65)' : 'rgba(250,218,95,0.55)'
-    ctx.beginPath()
-    ctx.arc(rnd() * size, rnd() * size, 1.2 + rnd() * 1.4, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  return {
-    map: toTex(cv, { srgb: true, repeat: true, anisotropy: 4 }),
-    bumpMap: toTex(bcv, { srgb: false, repeat: true, anisotropy: 2 }),
-  }
-}
-
-export function createGravelPBR() {
-  const rnd = makeRnd(913)
-  const size = 512
-  const [cv, ctx] = makeCanvas(size, size)
-  const [bcv, bctx] = makeCanvas(size, size)
-
-  ctx.fillStyle = '#7c6a54'
-  ctx.fillRect(0, 0, size, size)
-  bctx.fillStyle = '#808080'
-  bctx.fillRect(0, 0, size, size)
-
-  // Earthy dirt mottling
-  for (let i = 0; i < 80; i++) {
-    const x = rnd() * size,
-      y = rnd() * size,
-      r = 22 + rnd() * 56
-    const g = ctx.createRadialGradient(x, y, 2, x, y, r)
-    g.addColorStop(0, i % 2 ? 'rgba(72,56,42,0.32)' : 'rgba(154,132,104,0.28)')
-    g.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = g
-    ctx.fillRect(x - r, y - r, r * 2, r * 2)
-  }
-
-  // Pebbles & sandy gravel grit
-  const pebbles = ['#4d4034', '#635343', '#8c7a64', '#a8967d', '#c2b39c', '#3d3630']
-  for (let i = 0; i < 18000; i++) {
-    const x = rnd() * size,
-      y = rnd() * size,
-      r = 0.8 + rnd() * 2.4
-    ctx.fillStyle = pebbles[Math.floor(rnd() * pebbles.length)]
-    ctx.fillRect(x, y, r, r * (0.7 + rnd() * 0.6))
-    if (i % 2 === 0) {
-      const bv = 70 + Math.floor(rnd() * 120)
-      bctx.fillStyle = `rgb(${bv},${bv},${bv})`
-      bctx.fillRect(x, y, r, r)
-    }
-  }
-
-  return {
-    map: toTex(cv, { srgb: true, repeat: true, anisotropy: 4 }),
-    bumpMap: toTex(bcv, { srgb: false, repeat: true, anisotropy: 2 }),
-  }
-}
-
-export function createCurbPBR(tour) {
+// Iconic Jakarta Black-and-White Striped Kanstin Curb
+export function createCurbPBR() {
   const rnd = makeRnd(314)
   const [cv, ctx] = makeCanvas(256, 512)
-  const colA = tour ? '#e3a52b' : '#c93235'
-  const colB = '#e8e2d5'
+  const colA = '#1c1e22'
+  const colB = '#eae6dc'
 
   for (let k = 0; k < 2; k++) {
     ctx.fillStyle = k === 0 ? colA : colB
     ctx.fillRect(0, k * 256, 256, 256)
-    // Concrete bevel shadow & block mortar seam
-    ctx.fillStyle = 'rgba(20,20,24,0.36)'
-    ctx.fillRect(0, k * 256, 256, 5)
-    ctx.fillStyle = 'rgba(255,255,255,0.22)'
-    ctx.fillRect(0, k * 256 + 5, 256, 4)
+    ctx.fillStyle = 'rgba(12,12,16,0.42)'
+    ctx.fillRect(0, k * 256, 256, 6)
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'
+    ctx.fillRect(0, k * 256 + 6, 256, 4)
   }
-  // Concrete grain & dark rubber tire scuff marks
-  for (let i = 0; i < 4800; i++) {
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(20,18,22,0.14)' : 'rgba(255,252,245,0.08)'
+  for (let i = 0; i < 4200; i++) {
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(18,18,22,0.14)' : 'rgba(255,252,246,0.08)'
     ctx.fillRect(rnd() * 256, rnd() * 512, 2 + rnd() * 3, 2 + rnd() * 4)
   }
-  for (let i = 0; i < 18; i++) {
-    ctx.strokeStyle = 'rgba(24,22,26,0.28)'
+  for (let i = 0; i < 16; i++) {
+    ctx.strokeStyle = 'rgba(20,20,24,0.32)'
     ctx.lineWidth = 4 + rnd() * 8
     ctx.beginPath()
     ctx.moveTo(rnd() * 80, rnd() * 512)
@@ -289,349 +171,173 @@ export function createCurbPBR(tour) {
   return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
 }
 
-export function createGuardrailPBR(tour) {
-  const rnd = makeRnd(619)
-  const [cv, ctx] = makeCanvas(256, 256)
-  // Realistic galvanized metallic W-beam highway guardrail
-  const g = ctx.createLinearGradient(0, 0, 0, 256)
-  if (tour) {
-    // Weathered urban steel barrier with subtle warm Jakarta accent band
-    g.addColorStop(0.0, '#6a727a')
-    g.addColorStop(0.18, '#b5bdc4')
-    g.addColorStop(0.32, '#5a6169')
-    g.addColorStop(0.48, '#d9b54a')
-    g.addColorStop(0.56, '#b88f2e')
-    g.addColorStop(0.72, '#adb6be')
-    g.addColorStop(0.86, '#596068')
-    g.addColorStop(1.0, '#3a4046')
-  } else {
-    g.addColorStop(0.0, '#7c858f')
-    g.addColorStop(0.18, '#d4dce3')
-    g.addColorStop(0.36, '#626b75')
-    g.addColorStop(0.52, '#c8d1d9')
-    g.addColorStop(0.68, '#5a626b')
-    g.addColorStop(0.84, '#b8c2cc')
-    g.addColorStop(1.0, '#454c54')
-  }
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, 256, 256)
+// Realistic Jakarta Concrete Trotoar (Pedestrian Sidewalk Tiles + Guiding Tactile Strip)
+export function createSidewalkPBR(tour) {
+  const rnd = makeRnd(tour ? 812 : 512)
+  const size = 512
+  const [cv, ctx] = makeCanvas(size, size)
+  const [bcv, bctx] = makeCanvas(size, size)
 
-  // Vertical splice seams & bolts
-  for (const x of [4, 128]) {
-    ctx.fillStyle = 'rgba(20,24,28,0.4)'
-    ctx.fillRect(x, 0, 3, 256)
-    for (const y of [48, 128, 208]) {
-      ctx.fillStyle = '#363b42'
-      ctx.beginPath()
-      ctx.arc(x + 12, y, 4.5, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#dfe6ed'
-      ctx.beginPath()
-      ctx.arc(x + 11, y - 1, 2, 0, Math.PI * 2)
-      ctx.fill()
+  ctx.fillStyle = tour ? '#9c968b' : '#a8a6a0'
+  ctx.fillRect(0, 0, size, size)
+  bctx.fillStyle = '#808080'
+  bctx.fillRect(0, 0, size, size)
+
+  // Paving stone grid
+  const step = 64
+  for (let y = 0; y < size; y += step) {
+    for (let x = 0; x < size; x += step) {
+      const shade = Math.floor((rnd() - 0.5) * 18)
+      const base = tour ? 152 : 164
+      ctx.fillStyle = `rgb(${base + shade},${base - 4 + shade},${base - 9 + shade})`
+      ctx.fillRect(x + 2, y + 2, step - 4, step - 4)
+      ctx.strokeStyle = 'rgba(42,40,38,0.36)'
+      ctx.lineWidth = 2
+      ctx.strokeRect(x + 1, y + 1, step - 2, step - 2)
+      bctx.strokeStyle = '#404040'
+      bctx.lineWidth = 2
+      bctx.strokeRect(x + 1, y + 1, step - 2, step - 2)
     }
   }
-  // Brushed steel weathering
-  for (let i = 0; i < 1200; i++) {
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(90,68,46,0.09)' : 'rgba(255,255,255,0.06)'
-    ctx.fillRect(rnd() * 256, rnd() * 256, 8 + rnd() * 24, 1.5)
-  }
-  return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
-}
 
-export function createBarkPBR() {
-  const rnd = makeRnd(409)
-  const [cv, ctx] = makeCanvas(256, 512)
-  const [bcv, bctx] = makeCanvas(256, 512)
-  ctx.fillStyle = '#473426'
-  ctx.fillRect(0, 0, 256, 512)
-  bctx.fillStyle = '#808080'
-  bctx.fillRect(0, 0, 256, 512)
-
-  for (let i = 0; i < 950; i++) {
-    const x = rnd() * 256
-    const y = rnd() * 512
-    const w = 2 + rnd() * 7
-    const h = 24 + rnd() * 90
-    const dark = rnd() < 0.52
-    ctx.fillStyle = dark ? 'rgba(26,18,12,0.45)' : 'rgba(116,92,70,0.32)'
-    ctx.fillRect(x, y, w, h)
-    bctx.fillStyle = dark ? 'rgba(40,40,40,0.6)' : 'rgba(205,205,205,0.5)'
-    bctx.fillRect(x, y, w, h)
+  // Signature Jakarta yellow tactile guiding block strip along trotoar center
+  ctx.fillStyle = 'rgba(214, 172, 42, 0.72)'
+  ctx.fillRect(size * 0.44, 0, 28, size)
+  for (let y = 0; y < size; y += 32) {
+    ctx.fillStyle = 'rgba(130, 98, 16, 0.35)'
+    ctx.fillRect(size * 0.44, y, 28, 3)
   }
+
+  // Subtle urban concrete grit & stains
+  for (let i = 0; i < 8000; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(30,28,26,0.09)' : 'rgba(255,252,245,0.07)'
+    ctx.fillRect(rnd() * size, rnd() * size, 2, 2)
+  }
+
   return {
     map: toTex(cv, { srgb: true, repeat: true, anisotropy: 4 }),
     bumpMap: toTex(bcv, { srgb: false, repeat: true, anisotropy: 2 }),
   }
 }
 
-// Photorealistic alpha-cutout foliage cluster cards (replaces low-poly icosahedron balls!)
-export function createFoliageCardTex(kind) {
-  const rnd = makeRnd(kind === 'sakura' ? 111 : kind === 'pine' ? 222 : kind === 'palm' ? 333 : kind === 'grassTuft' ? 444 : 555)
-  const size = 512
-  const [cv, ctx] = makeCanvas(size, size)
-  ctx.clearRect(0, 0, size, size)
+// Indonesian Green Overhead Highway Direction Sign (Rambu Hijau Jakarta)
+export function createGantrySignTex(tour, variant = 0) {
+  const [cv, ctx] = makeCanvas(1024, 256)
+  // Signature Indonesian highway emerald green
+  ctx.fillStyle = '#0d6b3f'
+  ctx.fillRect(0, 0, 1024, 256)
 
-  if (kind === 'grassTuft') {
-    // Lush roadside grass & fern blades + tiny white daisies & yellow wildflowers
-    const greens = ['#1f461a', '#2f6124', '#447e2f', '#5f9b3c', '#7db54b']
-    for (let i = 0; i < 110; i++) {
-      const bx = 48 + rnd() * 416
-      const h = 150 + rnd() * 290
-      const lean = (bx - 256) * 0.45 + (rnd() - 0.5) * 140
-      ctx.strokeStyle = greens[Math.floor(rnd() * greens.length)]
-      ctx.lineWidth = 4 + rnd() * 6
-      ctx.lineCap = 'round'
-      ctx.beginPath()
-      ctx.moveTo(bx, 505)
-      ctx.quadraticCurveTo(bx + lean * 0.45, 505 - h * 0.55, bx + lean, 505 - h)
-      ctx.stroke()
-    }
-    // Wildflowers (white daisies & golden buttercups)
-    for (let i = 0; i < 24; i++) {
-      const fx = 70 + rnd() * 372
-      const fy = 150 + rnd() * 230
-      const white = i % 3 !== 0
-      const r = 6 + rnd() * 6
-      ctx.fillStyle = white ? '#fffdf2' : '#ffd84d'
-      for (let p = 0; p < 5; p++) {
-        const a = (p / 5) * Math.PI * 2 + rnd()
-        ctx.beginPath()
-        ctx.ellipse(fx + Math.cos(a) * r, fy + Math.sin(a) * r, r * 0.72, r * 0.42, a, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      ctx.fillStyle = white ? '#f2be22' : '#d47e14'
-      ctx.beginPath()
-      ctx.arc(fx, fy, r * 0.45, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    const tex = new T.CanvasTexture(cv)
-    tex.colorSpace = T.SRGBColorSpace
-    return tex
-  }
+  // Crisp white rounded border
+  ctx.strokeStyle = '#f4f7f5'
+  ctx.lineWidth = 10
+  ctx.strokeRect(14, 14, 996, 228)
 
-  if (kind === 'palm') {
-    // Realistic tropical coconut palm frond with curved spine & feathery leaflets
-    ctx.strokeStyle = '#3d6b2e'
-    ctx.lineWidth = 10
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.moveTo(256, 495)
-    ctx.quadraticCurveTo(256, 250, 256, 32)
-    ctx.stroke()
-    const shades = ['#1e4d23', '#2c682e', '#3e8438', '#569f44']
-    for (let i = 0; i < 42; i++) {
-      const t = i / 41
-      const y = 465 - t * 425
-      const span = Math.sin(t * Math.PI) * 215 + 24
-      for (const side of [-1, 1]) {
-        ctx.strokeStyle = shades[Math.floor(rnd() * shades.length)]
-        ctx.lineWidth = 6.5 - t * 2.5
-        ctx.beginPath()
-        ctx.moveTo(256, y)
-        ctx.quadraticCurveTo(256 + side * span * 0.55, y - 14, 256 + side * span, y + 36)
-        ctx.stroke()
-      }
-    }
-    const tex = new T.CanvasTexture(cv)
-    tex.colorSpace = T.SRGBColorSpace
-    return tex
-  }
+  // Center vertical divider
+  ctx.fillStyle = '#f4f7f5'
+  ctx.fillRect(508, 14, 8, 228)
 
-  // Organic branching woody twigs inside canopy
-  ctx.strokeStyle = kind === 'sakura' ? '#3d2824' : '#35261b'
-  ctx.lineCap = 'round'
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2 + rnd() * 0.3
-    const len = 95 + rnd() * 115
-    ctx.lineWidth = 4 + rnd() * 5
-    ctx.beginPath()
-    ctx.moveTo(256, 256)
-    ctx.quadraticCurveTo(
-      256 + Math.cos(a + 0.2) * len * 0.5,
-      256 + Math.sin(a + 0.2) * len * 0.5,
-      256 + Math.cos(a) * len,
-      256 + Math.sin(a) * len,
-    )
-    ctx.stroke()
-  }
+  const panels = tour
+    ? [
+        [
+          { arrow: 'left', l1: 'Monas', l2: 'St. Gambir' },
+          { arrow: 'up', l1: 'Merdeka Selatan', l2: 'Jl. Sabang' },
+        ],
+        [
+          { arrow: 'left', l1: 'Masjid Istiqlal', l2: 'Pasar Baru' },
+          { arrow: 'up', l1: 'Medan Merdeka', l2: 'Harmoni' },
+        ],
+      ][variant % 2]
+    : [
+        [
+          { arrow: 'left', l1: 'Bundaran HI', l2: 'Jl. M.H. Thamrin' },
+          { arrow: 'up', l1: 'Sudirman', l2: 'Semanggi' },
+        ],
+        [
+          { arrow: 'left', l1: 'Tanah Abang', l2: 'Kebon Sirih' },
+          { arrow: 'up', l1: 'Dukuh Atas', l2: 'St. MRT Thamrin' },
+        ],
+      ][variant % 2]
 
-  if (kind === 'sakura') {
-    // Hundreds of layered 5-petal Fuji Drift cherry/tabebuya blossoms (shadow -> mid -> sunlit highlights)
-    const palettes = [
-      ['#b56684', '#cc7a99', '#d98ca9'], // deep interior shadow
-      ['#eb9fb9', '#f5b8cd', '#f9cadb'], // mid blossom
-      ['#fde0ea', '#fff0f5', '#ffffff'], // sunlit top rim
-    ]
-    for (let layer = 0; layer < 3; layer++) {
-      const count = layer === 0 ? 150 : layer === 1 ? 185 : 130
-      const pal = palettes[layer]
-      for (let i = 0; i < count; i++) {
-        const ang = rnd() * Math.PI * 2
-        const dist = Math.pow(rnd(), 0.62) * (layer === 2 ? 190 : 210)
-        const cx = 256 + Math.cos(ang) * dist
-        const cy = 256 + Math.sin(ang) * dist - layer * 18
-        const r = (layer === 0 ? 18 : layer === 1 ? 15 : 12) + rnd() * 10
-        ctx.fillStyle = pal[Math.floor(rnd() * pal.length)]
-        for (let p = 0; p < 5; p++) {
-          const pa = (p / 5) * Math.PI * 2 + rnd() * 0.5
-          ctx.beginPath()
-          ctx.ellipse(cx + Math.cos(pa) * r * 0.55, cy + Math.sin(pa) * r * 0.55, r * 0.56, r * 0.36, pa, 0, Math.PI * 2)
-          ctx.fill()
-        }
-        if (layer >= 1 && rnd() < 0.35) {
-          ctx.fillStyle = '#e06388'
-          ctx.beginPath()
-          ctx.arc(cx, cy, r * 0.18, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-    }
-  } else if (kind === 'pine') {
-    // Evergreen conifer needle boughs
-    const pal = ['#122b1b', '#1c4028', '#295936', '#3c7546', '#569156']
-    for (let i = 0; i < 420; i++) {
-      const ang = rnd() * Math.PI * 2
-      const dist = Math.pow(rnd(), 0.65) * 205
-      const cx = 256 + Math.cos(ang) * dist
-      const cy = 256 + Math.sin(ang) * dist
-      const tier = Math.min(4, Math.floor(((256 - cy + 210) / 420) * 4.5 + rnd()))
-      ctx.strokeStyle = pal[Math.max(0, tier)]
-      ctx.lineWidth = 3 + rnd() * 3.5
-      for (let n = 0; n < 5; n++) {
-        const na = ang + (n - 2) * 0.35 + (rnd() - 0.5) * 0.2
-        const nl = 18 + rnd() * 22
-        ctx.beginPath()
-        ctx.moveTo(cx, cy)
-        ctx.lineTo(cx + Math.cos(na) * nl, cy + Math.sin(na) * nl)
-        ctx.stroke()
-      }
-    }
-  } else {
-    // Lush broadleaf sunlit tree canopy
-    const layers = [
-      ['#1a3817', '#234a1e', '#2c5924'],
-      ['#326828', '#417d30', '#51913a'],
-      ['#69a844', '#82bd50', '#9fd164'],
-    ]
-    for (let layer = 0; layer < 3; layer++) {
-      const count = layer === 0 ? 160 : layer === 1 ? 190 : 120
-      const pal = layers[layer]
-      for (let i = 0; i < count; i++) {
-        const ang = rnd() * Math.PI * 2
-        const dist = Math.pow(rnd(), 0.62) * (layer === 2 ? 185 : 210)
-        const cx = 256 + Math.cos(ang) * dist
-        const cy = 256 + Math.sin(ang) * dist - layer * 16
-        const rx = 14 + rnd() * 16
-        const ry = 7 + rnd() * 8
-        ctx.fillStyle = pal[Math.floor(rnd() * pal.length)]
-        ctx.beginPath()
-        ctx.ellipse(cx, cy, rx, ry, ang + (rnd() - 0.5) * 1.4, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-  }
+  ctx.fillStyle = '#ffffff'
+  ctx.textBaseline = 'middle'
+
+  // Left panel
+  const left = panels[0]
+  ctx.save()
+  ctx.fillStyle = '#ffffff'
+  // Turn-left arrow icon
+  ctx.beginPath()
+  ctx.moveTo(92, 170)
+  ctx.lineTo(114, 170)
+  ctx.lineTo(114, 102)
+  ctx.lineTo(74, 102)
+  ctx.lineTo(74, 122)
+  ctx.lineTo(38, 90)
+  ctx.lineTo(74, 58)
+  ctx.lineTo(74, 78)
+  ctx.lineTo(126, 78)
+  ctx.lineTo(126, 170)
+  ctx.closePath()
+  ctx.fill()
+  ctx.font = '800 40px "Plus Jakarta Sans", Nunito, sans-serif'
+  ctx.textAlign = 'left'
+  ctx.fillText(left.l1, 148, 102)
+  ctx.font = '700 34px "Plus Jakarta Sans", Nunito, sans-serif'
+  ctx.fillStyle = '#e4f5ec'
+  ctx.fillText(left.l2, 148, 158)
+  ctx.restore()
+
+  // Right panel
+  const right = panels[1]
+  ctx.save()
+  ctx.fillStyle = '#ffffff'
+  // Straight-up arrow icon
+  ctx.beginPath()
+  ctx.moveTo(576, 52)
+  ctx.lineTo(616, 104)
+  ctx.lineTo(590, 104)
+  ctx.lineTo(590, 186)
+  ctx.lineTo(562, 186)
+  ctx.lineTo(562, 104)
+  ctx.lineTo(536, 104)
+  ctx.closePath()
+  ctx.fill()
+  ctx.font = '800 40px "Plus Jakarta Sans", Nunito, sans-serif'
+  ctx.textAlign = 'left'
+  ctx.fillText(right.l1, 636, 102)
+  ctx.font = '700 34px "Plus Jakarta Sans", Nunito, sans-serif'
+  ctx.fillStyle = '#e4f5ec'
+  ctx.fillText(right.l2, 636, 158)
+  ctx.restore()
 
   const tex = new T.CanvasTexture(cv)
   tex.colorSpace = T.SRGBColorSpace
+  tex.anisotropy = 4
   return tex
 }
 
-// Realistic textured Indonesian shophouse / ruko / pit building facade
-export function createFacadePBR(variant = 0) {
-  const rnd = makeRnd(900 + variant * 37)
-  const [cv, ctx] = makeCanvas(512, 512)
-  const wallCols = ['#d9c2a3', '#c8a989', '#7f9c8e', '#c97c63', '#d4c8b0', '#8398a6']
-  const trimCols = ['#8c3b32', '#1d565e', '#4d3a2c', '#2b3c54', '#7a482c', '#2e4e4a']
-
-  ctx.fillStyle = wallCols[variant % wallCols.length]
-  ctx.fillRect(0, 0, 512, 512)
-
-  // Stucco plaster & weathered concrete grain
-  for (let i = 0; i < 6500; i++) {
-    ctx.fillStyle = i % 2 ? 'rgba(255,250,240,0.08)' : 'rgba(38,28,20,0.09)'
-    ctx.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 6, 2 + rnd() * 6)
+export function createGuardrailPBR() {
+  const rnd = makeRnd(619)
+  const [cv, ctx] = makeCanvas(256, 256)
+  // Concrete Jakarta flyover parapet wall
+  ctx.fillStyle = '#8b8d91'
+  ctx.fillRect(0, 0, 256, 256)
+  ctx.fillStyle = '#686b70'
+  ctx.fillRect(0, 0, 256, 28)
+  ctx.fillStyle = '#a2a5aa'
+  ctx.fillRect(0, 28, 256, 14)
+  for (let i = 0; i < 2400; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(28,30,34,0.12)' : 'rgba(255,255,255,0.08)'
+    ctx.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 6, 2 + rnd() * 4)
   }
-  // Subtle rain-streak weathering under roof & ledges
-  for (let i = 0; i < 48; i++) {
-    ctx.fillStyle = 'rgba(35,28,22,0.08)'
-    ctx.fillRect(rnd() * 512, 0, 4 + rnd() * 14, 40 + rnd() * 140)
-  }
-
-  // Horizontal concrete floor ledges
-  ctx.fillStyle = trimCols[variant % trimCols.length]
-  ctx.fillRect(0, 0, 512, 26)
-  ctx.fillStyle = 'rgba(30,24,20,0.28)'
-  ctx.fillRect(0, 26, 512, 10)
-  ctx.fillStyle = '#c9bfae'
-  ctx.fillRect(0, 250, 512, 16)
-  ctx.fillStyle = 'rgba(25,20,16,0.22)'
-  ctx.fillRect(0, 266, 512, 8)
-
-  // Upper floor reflective multi-pane windows (some warm glowing interior, some dark reflective sky)
-  for (const rowY of [58, 152]) {
-    for (const wx of [44, 198, 352]) {
-      const lit = rnd() > 0.38
-      ctx.fillStyle = '#332b26'
-      ctx.fillRect(wx - 6, rowY - 6, 118, 76)
-      const wg = ctx.createLinearGradient(wx, rowY, wx, rowY + 64)
-      if (lit) {
-        wg.addColorStop(0, '#ffe3a3')
-        wg.addColorStop(1, '#d99648')
-      } else {
-        wg.addColorStop(0, '#3a5573')
-        wg.addColorStop(1, '#1d2738')
-      }
-      ctx.fillStyle = wg
-      ctx.fillRect(wx, rowY, 106, 64)
-      // Window mullions & diagonal glass sheen
-      ctx.fillStyle = 'rgba(255,255,255,0.16)'
-      ctx.beginPath()
-      ctx.moveTo(wx, rowY)
-      ctx.lineTo(wx + 42, rowY)
-      ctx.lineTo(wx, rowY + 42)
-      ctx.closePath()
-      ctx.fill()
-      ctx.fillStyle = '#3d332c'
-      ctx.fillRect(wx + 51, rowY, 4, 64)
-      ctx.fillRect(wx, rowY + 30, 106, 4)
-    }
-  }
-
-  // Ground floor Indonesian shopfront (striped fabric awning + warm open shop / rolling door)
-  for (let i = 0; i < 16; i++) {
-    ctx.fillStyle = i % 2 ? '#f5eedc' : trimCols[variant % trimCols.length]
-    ctx.fillRect(i * 32, 274, 32, 46)
-  }
-  ctx.fillStyle = 'rgba(0,0,0,0.34)'
-  ctx.fillRect(0, 320, 512, 14)
-
-  // Warm shopfront interior or corrugated shutter slats
-  const sg = ctx.createLinearGradient(0, 334, 0, 512)
-  sg.addColorStop(0, '#3c2c22')
-  sg.addColorStop(0.5, '#6e4e35')
-  sg.addColorStop(1, '#261d17')
-  ctx.fillStyle = sg
-  ctx.fillRect(28, 334, 456, 178)
-  for (let y = 342; y < 512; y += 12) {
-    ctx.fillStyle = 'rgba(0,0,0,0.22)'
-    ctx.fillRect(28, y, 456, 3)
-  }
-  // Glowing shop window on right
-  ctx.fillStyle = '#ffd98c'
-  ctx.fillRect(290, 354, 168, 108)
-  ctx.strokeStyle = '#3b2d24'
-  ctx.lineWidth = 6
-  ctx.strokeRect(290, 354, 168, 108)
-
-  return toTex(cv, { srgb: true, repeat: false, anisotropy: 4 })
+  return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
 }
 
 export function createLampGlowTex() {
   const [cv, ctx] = makeCanvas(64, 64)
   const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 31)
-  g.addColorStop(0, 'rgba(255, 245, 200, 1.0)')
-  g.addColorStop(0.35, 'rgba(255, 195, 90, 0.55)')
+  g.addColorStop(0, 'rgba(255, 244, 198, 1.0)')
+  g.addColorStop(0.35, 'rgba(255, 194, 92, 0.55)')
   g.addColorStop(1, 'rgba(255, 150, 40, 0.0)')
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 64, 64)

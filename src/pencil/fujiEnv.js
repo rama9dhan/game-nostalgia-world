@@ -1,99 +1,92 @@
 import * as T from 'three'
 
-// Distinct lighting & sky tint themes for Mini 4WD (Ghibli Lakeside) and Balap Bajaj (Jakarta Sunset)
+// Realistic Jakarta atmosphere & lighting themes:
+// Mini 4WD = Jl. M.H. Thamrin / Bundaran HI (warm late-afternoon metropolitan haze)
+// Balap Bajaj = Area Monas / Medan Merdeka (golden-hour Jakarta sunset haze)
 const THEMES = {
   melati: {
     skyTint: '#ffffff',
-    zenith: '#2c76cc',
-    ground: '#5d8a55',
-    waterDeep: '#1d5696',
-    waterShallow: '#3d8bc2',
-    fog: '#c4e0f5',
-    fogDensity: 0.00072,
-    sunDir: [-0.52, 0.34, -0.78],
-    sunColor: '#fff5d6',
-    sunIntensity: 2.3,
-    hemiSky: '#d4ecff',
-    hemiGround: '#73855d',
-    hemiIntensity: 1.55,
-    night: 0.0,
-    warmth: 0.08,
-  },
-  pagi: {
-    skyTint: '#fff2d6',
-    zenith: '#3e84d6',
-    ground: '#708f64',
-    waterDeep: '#246294',
-    waterShallow: '#58a2ba',
-    fog: '#f2e0c4',
-    fogDensity: 0.00078,
-    sunDir: [-0.62, 0.24, -0.74],
-    sunColor: '#fff0c4',
+    zenith: '#7da3c7',
+    ground: '#3b3c42',
+    fog: '#dfc8b2',
+    fogDensity: 0.00105,
+    sunDir: [-0.52, 0.30, -0.80],
+    sunColor: '#ffe7c2',
     sunIntensity: 2.35,
-    hemiSky: '#ffeccc',
-    hemiGround: '#7b8c68',
-    hemiIntensity: 1.5,
+    hemiSky: '#e8d8c8',
+    hemiGround: '#4a4744',
+    hemiIntensity: 1.45,
     night: 0.0,
     warmth: 0.16,
   },
+  pagi: {
+    skyTint: '#fff6e8',
+    zenith: '#6298cc',
+    ground: '#42454a',
+    fog: '#e6d8c5',
+    fogDensity: 0.00095,
+    sunDir: [-0.60, 0.28, -0.75],
+    sunColor: '#fff0d0',
+    sunIntensity: 2.4,
+    hemiSky: '#eef2f7',
+    hemiGround: '#54534e',
+    hemiIntensity: 1.5,
+    night: 0.0,
+    warmth: 0.12,
+  },
   sore: {
-    skyTint: '#ffcaa3',
-    zenith: '#544a75',
-    ground: '#6e4e44',
-    waterDeep: '#2b3d66',
-    waterShallow: '#a86b5e',
-    fog: '#efb088',
-    fogDensity: 0.00084,
-    sunDir: [-0.58, 0.19, -0.79],
-    sunColor: '#ffdc9c',
+    skyTint: '#ffd8ba',
+    zenith: '#6b6485',
+    ground: '#3d3738',
+    fog: '#e5b899',
+    fogDensity: 0.00112,
+    sunDir: [-0.58, 0.18, -0.79],
+    sunColor: '#ffd494',
     sunIntensity: 2.45,
-    hemiSky: '#ffd3ad',
-    hemiGround: '#755a52',
-    hemiIntensity: 1.4,
+    hemiSky: '#f5cfa8',
+    hemiGround: '#52443e',
+    hemiIntensity: 1.38,
     night: 0.05,
     warmth: 0.28,
   },
   malam: {
-    skyTint: '#485d8f',
-    zenith: '#0c1630',
-    ground: '#161e30',
-    waterDeep: '#0c1a33',
-    waterShallow: '#1e3c66',
-    fog: '#1f3052',
-    fogDensity: 0.00092,
+    skyTint: '#4f628a',
+    zenith: '#141d33',
+    ground: '#1a1d26',
+    fog: '#232d45',
+    fogDensity: 0.00118,
     sunDir: [-0.44, 0.42, -0.79],
-    sunColor: '#d4e4ff',
+    sunColor: '#c9dcff',
     sunIntensity: 1.25,
-    hemiSky: '#6889c4',
-    hemiGround: '#2f384f',
-    hemiIntensity: 1.1,
-    night: 0.9,
-    warmth: -0.15,
+    hemiSky: '#6883b8',
+    hemiGround: '#292e3d',
+    hemiIntensity: 1.12,
+    night: 0.88,
+    warmth: -0.14,
   },
   juara: {
-    skyTint: '#f5fbff',
-    zenith: '#1e64c4',
-    ground: '#527f54',
-    waterDeep: '#184b87',
-    waterShallow: '#3184b5',
-    fog: '#b8dbf5',
-    fogDensity: 0.00068,
-    sunDir: [-0.46, 0.41, -0.78],
-    sunColor: '#fff9e6',
+    skyTint: '#f7f9fc',
+    zenith: '#5b8ec4',
+    ground: '#3d4047',
+    fog: '#d8cfc4',
+    fogDensity: 0.00092,
+    sunDir: [-0.46, 0.38, -0.80],
+    sunColor: '#fff3d6',
     sunIntensity: 2.5,
-    hemiSky: '#dceeff',
-    hemiGround: '#6b805e',
-    hemiIntensity: 1.6,
+    hemiSky: '#e8eef5',
+    hemiGround: '#4e5054',
+    hemiIntensity: 1.55,
     night: 0.0,
-    warmth: 0.06,
+    warmth: 0.1,
   },
 }
 
 const BAJAJ_DEFAULT = {
   ...THEMES.sore,
   skyTint: '#ffffff',
-  fog: '#f0b892',
-  fogDensity: 0.00072,
+  zenith: '#7a728e',
+  fog: '#e3bc9b',
+  fogDensity: 0.00108,
   warmth: 0.24,
 }
 
@@ -105,10 +98,10 @@ function buildPmremEnv(renderer, tour) {
   const skyMat = new T.ShaderMaterial({
     side: T.BackSide,
     uniforms: {
-      uTop: { value: new T.Color(tour ? '#425285' : '#2672d4') },
-      uMid: { value: new T.Color(tour ? '#ffbe8a' : '#c9e8ff') },
-      uBot: { value: new T.Color(tour ? '#54423b' : '#4f6e49') },
-      uSun: { value: new T.Vector3(-0.55, 0.32, -0.77).normalize() },
+      uTop: { value: new T.Color(tour ? '#586285' : '#6590bf') },
+      uMid: { value: new T.Color(tour ? '#f2c49b' : '#ebd9c5') },
+      uBot: { value: new T.Color('#3b3d42') },
+      uSun: { value: new T.Vector3(-0.55, 0.28, -0.78).normalize() },
     },
     vertexShader: `
       varying vec3 vDir;
@@ -127,8 +120,8 @@ function buildPmremEnv(renderer, tour) {
           ? mix(uMid, uTop, pow(clamp(h, 0.0, 1.0), 0.55))
           : mix(uMid, uBot, pow(clamp(-h, 0.0, 1.0), 0.4));
         float sunAmt = max(dot(d, uSun), 0.0);
-        col += vec3(1.0, 0.92, 0.78) * pow(sunAmt, 40.0) * 2.8;
-        col += vec3(1.0, 0.85, 0.65) * pow(sunAmt, 5.0) * 0.4;
+        col += vec3(1.0, 0.90, 0.74) * pow(sunAmt, 36.0) * 2.5;
+        col += vec3(1.0, 0.84, 0.64) * pow(sunAmt, 5.0) * 0.35;
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -146,16 +139,15 @@ export function createFujiEnv(scene, renderer, tour) {
   const envRT = buildPmremEnv(renderer, tour)
   scene.environment = envRT.texture
 
-  // 1. Load Nano Banana Painted Panoramic Skybox (seamless MirroredRepeatWrapping!)
+  // 1. Photorealistic Jakarta Skyline Panorama (Thamrin for Mini 4WD, Monas for Balap Bajaj)
   const loader = new T.TextureLoader()
-  const skyPath = tour ? '/assets/racing/bajaj_sky.jpg' : '/assets/racing/mini4wd_sky.jpg'
+  const skyPath = tour ? '/assets/racing/monas_sky.jpg' : '/assets/racing/thamrin_sky.jpg'
   const skyTex = loader.load(skyPath)
   skyTex.colorSpace = T.SRGBColorSpace
   skyTex.wrapS = T.MirroredRepeatWrapping
   skyTex.wrapT = T.ClampToEdgeWrapping
   skyTex.repeat.set(2, 1)
 
-  // Seamless 360° horizon sky cylinder following the camera
   const skyGeo = new T.CylinderGeometry(1180, 1180, 920, 48, 1, true)
   const skyMat = new T.MeshBasicMaterial({
     map: skyTex,
@@ -168,7 +160,6 @@ export function createFujiEnv(scene, renderer, tour) {
   skyCyl.frustumCulled = false
   scene.add(skyCyl)
 
-  // Matching zenith cap above the cylinder so looking up never reveals a hole
   const capGeo = new T.CircleGeometry(1220, 32)
   capGeo.rotateX(Math.PI / 2)
   const capMat = new T.MeshBasicMaterial({
@@ -181,15 +172,15 @@ export function createFujiEnv(scene, renderer, tour) {
   skyCap.frustumCulled = false
   scene.add(skyCap)
 
-  // 2. Clean distant lake / horizon ground plane beneath the circuit
-  const waterGeo = new T.CircleGeometry(1320, 40)
-  waterGeo.rotateX(-Math.PI / 2)
-  const waterMat = new T.MeshStandardMaterial({
-    color: tour ? '#54463e' : '#3a7a42',
-    roughness: 0.92,
+  // 2. Urban concrete ground plane beneath the city
+  const groundGeo = new T.CircleGeometry(1320, 40)
+  groundGeo.rotateX(-Math.PI / 2)
+  const groundMat = new T.MeshStandardMaterial({
+    color: '#3a3c42',
+    roughness: 0.94,
     metalness: 0.04,
   })
-  const ground = new T.Mesh(waterGeo, waterMat)
+  const ground = new T.Mesh(groundGeo, groundMat)
   ground.position.y = -18.5
   ground.receiveShadow = true
   scene.add(ground)
@@ -213,7 +204,7 @@ export function createFujiEnv(scene, renderer, tour) {
   scene.add(sun)
   scene.add(sun.target)
 
-  const rim = new T.DirectionalLight(defaultTheme.sunColor, 0.45)
+  const rim = new T.DirectionalLight(defaultTheme.sunColor, 0.42)
   rim.position.set(-defaultTheme.sunDir[0] * 60, 28, -defaultTheme.sunDir[2] * 60)
   scene.add(rim)
 
@@ -237,7 +228,7 @@ export function createFujiEnv(scene, renderer, tour) {
     hemi.intensity = base.hemiIntensity
     sun.color.set(base.sunColor)
     sun.intensity = base.sunIntensity
-    rim.intensity = base.night > 0.5 ? 0.3 : 0.45
+    rim.intensity = base.night > 0.5 ? 0.28 : 0.42
   }
 
   setTheme({ id: 'melati' })
@@ -245,8 +236,8 @@ export function createFujiEnv(scene, renderer, tour) {
   return {
     setTheme,
     update(time, camera, focusPos) {
-      skyCyl.position.set(camera.position.x, camera.position.y + 215, camera.position.z)
-      skyCap.position.set(camera.position.x, camera.position.y + 670, camera.position.z)
+      skyCyl.position.set(camera.position.x, camera.position.y + 205, camera.position.z)
+      skyCap.position.set(camera.position.x, camera.position.y + 660, camera.position.z)
       if (focusPos) {
         sun.target.position.copy(focusPos)
         sun.position.copy(focusPos).addScaledVector(sunDirVec, 65)
@@ -259,7 +250,7 @@ export function createFujiEnv(scene, renderer, tour) {
       return {
         u: sunNdc.x * 0.5 + 0.5,
         v: sunNdc.y * 0.5 + 0.5,
-        glare: Math.pow(facing, 3.5) * (1 - activeTheme.night * 0.72) * 0.65,
+        glare: Math.pow(facing, 3.5) * (1 - activeTheme.night * 0.72) * 0.55,
         warmth: activeTheme.warmth,
         night: activeTheme.night,
       }
@@ -270,8 +261,8 @@ export function createFujiEnv(scene, renderer, tour) {
       skyTex.dispose()
       capGeo.dispose()
       capMat.dispose()
-      waterGeo.dispose()
-      waterMat.dispose()
+      groundGeo.dispose()
+      groundMat.dispose()
       envRT.dispose()
       scene.environment = null
     },

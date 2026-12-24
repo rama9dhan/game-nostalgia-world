@@ -189,6 +189,13 @@ export function mount(root, opt, exit, win, tour) {
       if (!p.mute) sound.unlock()
       sound.update(r, state === 'running')
       set(state)
+    } else if (k === 'toggle-auto') {
+      p.auto = p.auto ? 0 : 1
+      save(p)
+      const ab = pages.querySelector('.auto-pill')
+      if (ab) ab.classList.toggle('on', !!p.auto)
+      notice = p.auto ? (tour && !tour.en ? 'Gas Otomatis: AKTIF' : 'Auto Throttle: ON') : (tour && !tour.en ? 'Gas Otomatis: MATI' : 'Auto Throttle: OFF')
+      until = r.time + 1.2
     } else if (k?.startsWith('tab:')) {
       p.hubTab = k.slice(4)
       if (p.hubTab === 'endless') p.mode = 'endless'
@@ -295,7 +302,7 @@ export function mount(root, opt, exit, win, tour) {
     action(k)
   }
   pages.onpointerup = (e) => {
-    const btn = e.target.closest('.hud-ico[data-do]')
+    const btn = e.target.closest('.hud-ico[data-do], .auto-pill[data-do]')
     if (!btn) return
     const k = btn.dataset.do
     const now = performance.now()

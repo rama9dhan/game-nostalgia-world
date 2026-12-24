@@ -38,8 +38,8 @@ const stats0 = stats(stock)
 
 function hubHeader(p) {
   const title = p.tour
-    ? `<h1>Balap Bajaj <em>Jakarta • 2005</em></h1>`
-    : `<h1><i></i> Mini 4WD <em>Balap Pensil</em></h1>`
+    ? `<h1>Balap Bajaj <em>Area Monas • Jakarta</em></h1>`
+    : `<h1><i></i> Mini 4WD <em>Jl. M.H. Thamrin • Jakarta</em></h1>`
   const stars = totalStars(p)
   const wallet = `<div class="gn-wallet">
     <span class="gn-pill star">★ <b>${stars}</b>/45</span>
@@ -187,34 +187,92 @@ function results(p, r) {
     <div class="buttons">${button('play:current', L(p, 'Ulangi', 'Retry'))}${button('tab:shop', L(p, 'Toko', 'Shop'))}${button('menu', 'Menu')}</div>`
 }
 
+// Modern Mobile Driving HUD & Controls (v8)
 function hud(p) {
   const hold = (k, html, cls = '') => `<button class="rc-btn ${cls}" data-hold="${k}" aria-label="${k}">${html}</button>`
   const icoPause = `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>`
-  const icoCam = `<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>`
+  const icoCam = `<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg>`
   const icoSound = p.mute
     ? `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`
     : `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
-  const icoBolt = `<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`
-  const icoLeft = `<svg class="tri" viewBox="0 0 24 24"><polygon points="18,4 5,12 18,20"/></svg>`
-  const icoRight = `<svg class="tri" viewBox="0 0 24 24"><polygon points="6,4 19,12 6,20"/></svg>`
 
-  return `<canvas class="dial" width="300" height="300"></canvas>
-    <div class="hud-top-tools">
-      <button class="hud-ico" data-do="pause" aria-label="Pause">${icoPause}</button>
-      <button class="hud-ico" data-do="cam" aria-label="Camera">${icoCam}</button>
-      <button class="hud-ico" data-do="mute" aria-label="Mute">${icoSound}</button>
+  // Sleek steering wheel SVG (rotates live with player steering!)
+  const icoWheel = `<svg class="wheel-svg" viewBox="0 0 64 64" fill="none">
+    <circle cx="32" cy="32" r="24" stroke="#ffffff" stroke-width="6"/>
+    <path d="M10 30h44M32 32v23" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="6" fill="#ffffff"/>
+    <circle cx="32" cy="32" r="2.2" fill="#182230"/>
+  </svg>`
+
+  const icoLeft = `<svg class="tri" viewBox="0 0 24 24"><path d="M16.5 4.5L7.5 12l9 7.5V4.5z"/></svg>`
+  const icoRight = `<svg class="tri" viewBox="0 0 24 24"><path d="M7.5 4.5l9 7.5-9 7.5V4.5z"/></svg>`
+
+  // Slanted gold Boost / Nitro lever icon
+  const icoBoost = `<svg viewBox="0 0 36 28" fill="none">
+    <path d="M7 22h22M11 22l12-13M23 9l-2 4" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="11" cy="22" r="2.5" fill="currentColor"/>
+  </svg>`
+
+  // Foot brake pedal icon
+  const icoBrake = `<svg viewBox="0 0 40 30" fill="none">
+    <line x1="4" y1="4" x2="4" y2="26" stroke="#1e2430" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="36" y1="4" x2="36" y2="26" stroke="#1e2430" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M22 6h7v14c0 2.2-1.8 4-4 4H12.5c-1.4 0-2.5-1.1-2.5-2.5 0-1.1.7-2.1 1.8-2.4l7.2-2.1V6h3z" fill="#1e2430"/>
+  </svg>`
+
+  // Cyan metallic slotted Gas pedal SVG
+  const icoGas = `<svg viewBox="0 0 64 116" fill="none">
+    <rect x="13" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="23" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="33" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="43" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="52" y="10" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <path d="M22 54h20v7l-5 2v4h-6v-6l-9-2v-5z" fill="#1c4459"/>
+    <rect x="13" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="23" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="33" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="43" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+    <rect x="52" y="74" width="4.5" height="32" rx="2.2" fill="#1c4459"/>
+  </svg>`
+
+  const routeCode = p.tour ? 'M1' : 'T1'
+  const routeTitle = p.tour ? 'Area Monas · Jakarta' : 'Jl. M.H. Thamrin · Jakarta'
+
+  return `<div class="hud-gps"><canvas width="180" height="180"></canvas></div>
+    <div class="hud-center-stack">
+      <div class="hud-top-tools">
+        <button class="hud-ico" data-do="pause" aria-label="Pause">${icoPause}</button>
+        <button class="hud-ico" data-do="cam" aria-label="Camera">${icoCam}</button>
+        <button class="hud-ico" data-do="mute" aria-label="Mute">${icoSound}</button>
+      </div>
+      <div class="hud-route-bar">
+        <span class="route-badge">${routeCode}</span>
+        <span class="route-title">${routeTitle}</span>
+        <span class="route-meta">POS 1/3 · LAP 1/2</span>
+      </div>
     </div>
-    <div class="board sheet"><strong></strong><div></div><canvas width="258" height="165"></canvas></div>
+    <div class="hud-speed-pill">
+      <span class="spd-val">0</span>
+      <div class="spd-sub">
+        <span class="spd-gear">D1</span>
+        <span class="spd-unit">km/h</span>
+      </div>
+      <div class="spd-boost-track"><div class="spd-boost-fill"></div></div>
+    </div>
     <div class="signal" role="status"></div>
-    <div class="leftpad">
-      ${hold('left', icoLeft, 'steer-btn')}
-      ${hold('right', icoRight, 'steer-btn')}
+    <div class="leftpad steer-cluster">
+      ${hold('left', icoLeft, 'crescent-btn left-c')}
+      <div class="steer-wheel-ring">${icoWheel}</div>
+      ${hold('right', icoRight, 'crescent-btn right-c')}
     </div>
-    <div class="rightpad">
-      ${hold('boost', `${icoBolt}<span>${p.tour ? 'NITRO' : 'BOOST'}</span>`, 'nitro-btn')}
-      <div class="pedal-row">
-        ${hold('brake', `<span>${L(p, 'REM', 'BRAKE')}</span>`, 'brake-pedal')}
-        ${hold('gas', `<span>${L(p, 'GAS', 'GAS')}</span>`, 'gas-pedal')}
+    <div class="rightpad pedal-cluster">
+      <div class="pedal-col-left">
+        ${hold('boost', icoBoost, 'boost-skew-btn')}
+        ${hold('brake', icoBrake, 'brake-glass-btn')}
+      </div>
+      <div class="pedal-col-right">
+        <button class="auto-pill ${p.auto ? 'on' : ''}" data-do="toggle-auto" aria-label="Auto Throttle">Auto</button>
+        ${hold('gas', icoGas, 'gas-cyan-btn')}
       </div>
     </div>`
 }
@@ -242,7 +300,7 @@ export function panel(state, p, r) {
   if (state === 'garage') body = garage(p)
   if (state === 'help')
     body = `<h2>${L(p, 'Cara Main & Setelan', 'How to Play & Options')}</h2>
-      <p>${L(p, 'Sentuh sisi kiri/kanan layar atau tombol panah untuk belok. Tekan GAS untuk melaju, REM di tikungan tajam, dan NITRO/BOOST saat penuh!', 'Touch left/right screen halves or arrows to steer. Hold GAS to accelerate, BRAKE on corners, and BOOST when charged!')}</p>
+      <p>${L(p, 'Sentuh panah kiri/kanan untuk belok. Tekan pedal GAS biru untuk melaju, REM di tikungan, tombol NITRO emas saat penuh, atau aktifkan Auto!', 'Tap left/right arrows to steer. Hold the blue GAS pedal to accelerate, BRAKE on corners, gold BOOST when charged, or toggle Auto!')}</p>
       <p>WASD / Panah · Spasi Boost · C Kamera · Esc Jeda</p>
       ${settings(p)}
       ${button('menu', L(p, 'Selesai', 'Done'), 'primary')}`
@@ -264,11 +322,17 @@ export function panel(state, p, r) {
 }
 
 export function dashboard(el, p) {
-  const dial = el.querySelector('.dial').getContext('2d'),
-    map = el.querySelector('.board canvas').getContext('2d')
-  const text = el.querySelector('.board strong'),
-    lap = el.querySelector('.board div'),
-    msg = el.querySelector('.signal')
+  const gpsCanvas = el.querySelector('.hud-gps canvas')
+  const map = gpsCanvas.getContext('2d')
+  const routeMeta = el.querySelector('.route-meta')
+  const spdVal = el.querySelector('.spd-val')
+  const spdGear = el.querySelector('.spd-gear')
+  const boostFill = el.querySelector('.spd-boost-fill')
+  const wheelSvg = el.querySelector('.wheel-svg')
+  const msg = el.querySelector('.signal')
+  const boostBtn = el.querySelector('[data-hold=boost]')
+  const autoBtn = el.querySelector('.auto-pill')
+
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity
   for (const n of nodes) {
     if (n.p.x < minX) minX = n.p.x
@@ -276,161 +340,125 @@ export function dashboard(el, p) {
     if (n.p.z < minZ) minZ = n.p.z
     if (n.p.z > maxZ) maxZ = n.p.z
   }
-  const spanX = Math.max(1, maxX - minX),
-    spanZ = Math.max(1, maxZ - minZ)
-  const sc = Math.min(216 / spanX, 132 / spanZ)
-  const ox = 129 - ((minX + maxX) * 0.5) * sc,
-    oy = 83 - ((minZ + maxZ) * 0.5) * sc
-  const x = (v) => ox + v.x * sc,
-    y = (v) => oy + v.z * sc
+  const spanX = Math.max(1, maxX - minX)
+  const spanZ = Math.max(1, maxZ - minZ)
+  const sc = Math.min(126 / spanX, 126 / spanZ)
+  const ox = 90 - ((minX + maxX) * 0.5) * sc
+  const oy = 90 - ((minZ + maxZ) * 0.5) * sc
+  const x = (v) => ox + v.x * sc
+  const y = (v) => oy + v.z * sc
+
   const path = new Path2D()
   for (const n of nodes) path.lineTo(x(n.p), y(n.p))
   path.closePath()
-  const ink = p.tour ? '#114945' : '#252534',
-    red = '#d02237'
+
   function circle(g, cx, cy, rad, col) {
     g.beginPath()
     g.arc(cx, cy, rad, 0, Math.PI * 2)
     g.fillStyle = col
     g.fill()
   }
-  function ring(rad, a, b, w, col) {
-    dial.beginPath()
-    dial.arc(150, 150, rad, a, b)
-    dial.lineWidth = w
-    dial.strokeStyle = col
-    dial.stroke()
-  }
+
   return (r, notice) => {
-    const c = r.cars[0],
-      speed = Math.round(Math.abs(c.v) * 3.6)
+    const c = r.cars[0]
+    const speed = Math.round(Math.abs(c.v) * 3.6)
+    const gear = Math.min(6, 1 + Math.floor(speed / 50))
     const lapStr =
       r.mode === 'endless'
         ? `LAP ${c.laps.length + 1} ∞`
         : `LAP ${Math.min(r.targetLaps, c.laps.length + 1)}/${r.targetLaps}`
-    text.textContent = `POS ${order(r).indexOf(c) + 1}/3   ${lapStr}`
-    lap.textContent =
-      time(Math.max(0.01, r.time - c.last)) + ' · ' + (c.laps.length ? time(Math.min(...c.laps)) : '—')
-    map.clearRect(0, 0, 258, 165)
+
+    // Update top-center Route Pill metadata
+    routeMeta.textContent = `POS ${order(r).indexOf(c) + 1}/3 · ${lapStr}`
+
+    // Update top-right Digital Speedometer Pill
+    spdVal.textContent = String(speed)
+    spdGear.textContent = `D${gear}`
+    if (boostFill) {
+      const pct = clamp(c.charge, 0, 1) * 100
+      boostFill.style.width = `${pct}%`
+      boostFill.classList.toggle('ready', c.charge >= 1)
+    }
+
+    // Rotate live steering wheel icon smoothly with current steer input
+    if (wheelSvg) {
+      const deg = clamp((c.steer || 0) * 58, -46, 46)
+      wheelSvg.style.transform = `rotate(${deg.toFixed(1)}deg)`
+    }
+
+    // Sync Auto button active state
+    if (autoBtn) autoBtn.classList.toggle('on', !!p.auto)
+
+    // Draw Circular Dark-Glass GPS Mini-Map
+    map.clearRect(0, 0, 180, 180)
+    // Dark slate radar background
+    const bg = map.createRadialGradient(90, 90, 12, 90, 90, 90)
+    bg.addColorStop(0, '#1d2b3f')
+    bg.addColorStop(1, '#0c131f')
+    circle(map, 90, 90, 88, bg)
+
+    // Subtle city street grid lines inside GPS
+    map.strokeStyle = 'rgba(130, 175, 225, 0.14)'
+    map.lineWidth = 1.5
+    for (let g = 30; g < 180; g += 30) {
+      map.beginPath()
+      map.moveTo(g, 10)
+      map.lineTo(g, 170)
+      map.moveTo(10, g)
+      map.lineTo(170, g)
+      map.stroke()
+    }
+
+    // Glowing route track outline
     map.lineJoin = 'round'
-    for (const [col, width] of [[ink, 10], ['#ede8dc', 5]]) {
-      map.lineWidth = width
-      map.strokeStyle = col
-      map.stroke(path)
-    }
-    map.fillStyle = ink
-    map.fillRect(x(nodes[0].p) - 10, y(nodes[0].p), 20, 4)
+    map.lineCap = 'round'
+    map.lineWidth = 9
+    map.strokeStyle = 'rgba(10, 16, 28, 0.9)'
+    map.stroke(path)
+    map.lineWidth = 4.5
+    map.strokeStyle = '#3cb4ff'
+    map.stroke(path)
+
+    // Start line marker
+    map.fillStyle = '#ffffff'
+    map.fillRect(x(nodes[0].p) - 6, y(nodes[0].p) - 2, 12, 4)
+
+    // Rivals & Player navigation chevron
     for (let i = 2; i >= 0; i--) {
-      const other = r.cars[i],
-        v = at(other.s),
-        f = node(other.s).f
+      const other = r.cars[i]
       if (i && other.finish) continue
-      if (!i) {
+      const v = at(other.s)
+      const px = x(v), py = y(v)
+      if (i) {
+        circle(map, px, py, 6.5, '#0b1220')
+        circle(map, px, py, 4.5, p.tour ? p.tour.color(i) : color(other.setup))
+      } else {
+        const f = node(other.s).f
+        const ang = Math.atan2(f.z, f.x)
+        map.save()
+        map.translate(px, py)
+        map.rotate(ang)
         map.beginPath()
-        map.moveTo(x(v), y(v))
-        map.lineTo(x(v) + 16 * f.x, y(v) + 16 * f.z)
-        map.lineWidth = 6
-        map.strokeStyle = ink
+        map.moveTo(10, 0)
+        map.lineTo(-7, -6.5)
+        map.lineTo(-3.5, 0)
+        map.lineTo(-7, 6.5)
+        map.closePath()
+        map.fillStyle = '#ffaa2b'
+        map.strokeStyle = '#ffffff'
+        map.lineWidth = 1.6
+        map.fill()
         map.stroke()
-      }
-      circle(map, x(v), y(v), i ? 9 : 11, ink)
-      circle(map, x(v), y(v), i ? 6 : 8, p.tour ? p.tour.color(i) : color(other.setup))
-    }
-    // Fuji Drift-inspired dark-glass motorsport tachometer + Gear badge + Boost arc + Drift score
-    const rpmFrac = clamp(speed / 340, 0, 1)
-    const gear = Math.min(6, 1 + Math.floor(speed / 54))
-    const drifting = Math.abs(c.side) > 6.5 && Math.abs(c.v) > 15
-    if (drifting) c._driftPts = (c._driftPts || 0) + Math.round(Math.abs(c.side) * 2.2)
-
-    dial.clearRect(0, 0, 300, 300)
-    // Dark smoked motorsport glass face
-    const bgGrad = dial.createRadialGradient(150, 130, 18, 150, 150, 146)
-    bgGrad.addColorStop(0, 'rgba(30, 36, 48, 0.90)')
-    bgGrad.addColorStop(1, 'rgba(12, 15, 22, 0.94)')
-    circle(dial, 150, 150, 144, bgGrad)
-    ring(142, 0, Math.PI * 2, 4, 'rgba(255, 255, 255, 0.22)')
-
-    // Base RPM track + dynamic active RPM arc + crimson redline
-    const aStart = 2.38, aEnd = 7.04, aRed = 6.18
-    ring(124, aStart, aRed, 11, 'rgba(255, 255, 255, 0.16)')
-    ring(124, aRed, aEnd, 11, '#e82c42')
-    const aCur = aStart + (aEnd - aStart) * rpmFrac
-    if (rpmFrac > 0.01) {
-      ring(124, aStart, Math.min(aCur, aRed), 12, '#f7f9fc')
-      if (aCur > aRed) ring(124, aRed, aCur, 13, '#ff334b')
-    }
-    // Crisp motorsport ticks & numbers 0..8
-    dial.textAlign = 'center'
-    dial.textBaseline = 'middle'
-    for (let i = 0; i <= 24; i++) {
-      const ang = aStart + ((aEnd - aStart) * i) / 24
-      const major = i % 3 === 0
-      ring(major ? 109 : 112, ang - 0.014, ang + 0.014, major ? 13 : 7, i >= 20 ? '#ff4a5e' : 'rgba(255,255,255,0.85)')
-      if (major) {
-        const num = i / 3
-        dial.fillStyle = i >= 20 ? '#ff5c6e' : 'rgba(255,255,255,0.88)'
-        dial.font = '800 17px "Zen Maru Gothic", Nunito, sans-serif'
-        dial.fillText(String(num), 150 + Math.cos(ang) * 92, 150 + Math.sin(ang) * 92)
+        map.restore()
       }
     }
-    // Glowing RPM needle
-    dial.save()
-    dial.translate(150, 150)
-    dial.rotate(aCur)
-    dial.fillStyle = '#ffcf33'
-    dial.beginPath()
-    dial.moveTo(74, -3)
-    dial.lineTo(132, -1.5)
-    dial.lineTo(132, 1.5)
-    dial.lineTo(74, 3)
-    dial.closePath()
-    dial.fill()
-    dial.restore()
 
-    // Fuji Drift bold yellow Gear Badge (left-center)
-    dial.fillStyle = '#f5c52b'
-    dial.beginPath()
-    if (dial.roundRect) dial.roundRect(78, 126, 48, 60, 10)
-    else dial.rect(78, 126, 48, 60)
-    dial.fill()
-    dial.fillStyle = '#151821'
-    dial.font = '900 40px "Zen Maru Gothic", Nunito, sans-serif'
-    dial.fillText(String(gear), 102, 158)
+    // Crisp N compass indicator
+    map.fillStyle = 'rgba(255,255,255,0.78)'
+    map.font = '800 13px "Zen Maru Gothic", sans-serif'
+    map.textAlign = 'center'
+    map.fillText('N', 90, 20)
 
-    // Crisp digital KM/H (right-center)
-    dial.fillStyle = '#ffffff'
-    dial.font = '900 50px "Zen Maru Gothic", Nunito, sans-serif'
-    dial.fillText(String(speed), 178, 148)
-    dial.fillStyle = 'rgba(255,255,255,0.68)'
-    dial.font = '800 16px "Zen Maru Gothic", Nunito, sans-serif'
-    dial.fillText('KM/H', 178, 179)
-
-    // Curved BOOST gauge at top inner arc
-    const bStart = 4.05, bEnd = 5.38
-    ring(72, bStart, bEnd, 7, 'rgba(255,255,255,0.16)')
-    if (c.charge > 0.01) {
-      ring(72, bStart, bStart + (bEnd - bStart) * clamp(c.charge, 0, 1), 8, c.charge >= 1 ? '#ffcf33' : '#40d9ff')
-    }
-    dial.fillStyle = c.charge >= 1 ? '#ffcf33' : 'rgba(255,255,255,0.72)'
-    dial.font = '800 13px "Zen Maru Gothic", Nunito, sans-serif'
-    dial.fillText(c.charge >= 1 ? 'BOOST READY' : 'BOOST', 150, 96)
-
-    // Drift Points pill at bottom of dial
-    const pts = c._driftPts || 0
-    if (pts > 0) {
-      dial.fillStyle = drifting ? '#ffcf33' : 'rgba(255,255,255,0.82)'
-      dial.font = '900 17px "Zen Maru Gothic", Nunito, sans-serif'
-      dial.fillText(`${pts.toLocaleString()} PTS`, 150, 232)
-      dial.fillStyle = drifting ? '#ff9f2e' : 'rgba(255,255,255,0.48)'
-      dial.font = '800 12px "Zen Maru Gothic", Nunito, sans-serif'
-      dial.fillText(drifting ? 'DRIFTING!' : 'DRIFT', 150, 250)
-    } else {
-      dial.fillStyle = 'rgba(255,255,255,0.45)'
-      dial.font = '800 12px "Zen Maru Gothic", Nunito, sans-serif'
-      dial.fillText('RPM × 1000', 150, 240)
-    }
-    dial.textBaseline = 'alphabetic'
-    // Never duplicate BOLT! in .signal while MangaFX already renders comic BOLT!!/NGEBUT!!
     const message =
       r.time < 0
         ? '●'.repeat(clamp(1 + Math.floor((3 + r.time) / 0.6), 1, 5)).padEnd(5, '○')
@@ -440,7 +468,6 @@ export function dashboard(el, p) {
             ? L(p, 'Finis!', 'Finish!')
             : notice || (c.v < -1 ? L(p, 'Salah arah', 'Wrong way') : Math.abs(c.d) > 10 ? L(p, 'Keluar jalur', 'Off track') : '')
     if (msg.textContent !== message) msg.textContent = message
-    const boostBtn = el.querySelector('[data-hold=boost]')
     if (boostBtn) boostBtn.classList.toggle('charged', c.charge >= 1)
   }
 }
