@@ -13,11 +13,11 @@ export function audio(opt, p) {
     master.gain.value = 0
     const limiter = ctx.createDynamicsCompressor()
     master.connect(limiter).connect(ctx.destination)
-    voices = Array.from({ length: 4 }, (_, i) => {
+    voices = Array.from({ length: 9 }, (_, i) => {
       const wave = ctx.createOscillator(),
         gain = ctx.createGain(),
         pan = ctx.createStereoPanner()
-      wave.type = i === 3 ? 'sine' : p.tour ? 'sawtooth' : 'triangle'
+      wave.type = i === 8 ? 'sine' : p.tour ? 'sawtooth' : 'triangle'
       gain.gain.value = 0
       wave.connect(gain).connect(pan).connect(master)
       wave.start()
@@ -151,11 +151,13 @@ export function audio(opt, p) {
     set(master.gain, active && !p.mute ? opt.master * opt.effects * 0.53 : 0)
     if (!active) return
     const c = r.cars[0]
+    const screech = voices[voices.length - 1]
     r.cars.forEach((o, i) => {
+      if (i >= voices.length - 1) return
       const { gain, wave, pan } = voices[i],
         v = Math.abs(o.v)
       set(pan.pan, Math.tanh((o.d - c.d) / 7))
-      set(gain.gain, (i ? 0.068 / (1 + Math.abs(gap(o.s, c.s)) / 10) : 0.123) * Math.min(1, v * 0.18))
+      set(gain.gain, (i ? 0.042 / (1 + Math.abs(gap(o.s, c.s)) / 10) : 0.123) * Math.min(1, v * 0.18))
       set(
         wave.frequency,
         p.tour
@@ -163,8 +165,8 @@ export function audio(opt, p) {
           : 122 + v * 6 + (v % 13) * 3 + (o.boost ? 110 : 0),
       )
     })
-    set(voices[3].gain.gain, c.acc < -17 || Math.abs(c.side) > 10 ? 0.08 : 0)
-    set(voices[3].wave.frequency, 810 + c.v)
+    set(screech.gain.gain, c.acc < -17 || Math.abs(c.side) > 10 ? 0.08 : 0)
+    set(screech.wave.frequency, 810 + c.v)
     set(noise.gain, 0.028 + Math.abs(c.v) * 0.0019 + c.hit * 2 + (Math.abs(c.d) > 9 ? 0.18 : 0))
   }
   return {

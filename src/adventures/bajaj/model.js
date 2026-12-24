@@ -3,7 +3,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { sign, stool, box, group, bake } from '../../art.js'
 
-export const stop = { id: 'bajaj', title: ['Balap Bajaj Jakarta', 'Jakarta Bajaj Racing'], x: -10.2, z: 26.1 }
+export const stop = { id: 'bajaj', title: ['Bajaj Express', 'Bajaj Express'], x: -10.2, z: 26.1 }
 export const paints = {
   'classic-orange': ['Oranye Klasik', 'Classic Orange', '#f66515', '#292628', '#ffdc8c'],
   'merah-merdeka': ['Merah Merdeka', 'Freedom Red', '#d52e30', '#fff0cb', '#ffe697'],

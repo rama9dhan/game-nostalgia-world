@@ -17,6 +17,9 @@ export function mount(root, opt, exit, win, tour) {
   selectCourse(tour?.course)
   const p = load(opt.quality, matchMedia('(prefers-reduced-motion: reduce)').matches, tour?.key)
   Object.defineProperty(p, 'tour', { value: tour })
+  Object.defineProperty(p, 'lang', { value: opt.lang || 'id', writable: true })
+  Object.defineProperty(p, 'fromTitle', { value: !!opt.fromTitle })
+  if (opt.master === 0) p.mute = 1
   let boardStarted = 0,
     boarded = false,
     currentMapIdx = 0
@@ -159,6 +162,7 @@ export function mount(root, opt, exit, win, tour) {
     mode = 0
     boarded = true
     set('running')
+    try { localStorage.setItem('gnw:racing-hints-seen', '1') } catch {}
     sound.beep(false)
   }
 

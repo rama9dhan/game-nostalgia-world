@@ -70,7 +70,6 @@
   padding: var(--t) var(--e) var(--b) var(--l);
   pointer-events: none;
   touch-action: none;
-  z-index: 4;
 }
 #pencil .manga-fx {
   position: absolute;
@@ -572,8 +571,8 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 7px;
+  gap: 8px;
+  padding: 5px 8px;
   border-radius: 999px;
   background: rgba(59, 38, 22, 0.82);
   border: 1.5px solid rgba(251, 246, 235, 0.35);
@@ -585,10 +584,10 @@
   touch-action: manipulation;
 }
 #pencil .hud-ico {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid rgba(251, 246, 235, 0.3);
@@ -832,10 +831,10 @@
     padding: 3px 5px;
   }
   #pencil .hud-ico {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
   #pencil .hud-ico svg {
     width: 16px;
@@ -863,4 +862,44 @@
   #pencil .nitro-btn.charged {
     animation: none;
   }
+}
+
+/* Audit UX Improvements: Sticky primary CTA, 3s fading first-race hints, desktop shortcut strip */
+#pencil .gn-hub button.primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+#pencil .rc-btn {
+  position: relative;
+}
+#pencil .rc-hint {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  animation: rc-hint-fade 3.4s ease forwards;
+}
+#pencil .rc-hint.seen {
+  display: none;
+}
+@keyframes rc-hint-fade {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+#pencil .kbd-hints {
+  font-size: 11.5px;
+  opacity: 0.78;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.14);
+}
+#pencil .pages.touch .kbd-hints {
+  display: none;
 }

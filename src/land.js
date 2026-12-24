@@ -206,18 +206,50 @@ export function plant(p, x, z, pot = false, y = 0) {
     }
 }
 
+let sakuraFoliageTex = null
+function getSakuraFoliage() {
+  if (sakuraFoliageTex) return sakuraFoliageTex
+  sakuraFoliageTex = paint(256, 256, (c, W) => {
+    c.clearRect(0, 0, W, W)
+    // Lush pastel-pink cherry blossom clusters (bright white-pink base so instanced colors stay vibrant pink!)
+    const shades = ['#ffd6e6', '#ffecf4', '#ffb8d4', '#fff5f9', '#ffa3c7', '#ffc6dd']
+    for (let i = 0; i < 64; i++) {
+      const a = (i * 2.39996) % (pi * 2)
+      const rad = Math.sqrt((i + 0.5) / 64) * (W * 0.37)
+      const cx = W * 0.5 + Math.cos(a) * rad + (rnd() - 0.5) * 18
+      const cy = W * 0.5 + Math.sin(a) * rad + (rnd() - 0.5) * 18
+      const pr = 11 + rnd() * 14
+      const col = shades[i % shades.length]
+      // 5-petal sakura flower cluster
+      c.fillStyle = col
+      for (let k = 0; k < 5; k++) {
+        const pa = a + k * (pi * 2 / 5)
+        c.beginPath()
+        c.ellipse(cx + Math.cos(pa) * pr * 0.52, cy + Math.sin(pa) * pr * 0.52, pr * 0.54, pr * 0.38, pa, 0, pi * 2)
+        c.fill()
+      }
+      // Soft warm pink-gold blossom center
+      c.fillStyle = i % 3 === 0 ? '#ffe599' : '#ff85b3'
+      c.beginPath()
+      c.arc(cx, cy, pr * 0.18, 0, pi * 2)
+      c.fill()
+    }
+  })
+  return sakuraFoliageTex
+}
+
 function canopy(scene, sakura = false) {
   const cards = []
   const mat = new T.MeshLambertMaterial({
-    map: foliage,
+    map: sakura ? getSakuraFoliage() : foliage,
     side: T.DoubleSide,
-    alphaTest: 0.42,
-    emissive: sakura ? new T.Color(0x3a1422) : new T.Color(0x000000),
+    alphaTest: 0.35,
+    emissive: sakura ? new T.Color(0xff9cc4) : new T.Color(0x000000),
     emissiveIntensity: sakura ? 0.32 : 0,
   })
   addWindSway(mat, sakura ? 0.068 : 0.055, sakura ? 1.38 : 1.25)
   const palette = sakura
-    ? [0xffb7d0, 0xffd2e3, 0xf799bc, 0xffe6f0, 0xf282ab]
+    ? [0xffd0e2, 0xffe4ef, 0xffb8d4, 0xfff2f7, 0xffa6c9]
     : [0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852]
   return {
     add(x, y, z, w, h, angle, tilt) {

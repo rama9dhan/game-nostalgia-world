@@ -66,7 +66,7 @@ export function menu(opt) {
   const btn = (k, cl = '', i = k, txt = t(k)) =>
     `<button data-act="${k}" class="${cl}" aria-label="${txt}">${icon(i)}${cl.includes('round') ? '' : `<span>${txt}</span>`}${cl.includes('wide') ? icon('next') : ''}</button>`
   const panel = (k, body) =>
-    `<section class="shade"><article class="${k}"><header><h2>${icon(k)}${t(k)}</h2>${btn('close', 'round')}</header>${body}</article></section>`
+    `<section class="shade"><article class="${k}" role="dialog" aria-modal="true" aria-labelledby="dlg-title-${k}"><header><h2 id="dlg-title-${k}">${icon(k)}${t(k)}</h2>${btn('close', 'round')}</header>${body}</article></section>`
   const select = (k, items) =>
     `<label>${t(k)}<select data-opt="${k}">${items.map(([v, n]) => `<option value="${v}" ${opt[k] === v ? 'selected' : ''}>${t(n)}</option>`).join('')}</select></label>`
   return {
@@ -74,7 +74,7 @@ export function menu(opt) {
     btn,
     panel,
     title: (saved) =>
-      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v6 · Cozy Nintendo 3D</small></div>`,
+      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>v8 · Kampung Melati</small></div>`,
     settings: () =>
       panel(
         'settings',
@@ -101,21 +101,34 @@ export function menu(opt) {
     quick: (played = []) => {
       const done = Array.isArray(played) ? played.filter((id) => games.some((g) => g.id === id)).length : 0
       const prog = t([`${done} / ${games.length} permainan dicoba`, `${done} / ${games.length} games played`])
+      const recentLbl = t(['Terakhir Dimainkan', 'Recently Played'])
+      const clearLbl = t(['Hapus pencarian', 'Clear search'])
       return panel(
         'quick',
-        `<div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" placeholder="${t('find')}"></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
+        `<div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
       )
     },
-    cards: (q, filter) =>
-      games
-        .filter(
-          (g) =>
-            (!filter || (filter === 'duo' ? g.duo : g.zone === filter)) &&
-            g.title.join(' ').toLowerCase().includes(q.trim().toLowerCase()),
-        )
+    cards: (q, filter, recent = []) => {
+      const recentSet = Array.isArray(recent) ? recent : []
+      const list = games.filter(
+        (g) =>
+          (!filter ||
+            (filter === 'recent'
+              ? recentSet.includes(g.id)
+              : filter === 'duo'
+                ? g.duo
+                : g.zone === filter)) &&
+          g.title.join(' ').toLowerCase().includes(q.trim().toLowerCase()),
+      )
+      if (!list.length) {
+        return `<div class="empty-state"><p>${t('none')}</p><button type="button" class="empty-reset" data-reset-filter>${t(['Reset Filter', 'Reset Filters'])}</button></div>`
+      }
+      return list
         .map(
-          (g) => `<button data-game="${g.id}"><img alt="" src="${g.img}"><span>${t(g.title)}</span></button>`,
+          (g) =>
+            `<button data-game="${g.id}">${['mini4wd', 'bajaj'].includes(g.id) ? '<em class="badge-3d">3D</em>' : ''}<img alt="" src="${g.img}"><span>${t(g.title)}</span></button>`,
         )
-        .join('') || t('none'),
+        .join('')
+    },
   }
 }

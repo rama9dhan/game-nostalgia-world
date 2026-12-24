@@ -71,11 +71,11 @@ if (
 
 // The trusted v242 catalog stays separate from native games.
 export const mini = {
-  id: 'mini4wd', title: ['Mini 4WD · Balap Pensil', 'Mini 4WD · Pencil Racing'],
+  id: 'mini4wd', title: ['Mini 4WD', 'Mini 4WD'],
   x: -14.4, z: 26.1, zone: 'fair', img: '/mini4wd-sketch.webp', native: true,
 }
 export const bajajGame = {
-  id: 'bajaj', title: ['Balap Bajaj Jakarta', 'Jakarta Bajaj Racing'],
+  id: 'bajaj', title: ['Bajaj Express', 'Bajaj Express'],
   x: -10.2, z: 26.1, zone: 'fair', img: '/bajaj-sketch.webp', native: true,
 }
 export const activities = [mini, bajajGame, ...games]

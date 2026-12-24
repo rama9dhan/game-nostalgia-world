@@ -14,7 +14,7 @@ const time = (value) => {
   return t > 0 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : '–:––.––'
 }
 
-const isEn = (p) => (p.tour ? p.tour.en : false)
+const isEn = (p) => (p.tour ? p.tour.en : p.lang === 'en')
 const L = (p, id, en) => (isEn(p) ? en : id)
 const mapName = (p, idx) => {
   const m = MAPS[idx % MAPS.length]
@@ -38,8 +38,8 @@ const stats0 = stats(stock)
 
 function hubHeader(p) {
   const title = p.tour
-    ? `<h1>Balap Bajaj <em>Jakarta • 2005</em></h1>`
-    : `<h1><i></i> Mini 4WD <em>Balap Pensil</em></h1>`
+    ? `<h1>Bajaj Express</h1>`
+    : `<h1><i></i> Mini 4WD</h1>`
   const stars = totalStars(p)
   const wallet = `<div class="gn-wallet">
     <span class="gn-pill star">★ <b>${stars}</b>/45</span>
@@ -218,10 +218,10 @@ function hud(p) {
       ${hold('right', icoRight, 'steer-btn')}
     </div>
     <div class="rightpad">
-      ${hold('boost', icoBolt, 'nitro-btn')}
+      ${hold('boost', icoBolt + `<span class="rc-hint${(() => { try { return localStorage.getItem('gnw:racing-hints-seen') ? ' seen' : '' } catch { return '' } })()}">NITRO</span>`, 'nitro-btn')}
       <div class="pedal-row">
-        ${hold('brake', icoBrake, 'brake-pedal')}
-        ${hold('gas', icoGas, 'gas-pedal')}
+        ${hold('brake', icoBrake + `<span class="rc-hint${(() => { try { return localStorage.getItem('gnw:racing-hints-seen') ? ' seen' : '' } catch { return '' } })()}">${L(p, 'REM', 'BRK')}</span>`, 'brake-pedal')}
+        ${hold('gas', icoGas + `<span class="rc-hint${(() => { try { return localStorage.getItem('gnw:racing-hints-seen') ? ' seen' : '' } catch { return '' } })()}">GAS</span>`, 'gas-pedal')}
       </div>
     </div>`
 }
@@ -260,14 +260,15 @@ export function panel(state, p, r) {
       <div class="buttons">${button('reset', L(p, 'Reset Posisi', 'Recover Car'))}${button('restart', L(p, 'Ulang Balap', 'Restart'))}</div>
       ${endEndlessBtn}
       ${settings(p)}
-      <div class="buttons">${button('menu', 'Menu')}${button('exit', L(p, 'Kembali ke Dunia', 'Back to World'))}</div>`
+      <div class="kbd-hints">${L(p, 'Keyboard: WASD / Panah · Spasi Nitro · C Kamera · R Ulang · M Suara', 'Keyboard: WASD / Arrows · Space Boost · C Cam · R Restart · M Mute')}</div>
+      <div class="buttons">${button('menu', 'Menu')}${button('exit', p.fromTitle ? L(p, 'Kembali ke Menu', 'Back to Menu') : L(p, 'Kembali ke Kampung', 'Back to World'))}</div>`
   }
   if (state === 'confirm')
     body = `<h2>${L(p, 'Ulang balapan?', 'Restart race?')}</h2>` +
       button('play:current', L(p, 'Ya, Ulang', 'Restart'), 'primary') +
       button('resume', L(p, 'Batal', 'Cancel'))
   if (state === 'results') body = results(p, r)
-  return `<div class="sheet card gn-hub ${aside ? 'side' : ''}">${body}</div>`
+  return `<div class="sheet card gn-hub ${aside ? 'side' : ''}" role="dialog" aria-modal="true">${body}</div>`
 }
 
 export function dashboard(el, p) {
@@ -327,7 +328,7 @@ export function dashboard(el, p) {
     }
     map.fillStyle = ink
     map.fillRect(x(nodes[0].p) - 10, y(nodes[0].p), 20, 4)
-    for (let i = 2; i >= 0; i--) {
+    for (let i = r.cars.length - 1; i >= 0; i--) {
       const other = r.cars[i],
         v = at(other.s),
         f = node(other.s).f

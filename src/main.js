@@ -14,9 +14,15 @@ import { launch, leave, playing as legacyPlaying, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
 import { valid } from './motion.js'
-// Global iOS/iPadOS Safari anti-zoom guard (prevents stuck half-screen pinch/double-tap zoom)
+// Scoped iOS/iPadOS Safari anti-zoom guard: blocks accidental pinch-zoom ONLY during active 3D gameplay
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
-  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false })
+  document.addEventListener(
+    ev,
+    (e) => {
+      if (playing() || (active && screen() === 'world')) e.preventDefault()
+    },
+    { passive: false },
+  )
 }
 window.addEventListener('load', () => window.scrollTo(0, 0))
 let ride, pendingLegacy=false
@@ -81,12 +87,28 @@ let remembered = opt.master || 0.75
 const app = document.getElementById('app'),
   screen = () => stack.at(-1)
 let resetting = false
+let storageWarned = false
+function showStorageNotice() {
+  if (storageWarned || typeof document === 'undefined') return
+  storageWarned = true
+  const note = document.createElement('div')
+  note.className = 'gn-toast'
+  note.setAttribute('role', 'status')
+  note.textContent =
+    opt.lang === 'en'
+      ? 'Private mode detected: progress may not save after closing.'
+      : 'Mode privat terdeteksi: progres mungkin tidak tersimpan saat keluar.'
+  document.body.append(note)
+  setTimeout(() => note.remove(), 4800)
+}
 const save = () => {
   if (resetting) return
   if (active) data.position = world.position()
   try {
     localStorage.setItem(key, JSON.stringify(data))
-  } catch {}
+  } catch {
+    showStorageNotice()
+  }
 }
 const renderAvatar = () => {
   if (screen() !== 'avatar' || !world) return
@@ -196,12 +218,31 @@ function refresh() {
   if (screen() === 'avatar') renderAvatar()
   if (screen() === 'quick') {
     warm()
-    const update = () =>
-      (document.querySelector('#cards').innerHTML = cards(
-        document.querySelector('#query').value,
-        document.querySelector('#filter').value,
-      ))
-    document.querySelector('#query').oninput = document.querySelector('#filter').onchange = update
+    const qEl = document.querySelector('#query')
+    const fEl = document.querySelector('#filter')
+    const cEl = document.querySelector('#clear-query')
+    const cardsEl = document.querySelector('#cards')
+    const update = () => {
+      if (cEl) cEl.hidden = !qEl.value.trim()
+      cardsEl.innerHTML = cards(qEl.value, fEl.value, data.recent)
+      const resetBtn = cardsEl.querySelector('[data-reset-filter]')
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          qEl.value = ''
+          fEl.value = ''
+          update()
+          qEl.focus()
+        }
+      }
+    }
+    if (cEl) {
+      cEl.onclick = () => {
+        qEl.value = ''
+        update()
+        qEl.focus()
+      }
+    }
+    qEl.oninput = fEl.onchange = update
     update()
   }
 }
@@ -270,13 +311,14 @@ function startGame(id) {
           ])
       }
     }
+    const raceOpt = { ...opt, fromTitle: !active }
     if (id === bajajGame.id) {
       markPlayed()
       world?.pause?.()
       sound.stop()
-      ride = openBajaj(world, opt, onDone)
+      ride = openBajaj(world, raceOpt, onDone)
     } else {
-      ride = openPencil(opt, markPlayed, onDone)
+      ride = openPencil(raceOpt, markPlayed, onDone)
     }
     sync()
     return
@@ -595,3 +637,23 @@ addEventListener('popstate', () => {
   }
 })
 export const metrics = () => world?.report()
+
+// Accessible Tab focus-trap for open dialog modals (World & Racing)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return
+  const dlg = document.querySelector('[role="dialog"][aria-modal="true"]')
+  if (!dlg) return
+  const focusable = Array.from(
+    dlg.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+  ).filter((el) => el.offsetParent !== null)
+  if (!focusable.length) return
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first.focus()
+  }
+})
