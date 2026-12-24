@@ -1,7 +1,7 @@
 import { at, node, nodes, clamp, MAPS } from './track.js'
 import {
   levels, parts, names, stock, stats, color,
-  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, totalStars,
+  CAMPAIGN, MINI_SKINS, BAJAJ_SKINS, UPGRADES, totalStars, getMiniSkin,
 } from './setup.js'
 import { order } from './race.js'
 
@@ -96,14 +96,19 @@ function endlessTab(p) {
 
 function shopTab(p) {
   const skins = p.tour ? BAJAJ_SKINS : MINI_SKINS
-  const activeSkin = p.equippedSkin || (p.tour ? 'oranye-klasik' : 'red')
+  const activeSkin = p.equippedSkin || (p.tour ? 'oranye-klasik' : 'magnum_saber')
   const skinCards = skins.map((s) => {
     const owned = s.cost === 0 || (p.ownedSkins || []).includes(s.id)
     const eq = activeSkin === s.id
     const lbl = eq ? L(p, 'Dipakai', 'Active') : owned ? L(p, 'Pakai', 'Equip') : `🪙 ${s.cost}`
+    const swBg = s.body
+      ? `linear-gradient(135deg, ${s.body} 0% 38%, ${s.accent} 38% 76%, ${s.trim || s.wheel} 76% 100%)`
+      : s.hex
+    const fxTag = s.boostFx ? `<span class="sfx" style="color:${s.boostFx.primary}">⚡ ${s.boostFx.label}</span>` : ''
     return `<button class="gn-shop-item ${eq ? 'eq' : ''}" data-do="skin:${s.id}">
-      <span class="swatch" style="background:${s.hex}"></span>
+      <span class="swatch" style="background:${swBg}"></span>
       <span class="sname">${isEn(p) ? s.nameEn : s.nameId}</span>
+      ${fxTag}
       <span class="sprice">${lbl}</span>
     </button>`
   }).join('')
@@ -179,7 +184,7 @@ function results(p, r) {
     ${table
       .map(
         (x, i) =>
-          `<div class="line ${x.i ? '' : 'you'}">${i + 1}. ${p.tour ? p.tour.name(x.i) : names[x.setup.shell]} ${x.i ? '' : L(p, '(kamu)', '(you)')} <span>${x.finish ? time(x.finish) : isEnd ? `${x.laps.length} lap` : '—'}</span></div>`,
+          `<div class="line ${x.i ? '' : 'you'}">${i + 1}. ${p.tour ? p.tour.name(x.i) : getMiniSkin(x.setup).nameId} ${x.i ? '' : L(p, '(kamu)', '(you)')} <span>${x.finish ? time(x.finish) : isEnd ? `${x.laps.length} lap` : '—'}</span></div>`,
       )
       .join('')}
     <div class="line">${L(p, 'Lap terbaik', 'Best lap')} <span>${c.laps.length ? time(Math.min(...c.laps)) : '—'}</span></div>
@@ -195,8 +200,10 @@ function hud(p) {
     ? `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`
     : `<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
   const icoBolt = `<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>`
-  const icoLeft = `<svg class="tri" viewBox="0 0 24 24"><polygon points="18,4 5,12 18,20"/></svg>`
-  const icoRight = `<svg class="tri" viewBox="0 0 24 24"><polygon points="6,4 19,12 6,20"/></svg>`
+  const icoLeft = `<svg class="chev" viewBox="0 0 24 24"><path d="M15.5 5.5L9 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  const icoRight = `<svg class="chev" viewBox="0 0 24 24"><path d="M8.5 5.5L15 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  const icoBrake = `<svg class="pedal-ico" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="19" x2="18" y2="19" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`
+  const icoGas = `<svg class="pedal-ico" viewBox="0 0 24 24"><path d="M6 17l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 
   return `<canvas class="dial" width="300" height="300"></canvas>
     <div class="hud-top-tools">
@@ -211,10 +218,10 @@ function hud(p) {
       ${hold('right', icoRight, 'steer-btn')}
     </div>
     <div class="rightpad">
-      ${hold('boost', `${icoBolt}<span>${p.tour ? 'NITRO' : 'BOOST'}</span>`, 'nitro-btn')}
+      ${hold('boost', icoBolt, 'nitro-btn')}
       <div class="pedal-row">
-        ${hold('brake', `<span>${L(p, 'REM', 'BRAKE')}</span>`, 'brake-pedal')}
-        ${hold('gas', `<span>${L(p, 'GAS', 'GAS')}</span>`, 'gas-pedal')}
+        ${hold('brake', icoBrake, 'brake-pedal')}
+        ${hold('gas', icoGas, 'gas-pedal')}
       </div>
     </div>`
 }

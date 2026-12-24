@@ -1,103 +1,103 @@
 import * as T from 'three'
 
 // Upgraded Artsy & Dramatic Lighting Themes:
-// - Mini 4WD (Tamiya): Luminous Makoto Shinkai spring sakura sunrise + falling petals
-// - Balap Bajaj: Dramatic cinematic tropical twilight sunset + glowing golden embers & sunbeams
+// - Mini 4WD (Tamiya): Luminous Makoto Shinkai spring sakura sunrise + abundant falling petals
+// - Balap Bajaj: Dramatic cinematic golden-emerald valley twilight + falling emerald Banyan leaves
 const THEMES = {
   melati: {
     skyTint: '#ffffff',
     zenith: '#3e84d4',
     ground: '#5d8a55',
-    fog: '#f0d8df',
-    fogDensity: 0.00078,
-    sunDir: [-0.48, 0.28, -0.83],
-    sunColor: '#fff0cc',
-    sunIntensity: 2.7,
-    rimColor: '#ffb5d2',
-    rimIntensity: 0.95,
-    hemiSky: '#dceeff',
-    hemiGround: '#826b6e',
-    hemiIntensity: 1.55,
+    fog: '#f2d4df',
+    fogDensity: 0.00072,
+    sunDir: [-0.50, 0.24, -0.83],
+    sunColor: '#ffebc2',
+    sunIntensity: 3.1,
+    rimColor: '#ff9ec4',
+    rimIntensity: 1.35,
+    hemiSky: '#e4f0ff',
+    hemiGround: '#8a6c74',
+    hemiIntensity: 1.65,
     night: 0.0,
-    warmth: 0.16,
+    warmth: 0.24,
   },
   pagi: {
     skyTint: '#fff5e6',
     zenith: '#3a82d6',
     ground: '#6a8f60',
-    fog: '#f2dfd0',
-    fogDensity: 0.00076,
-    sunDir: [-0.58, 0.24, -0.78],
-    sunColor: '#ffedc0',
-    sunIntensity: 2.75,
-    rimColor: '#ffd0a6',
-    rimIntensity: 0.9,
-    hemiSky: '#ffeccc',
-    hemiGround: '#7a7568',
-    hemiIntensity: 1.5,
+    fog: '#f4decb',
+    fogDensity: 0.00070,
+    sunDir: [-0.58, 0.22, -0.78],
+    sunColor: '#ffe7b3',
+    sunIntensity: 3.15,
+    rimColor: '#ffc296',
+    rimIntensity: 1.25,
+    hemiSky: '#ffeed0',
+    hemiGround: '#7e7568',
+    hemiIntensity: 1.6,
     night: 0.0,
-    warmth: 0.2,
+    warmth: 0.28,
   },
   sore: {
     skyTint: '#ffffff',
-    zenith: '#2c295c',
-    ground: '#52342c',
-    fog: '#d9896c',
-    fogDensity: 0.00088,
-    sunDir: [-0.56, 0.15, -0.81],
-    sunColor: '#ffbd66',
-    sunIntensity: 2.95,
-    rimColor: '#ff6647',
-    rimIntensity: 1.3,
-    hemiSky: '#9c7bb8',
-    hemiGround: '#593629',
-    hemiIntensity: 1.35,
-    night: 0.08,
-    warmth: 0.36,
+    zenith: '#1e3c4c',
+    ground: '#3c5236',
+    fog: '#c9a684',
+    fogDensity: 0.00078,
+    sunDir: [-0.56, 0.16, -0.81],
+    sunColor: '#ffc870',
+    sunIntensity: 3.15,
+    rimColor: '#7be3a8',
+    rimIntensity: 1.25,
+    hemiSky: '#c4e6d8',
+    hemiGround: '#4a543c',
+    hemiIntensity: 1.5,
+    night: 0.05,
+    warmth: 0.34,
   },
   malam: {
     skyTint: '#55699e',
     zenith: '#0b142c',
     ground: '#161e30',
     fog: '#212e52',
-    fogDensity: 0.00095,
+    fogDensity: 0.00090,
     sunDir: [-0.44, 0.40, -0.80],
     sunColor: '#c8dfff',
-    sunIntensity: 1.4,
+    sunIntensity: 1.5,
     rimColor: '#7ca8ff',
-    rimIntensity: 0.65,
+    rimIntensity: 0.75,
     hemiSky: '#6889c4',
     hemiGround: '#2f384f',
-    hemiIntensity: 1.15,
-    night: 0.88,
+    hemiIntensity: 1.2,
+    night: 0.85,
     warmth: -0.14,
   },
   juara: {
     skyTint: '#fff8fc',
     zenith: '#2c76cc',
     ground: '#548056',
-    fog: '#ebd6e4',
-    fogDensity: 0.00072,
-    sunDir: [-0.46, 0.34, -0.82],
-    sunColor: '#fff5d8',
-    sunIntensity: 2.8,
-    rimColor: '#ffc2dc',
-    rimIntensity: 1.0,
-    hemiSky: '#e4f0ff',
-    hemiGround: '#786870',
-    hemiIntensity: 1.6,
+    fog: '#edd4e4',
+    fogDensity: 0.00068,
+    sunDir: [-0.46, 0.30, -0.82],
+    sunColor: '#fff2cc',
+    sunIntensity: 3.1,
+    rimColor: '#ffb3d4',
+    rimIntensity: 1.3,
+    hemiSky: '#e8f2ff',
+    hemiGround: '#7e6a74',
+    hemiIntensity: 1.65,
     night: 0.0,
-    warmth: 0.14,
+    warmth: 0.22,
   },
 }
 
 const BAJAJ_DEFAULT = {
   ...THEMES.sore,
   skyTint: '#ffffff',
-  zenith: '#272352',
-  fog: '#d48166',
-  fogDensity: 0.00084,
-  warmth: 0.38,
+  zenith: '#1c3e4f',
+  fog: '#caa988',
+  fogDensity: 0.00076,
+  warmth: 0.34,
 }
 
 function makeSakuraPetalTex() {
@@ -107,10 +107,9 @@ function makeSakuraPetalTex() {
   g.clearRect(0, 0, 64, 64)
   const grad = g.createRadialGradient(28, 28, 4, 32, 32, 28)
   grad.addColorStop(0, '#fff7fa')
-  grad.addColorStop(0.55, '#ffb8d2')
-  grad.addColorStop(1, '#f280ac')
+  grad.addColorStop(0.52, '#ffb6d2')
+  grad.addColorStop(1, '#f078a6')
   g.fillStyle = grad
-  // Soft teardrop cherry-blossom petal with tiny notched tip
   g.beginPath()
   g.moveTo(32, 56)
   g.bezierCurveTo(10, 42, 8, 16, 26, 10)
@@ -124,17 +123,30 @@ function makeSakuraPetalTex() {
   return tex
 }
 
-function makeGoldenMoteTex() {
+function makeGreenLeafTex() {
   const c = document.createElement('canvas')
   c.width = c.height = 64
   const g = c.getContext('2d')
-  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30)
-  grad.addColorStop(0, 'rgba(255, 250, 215, 1.0)')
-  grad.addColorStop(0.32, 'rgba(255, 188, 76, 0.78)')
-  grad.addColorStop(0.7, 'rgba(255, 112, 38, 0.25)')
-  grad.addColorStop(1, 'rgba(255, 80, 20, 0.0)')
+  g.clearRect(0, 0, 64, 64)
+  const grad = g.createLinearGradient(16, 8, 48, 56)
+  grad.addColorStop(0, '#a6f06e')
+  grad.addColorStop(0.45, '#4ac256')
+  grad.addColorStop(1, '#1e7a3d')
   g.fillStyle = grad
-  g.fillRect(0, 0, 64, 64)
+  // Crisp tropical banyan leaf silhouette
+  g.beginPath()
+  g.moveTo(32, 6)
+  g.bezierCurveTo(52, 18, 54, 42, 32, 58)
+  g.bezierCurveTo(10, 42, 12, 18, 32, 6)
+  g.closePath()
+  g.fill()
+  // Sunlit midrib vein
+  g.strokeStyle = 'rgba(220, 255, 175, 0.72)'
+  g.lineWidth = 2.2
+  g.beginPath()
+  g.moveTo(32, 10)
+  g.lineTo(32, 55)
+  g.stroke()
   const tex = new T.CanvasTexture(c)
   tex.colorSpace = T.SRGBColorSpace
   return tex
@@ -148,9 +160,9 @@ function buildPmremEnv(renderer, tour) {
   const skyMat = new T.ShaderMaterial({
     side: T.BackSide,
     uniforms: {
-      uTop: { value: new T.Color(tour ? '#2a2459' : '#357fd6') },
-      uMid: { value: new T.Color(tour ? '#ff995e' : '#ffdce8') },
-      uBot: { value: new T.Color(tour ? '#4d2e26' : '#587852') },
+      uTop: { value: new T.Color(tour ? '#1f4959' : '#357fd6') },
+      uMid: { value: new T.Color(tour ? '#f5b878' : '#ffdce8') },
+      uBot: { value: new T.Color(tour ? '#2e4a34' : '#587852') },
       uSun: { value: new T.Vector3(-0.54, 0.24, -0.80).normalize() },
     },
     vertexShader: `
@@ -170,8 +182,8 @@ function buildPmremEnv(renderer, tour) {
           ? mix(uMid, uTop, pow(clamp(h, 0.0, 1.0), 0.52))
           : mix(uMid, uBot, pow(clamp(-h, 0.0, 1.0), 0.4));
         float sunAmt = max(dot(d, uSun), 0.0);
-        col += vec3(1.0, 0.90, 0.72) * pow(sunAmt, 32.0) * 3.2;
-        col += vec3(1.0, 0.78, 0.58) * pow(sunAmt, 4.5) * 0.5;
+        col += vec3(1.0, 0.90, 0.72) * pow(sunAmt, 32.0) * 2.4;
+        col += vec3(1.0, 0.78, 0.58) * pow(sunAmt, 4.5) * 0.4;
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -189,7 +201,7 @@ export function createFujiEnv(scene, renderer, tour) {
   const envRT = buildPmremEnv(renderer, tour)
   scene.environment = envRT.texture
 
-  // 1. Ultra-Artsy Painterly Panoramic Skybox (Sakura Sunrise for Mini 4WD, Dramatic Tropical Sunset for Bajaj)
+  // 1. Ultra-Artsy Painterly Panoramic Skybox (Sakura Sunrise for Mini 4WD, Dramatic Emerald-Gold Valley for Bajaj)
   const loader = new T.TextureLoader()
   const skyPath = tour ? '/assets/racing/bajaj_sky.jpg' : '/assets/racing/mini4wd_sky.jpg'
   const skyTex = loader.load(skyPath)
@@ -226,7 +238,7 @@ export function createFujiEnv(scene, renderer, tour) {
   const waterGeo = new T.CircleGeometry(1320, 40)
   waterGeo.rotateX(-Math.PI / 2)
   const waterMat = new T.MeshStandardMaterial({
-    color: tour ? '#4a342c' : '#4a7a4f',
+    color: tour ? '#2e4d34' : '#4a7a4f',
     roughness: 0.9,
     metalness: 0.05,
   })
@@ -258,19 +270,18 @@ export function createFujiEnv(scene, renderer, tour) {
   rim.position.set(-defaultTheme.sunDir[0] * 60, 22, -defaultTheme.sunDir[2] * 60)
   scene.add(rim)
 
-  // 4. LIVE 3D ATMOSPHERIC PARTICLES FOLLOWING THE CAMERA:
-  //    - Mini 4WD (Tamiya): Falling fluttering Sakura cherry blossom petals!
-  //    - Balap Bajaj: Dramatic glowing golden-hour sunset embers / atmospheric light motes!
-  const particleCount = tour ? 115 : 150
-  const partTex = tour ? makeGoldenMoteTex() : makeSakuraPetalTex()
+  // 4. ABUNDANT LIVE 3D FALLING FOLIAGE FOLLOWING THE CAMERA:
+  //    - Mini 4WD (Tamiya): 280 fluttering blush-pink Sakura petals!
+  //    - Balap Bajaj: 240 fluttering emerald-green Banyan leaves!
+  const particleCount = tour ? 240 : 280
+  const partTex = tour ? makeGreenLeafTex() : makeSakuraPetalTex()
   const partGeo = new T.PlaneGeometry(1, 1)
   const partMat = new T.MeshBasicMaterial({
     map: partTex,
     transparent: true,
-    opacity: tour ? 0.85 : 0.92,
+    opacity: tour ? 0.92 : 0.94,
     depthWrite: false,
     side: T.DoubleSide,
-    blending: tour ? T.AdditiveBlending : T.NormalBlending,
   })
   const particles = new T.InstancedMesh(partGeo, partMat, particleCount)
   particles.frustumCulled = false
@@ -279,15 +290,15 @@ export function createFujiEnv(scene, renderer, tour) {
   let seed = tour ? 909 : 777
   const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   const pData = Array.from({ length: particleCount }, () => ({
-    ox: (rnd() - 0.5) * 56,
+    ox: (rnd() - 0.5) * 58,
     oy: rnd() * 24,
-    oz: (rnd() - 0.5) * 56,
-    fall: tour ? -(0.35 + rnd() * 0.75) : 1.65 + rnd() * 1.45,
-    swayAmp: tour ? 0.8 + rnd() * 1.2 : 1.4 + rnd() * 2.0,
-    swayFreq: 0.7 + rnd() * 1.4,
+    oz: (rnd() - 0.5) * 58,
+    fall: tour ? 1.5 + rnd() * 1.35 : 1.7 + rnd() * 1.5,
+    swayAmp: tour ? 1.3 + rnd() * 1.8 : 1.5 + rnd() * 2.1,
+    swayFreq: 0.75 + rnd() * 1.35,
     phase: rnd() * Math.PI * 2,
-    spin: (rnd() - 0.5) * 3.8,
-    size: tour ? 0.28 + rnd() * 0.42 : 0.24 + rnd() * 0.28,
+    spin: (rnd() - 0.5) * 4.2,
+    size: tour ? 0.28 + rnd() * 0.30 : 0.25 + rnd() * 0.28,
   }))
   const dummy = new T.Object3D()
 
@@ -317,7 +328,7 @@ export function createFujiEnv(scene, renderer, tour) {
 
   setTheme({ id: 'melati' })
 
-  const spanXZ = 56
+  const spanXZ = 58
   const spanY = 24
   const wrap = (v, span) => ((((v % span) + span) % span) - span * 0.5)
 
@@ -332,30 +343,22 @@ export function createFujiEnv(scene, renderer, tour) {
         sun.target.updateMatrixWorld()
       }
 
-      // Animate falling Sakura petals (Mini 4WD) or drifting golden sunset embers (Bajaj) around camera
+      // Animate abundant tumbling 3D falling Sakura petals (Mini 4WD) or Green Banyan Leaves (Bajaj)
       const cx = camera.position.x
       const cy = camera.position.y
       const cz = camera.position.z
       for (let i = 0; i < particleCount; i++) {
         const d = pData[i]
-        const px = cx + wrap(d.ox - cx + Math.sin(time * d.swayFreq + d.phase) * d.swayAmp + time * (tour ? 0.9 : -1.2), spanXZ)
+        const px = cx + wrap(d.ox - cx + Math.sin(time * d.swayFreq + d.phase) * d.swayAmp + time * (tour ? 1.15 : -1.35), spanXZ)
         const py = cy - 4 + ((((d.oy - time * d.fall) % spanY) + spanY) % spanY)
         const pz = cz + wrap(d.oz - cz + Math.cos(time * d.swayFreq * 0.8 + d.phase) * d.swayAmp, spanXZ)
         dummy.position.set(px, py, pz)
-        if (tour) {
-          // Billboarding golden atmospheric motes that softly pulse in the sunset light
-          dummy.quaternion.copy(camera.quaternion)
-          const pulse = 0.72 + 0.35 * Math.sin(time * 2.4 + d.phase)
-          dummy.scale.setScalar(d.size * pulse)
-        } else {
-          // Tumbling 3D sakura petals fluttering gently in the breeze
-          dummy.rotation.set(
-            time * d.spin + d.phase,
-            time * d.spin * 0.7 + d.phase,
-            Math.sin(time * 2.2 + d.phase) * 0.8,
-          )
-          dummy.scale.set(d.size, d.size * 1.2, 1)
-        }
+        dummy.rotation.set(
+          time * d.spin + d.phase,
+          time * d.spin * 0.72 + d.phase,
+          Math.sin(time * 2.2 + d.phase) * 0.85,
+        )
+        dummy.scale.set(d.size, d.size * (tour ? 1.38 : 1.22), 1)
         dummy.updateMatrix()
         particles.setMatrixAt(i, dummy.matrix)
       }
@@ -368,7 +371,7 @@ export function createFujiEnv(scene, renderer, tour) {
       return {
         u: sunNdc.x * 0.5 + 0.5,
         v: sunNdc.y * 0.5 + 0.5,
-        glare: Math.pow(facing, tour ? 2.6 : 3.2) * (1 - activeTheme.night * 0.72) * (tour ? 0.92 : 0.72),
+        glare: Math.pow(facing, tour ? 2.4 : 2.8) * (1 - activeTheme.night * 0.72) * (tour ? 0.95 : 0.86),
         warmth: activeTheme.warmth,
         night: activeTheme.night,
       }

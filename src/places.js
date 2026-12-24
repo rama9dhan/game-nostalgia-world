@@ -818,15 +818,7 @@ export function places(scene, block, hide) {
     pole(p, ink, a(i), a(i + 1), 0.026)
   }
   for (const u of [-1, 1]) cyl(p, wood, u * 6, 1.73, 26.91, 0.074, 3.46)
-  // laundry and a small bakso cart
-  pole(p, dark, [-3, 2, 8], [-0.2, 2, 8], 0.027)
-  for (const x of [-3, -0.2]) cyl(p, wood, x, 1, 8, 0.078, 2.06)
-  for (let i = 0; i < 4; i++) {
-    const c = colors[i],
-      x = -2.62 + i * 0.677
-    box(p, c, x, 1.68, 8, 0.452, 0.66, 0.052)
-    box(p, c, x, 1.886, 8, 0.63, 0.234, 0.069)
-  }
+  // Hanging laundry removed from Lapangan to keep the field open and tidy
   // Old Bakso cart moved into Pasar Malam food row (replacing Sate Ayam); spot (-14.4, 26.1) now hosts Mini 4WD next to Pangkalan Bajaj
   bake(p)
 }

@@ -61,16 +61,19 @@ export function fields(scene, block, detail) {
       #include <colorspace_fragment>
     }`,
   })
-  const water = new T.Mesh(new T.PlaneGeometry(44, 1.82), surface)
-  water.position.set(31, 0.022, 7.24)
+  const water = new T.Mesh(new T.PlaneGeometry(34, 1.82), surface)
+  water.position.set(36.2, 0.022, 7.24)
   water.rotation.x = -pi / 2
   scene.add(water)
+  // Neat stone culvert headwall where the canal begins cleanly east of Toko Mainan
+  box(g, 0x747768, 19.12, 0.16, 7.24, 0.36, 0.36, 2.08, 0.04)
+  box(g, 0x454d48, 19.26, 0.09, 7.24, 0.12, 0.18, 1.12, 0.02)
   const glints = group(scene)
-  for (let i = 0; i < 180; i++)
+  for (let i = 0; i < 140; i++)
     box(
       glints,
       pick([0xbeb69a, 0xffe7b6, 0x94ad9e]),
-      9 + rnd() * 31,
+      19.4 + rnd() * 22,
       0.018,
       6.61 + rnd() * 1.25,
       0.07 + rnd() * 0.32,
@@ -79,8 +82,7 @@ export function fields(scene, block, detail) {
     )
   bake(glints, false)
   for (const [from, to] of [
-    [8.97, 15.01],
-    [16.99, 24],
+    [19.2, 24],
     [26, 34],
     [36, 49],
   ]) {
@@ -104,7 +106,7 @@ export function fields(scene, block, detail) {
       }
     }
   }
-  for (const x of [16, 25, 35]) {
+  for (const x of [25, 35]) {
     for (let i = 0; i < 11; i++)
       box(g, i % 3 === 0 ? 0x8d5f3e : i % 3 === 1 ? wood : 0xa3724d, x, 0.052, 6.04 + i * 0.24, 2, 0.1, 0.229)
     for (const s of [-1, 1]) {
@@ -242,11 +244,11 @@ export function fields(scene, block, detail) {
         ).rotation.z = j * 0.47
     }
   }
-  const marker = group(g, 23.53, 0, 5.39)
+  const marker = group(g, 26.85, 0, 8.75)
   cyl(marker, wood, 0, 0.64, 0, 0.077, 1.28)
   sign(marker, 'SAWAH  →', 0, 1.17, 0.095, 1.65, 0.38, 0x614934)
-  marker.rotation.y = -1.68
-  block(23.53, 5.39, 0.12, 0.43)
+  marker.rotation.y = -0.35
+  block(26.85, 8.75, 0.12, 0.43)
   for (let x = -24; x < 41; x += 2) {
     for (const z of [-7.2, 33.48]) {
       for (const h of [0.34, 0.69]) pole(g, wood, [x, h, z], [x + 2, h, z], 0.058)

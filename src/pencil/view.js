@@ -5,46 +5,97 @@ import { createFujiEnv } from './fujiEnv.js'
 import { paperPass } from './paper.js'
 import { buildCar } from './car.js'
 import { release, V, mesh } from './art.js'
-import { stock, color } from './setup.js'
+import { stock, color, MINI_SKINS, getMiniSkin } from './setup.js'
 
 function createPuffTexture() {
   const c = document.createElement('canvas')
-  c.width = c.height = 128
+  c.width = c.height = 256
   const g = c.getContext('2d')
-  // Soft layered billowing cloud puff (Fuji Drift dust/smoke)
+  // Ultra-smooth 256x256 silky volumetric smoke/dust cloud (zero pixelation!)
   const blobs = [
-    [64, 64, 52, 0.52],
-    [46, 56, 34, 0.36],
-    [82, 58, 36, 0.34],
-    [62, 46, 32, 0.30],
-    [54, 78, 30, 0.28],
+    [128, 128, 108, 0.36],
+    [94, 114, 72, 0.28],
+    [164, 118, 76, 0.26],
+    [124, 92, 68, 0.24],
+    [110, 156, 66, 0.22],
+    [152, 150, 62, 0.20],
   ]
   for (const [x, y, r, a] of blobs) {
-    const grad = g.createRadialGradient(x, y, r * 0.1, x, y, r)
+    const grad = g.createRadialGradient(x, y, r * 0.05, x, y, r)
     grad.addColorStop(0, `rgba(255,255,255,${a})`)
-    grad.addColorStop(0.55, `rgba(245,240,232,${a * 0.55})`)
-    grad.addColorStop(1, 'rgba(245,240,232,0)')
+    grad.addColorStop(0.45, `rgba(248,244,238,${a * 0.58})`)
+    grad.addColorStop(0.82, `rgba(242,238,232,${a * 0.16})`)
+    grad.addColorStop(1, 'rgba(242,238,232,0)')
     g.fillStyle = grad
-    g.fillRect(0, 0, 128, 128)
+    g.fillRect(0, 0, 256, 256)
   }
   const tex = new T.CanvasTexture(c)
   tex.colorSpace = T.SRGBColorSpace
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.magFilter = T.LinearFilter
   return tex
 }
 
 function createGlowTexture() {
   const c = document.createElement('canvas')
-  c.width = c.height = 64
+  c.width = c.height = 256
   const g = c.getContext('2d')
-  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30)
-  grad.addColorStop(0, 'rgba(255,255,240,1)')
-  grad.addColorStop(0.35, 'rgba(255,180,65,0.85)')
-  grad.addColorStop(0.75, 'rgba(255,95,20,0.3)')
-  grad.addColorStop(1, 'rgba(255,60,10,0)')
+  // Smooth 256x256 silk-feathered plasma/afterburner glow + crisp core (zero pixelated dots!)
+  const grad = g.createRadialGradient(128, 128, 4, 128, 128, 122)
+  grad.addColorStop(0, 'rgba(255,255,255,1.0)')
+  grad.addColorStop(0.18, 'rgba(255,250,235,0.92)')
+  grad.addColorStop(0.42, 'rgba(255,220,160,0.52)')
+  grad.addColorStop(0.74, 'rgba(255,180,120,0.14)')
+  grad.addColorStop(1, 'rgba(255,150,100,0.0)')
   g.fillStyle = grad
-  g.fillRect(0, 0, 64, 64)
+  g.fillRect(0, 0, 256, 256)
+  // Subtle sleek energy flare cross-rays for anime boost punch
+  g.globalCompositeOperation = 'lighter'
+  for (let a = 0; a < 2; a++) {
+    g.save()
+    g.translate(128, 128)
+    g.rotate(a * Math.PI * 0.5)
+    const sg = g.createLinearGradient(-118, 0, 118, 0)
+    sg.addColorStop(0, 'rgba(255,255,255,0)')
+    sg.addColorStop(0.5, 'rgba(255,255,255,0.42)')
+    sg.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = sg
+    g.fillRect(-118, -8, 236, 16)
+    g.restore()
+  }
   const tex = new T.CanvasTexture(c)
   tex.colorSpace = T.SRGBColorSpace
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.magFilter = T.LinearFilter
+  return tex
+}
+
+function createSkidTexture() {
+  const c = document.createElement('canvas')
+  c.width = 128
+  c.height = 256
+  const g = c.getContext('2d')
+  // Smooth feathered longitudinal tire rubber streak (no hard boxy rectangle edges!)
+  const vg = g.createLinearGradient(0, 0, 0, 256)
+  vg.addColorStop(0.0, 'rgba(255,255,255,0)')
+  vg.addColorStop(0.22, 'rgba(255,255,255,0.85)')
+  vg.addColorStop(0.78, 'rgba(255,255,255,0.85)')
+  vg.addColorStop(1.0, 'rgba(255,255,255,0)')
+  g.fillStyle = vg
+  g.fillRect(0, 0, 128, 256)
+  g.globalCompositeOperation = 'destination-in'
+  const hg = g.createLinearGradient(0, 0, 128, 0)
+  hg.addColorStop(0.0, 'rgba(255,255,255,0)')
+  hg.addColorStop(0.25, 'rgba(255,255,255,0.95)')
+  hg.addColorStop(0.45, 'rgba(255,255,255,0.65)')
+  hg.addColorStop(0.55, 'rgba(255,255,255,0.65)')
+  hg.addColorStop(0.75, 'rgba(255,255,255,0.95)')
+  hg.addColorStop(1.0, 'rgba(255,255,255,0)')
+  g.fillStyle = hg
+  g.fillRect(0, 0, 128, 256)
+  const tex = new T.CanvasTexture(c)
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.magFilter = T.LinearFilter
   return tex
 }
 
@@ -75,6 +126,7 @@ export function view(root, p, signal, onLost) {
   // Soft billowing drift smoke / dust sprites (replaces boxy cubes)
   const puffTex = createPuffTexture()
   const glowTex = createGlowTexture()
+  const skidTex = createSkidTexture()
   const puffs = Array.from({ length: 90 }, () => {
     const mat = new T.SpriteMaterial({
       map: puffTex,
@@ -89,7 +141,7 @@ export function view(root, p, signal, onLost) {
     return { m: sp, life: 0, maxLife: 0.7, baseScale: 1, grow: 2.2, vel: new V() }
   })
   // Additive glowing exhaust backfire & boost/collision spark sprites
-  const sparks = Array.from({ length: 48 }, () => {
+  const sparks = Array.from({ length: 72 }, () => {
     const mat = new T.SpriteMaterial({
       map: glowTex,
       color: '#ff9a2e',
@@ -104,10 +156,11 @@ export function view(root, p, signal, onLost) {
     return { m: sp, life: 0, maxLife: 0.25, vel: new V() }
   })
   // Persistent dark tire skidmarks on road surface (Fuji Drift signature!)
-  const skidGeo = new T.PlaneGeometry(0.46, 2.25)
+  const skidGeo = new T.PlaneGeometry(0.44, 2.55)
   skidGeo.rotateX(-Math.PI / 2)
   const skids = Array.from({ length: 96 }, () => {
     const mat = new T.MeshBasicMaterial({
+      map: skidTex,
       color: '#1b191d',
       transparent: true,
       opacity: 0,
@@ -136,7 +189,8 @@ export function view(root, p, signal, onLost) {
     for (const m of models) release(m.root)
     models.length = 0
     for (let i = 0; i < 3; i++) {
-      const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3 } : p)
+      const rivalIds = ['sonic_saber', 'tridagger_x', 'dash_1_emperor', 'cyclone_magnum', 'beak_spider', 'brocken_gigant'].filter((id) => id !== (p.equippedSkin || 'magnum_saber'))
+      const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3, equippedSkin: rivalIds[(i - 1) % rivalIds.length] } : p)
       car.root.traverse((o) => {
         if (o.isMesh && o !== car.shadow && o !== car.shade && o !== car.glow) {
           o.castShadow = true
@@ -245,7 +299,12 @@ export function view(root, p, signal, onLost) {
         )
         car.shadow.visible = true
         car.glow.visible = !menu && x.boost > 0
-        if (car.glow.visible && car.glow.material?.color) car.glow.material.color.set(color(x.setup))
+        if (car.glow.visible) {
+          const fx = car.skin?.boostFx
+          if (car.glow.material?.color) car.glow.material.color.set(fx ? fx.primary : color(x.setup))
+          const pulse = 0.88 + 0.24 * Math.sin(timer * 34 + x.i)
+          car.glow.scale.set(1, 1, pulse)
+        }
         if (car.tailMat) car.tailMat.emissiveIntensity = !menu && x.acc < -10 ? 2.8 : 1.1
         car.wheels.forEach((t) => (t.rotation.x = demo ? -timer * 95 : menu ? 0 : x.spin))
         if (Math.abs(dd) > 12.7) car.rollers.forEach((t) => (t.rotation.y += (dt * x.v) / 0.16))
@@ -286,18 +345,25 @@ export function view(root, p, signal, onLost) {
         }
         if (x.hit > 0 || x.boost > 0) {
           const spark = x.hit > 0
-          const bodyHex = tour ? tour.color(x.i) : color(x.setup)
+          const fx = !tour ? (car.skin?.boostFx || getMiniSkin(x.setup).boostFx) : null
+          const primaryCol = spark ? '#ffc233' : fx ? fx.primary : '#ff9a2e'
+          const secondaryCol = spark ? '#fff099' : fx ? fx.secondary : '#ffe066'
+          const fam = fx?.family || 'fire'
           for (const j of [-1, 1]) {
             const sp = sparks[sparkSlot++ % sparks.length]
             sp.m.visible = true
-            sp.maxLife = spark ? 0.24 : 0.22
+            sp.maxLife = spark ? 0.22 : fam === 'sonic' || fam === 'magnum' ? 0.28 : 0.25
             sp.life = sp.maxLife
-            at(ss - 1.65, dd + j * (spark ? 0.82 : 0.34), spark ? 0.48 : 0.44, sp.m.position)
-            sp.vel.copy(node(ss).r).multiplyScalar(j * (spark ? 4.4 : 1.1))
-            sp.vel.y = spark ? 3.8 + Math.random() * 2.0 : 0.6 + Math.random() * 0.8
-            sp.m.material.color.set(spark ? '#ffc233' : sparkSlot % 2 === 0 ? '#ffdd55' : bodyHex)
-            sp.m.scale.setScalar(spark ? 0.72 : 0.92)
-            sp.m.material.opacity = 0.95
+            const latOff = spark ? 0.82 : fam === 'sonic' ? 0.78 : fam === 'dark' || fam === 'venom' ? 0.66 : 0.38
+            const hOff = spark ? 0.48 : fam === 'magnum' ? 0.58 : 0.44
+            at(ss - 1.72, dd + j * latOff, hOff, sp.m.position)
+            const spread = spark ? 4.2 : fam === 'sonic' ? 2.4 : fam === 'dark' || fam === 'venom' ? 2.8 : 1.25
+            sp.vel.copy(node(ss).r).multiplyScalar(j * spread)
+            sp.vel.y = spark ? 3.4 + Math.random() * 1.6 : fam === 'magnum' ? 1.1 + Math.random() * 0.7 : 0.55 + Math.random() * 0.6
+            sp.m.material.color.set(sparkSlot % 2 === 0 ? primaryCol : secondaryCol)
+            const sc = spark ? 0.85 : fam === 'magnum' || fam === 'sonic' ? 1.55 : 1.38
+            sp.m.scale.set(sc, sc * (spark ? 1 : 0.78), 1)
+            sp.m.material.opacity = 0.88
           }
         }
       }

@@ -581,49 +581,49 @@ export function evening(scene, renderer) {
   // 4 distinct Pagi / Siang / Sore / Malam lighting moods sharing the same crisp village hills backdrop
   const PRESETS = {
     morning: {
-      // PAGI: Fresh cool-golden morning sunrise, soft misty pastel sky
+      // PAGI: Luminous golden-pastel morning sunrise with warm atmospheric glow
       skyMap: hillsDay,
-      skyRgb: [1.05, 0.99, 0.94],
-      bg: new T.Color(0x9bd2f5),
-      fog: new T.Color(0xe6f2ff),
-      fogDensity: 0.0040,
-      hemiSky: new T.Color(0xfff0d9),
-      hemiGround: new T.Color(0x9e9478),
-      hemiI: 1.22,
-      sunCol: new T.Color(0xffe7b3),
-      sunI: 2.48,
-      sunPos: [48, 30, 32],
+      skyRgb: [1.09, 1.02, 0.96],
+      bg: new T.Color(0x98d4f8),
+      fog: new T.Color(0xf5ecdf),
+      fogDensity: 0.0036,
+      hemiSky: new T.Color(0xfff3de),
+      hemiGround: new T.Color(0xa89b7c),
+      hemiI: 1.38,
+      sunCol: new T.Color(0xffe2a4),
+      sunI: 2.78,
+      sunPos: [48, 28, 32],
       nightAmt: 0.0,
     },
     noon: {
-      // SIANG: Bright crisp tropical daylight, vibrant sky & clean shadows
+      // SIANG: Radiant vibrant tropical daylight with lush bounce light
       skyMap: hillsDay,
-      skyRgb: [1.06, 1.08, 1.12],
-      bg: new T.Color(0x5eb4f5),
-      fog: new T.Color(0xdcf0ff),
-      fogDensity: 0.0022,
-      hemiSky: new T.Color(0xeef8ff),
-      hemiGround: new T.Color(0xa89d82),
-      hemiI: 1.38,
-      sunCol: new T.Color(0xfffdf5),
-      sunI: 2.85,
-      sunPos: [10, 64, 16],
+      skyRgb: [1.08, 1.10, 1.14],
+      bg: new T.Color(0x5ab5f7),
+      fog: new T.Color(0xe2f3ff),
+      fogDensity: 0.0020,
+      hemiSky: new T.Color(0xf4fbff),
+      hemiGround: new T.Color(0xb0a486),
+      hemiI: 1.50,
+      sunCol: new T.Color(0xfffcf0),
+      sunI: 3.05,
+      sunPos: [12, 62, 18],
       nightAmt: 0.0,
     },
     evening: {
-      // SORE: Warm golden-amber sunset glow across the same village backdrop
+      // SORE: Dramatic cinematic golden-amber sunset glow across Kampung Melati
       skyMap: hillsDay,
-      skyRgb: [1.14, 0.78, 0.56],
-      bg: new T.Color(0xd97d48),
-      fog: new T.Color(0xf2b580),
-      fogDensity: 0.0054,
-      hemiSky: new T.Color(0xffd6a8),
-      hemiGround: new T.Color(0x8c6852),
-      hemiI: 1.04,
-      sunCol: new T.Color(0xffa44c),
-      sunI: 2.62,
-      sunPos: [44, 18, 36],
-      nightAmt: 0.25,
+      skyRgb: [1.20, 0.80, 0.56],
+      bg: new T.Color(0xdf7c44),
+      fog: new T.Color(0xf6b882),
+      fogDensity: 0.0050,
+      hemiSky: new T.Color(0xffdbb0),
+      hemiGround: new T.Color(0x986e54),
+      hemiI: 1.18,
+      sunCol: new T.Color(0xff9f42),
+      sunI: 2.95,
+      sunPos: [44, 16, 36],
+      nightAmt: 0.22,
     },
     night: {
       // MALAM: Darker atmospheric moonlit indigo (same backdrop) so lanterns & fireflies truly shine
@@ -791,7 +791,7 @@ export function evening(scene, renderer) {
     fishCount,
   )
   const fishSeeds = Array.from({ length: fishCount }, (_, i) => ({
-    x0: 18.2 + i * 2.15,
+    x0: 20.6 + i * 1.95,
     z0: 7.16 + (i % 3) * 0.08,
     sp: 0.45 + (i % 4) * 0.12,
     ph: i * 1.7,
@@ -814,6 +814,45 @@ export function evening(scene, renderer) {
   cloudMesh.position.y = 0.036
   scene.add(cloudMesh)
   const lifeObj = new T.Object3D()
+
+  // 5. Localized 3D falling Sakura petals drifting gently through Kampung Melati's Sakura Grove
+  const sakuraTex = paint(64, 64, (c) => {
+    c.clearRect(0, 0, 64, 64)
+    const g = c.createRadialGradient(28, 28, 4, 32, 32, 28)
+    g.addColorStop(0, '#fff7fa')
+    g.addColorStop(0.55, '#ffb8d4')
+    g.addColorStop(1, '#f27eaa')
+    c.fillStyle = g
+    c.beginPath()
+    c.moveTo(32, 56)
+    c.bezierCurveTo(10, 42, 8, 16, 26, 10)
+    c.lineTo(32, 17)
+    c.lineTo(38, 10)
+    c.bezierCurveTo(56, 16, 54, 42, 32, 56)
+    c.closePath()
+    c.fill()
+  })
+  const sakuraCount = 120
+  const sakuraMat = new T.MeshBasicMaterial({
+    map: sakuraTex,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const sakuraMesh = new T.InstancedMesh(new T.PlaneGeometry(0.16, 0.2), sakuraMat, sakuraCount)
+  const sakuraSeeds = Array.from({ length: sakuraCount }, (_, i) => ({
+    x0: 4.4 + rnd() * 16.4,
+    y0: 0.4 + rnd() * 6.2,
+    z0: -0.8 + rnd() * 14.2,
+    fall: 0.55 + rnd() * 0.55,
+    sway: 0.45 + rnd() * 0.75,
+    freq: 0.8 + rnd() * 1.1,
+    ph: rnd() * pi * 2,
+    spin: (rnd() - 0.5) * 3.4,
+    sc: 0.75 + rnd() * 0.75,
+  }))
+  scene.add(sakuraMesh)
 
 
   const curFog = new T.Color(0xdaf0ff)
@@ -991,7 +1030,7 @@ export function evening(scene, renderer) {
       if (rayGroup.visible) {
         rayUniforms.uTime.value = t
         const isEve = timeOfDay === 'evening' || (k > 0.15 && k < 0.65)
-        rayUniforms.uAlpha.value = (1.0 - k) * (isEve ? (q === 2 ? 0.19 : 0.14) : (q === 2 ? 0.13 : 0.095))
+        rayUniforms.uAlpha.value = (1.0 - k) * (isEve ? (q === 2 ? 0.25 : 0.18) : (q === 2 ? 0.17 : 0.12))
         rayUniforms.uColor.value.setHex(isEve ? 0xffbe68 : 0xfff2cc)
       }
 
@@ -1095,6 +1134,23 @@ export function evening(scene, renderer) {
           cloudMesh.setMatrixAt(i, lifeObj.matrix)
         }
         cloudMesh.instanceMatrix.needsUpdate = true
+      }
+      // Animate falling Sakura petals in Kampung Melati's Sakura Grove
+      sakuraMesh.visible = q > 0
+      if (sakuraMesh.visible) {
+        sakuraMat.opacity = 0.88 - k * 0.25
+        for (let i = 0; i < sakuraCount; i++) {
+          const p = sakuraSeeds[i]
+          const py = 0.2 + (((p.y0 - t * p.fall) % 6.2) + 6.2) % 6.2
+          const px = p.x0 + Math.sin(t * p.freq + p.ph) * p.sway
+          const pz = p.z0 + Math.cos(t * p.freq * 0.8 + p.ph) * p.sway * 0.8
+          lifeObj.position.set(px, py, pz)
+          lifeObj.rotation.set(t * p.spin + p.ph, t * p.spin * 0.7, Math.sin(t * 2 + p.ph) * 0.8)
+          lifeObj.scale.setScalar(p.sc)
+          lifeObj.updateMatrix()
+          sakuraMesh.setMatrixAt(i, lifeObj.matrix)
+        }
+        sakuraMesh.instanceMatrix.needsUpdate = true
       }
       return k
     },

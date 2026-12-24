@@ -423,6 +423,19 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+#pencil .gn-shop-item .sfx {
+  font-size: 0.72em;
+  line-height: 1.05;
+  font-weight: 800;
+  opacity: 0.92;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #pencil .gn-shop-item {
   min-height: 68px;
@@ -657,110 +670,117 @@
   filter: brightness(1.18);
 }
 
-/* Steering Paddles */
+/* Sleek Modern Icon-Only Frosted-Glass Racing Controls */
 #pencil .steer-btn {
-  width: clamp(66px, 14vmin, 92px);
-  height: clamp(66px, 14vmin, 92px);
-  border-radius: 22px;
-  border: 2.5px solid rgba(255, 255, 255, 0.36);
-  background: linear-gradient(180deg, rgba(42, 48, 68, 0.86), rgba(18, 22, 34, 0.92));
+  width: clamp(64px, 13.5vmin, 86px);
+  height: clamp(64px, 13.5vmin, 86px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(18, 22, 34, 0.48);
+  color: rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.38),
-    inset 0 2px 1px rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+    0 6px 20px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-#pencil .steer-btn .tri {
-  width: 50%;
-  height: 50%;
-  fill: #ffffff;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+#pencil .steer-btn .chev {
+  width: 52%;
+  height: 52%;
   pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 #pencil .steer-btn.down {
-  background: linear-gradient(180deg, #ffb92b, #e86b1c);
-  border-color: #fff6c2;
+  background: rgba(255, 255, 255, 0.30);
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
-/* Nitro / Boost Trigger */
+/* Icon-Only Boost / Nitro Orb */
 #pencil .nitro-btn {
-  min-width: clamp(104px, 22vmin, 146px);
-  height: clamp(44px, 8.5vmin, 56px);
-  padding: 0 14px;
-  gap: 6px;
-  border-radius: 999px;
-  border: 2.5px solid rgba(255, 255, 255, 0.32);
-  background: linear-gradient(180deg, rgba(48, 52, 68, 0.85), rgba(24, 26, 36, 0.92));
-  color: rgba(255, 255, 255, 0.65);
-  font-size: clamp(12px, 2.2vmin, 15px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  width: clamp(56px, 11.5vmin, 72px);
+  height: clamp(56px, 11.5vmin, 72px);
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: rgba(24, 28, 40, 0.48);
+  color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 #pencil .nitro-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 50%;
+  height: 50%;
   fill: currentColor;
   pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 #pencil .nitro-btn.charged {
-  background: linear-gradient(135deg, #ffdd33 0%, #ff7b14 55%, #e62e2e 100%);
-  border-color: #fff8cc;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 232, 92, 0.94), rgba(255, 118, 22, 0.88) 65%, rgba(224, 42, 42, 0.92));
+  border-color: rgba(255, 248, 200, 0.92);
   color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   box-shadow:
-    0 0 18px rgba(255, 118, 20, 0.85),
-    0 4px 14px rgba(0, 0, 0, 0.4),
-    inset 0 2px 2px rgba(255, 255, 255, 0.45);
+    0 0 22px rgba(255, 132, 24, 0.82),
+    0 6px 18px rgba(0, 0, 0, 0.32),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
   animation: nitro-pulse 0.85s ease-in-out infinite alternate;
 }
 @keyframes nitro-pulse {
   from {
     box-shadow:
-      0 0 12px rgba(255, 118, 20, 0.7),
-      0 4px 12px rgba(0, 0, 0, 0.4);
+      0 0 14px rgba(255, 128, 24, 0.65),
+      0 6px 16px rgba(0, 0, 0, 0.3);
   }
   to {
     box-shadow:
-      0 0 24px rgba(255, 214, 51, 0.98),
-      0 4px 16px rgba(230, 46, 46, 0.55);
+      0 0 28px rgba(255, 220, 64, 0.98),
+      0 6px 20px rgba(230, 46, 46, 0.5);
   }
 }
 
-/* Brake & Gas Automotive Pedals */
+/* Icon-Only Translucent Brake & Gas Pedals */
+#pencil .brake-pedal,
+#pencil .gas-pedal {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+}
+#pencil .pedal-ico {
+  width: 48%;
+  height: 48%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
 #pencil .brake-pedal {
-  width: clamp(58px, 12.5vmin, 82px);
-  height: clamp(64px, 13.5vmin, 88px);
-  border-radius: 16px 16px 12px 12px;
-  border: 2.5px solid rgba(255, 210, 210, 0.55);
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.16) 0 4px,
-      transparent 4px 10px
-    ),
-    linear-gradient(180deg, #ff5b5b 0%, #c91d2b 100%);
+  width: clamp(56px, 12vmin, 74px);
+  height: clamp(62px, 13vmin, 82px);
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 155, 155, 0.58);
+  background: linear-gradient(180deg, rgba(235, 68, 78, 0.58), rgba(168, 24, 38, 0.68));
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.4),
-    inset 0 2px 2px rgba(255, 255, 255, 0.35);
-  font-size: clamp(11px, 2vmin, 14px);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    0 6px 18px rgba(0, 0, 0, 0.30),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+}
+#pencil .brake-pedal.down {
+  background: linear-gradient(180deg, rgba(255, 86, 94, 0.84), rgba(196, 30, 44, 0.90));
+  border-color: rgba(255, 220, 220, 0.9);
 }
 #pencil .gas-pedal {
-  width: clamp(62px, 13.5vmin, 88px);
-  height: clamp(82px, 17vmin, 112px);
-  border-radius: 18px 18px 12px 12px;
-  border: 2.5px solid rgba(205, 255, 220, 0.62);
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.14) 0 4px,
-      transparent 4px 10px
-    ),
-    linear-gradient(180deg, #35dc7c 0%, #0f8a46 100%);
+  width: clamp(60px, 13vmin, 80px);
+  height: clamp(78px, 16.5vmin, 102px);
+  border-radius: 22px;
+  border: 1.5px solid rgba(155, 255, 198, 0.62);
+  background: linear-gradient(180deg, rgba(42, 206, 118, 0.58), rgba(14, 128, 66, 0.68));
   box-shadow:
-    0 6px 16px rgba(0, 0, 0, 0.42),
-    inset 0 2px 2px rgba(255, 255, 255, 0.4);
-  font-size: clamp(12px, 2.2vmin, 15px);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    0 6px 20px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+#pencil .gas-pedal.down {
+  background: linear-gradient(180deg, rgba(58, 232, 136, 0.86), rgba(20, 156, 80, 0.92));
+  border-color: rgba(220, 255, 235, 0.92);
 }
 
 #pencil .pages:not(.touch) [data-hold] {
@@ -834,8 +854,8 @@
     height: clamp(76px, 20vw, 96px);
   }
   #pencil .nitro-btn {
-    min-width: 96px;
-    height: 40px;
+    width: 52px;
+    height: 52px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

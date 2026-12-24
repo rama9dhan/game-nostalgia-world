@@ -61,9 +61,9 @@ export function circuit(scene, tour) {
     roughnessMap: roadTex.roughnessMap,
     bumpMap: roadTex.bumpMap,
     bumpScale: 0.055,
-    roughness: tour ? 0.64 : 0.72,
-    metalness: tour ? 0.14 : 0.08,
-    envMapIntensity: tour ? 1.55 : 1.3,
+    roughness: tour ? 0.78 : 0.82,
+    metalness: 0.04,
+    envMapIntensity: 0.78,
     side: T.DoubleSide,
   })
   const grassTex = createGrassPBR(tour)
@@ -92,9 +92,9 @@ export function circuit(scene, tour) {
   })
   const railMat = new T.MeshStandardMaterial({
     map: createGuardrailPBR(tour),
-    roughness: 0.42,
-    metalness: 0.52,
-    envMapIntensity: 1.2,
+    roughness: 0.88,
+    metalness: 0.04,
+    envMapIntensity: 0.55,
     side: T.DoubleSide,
   })
 
@@ -107,7 +107,7 @@ export function circuit(scene, tour) {
     buildRibbon(scene, curbMat, () => order(t * 9, 0.01, t * 9.96, 0.055), { uScale: 1, vScale: 0.25 })
     buildRibbon(scene, grassMat, () => order(t * 9.96, 0.055, t * 11.35, 0.01), { uScale: 0.4, vScale: 0.35 })
     buildRibbon(scene, gravelMat, () => order(t * 11.35, 0.01, t * 14.23, 0.01), { uScale: 0.75, vScale: 0.35 })
-    buildRibbon(scene, railMat, () => order(t * 14.22, -0.05, t * 14.22, 0.95), { uScale: 1, vScale: 0.35, receiveShadow: false })
+    buildRibbon(scene, railMat, () => order(t * 14.22, -0.05, t * 14.22, 0.36), { uScale: 1, vScale: 0.35, receiveShadow: true })
     buildRibbon(scene, grassMat, () => order(t * 14.1, -0.03, t * 28.0, -0.5), { uScale: 2.2, vScale: 0.35, skipBridge: true })
     buildRibbon(scene, grassMat, () => order(t * 28.0, -0.5, t * 36.0, -55), { uScale: 3.0, vScale: 0.35, skipBridge: true, receiveShadow: false })
   }
@@ -176,11 +176,11 @@ export function circuit(scene, tour) {
       const s = i * step,
         n = nodes[i]
       for (const t of [-1, 1]) {
-        const a0 = at(s, t * 14.22, 0.95),
-          a1 = at(s, t * 14.56, 0.95),
-          a2 = at(s + step, t * 14.22, 0.95),
-          a3 = at(s + step, t * 14.56, 0.95)
-        b.face('#8e98a3', a0, a1, a2, a1, a3, a2)
+        const a0 = at(s, t * 14.22, 0.36),
+          a1 = at(s, t * 14.62, 0.34),
+          a2 = at(s + step, t * 14.22, 0.36),
+          a3 = at(s + step, t * 14.62, 0.34)
+        b.face(tour ? '#9c927d' : '#cbbdb2', a0, a1, a2, a1, a3, a2)
         if (n.bridge) {
           const u0 = at(s, 0, -1.05),
             u1 = at(s, t * 14.65, -1.05),
@@ -191,7 +191,6 @@ export function circuit(scene, tour) {
           continue
         }
         if (tour || bridgeUnder(n)) continue
-        if (i % 2 === 0) b.box('#677580', ...at(s, t * 14.52, 1.47), 0.113, 2.6, 0.13)
         if (i % 6 === 0 && Math.abs(n.k) > 0.009) {
           for (let j = 0; j < 5; j++)
             b.cyl(j % 2 ? paper : ink, ...at(s + j * 1.25, t * 15.43, 0.63), 0.62, 1.24, 0, 0, 8)
@@ -230,24 +229,24 @@ export function circuit(scene, tour) {
   })
 
   const sakuraMats = []
-  for (let i = 0; i < segments; i += 3) {
+  for (let i = 0; i < segments; i += 2) {
     const s = i * step
     const n = nodes[i]
-    if (n.bridge || bridgeUnder(n)) continue
+    if (n.bridge) continue
     for (const t of [-1, 1]) {
-      // Foreground sakura row right beside the guardrail
-      const dist1 = 17.6 + rnd() * 2.8
-      const base1 = at(s, t * dist1, -0.35)
-      const h1 = 12.0 + rnd() * 6.0
+      // Dense gap-free foreground Sakura row right behind the low garden border
+      const dist1 = 16.8 + rnd() * 2.4
+      const base1 = at(s, t * dist1, -0.32)
+      const h1 = 12.5 + rnd() * 5.8
       const rot1 = rnd() * Math.PI
       for (let k = 0; k < 2; k++) {
         dummy.position.set(base1.x, base1.y + h1 * 0.47, base1.z)
         dummy.rotation.set(0, rot1 + k * Math.PI * 0.5, 0)
-        dummy.scale.set(h1 * 1.04, h1, 1)
+        dummy.scale.set(h1 * 1.08, h1, 1)
         dummy.updateMatrix()
         sakuraMats.push(dummy.matrix.clone())
       }
-      // Second lush sakura row behind for dense cherry-blossom forest depth
+      // Second lush sakura row behind for unbroken cherry-blossom forest depth
       if (i % 6 === 0) {
         const dist2 = 24.5 + rnd() * 4.5
         const base2 = at(s, t * dist2, -0.55)

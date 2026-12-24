@@ -292,51 +292,51 @@ export function createCurbPBR(tour) {
 export function createGuardrailPBR(tour) {
   const rnd = makeRnd(619)
   const [cv, ctx] = makeCanvas(256, 256)
-  // Realistic galvanized metallic W-beam highway guardrail
+  // Low, seamless, visually pleasing garden border:
+  // - Mini 4WD: warm sakura-timber & mossy pale granite garden curbing
+  // - Balap Bajaj: warm tropical mossy carved river-stone curbing
   const g = ctx.createLinearGradient(0, 0, 0, 256)
   if (tour) {
-    // Weathered urban steel barrier with subtle warm Jakarta accent band
-    g.addColorStop(0.0, '#6a727a')
-    g.addColorStop(0.18, '#b5bdc4')
-    g.addColorStop(0.32, '#5a6169')
-    g.addColorStop(0.48, '#d9b54a')
-    g.addColorStop(0.56, '#b88f2e')
-    g.addColorStop(0.72, '#adb6be')
-    g.addColorStop(0.86, '#596068')
-    g.addColorStop(1.0, '#3a4046')
+    g.addColorStop(0.0, '#b5aa94')
+    g.addColorStop(0.18, '#968c78')
+    g.addColorStop(0.55, '#787562')
+    g.addColorStop(0.82, '#4e6942')
+    g.addColorStop(1.0, '#3a5730')
   } else {
-    g.addColorStop(0.0, '#7c858f')
-    g.addColorStop(0.18, '#d4dce3')
-    g.addColorStop(0.36, '#626b75')
-    g.addColorStop(0.52, '#c8d1d9')
-    g.addColorStop(0.68, '#5a626b')
-    g.addColorStop(0.84, '#b8c2cc')
-    g.addColorStop(1.0, '#454c54')
+    g.addColorStop(0.0, '#dfd4ca')
+    g.addColorStop(0.18, '#c7b8ab')
+    g.addColorStop(0.58, '#a6978c')
+    g.addColorStop(0.84, '#5a784c')
+    g.addColorStop(1.0, '#45663b')
   }
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 256, 256)
 
-  // Vertical splice seams & bolts
-  for (const x of [4, 128]) {
-    ctx.fillStyle = 'rgba(20,24,28,0.4)'
-    ctx.fillRect(x, 0, 3, 256)
-    for (const y of [48, 128, 208]) {
-      ctx.fillStyle = '#363b42'
-      ctx.beginPath()
-      ctx.arc(x + 12, y, 4.5, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#dfe6ed'
-      ctx.beginPath()
-      ctx.arc(x + 11, y - 1, 2, 0, Math.PI * 2)
-      ctx.fill()
-    }
+  // Subtle carved stone block joints (gentle, seamless, non-harsh)
+  ctx.fillStyle = 'rgba(42, 36, 30, 0.20)'
+  for (const x of [0, 64, 128, 192]) {
+    ctx.fillRect(x, 0, 2, 210)
   }
-  // Brushed steel weathering
-  for (let i = 0; i < 1200; i++) {
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(90,68,46,0.09)' : 'rgba(255,255,255,0.06)'
-    ctx.fillRect(rnd() * 256, rnd() * 256, 8 + rnd() * 24, 1.5)
+  ctx.fillStyle = 'rgba(255, 250, 242, 0.26)'
+  ctx.fillRect(0, 0, 256, 14)
+
+  // Soft natural stone grain & mossy ground blend at the base
+  for (let i = 0; i < 950; i++) {
+    const x = rnd() * 256
+    const y = rnd() * 256
+    const isMoss = y > 165 && rnd() < 0.55
+    ctx.fillStyle = isMoss
+      ? `rgba(${55 + (rnd() * 30) | 0}, ${98 + (rnd() * 35) | 0}, ${42 + (rnd() * 20) | 0}, 0.22)`
+      : i % 2 === 0
+        ? 'rgba(255,250,244,0.09)'
+        : 'rgba(48,40,34,0.09)'
+    ctx.fillRect(x, y, 4 + rnd() * 14, 2 + rnd() * 5)
   }
-  return toTex(cv, { srgb: true, repeat: true, anisotropy: 4 })
+  const map = new T.CanvasTexture(cv)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.anisotropy = 8
+  map.colorSpace = T.SRGBColorSpace
+  return map
 }
 
 export function createBarkPBR() {

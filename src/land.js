@@ -206,10 +206,19 @@ export function plant(p, x, z, pot = false, y = 0) {
     }
 }
 
-function canopy(scene) {
+function canopy(scene, sakura = false) {
   const cards = []
-  const mat = new T.MeshLambertMaterial({ map: foliage, side: T.DoubleSide, alphaTest: 0.42 })
-  addWindSway(mat, 0.055, 1.25)
+  const mat = new T.MeshLambertMaterial({
+    map: foliage,
+    side: T.DoubleSide,
+    alphaTest: 0.42,
+    emissive: sakura ? new T.Color(0x3a1422) : new T.Color(0x000000),
+    emissiveIntensity: sakura ? 0.32 : 0,
+  })
+  addWindSway(mat, sakura ? 0.068 : 0.055, sakura ? 1.38 : 1.25)
+  const palette = sakura
+    ? [0xffb7d0, 0xffd2e3, 0xf799bc, 0xffe6f0, 0xf282ab]
+    : [0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852]
   return {
     add(x, y, z, w, h, angle, tilt) {
       const obj = new T.Object3D()
@@ -220,10 +229,11 @@ function canopy(scene) {
       cards.push(obj.matrix)
     },
     finish() {
+      if (!cards.length) return
       const trees = new T.InstancedMesh(new T.PlaneGeometry(), mat, cards.length)
       cards.forEach((m, i) => {
         trees.setMatrixAt(i, m)
-        trees.setColorAt(i, new T.Color(pick([0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852])).multiplyScalar(0.82 + rnd() * 0.36))
+        trees.setColorAt(i, new T.Color(pick(palette)).multiplyScalar(sakura ? 0.92 + rnd() * 0.16 : 0.82 + rnd() * 0.36))
       })
       trees.castShadow = trees.receiveShadow = true
       scene.add(trees)
@@ -319,7 +329,8 @@ function mango(scene, leaves, x, z, s) {
   bake(g)
 }
 export function garden(scene, block, hide, detail) {
-  const leaves = canopy(scene)
+  const leaves = canopy(scene, false)
+  const sakuraLeaves = canopy(scene, true)
   const trees = [
     [-19, 1, 1],
     [-9, -0.2, 0.88],
@@ -344,8 +355,11 @@ export function garden(scene, block, hide, detail) {
     trees.push([x, -10 - rnd() * 4, 1.23 + rnd() * 0.6], [x, 36 + rnd() * 3, 1.21 + rnd() * 0.45])
   }
   for (let z = -7; z < 36; z += 4.5) trees.push([-24 - rnd() * 3, z, 1.23])
+  // Dedicated scenic Sakura Grove around Taman Melati Timur (east of Lapangan & north of Toko Mainan)
+  trees.push([8.8, 7.6, 1.06], [19.4, 6.4, 1.04])
   for (const [x, z, s] of trees) {
-    mango(scene, leaves, x, z, s)
+    const isSakura = x >= 4.5 && x <= 20.5 && z >= -1.0 && z <= 13.0
+    mango(scene, isSakura ? sakuraLeaves : leaves, x, z, s)
     block(x, z, 0.48 * s, 0.48 * s)
     hide({ position: { x, z } }, 0.29 * s, 2.85 * s)
   }
@@ -417,6 +431,7 @@ export function garden(scene, block, hide, detail) {
   bakeCells(g)
   // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
+  sakuraLeaves.finish()
   bananaGroves(scene)
   lushUndergrowth(scene)
 }
@@ -457,11 +472,11 @@ function lushUndergrowth(scene) {
   const fMat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.78 })
   addWindSway(fMat, 0.05, 1.55)
 
-  const inRiver = (x, z) => x > 8.2 && z > 6.18 && z < 8.32
+  const inRiver = (x, z) => x > 18.8 && z > 6.18 && z < 8.32
   const onCrossRoad = (x, z) =>
     Math.abs(Math.abs(x) - 7) < 1.55 ||
     (z > 5.8 && z < 26.5 && (Math.abs(x - 24.5) < 1.35 || Math.abs(x - 34.5) < 1.35)) ||
-    (z > 5.5 && z < 8.9 && [16, 25, 35].some((bx) => Math.abs(x - bx) < 1.55))
+    (z > 5.5 && z < 8.9 && [25, 35].some((bx) => Math.abs(x - bx) < 1.55))
 
   const fernSpots = []
   // Tidy emerald ferns lining horizontal & vertical road curbs only
@@ -488,8 +503,8 @@ function lushUndergrowth(scene) {
     }
   }
   // Neat ferns along dry south riverbank (strictly outside water & bridges)
-  for (let x = 9.6; x < 37.5; x += 1.65) {
-    if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.65)) continue
+  for (let x = 19.6; x < 37.5; x += 1.65) {
+    if ([25, 35].some((bx) => Math.abs(x - bx) < 1.65)) continue
     fernSpots.push([x + rnd() * 0.35, 8.38 + rnd() * 0.18, 0.68 + rnd() * 0.34, rnd() * 6.28])
   }
   const ferns = new T.InstancedMesh(fGeo, fMat, fernSpots.length)
@@ -569,9 +584,9 @@ function lushUndergrowth(scene) {
   // 3. Mossy woodland boulders tucked beside trees & stream banks (decorative)
   const stones = group(scene)
   for (let i = 0; i < 48; i++) {
-    const x = 9.5 + rnd() * 29
+    const x = 19.5 + rnd() * 19
     const side = i % 2 ? 1 : -1
-    if ([16, 25, 35].some((bx) => Math.abs(x - bx) < 1.5)) continue
+    if ([25, 35].some((bx) => Math.abs(x - bx) < 1.5)) continue
     const z = side < 0 ? 6.24 + rnd() * 0.08 : 8.24 + rnd() * 0.22
     const r = 0.18 + rnd() * 0.24
     ball(stones, pick([0x686e60, 0x5c6655, 0x767465]), x, r * 0.36, z, r * 1.4, r * 0.85, r * 1.2, 7)
