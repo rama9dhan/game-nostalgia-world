@@ -15,16 +15,16 @@ const deps = {
 export function warm(id) {
   if (navigator.onLine === false || navigator.connection?.saveData) return
   const paths = [
-    'index.html?v=253w2',
-    'css/styles.css?v=253w2',
-    'js/core.js?v=253w2',
-    'js/kura.js?v=253w2',
-    'js/manga-fx.js?v=253w2',
-    'bridge.js?v=253w2',
-    'isolate.js?v=253w2',
+    'index.html?v=253w3',
+    'css/styles.css?v=253w3',
+    'js/core.js?v=253w3',
+    'js/kura.js?v=253w3',
+    'js/manga-fx.js?v=253w3',
+    'bridge.js?v=253w3',
+    'isolate.js?v=253w3',
   ]
   if (id && games.some((g) => g.id === id))
-    paths.push(...[...(deps[id] || []), id].map((k) => 'js/games/' + k + '.js?v=253w2'))
+    paths.push(...[...(deps[id] || []), id].map((k) => 'js/games/' + k + '.js?v=253w3'))
   for (const file of paths) {
     if (warmed.has(file)) continue
     warmed.add(file)
@@ -54,7 +54,7 @@ export function launch(id, options, world, done, ready) {
   const frame = document.createElement('iframe')
   frame.title = game.title[+en]
   Object.assign(frame.dataset, { sid, id, menu: game.menu, options: JSON.stringify(options) })
-  frame.src = '/legacy/index.html?v=253w2&g=' + encodeURIComponent(id)
+  frame.src = '/legacy/index.html?v=253w3&g=' + encodeURIComponent(id)
   const s = (session = { frame, sid, id, phase: 'launching', done, ready })
   surface.hidden = false
   surface.innerHTML =

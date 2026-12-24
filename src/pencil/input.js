@@ -3,11 +3,13 @@ export function controls(root, signal, action, unlock) {
     held = new Map(),
     screenSteer = new Map()
   let prior = [],
-    pad
+    pad,
+    boostQueued = false
   function clear() {
     keys.clear()
     held.clear()
     screenSteer.clear()
+    boostQueued = false
     pad = null
     root.querySelectorAll('.down').forEach((el) => el.classList.remove('down'))
   }
@@ -33,6 +35,7 @@ export function controls(root, signal, action, unlock) {
     if (!e.repeat) {
       unlock()
       keys.add(k)
+      if (k === ' ') boostQueued = true
       if (shortcuts[k]) action(shortcuts[k])
     }
   })
@@ -42,32 +45,33 @@ export function controls(root, signal, action, unlock) {
     const b = e.target.closest('[data-hold]')
     if (b) {
       e.preventDefault()
-      try { b.setPointerCapture(e.pointerId) } catch {}
       held.set(e.pointerId, b)
       b.classList.add('down')
+      if (b.dataset.hold === 'boost') boostQueued = true
       return
     }
     // Direct screen-half touch steering while racing (touch left half = steer left, right half = steer right)
-    if (root.dataset.phase === 'running' && !e.target.closest('button, select, input, .card')) {
+    if (root.dataset.phase === 'running' && !e.target.closest('button, select, input, .card, .hud-top-tools')) {
       e.preventDefault()
       const rect = root.getBoundingClientRect()
       const side = e.clientX - rect.left < rect.width * 0.5 ? -1 : 1
       screenSteer.set(e.pointerId, side)
     }
   })
-  on(root, 'pointermove', (e) => {
+  on(window, 'pointermove', (e) => {
     if (!screenSteer.has(e.pointerId)) return
     const rect = root.getBoundingClientRect()
     screenSteer.set(e.pointerId, e.clientX - rect.left < rect.width * 0.5 ? -1 : 1)
   })
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    on(root, type, (e) => {
+  for (const type of ['pointerup', 'pointercancel'])
+    on(window, type, (e) => {
       screenSteer.delete(e.pointerId)
       const b = held.get(e.pointerId)
       held.delete(e.pointerId)
       if (b && ![...held.values()].includes(b)) b.classList.remove('down')
     })
-  for (const type of ['blur', 'orientationchange', 'gamepaddisconnected', 'resize']) on(window, type, clear)
+  // Never clear active holds on window resize (iOS Safari fires resize when toolbars animate mid-race)
+  for (const type of ['blur', 'orientationchange', 'gamepaddisconnected']) on(window, type, clear)
   function poll() {
     pad = Array.from(navigator.getGamepads?.() || []).find((g) => g?.mapping === 'standard')
     if (!pad) {
@@ -100,11 +104,13 @@ export function controls(root, signal, action, unlock) {
     const rawSteer = btnSteer || touchSide || (Math.abs(axis) > 0.16 ? axis : 0)
     const steer = rawSteer * [0.75, 1, 1.22][p.sensitivity]
     const brake = +down('brake', 's', 'arrowdown') || pad?.buttons[6]?.value || 0
+    const boost = boostQueued || down('boost', ' ') || !!pad?.buttons[5]?.pressed
+    boostQueued = false
     return {
       steer,
       brake,
       throttle: brake ? 0 : p.auto || +down('gas', 'w', 'arrowup') || pad?.buttons[7]?.value || 0,
-      boost: down('boost', ' ') || !!pad?.buttons[5]?.pressed,
+      boost,
     }
   }
   return { poll, read, clear }

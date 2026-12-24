@@ -653,9 +653,9 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
           const sysDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
           // v210: Keep production PWA / apple-touch-icon always light (dev branch uses dark via build.mjs)
           const ati = document.getElementById('gn-apple-touch-icon') || document.querySelector('link[rel="apple-touch-icon"]');
-          if (ati && !String(ati.getAttribute('href') || '').includes('/apple-touch-icon.png')) ati.setAttribute('href', '/apple-touch-icon.png?v=253');
+          if (ati && !String(ati.getAttribute('href') || '').includes('apple-touch-icon.png')) ati.setAttribute('href', 'apple-touch-icon.png?v=253w3');
           const plainFav = document.querySelector('link[rel="icon"]:not([media])');
-          if (plainFav && !String(plainFav.getAttribute('href') || '').includes('/icon-192.png')) plainFav.setAttribute('href', '/icon-192.png?v=253');
+          if (plainFav && !String(plainFav.getAttribute('href') || '').includes('icon-192.png')) plainFav.setAttribute('href', 'icon-192.png?v=253w3');
         } catch (_) {}
       }
       kuraSyncSystemIcons();
@@ -1022,7 +1022,7 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
             return;
           }
           const s = document.createElement('script');
-          s.src = '/vendor/sakuga-vfx/core.js?v=253';
+          s.src = 'vendor/sakuga-vfx/core.js?v=253w3';
           s.onload = () => { kv2State = 2; kv2Sync(); };
           s.onerror = () => { kv2State = 3; };
           document.head.appendChild(s);

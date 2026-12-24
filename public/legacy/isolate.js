@@ -4,7 +4,7 @@ if (worldEntry && /^[a-z]+$/.test(worldEntry)) {
   const pre = document.createElement('link')
   pre.rel = 'preload'
   pre.as = 'script'
-  pre.href = 'js/games/' + worldEntry + '.js?v=253w2'
+  pre.href = 'js/games/' + worldEntry + '.js?v=253w3w3'
   document.head.append(pre)
 }
 function scopedStorage(name) {
@@ -52,7 +52,7 @@ try {
 } catch {}
 worldLocal.setItem(
   'gn_settings_v1',
-  JSON.stringify({ ...previous, lang: worldOptions.lang, langChosen: true, skippedNamePrompt: true }),
+  JSON.stringify({ ...previous, lang: worldOptions.lang, langChosen: true, skippedNamePrompt: true, kuraSkin: (previous && previous.kuraSkin) || 'nostalgia', kuraComp: (previous && previous.kuraComp) || 'sakuga', mangaFx: (previous && previous.mangaFx !== undefined) ? previous.mangaFx : true }),
 )
 worldLocal.setItem('gn_capsule_v1', '{"mode":"all"}')
 window.open = () => null

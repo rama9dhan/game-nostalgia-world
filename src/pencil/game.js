@@ -167,10 +167,7 @@ export function mount(root, opt, exit, win, tour) {
     acc = 0
     notice = ''
     mode = 0
-    if (tour && !boarded) {
-      set('boarding')
-      return
-    }
+    boarded = true
     set('running')
     sound.beep(false)
   }
@@ -352,7 +349,7 @@ export function mount(root, opt, exit, win, tour) {
   canvas.onpointermove = (e) => {
     if (drag === null) return
     angle += (e.clientX - drag[0]) * 0.014
-    tilt = Math.min(1.15, Math.max(-0.46, tilt + (e.clientY - drag[1]) * 0.006))
+    tilt = Math.min(0.95, Math.max(0.14, tilt + (e.clientY - drag[1]) * 0.006))
     drag = [e.clientX, e.clientY]
   }
   canvas.onlostpointercapture = () => (drag = null)

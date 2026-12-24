@@ -135,10 +135,10 @@ export function view(root, p, signal, onLost) {
       const dd = demo ? (x.i === 1 ? -5 : 5) : x.i ? x.prevD + (x.d - x.prevD) * alpha : d
       car.root.visible = menu ? !garage || !x.i : !x.i || !x.finish
       if (!car.root.visible) continue
-      orient(car.root, ss, dd, garage ? 4.6 : 0)
+      orient(car.root, ss, dd, 0)
       car.root.rotateY(menu ? 0 : -clamp(x.side / (Math.abs(x.v) + 18), -0.19, 0.19))
       if (tour) {
-        car.shade.visible = !garage
+        car.shade.visible = true
         car.update(
           menu ? (demo ? (dt * 33) / 1.46 : 0) : (dt * x.v) / 1.46,
           menu ? 0 : x.input,
@@ -153,7 +153,7 @@ export function view(root, p, signal, onLost) {
           0,
           menu || p.motion ? 0 : -x.side * 0.004,
         )
-        car.shadow.visible = !garage
+        car.shadow.visible = true
         car.glow.visible = !menu && x.boost > 0
         if (car.glow.visible && car.glow.material?.color) car.glow.material.color.set(color(x.setup))
         car.wheels.forEach((t) => (t.rotation.x = demo ? -timer * 95 : menu ? 0 : x.spin))
@@ -220,7 +220,7 @@ export function view(root, p, signal, onLost) {
     camera.clearViewOffset()
     if (menu) {
       const az = garage ? angle : 2.34 + (p.motion ? 0 : 0.29 * Math.sin(timer * 0.48)),
-        rise = garage ? 4.6 : 0
+        rise = 0
       const radius =
         (tour ? 1.13 : 1) * (garage ? zoom : 1) * (portrait ? 8.9 : Math.max(6.15, 10.5 / camera.aspect))
       at(s, Math.sin(az) * radius, rise + radius * (garage ? tilt : 0.47), eye).addScaledVector(

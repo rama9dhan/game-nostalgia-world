@@ -34,7 +34,7 @@ function gnEnsureGame(gid, cb) {
   _gnLoadingGames.set(gid, q);
   var retryN = _gnRetryCounts[gid] || 0;
   var s = document.createElement('script');
-  s.src = 'js/games/' + gid + '.js?v=253w2' + (retryN > 0 ? '&r=' + Date.now() : '');
+  s.src = 'js/games/' + gid + '.js?v=253w3w3' + (retryN > 0 ? '&r=' + Date.now() : '');
   s.async = false;
   s.onload = function() {
     _gnLoadingGames.delete(gid);
@@ -4290,7 +4290,7 @@ function gnEnsureGame(gid, cb) {
           if (!cache[key]) {
             const im = new Image();
             im.decoding = 'async';
-            im.src = MAP[key] + '?v=253w2';
+            im.src = MAP[key] + '?v=253w3w3';
             cache[key] = im;
           }
           const im = cache[key];
@@ -11247,7 +11247,7 @@ function gnEnsureGame(gid, cb) {
         if (!_gnCoachScriptPromise) {
           _gnCoachScriptPromise = new Promise((resolve) => {
             const s = document.createElement('script');
-            s.src = 'js/coachmark.js?v=253w2';
+            s.src = 'js/coachmark.js?v=253w3w3';
             s.onload = () => { window._gnCoachLoaded = true; resolve(); };
             s.onerror = () => resolve();
             document.head.appendChild(s);
@@ -13837,11 +13837,11 @@ function gnEnsureGame(gid, cb) {
       function gnEnsureSakugaVfx() {
         if (_gnSakugaPromise) return _gnSakugaPromise;
         const files = [
-          'vendor/sakuga-vfx/core.js?v=253w2',
-          'vendor/sakuga-vfx/slider/slider.js?v=253w2',
-          'vendor/sakuga-vfx/accordion/accordion.js?v=253w2',
-          'vendor/sakuga-vfx/progress/progress.js?v=253w2',
-          'vendor/sakuga-vfx/swipe-deck/swipe-deck.js?v=253w2'
+          'vendor/sakuga-vfx/core.js?v=253w3w3',
+          'vendor/sakuga-vfx/slider/slider.js?v=253w3w3',
+          'vendor/sakuga-vfx/accordion/accordion.js?v=253w3w3',
+          'vendor/sakuga-vfx/progress/progress.js?v=253w3w3',
+          'vendor/sakuga-vfx/swipe-deck/swipe-deck.js?v=253w3w3'
         ];
         _gnSakugaPromise = files.reduce((p, src) => p.then(() => new Promise((res) => {
           const s = document.createElement('script');

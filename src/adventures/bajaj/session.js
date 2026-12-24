@@ -104,7 +104,7 @@ export function adventure(world, opt, done) {
     course,
     en,
     key: 'gnw:bajaj-race:1',
-    board: (f) => world?.board?.(f),
+    board: () => {},
     text: translateText,
     translate(pages) {
       if (en) return
@@ -183,8 +183,7 @@ export function adventure(world, opt, done) {
     () => {},
     (won) => {
       canvas?.removeEventListener('webglcontextlost', lost)
-      world?.unboard?.()
-      done(won)
+            done(won)
     },
     tour,
   )
