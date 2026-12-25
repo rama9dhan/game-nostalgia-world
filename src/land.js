@@ -238,19 +238,74 @@ function getSakuraFoliage() {
   return sakuraFoliageTex
 }
 
-function canopy(scene, sakura = false) {
+let mapleFoliageTex = null
+function getMapleFoliage() {
+  if (mapleFoliageTex) return mapleFoliageTex
+  mapleFoliageTex = paint(256, 256, (c, W) => {
+    c.clearRect(0, 0, W, W)
+    // Lush Canadian Red Maple leaf clusters (vibrant scarlet, crimson, vermilion & deep maple red)
+    const shades = ['#d92323', '#ef3b2d', '#b81920', '#ff5436', '#c71f24', '#e32b2b', '#ff6b3d']
+    for (let i = 0; i < 66; i++) {
+      const a = (i * 2.39996) % (pi * 2)
+      const rad = Math.sqrt((i + 0.5) / 66) * (W * 0.37)
+      const cx = W * 0.5 + Math.cos(a) * rad + (rnd() - 0.5) * 16
+      const cy = W * 0.5 + Math.sin(a) * rad + (rnd() - 0.5) * 16
+      const sz = 14 + rnd() * 14
+      const rot = rnd() * pi * 2
+      c.save()
+      c.translate(cx, cy)
+      c.rotate(rot)
+      c.fillStyle = shades[i % shades.length]
+      // Iconic 5-lobed Canadian maple leaf silhouette
+      c.beginPath()
+      c.moveTo(0, sz * 0.65)
+      c.lineTo(-sz * 0.22, sz * 0.42)
+      c.lineTo(-sz * 0.82, sz * 0.45)
+      c.lineTo(-sz * 0.58, sz * 0.08)
+      c.lineTo(-sz * 0.96, -sz * 0.16)
+      c.lineTo(-sz * 0.42, -sz * 0.24)
+      c.lineTo(-sz * 0.48, -sz * 0.68)
+      c.lineTo(-sz * 0.16, -sz * 0.52)
+      c.lineTo(0, -sz * 0.98)
+      c.lineTo(sz * 0.16, -sz * 0.52)
+      c.lineTo(sz * 0.48, -sz * 0.68)
+      c.lineTo(sz * 0.42, -sz * 0.24)
+      c.lineTo(sz * 0.96, -sz * 0.16)
+      c.lineTo(sz * 0.58, sz * 0.08)
+      c.lineTo(sz * 0.82, sz * 0.45)
+      c.lineTo(sz * 0.22, sz * 0.42)
+      c.closePath()
+      c.fill()
+      // Subtle dark crimson mid-vein accent
+      c.strokeStyle = 'rgba(110, 12, 16, 0.35)'
+      c.lineWidth = 1.2
+      c.beginPath()
+      c.moveTo(0, sz * 0.55)
+      c.lineTo(0, -sz * 0.72)
+      c.stroke()
+      c.restore()
+    }
+  })
+  return mapleFoliageTex
+}
+
+function canopy(scene, kind = 'green') {
+  const isSakura = kind === 'sakura' || kind === true
+  const isMaple = kind === 'maple'
   const cards = []
   const mat = new T.MeshLambertMaterial({
-    map: sakura ? getSakuraFoliage() : foliage,
+    map: isSakura ? getSakuraFoliage() : isMaple ? getMapleFoliage() : foliage,
     side: T.DoubleSide,
     alphaTest: 0.35,
-    emissive: sakura ? new T.Color(0xff9cc4) : new T.Color(0x000000),
-    emissiveIntensity: sakura ? 0.32 : 0,
+    emissive: isSakura ? new T.Color(0xff9cc4) : isMaple ? new T.Color(0x9e1c1c) : new T.Color(0x000000),
+    emissiveIntensity: isSakura ? 0.32 : isMaple ? 0.24 : 0,
   })
-  addWindSway(mat, sakura ? 0.068 : 0.055, sakura ? 1.38 : 1.25)
-  const palette = sakura
+  addWindSway(mat, isSakura ? 0.068 : isMaple ? 0.062 : 0.055, isSakura ? 1.38 : isMaple ? 1.32 : 1.25)
+  const palette = isSakura
     ? [0xffd0e2, 0xffe4ef, 0xffb8d4, 0xfff2f7, 0xffa6c9]
-    : [0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852]
+    : isMaple
+      ? [0xeb2f2f, 0xff4b3a, 0xc91a22, 0xff623b, 0xd92329]
+      : [0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852]
   return {
     add(x, y, z, w, h, angle, tilt) {
       const obj = new T.Object3D()
@@ -265,7 +320,10 @@ function canopy(scene, sakura = false) {
       const trees = new T.InstancedMesh(new T.PlaneGeometry(), mat, cards.length)
       cards.forEach((m, i) => {
         trees.setMatrixAt(i, m)
-        trees.setColorAt(i, new T.Color(pick(palette)).multiplyScalar(sakura ? 0.92 + rnd() * 0.16 : 0.82 + rnd() * 0.36))
+        trees.setColorAt(
+          i,
+          new T.Color(pick(palette)).multiplyScalar(isSakura ? 0.92 + rnd() * 0.16 : isMaple ? 0.88 + rnd() * 0.22 : 0.82 + rnd() * 0.36),
+        )
       })
       trees.castShadow = trees.receiveShadow = true
       scene.add(trees)
@@ -278,7 +336,7 @@ function palm(scene, x, z, s) {
   g.scale.setScalar(s)
   const a = rnd() * 6.28
   g.rotation.y = a
-  const point = (t) => [0.73 * t * t, 5.65 * t, 0]
+  const point = (t) => [0.52 * t * t, 5.65 * t, 0]
   for (let i = 0; i < 14; i++) {
     pole(g, i % 2 ? 0x795942 : 0x87694e, point(i / 14), point((i + 1) / 14), 0.29 - i * 0.008, 0.94, 8)
     cyl(g, 0x604730, ...point(i / 14), 0.303 - i * 0.008, 0.035, 1, 8)
@@ -290,7 +348,7 @@ function palm(scene, x, z, s) {
       slope = (i % 5) * 0.55 - 0.76,
       len = 2.4 + rnd() * 0.74
     const tip = (u, w = 0, drop = 0) => [
-      0.73 + Math.cos(angle) * u * len - Math.sin(angle) * w,
+      0.52 + Math.cos(angle) * u * len - Math.sin(angle) * w,
       5.65 + u * slope + u * (1 - u) * 3.4 - drop,
       Math.sin(angle) * u * len + Math.cos(angle) * w,
     ]
@@ -310,7 +368,7 @@ function palm(scene, x, z, s) {
       ball(
         g,
         0x83742d,
-        0.73 + Math.sin(i) * 0.21,
+        0.52 + Math.sin(i) * 0.21,
         5.39 + rnd() * 0.22,
         Math.cos(i) * 0.2,
         0.22,
@@ -361,61 +419,68 @@ function mango(scene, leaves, x, z, s) {
   bake(g)
 }
 export function garden(scene, block, hide, detail) {
-  const leaves = canopy(scene, false)
-  const sakuraLeaves = canopy(scene, true)
+  const leaves = canopy(scene, 'green')
+  const sakuraLeaves = canopy(scene, 'sakura')
+  const mapleLeaves = canopy(scene, 'maple')
   const trees = [
-    [-19, 1, 1],
-    [-9, -0.2, 0.88],
-    [-5, 0.8, 1.02],
-    [5.2, 0.33, 1.13],
-    [9.2, 1.3, 1.05],
-    [19.5, 1.38, 1.33],
-    [30, 0.4, 0.86],
-    [-19, 13, 0.91],
-    [-8.9, 13, 1],
-    [5.1, 11, 1.06],
-    [19.4, 12.3, 1.23],
-    [-19, 23, 1.17],
-    [-10.4, 22, 1],
-    [-4.45, 21, 0.93],
-    [9, 24, 1.2],
-    [19, 23, 1.12],
-    [30, 25, 0.9],
-    [24.2, 32, 1.2],
+    // Left zone (Canadian Red Maple around Pos Ronda & SD Tunas Jaya)
+    [-19.5, 1.0, 1.04],
+    [-9.1, -0.3, 0.96],
+    [-19.5, 7.2, 1.08],
+    [-9.0, 7.4, 1.04],
+    [-19.6, 13.0, 0.98],
+    [-8.8, 13.0, 1.02],
+    [-19.2, 21.8, 1.12],
+    [-10.4, 21.8, 1.02],
+    // Center & Pasar Malam zone (natural green)
+    [-5.0, 0.8, 1.02],
+    [-4.45, 21.2, 0.95],
+    [9.0, 24.0, 1.18],
+    [19.0, 23.2, 1.12],
+    [30.0, 25.0, 0.92],
+    [24.2, 32.0, 1.2],
+    // Right zone (Full Pink Sakura around Warung Bu Sari, Toko Mainan & Jembatan Bambu)
+    [5.2, 0.35, 1.1],
+    [9.1, 1.3, 1.06],
+    [19.5, 1.35, 1.26],
+    [29.5, 0.5, 0.96],
+    [8.8, 7.6, 1.08],
+    [19.4, 6.4, 1.08],
+    [24.4, 7.8, 1.06],
+    [8.9, 12.2, 1.04],
+    [19.4, 12.3, 1.2],
   ]
   for (let x = -26; x < 47; x += 4 + rnd() * 4) {
-    trees.push([x, -10 - rnd() * 4, 1.23 + rnd() * 0.6], [x, 36 + rnd() * 3, 1.21 + rnd() * 0.45])
+    trees.push([x, -10 - rnd() * 4, 1.23 + rnd() * 0.55], [x, 36 + rnd() * 3, 1.21 + rnd() * 0.45])
   }
   for (let z = -7; z < 36; z += 4.5) trees.push([-24 - rnd() * 3, z, 1.23])
-  // Dedicated scenic Sakura Grove around Taman Melati Timur (east of Lapangan & north of Toko Mainan)
-  trees.push([8.8, 7.6, 1.06], [19.4, 6.4, 1.04])
   for (const [x, z, s] of trees) {
-    const isSakura = x >= 4.5 && x <= 20.5 && z >= -1.0 && z <= 13.0
-    mango(scene, isSakura ? sakuraLeaves : leaves, x, z, s)
+    const isSakura = x >= 5.0 && z >= -14.5 && z <= 18.5
+    const isMaple = x <= -5.5 && z >= -14.5 && z <= 22.5
+    const treeCanopy = isSakura ? sakuraLeaves : isMaple ? mapleLeaves : leaves
+    mango(scene, treeCanopy, x, z, s)
     block(x, z, 0.48 * s, 0.48 * s)
     hide({ position: { x, z } }, 0.29 * s, 2.85 * s)
   }
+  // Relocated coconut palms: zero roof/Sakura/Maple clipping!
+  // Neatly framing the open Lapangan perimeter + far outer Sawah/Pasar Malam edges
   for (const [x, z, s] of [
-    [-18.9, -4, 1.32],
-    [-4.7, -4, 1.2],
-    [5.4, -3, 1.37],
-    [9, -3, 1.42],
-    [18.9, -4, 1.3],
-    [28.4, -4, 1.6],
-    [34, 2.4, 1.12],
-    [37, 9, 1.8],
-    [21, 8.85, 1.36],
-    [32, 16, 1.06],
-    [-9.4, 9, 1.6],
-    [5.3, 15, 0.95],
-    [-5.1, 15, 1.22],
-    [9, 10, 1.42],
-    [-19, 22, 1.33],
-    [8.4, 22.2, 1.35],
-    [20, 25, 1.4],
-    [23, 19.7, 1.5],
-    [35, 29, 1.36],
-    [-13, 33.4, 1.1],
+    // Lapangan perimeter palms (tidy & clear of field games and buildings)
+    [-5.4, 9.2, 1.14],
+    [5.4, 9.2, 1.12],
+    [-5.8, 12.3, 1.2],
+    [5.8, 12.3, 1.16],
+    [-5.2, 15.3, 1.18],
+    [5.2, 15.3, 1.06],
+    // Outer Sawah & Pasar Malam perimeter palms (clear of all roofs & Sakura/Maple groves)
+    [37.0, 9.0, 1.52],
+    [35.8, 16.5, 1.22],
+    [23.2, 21.5, 1.38],
+    [20.2, 26.2, 1.32],
+    [8.4, 22.8, 1.26],
+    [35.0, 29.0, 1.34],
+    [-13.0, 33.4, 1.1],
+    [-19.5, 26.0, 1.22],
   ]) {
     palm(scene, x, z, s)
     block(x, z, 0.38, 0.38)
@@ -464,6 +529,7 @@ export function garden(scene, block, hide, detail) {
   // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
   sakuraLeaves.finish()
+  mapleLeaves.finish()
   bananaGroves(scene)
   lushUndergrowth(scene)
 }
@@ -661,21 +727,16 @@ function bananaGroves(scene) {
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geometry.setIndex(index)
   geometry.computeVertexNormals()
+  // Keep banana groves strictly outside Sakura & Maple zones and away from roofs
   const groves = [
-    [18.65, 1.16, 0.94],
-    [19.04, 1.02, 1.36],
-    [20.92, 8.98, 1.37],
-    [21.26, 9.17, 0.8],
-    [32, 16, 1.27],
-    [37, 9, 1.24],
-    [37, 8.33, 1.48],
-    [37, 18, 1.39],
-    [37, 18.5, 0.8],
-    [18.9, 23, 1.17],
-    [-19.1, 13, 0.94],
-    [-19.37, 12.8, 1.26],
+    [32.5, 16.2, 1.24],
+    [37.0, 9.0, 1.24],
+    [37.0, 8.33, 1.42],
+    [37.0, 18.0, 1.36],
+    [37.0, 18.5, 0.82],
+    [19.6, 24.0, 1.15],
     [24.22, 32.4, 1.2],
-    [30.1, 25, 1.22],
+    [30.1, 25.0, 1.22],
   ]
   const leaves = new T.InstancedMesh(geometry, leafMat, groves.length)
   const g = group(scene),

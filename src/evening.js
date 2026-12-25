@@ -842,9 +842,9 @@ export function evening(scene, renderer) {
   })
   const sakuraMesh = new T.InstancedMesh(new T.PlaneGeometry(0.16, 0.2), sakuraMat, sakuraCount)
   const sakuraSeeds = Array.from({ length: sakuraCount }, (_, i) => ({
-    x0: 4.4 + rnd() * 16.4,
-    y0: 0.4 + rnd() * 6.2,
-    z0: -0.8 + rnd() * 14.2,
+    x0: 5.0 + rnd() * 21.0,
+    y0: 0.4 + rnd() * 6.4,
+    z0: -2.0 + rnd() * 17.5,
     fall: 0.55 + rnd() * 0.55,
     sway: 0.45 + rnd() * 0.75,
     freq: 0.8 + rnd() * 1.1,
@@ -853,6 +853,63 @@ export function evening(scene, renderer) {
     sc: 0.75 + rnd() * 0.75,
   }))
   scene.add(sakuraMesh)
+
+  // 6. Localized 3D falling Canadian Red Maple leaves drifting across the left Maple zone (SD Tunas Jaya & Pos Ronda)
+  const mapleTex = paint(64, 64, (c) => {
+    c.clearRect(0, 0, 64, 64)
+    const g = c.createRadialGradient(30, 26, 4, 32, 32, 28)
+    g.addColorStop(0, '#ff6a42')
+    g.addColorStop(0.52, '#e02424')
+    g.addColorStop(1, '#9c1118')
+    c.fillStyle = g
+    c.beginPath()
+    c.moveTo(32, 54)
+    c.lineTo(26, 44)
+    c.lineTo(10, 45)
+    c.lineTo(16, 34)
+    c.lineTo(6, 26)
+    c.lineTo(20, 23)
+    c.lineTo(18, 11)
+    c.lineTo(27, 16)
+    c.lineTo(32, 4)
+    c.lineTo(37, 16)
+    c.lineTo(46, 11)
+    c.lineTo(44, 23)
+    c.lineTo(58, 26)
+    c.lineTo(48, 34)
+    c.lineTo(54, 45)
+    c.lineTo(38, 44)
+    c.closePath()
+    c.fill()
+    // Tiny maple leaf stem
+    c.strokeStyle = '#6e1014'
+    c.lineWidth = 2.4
+    c.beginPath()
+    c.moveTo(32, 50)
+    c.lineTo(32, 61)
+    c.stroke()
+  })
+  const mapleCount = 130
+  const mapleMat = new T.MeshBasicMaterial({
+    map: mapleTex,
+    transparent: true,
+    opacity: 0.94,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const mapleMesh = new T.InstancedMesh(new T.PlaneGeometry(0.2, 0.22), mapleMat, mapleCount)
+  const mapleSeeds = Array.from({ length: mapleCount }, (_, i) => ({
+    x0: -23.0 + rnd() * 17.0,
+    y0: 0.4 + rnd() * 6.4,
+    z0: -2.0 + rnd() * 22.0,
+    fall: 0.58 + rnd() * 0.58,
+    sway: 0.5 + rnd() * 0.85,
+    freq: 0.75 + rnd() * 1.05,
+    ph: rnd() * pi * 2,
+    spin: (rnd() - 0.5) * 3.8,
+    sc: 0.78 + rnd() * 0.72,
+  }))
+  scene.add(mapleMesh)
 
 
   const curFog = new T.Color(0xdaf0ff)
@@ -1151,6 +1208,23 @@ export function evening(scene, renderer) {
           sakuraMesh.setMatrixAt(i, lifeObj.matrix)
         }
         sakuraMesh.instanceMatrix.needsUpdate = true
+      }
+      // Animate falling Canadian Red Maple leaves in the left Maple zone
+      mapleMesh.visible = q > 0
+      if (mapleMesh.visible) {
+        mapleMat.opacity = 0.92 - k * 0.25
+        for (let i = 0; i < mapleCount; i++) {
+          const p = mapleSeeds[i]
+          const py = 0.2 + (((p.y0 - t * p.fall) % 6.4) + 6.4) % 6.4
+          const px = p.x0 + Math.sin(t * p.freq + p.ph) * p.sway
+          const pz = p.z0 + Math.cos(t * p.freq * 0.85 + p.ph) * p.sway * 0.82
+          lifeObj.position.set(px, py, pz)
+          lifeObj.rotation.set(t * p.spin + p.ph, t * p.spin * 0.75, Math.sin(t * 2.2 + p.ph) * 0.9)
+          lifeObj.scale.setScalar(p.sc)
+          lifeObj.updateMatrix()
+          mapleMesh.setMatrixAt(i, lifeObj.matrix)
+        }
+        mapleMesh.instanceMatrix.needsUpdate = true
       }
       return k
     },

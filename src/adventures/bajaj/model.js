@@ -357,19 +357,23 @@ export function vehicle(avatar) {
   }
 }
 
-export function place(scene) {
+export function station(scene, street, obstacle) {
   const host = group(scene, stop.x, 0, stop.z)
   host.rotation.y = -0.37
+  const bay = group(host, 0, 0, 0)
+  // Painted parking bay, warm canopy and timber pole
+  box(bay, 0x3b3539, 0, 0.01, 0, 2.5, 0.02, 3.6)
+  for (const s of [-1, 1]) {
+    box(bay, 0xf2c85b, s * 1.15, 0.025, 0, 0.14, 0.01, 3.4)
+  }
+  box(bay, 0x61442c, -1.6, 1.35, -1.2, 0.12, 2.7, 0.12)
+  sign(bay, 'BAJAJ EXPRESS', -1.6, 2.3, -1.12, 1.45, 0.56, 0x19696b, 0xfff4d8)
+  stool(bay, 1.55, 0.4, 0.5)
+  bake(bay)
   const rig = vehicle()
   host.add(rig.root)
-  // Painted parking bay, warm canopy and timber pole
-  box(host, 0x3b3539, 0, 0.01, 0, 2.5, 0.02, 3.6)
-  for (const s of [-1, 1]) {
-    box(host, 0xf2c85b, s * 1.15, 0.025, 0, 0.14, 0.01, 3.4)
-  }
-  box(host, 0x61442c, -1.6, 1.35, -1.2, 0.12, 2.7, 0.12)
-  sign(host, -1.6, 2.3, -1.12, 1.45, 0.56, 'BAJAJ EXPRESS', '#19696b', '#fff4d8')
-  stool(host, 1.55, 0.4, 0.5)
-  bake(host)
+  street?.block?.(stop.x, stop.z, 2.1, 2.9)
+  obstacle?.(host, 1.6, 2.1)
   return rig
 }
+export const place = station
