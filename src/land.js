@@ -289,23 +289,85 @@ function getMapleFoliage() {
   return mapleFoliageTex
 }
 
-function canopy(scene, kind = 'green') {
-  const isSakura = kind === 'sakura' || kind === true
-  const isMaple = kind === 'maple'
+let summerFoliageTex = null
+function getSummerFoliage() {
+  if (summerFoliageTex) return summerFoliageTex
+  summerFoliageTex = paint(256, 256, (c, W) => {
+    c.clearRect(0, 0, W, W)
+    // Lush sunlit tropical emerald-green leaf clusters
+    const shades = ['#4aa83b', '#62bd44', '#398a30', '#7acc4e', '#52ad3e', '#86d658']
+    for (let i = 0; i < 68; i++) {
+      const a = (i * 2.39996) % (pi * 2)
+      const rad = Math.sqrt((i + 0.5) / 68) * (W * 0.37)
+      const cx = W * 0.5 + Math.cos(a) * rad + (rnd() - 0.5) * 16
+      const cy = W * 0.5 + Math.sin(a) * rad + (rnd() - 0.5) * 16
+      const rx = 15 + rnd() * 14
+      const ry = rx * 0.56
+      const rot = rnd() * pi * 2
+      c.save()
+      c.translate(cx, cy)
+      c.rotate(rot)
+      c.fillStyle = shades[i % shades.length]
+      c.beginPath()
+      c.ellipse(0, 0, rx, ry, 0, 0, pi * 2)
+      c.fill()
+      c.strokeStyle = 'rgba(26, 72, 22, 0.32)'
+      c.lineWidth = 1.2
+      c.beginPath()
+      c.moveTo(-rx * 0.72, 0)
+      c.lineTo(rx * 0.72, 0)
+      c.stroke()
+      c.restore()
+    }
+  })
+  return summerFoliageTex
+}
+
+function canopy(scene, dynamic = false) {
   const cards = []
   const mat = new T.MeshLambertMaterial({
-    map: isSakura ? getSakuraFoliage() : isMaple ? getMapleFoliage() : foliage,
+    map: dynamic ? getSakuraFoliage() : foliage,
     side: T.DoubleSide,
     alphaTest: 0.35,
-    emissive: isSakura ? new T.Color(0xff9cc4) : isMaple ? new T.Color(0x9e1c1c) : new T.Color(0x000000),
-    emissiveIntensity: isSakura ? 0.32 : isMaple ? 0.24 : 0,
+    emissive: dynamic ? new T.Color(0xff9ec6) : new T.Color(0x000000),
+    emissiveIntensity: dynamic ? 0.34 : 0,
   })
-  addWindSway(mat, isSakura ? 0.068 : isMaple ? 0.062 : 0.055, isSakura ? 1.38 : isMaple ? 1.32 : 1.25)
-  const palette = isSakura
-    ? [0xffd0e2, 0xffe4ef, 0xffb8d4, 0xfff2f7, 0xffa6c9]
-    : isMaple
-      ? [0xeb2f2f, 0xff4b3a, 0xc91a22, 0xff623b, 0xd92329]
-      : [0x7ab85a, 0x92c868, 0x5c9648, 0xa8cf68, 0x6ca852]
+  addWindSway(mat, dynamic ? 0.066 : 0.052, dynamic ? 1.35 : 1.2)
+  const palettes = {
+    spring: [0xffcfe2, 0xffe6f0, 0xffb5d3, 0xfff4f8, 0xffa0c7],
+    summer: [0x58b842, 0x70cc4e, 0x429636, 0x84d658, 0x5eb846],
+    fall: [0xe82525, 0xff4230, 0xc4141c, 0xff5a2e, 0xd61e24],
+  }
+  let meshRef = null
+  let curSeason = null
+  const seeds = []
+  function applySeason(season = 'spring') {
+    const mode = palettes[season] ? season : 'spring'
+    if (curSeason === mode || !meshRef) return
+    curSeason = mode
+    mat.map = mode === 'spring' ? getSakuraFoliage() : mode === 'fall' ? getMapleFoliage() : getSummerFoliage()
+    if (mode === 'spring') {
+      mat.emissive.setHex(0xff9ec6)
+      mat.emissiveIntensity = 0.36
+    } else if (mode === 'fall') {
+      mat.emissive.setHex(0xa81c16)
+      mat.emissiveIntensity = 0.28
+    } else {
+      mat.emissive.setHex(0x28541e)
+      mat.emissiveIntensity = 0.14
+    }
+    mat.needsUpdate = true
+    const pal = palettes[mode]
+    const multBase = mode === 'spring' ? 0.93 : mode === 'fall' ? 0.88 : 0.86
+    const multSpan = mode === 'spring' ? 0.15 : mode === 'fall' ? 0.22 : 0.24
+    const col = new T.Color()
+    for (let i = 0; i < cards.length; i++) {
+      const sd = seeds[i]
+      col.setHex(pal[sd.pi % pal.length]).multiplyScalar(multBase + sd.r * multSpan)
+      meshRef.setColorAt(i, col)
+    }
+    if (meshRef.instanceColor) meshRef.instanceColor.needsUpdate = true
+  }
   return {
     add(x, y, z, w, h, angle, tilt) {
       const obj = new T.Object3D()
@@ -314,20 +376,22 @@ function canopy(scene, kind = 'green') {
       obj.scale.set(w, h, 1)
       obj.updateMatrix()
       cards.push(obj.matrix)
+      seeds.push({ pi: Math.floor(rnd() * 100), r: rnd() })
     },
     finish() {
       if (!cards.length) return
-      const trees = new T.InstancedMesh(new T.PlaneGeometry(), mat, cards.length)
+      meshRef = new T.InstancedMesh(new T.PlaneGeometry(), mat, cards.length)
       cards.forEach((m, i) => {
-        trees.setMatrixAt(i, m)
-        trees.setColorAt(
-          i,
-          new T.Color(pick(palette)).multiplyScalar(isSakura ? 0.92 + rnd() * 0.16 : isMaple ? 0.88 + rnd() * 0.22 : 0.82 + rnd() * 0.36),
-        )
+        meshRef.setMatrixAt(i, m)
+        if (!dynamic) {
+          meshRef.setColorAt(i, new T.Color(pick(palettes.summer)).multiplyScalar(0.82 + rnd() * 0.36))
+        }
       })
-      trees.castShadow = trees.receiveShadow = true
-      scene.add(trees)
+      meshRef.castShadow = meshRef.receiveShadow = true
+      scene.add(meshRef)
+      if (dynamic) applySeason('spring')
     },
+    setSeason: applySeason,
   }
 }
 // Curved coconut fronds, with separate tapered leaflets and drooping tips.
@@ -419,11 +483,9 @@ function mango(scene, leaves, x, z, s) {
   bake(g)
 }
 export function garden(scene, block, hide, detail) {
-  const leaves = canopy(scene, 'green')
-  const sakuraLeaves = canopy(scene, 'sakura')
-  const mapleLeaves = canopy(scene, 'maple')
+  const leaves = canopy(scene, false)
+  const seasonalTrees = canopy(scene, true)
   const trees = [
-    // Left zone (Canadian Red Maple around Pos Ronda & SD Tunas Jaya)
     [-19.5, 1.0, 1.04],
     [-9.1, -0.3, 0.96],
     [-19.5, 7.2, 1.08],
@@ -432,14 +494,12 @@ export function garden(scene, block, hide, detail) {
     [-8.8, 13.0, 1.02],
     [-19.2, 21.8, 1.12],
     [-10.4, 21.8, 1.02],
-    // Center & Pasar Malam zone (natural green)
     [-5.0, 0.8, 1.02],
     [-4.45, 21.2, 0.95],
     [9.0, 24.0, 1.18],
     [19.0, 23.2, 1.12],
     [30.0, 25.0, 0.92],
     [24.2, 32.0, 1.2],
-    // Right zone (Full Pink Sakura around Warung Bu Sari, Toko Mainan & Jembatan Bambu)
     [5.2, 0.35, 1.1],
     [9.1, 1.3, 1.06],
     [19.5, 1.35, 1.26],
@@ -455,24 +515,19 @@ export function garden(scene, block, hide, detail) {
   }
   for (let z = -7; z < 36; z += 4.5) trees.push([-24 - rnd() * 3, z, 1.23])
   for (const [x, z, s] of trees) {
-    const isSakura = x >= 5.0 && z >= -14.5 && z <= 18.5
-    const isMaple = x <= -5.5 && z >= -14.5 && z <= 22.5
-    const treeCanopy = isSakura ? sakuraLeaves : isMaple ? mapleLeaves : leaves
-    mango(scene, treeCanopy, x, z, s)
+    mango(scene, seasonalTrees, x, z, s)
     block(x, z, 0.48 * s, 0.48 * s)
     hide({ position: { x, z } }, 0.29 * s, 2.85 * s)
   }
-  // Relocated coconut palms: zero roof/Sakura/Maple clipping!
-  // Neatly framing the open Lapangan perimeter + far outer Sawah/Pasar Malam edges
+  // Coconut palms shown in Summer (framing Lapangan & outer Sawah/Pasar Malam, zero roof clipping)
+  const palmsGroup = group(scene)
   for (const [x, z, s] of [
-    // Lapangan perimeter palms (tidy & clear of field games and buildings)
     [-5.4, 9.2, 1.14],
     [5.4, 9.2, 1.12],
     [-5.8, 12.3, 1.2],
     [5.8, 12.3, 1.16],
     [-5.2, 15.3, 1.18],
     [5.2, 15.3, 1.06],
-    // Outer Sawah & Pasar Malam perimeter palms (clear of all roofs & Sakura/Maple groves)
     [37.0, 9.0, 1.52],
     [35.8, 16.5, 1.22],
     [23.2, 21.5, 1.38],
@@ -482,7 +537,7 @@ export function garden(scene, block, hide, detail) {
     [-13.0, 33.4, 1.1],
     [-19.5, 26.0, 1.22],
   ]) {
-    palm(scene, x, z, s)
+    palm(palmsGroup, x, z, s)
     block(x, z, 0.38, 0.38)
     hide({ position: { x, z } }, 0.23, 5)
   }
@@ -528,10 +583,19 @@ export function garden(scene, block, hide, detail) {
   bakeCells(g)
   // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
-  sakuraLeaves.finish()
-  mapleLeaves.finish()
-  bananaGroves(scene)
+  seasonalTrees.finish()
+  // Small banana groves removed for a clean, uncluttered village aesthetic
   lushUndergrowth(scene)
+  let activeSeason = null
+  return {
+    setSeason(season = 'spring') {
+      const next = ['spring', 'summer', 'fall'].includes(season) ? season : 'spring'
+      if (activeSeason === next) return
+      activeSeason = next
+      seasonalTrees.setSeason(next)
+      palmsGroup.visible = next === 'summer'
+    },
+  }
 }
 
 // Critterz-inspired lush ferns, swaying wildflowers/daisies & mossy woodland stones along paths

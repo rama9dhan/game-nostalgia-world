@@ -33,6 +33,7 @@ const defaults = {
   lang: 'id',
   quality: 'mid',
   timeOfDay: 'auto',
+  season: 'spring',
   master: 0.75,
   ambient: 0.6,
   effects: 0.8,
@@ -56,6 +57,8 @@ for (const k in defaults) {
           ? ['low', 'mid', 'high'].includes(v)
           : k === 'timeOfDay'
             ? ['auto', 'morning', 'noon', 'evening', 'night'].includes(v)
+            : k === 'season'
+              ? ['spring', 'summer', 'fall'].includes(v)
           : Number.isFinite(v) && v >= 0 && v <= 1
   )
     opt[k] = v

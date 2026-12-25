@@ -90,6 +90,10 @@ export function menu(opt) {
             'timeOfDay',
             ['auto', 'morning', 'noon', 'evening', 'night'].map((v) => [v, v]),
           ) +
+          select(
+            'season',
+            ['spring', 'summer', 'fall'].map((v) => [v, v]),
+          ) +
           ['master', 'music', 'effects', 'ambient']
             .map(
               (k) =>

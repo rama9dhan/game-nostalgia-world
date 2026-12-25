@@ -77,7 +77,8 @@ export function createWorld(opt, callbacks) {
   const sky = evening(scene, renderer),
     sun = sky.sun
   terrain(scene)
-  garden(scene, street.block, hide, detail)
+  const foliageCtrl = garden(scene, street.block, hide, detail)
+  foliageCtrl.setSeason(opt.season || 'spring')
   places(scene, street.block, hide)
   const motion = details(scene, street.block)
   motion.push(fields(scene, street.block, detail))
@@ -656,7 +657,9 @@ export function createWorld(opt, callbacks) {
     }
     dustMesh.instanceMatrix.needsUpdate = true
 
-    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position)
+    const curSeason = opt.season || 'spring'
+    foliageCtrl.setSeason(curSeason)
+    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason)
     curNight = night
     const activePeriod =
       opt.timeOfDay && opt.timeOfDay !== 'auto'

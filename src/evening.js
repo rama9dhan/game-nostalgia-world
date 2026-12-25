@@ -764,19 +764,7 @@ export function evening(scene, renderer) {
   })
   scene.add(bfGroup)
 
-  // 2. Soaring little village birds gliding high across the sky during Pagi/Siang/Sore
-  const birdCount = 10
-  const birdMat = new T.MeshBasicMaterial({ color: 0x3b3530, side: T.DoubleSide })
-  const birdGeo = new T.PlaneGeometry(0.36, 0.12)
-  const birdL = new T.InstancedMesh(birdGeo, birdMat, birdCount)
-  const birdR = new T.InstancedMesh(birdGeo, birdMat, birdCount)
-  const birdSeeds = Array.from({ length: birdCount }, (_, i) => ({
-    y: 11.5 + (i % 4) * 2.1,
-    z: -4 + (i * 3.6) % 30,
-    speed: 2.6 + (i % 3) * 0.75,
-    ph: i * 2.1,
-  }))
-  scene.add(birdL, birdR)
+  // 2. Sky kept clean without distant bird specks
 
   // 3. Swimming river fish & gentle water ripples along the river (z = 7.24, x = 16..36)
   const fishCount = 8
@@ -832,7 +820,7 @@ export function evening(scene, renderer) {
     c.closePath()
     c.fill()
   })
-  const sakuraCount = 120
+  const sakuraCount = 180
   const sakuraMat = new T.MeshBasicMaterial({
     map: sakuraTex,
     transparent: true,
@@ -842,9 +830,9 @@ export function evening(scene, renderer) {
   })
   const sakuraMesh = new T.InstancedMesh(new T.PlaneGeometry(0.16, 0.2), sakuraMat, sakuraCount)
   const sakuraSeeds = Array.from({ length: sakuraCount }, (_, i) => ({
-    x0: 5.0 + rnd() * 21.0,
-    y0: 0.4 + rnd() * 6.4,
-    z0: -2.0 + rnd() * 17.5,
+    x0: -24.0 + rnd() * 54.0,
+    y0: 0.4 + rnd() * 6.8,
+    z0: -4.0 + rnd() * 34.0,
     fall: 0.55 + rnd() * 0.55,
     sway: 0.45 + rnd() * 0.75,
     freq: 0.8 + rnd() * 1.1,
@@ -889,7 +877,7 @@ export function evening(scene, renderer) {
     c.lineTo(32, 61)
     c.stroke()
   })
-  const mapleCount = 130
+  const mapleCount = 180
   const mapleMat = new T.MeshBasicMaterial({
     map: mapleTex,
     transparent: true,
@@ -899,9 +887,9 @@ export function evening(scene, renderer) {
   })
   const mapleMesh = new T.InstancedMesh(new T.PlaneGeometry(0.2, 0.22), mapleMat, mapleCount)
   const mapleSeeds = Array.from({ length: mapleCount }, (_, i) => ({
-    x0: -23.0 + rnd() * 17.0,
-    y0: 0.4 + rnd() * 6.4,
-    z0: -2.0 + rnd() * 22.0,
+    x0: -24.0 + rnd() * 54.0,
+    y0: 0.4 + rnd() * 6.8,
+    z0: -4.0 + rnd() * 34.0,
     fall: 0.58 + rnd() * 0.58,
     sway: 0.5 + rnd() * 0.85,
     freq: 0.75 + rnd() * 1.05,
@@ -910,6 +898,49 @@ export function evening(scene, renderer) {
     sc: 0.78 + rnd() * 0.72,
   }))
   scene.add(mapleMesh)
+
+  // 7. Full-village fluttering emerald-green Summer leaves
+  const summerLeafTex = paint(64, 64, (c) => {
+    c.clearRect(0, 0, 64, 64)
+    const g = c.createRadialGradient(28, 28, 4, 32, 32, 26)
+    g.addColorStop(0, '#a8f06a')
+    g.addColorStop(0.55, '#54b840')
+    g.addColorStop(1, '#2c7d29')
+    c.fillStyle = g
+    c.beginPath()
+    c.moveTo(32, 8)
+    c.quadraticCurveTo(54, 24, 32, 56)
+    c.quadraticCurveTo(10, 24, 32, 8)
+    c.closePath()
+    c.fill()
+    c.strokeStyle = 'rgba(220, 255, 190, 0.65)'
+    c.lineWidth = 2
+    c.beginPath()
+    c.moveTo(32, 12)
+    c.lineTo(32, 54)
+    c.stroke()
+  })
+  const summerCount = 180
+  const summerMat = new T.MeshBasicMaterial({
+    map: summerLeafTex,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const summerMesh = new T.InstancedMesh(new T.PlaneGeometry(0.18, 0.22), summerMat, summerCount)
+  const summerSeeds = Array.from({ length: summerCount }, () => ({
+    x0: -24.0 + rnd() * 54.0,
+    y0: 0.4 + rnd() * 6.8,
+    z0: -4.0 + rnd() * 34.0,
+    fall: 0.52 + rnd() * 0.52,
+    sway: 0.48 + rnd() * 0.78,
+    freq: 0.8 + rnd() * 1.1,
+    ph: rnd() * pi * 2,
+    spin: (rnd() - 0.5) * 3.4,
+    sc: 0.78 + rnd() * 0.72,
+  }))
+  scene.add(summerMesh)
 
 
   const curFog = new T.Color(0xdaf0ff)
@@ -931,7 +962,7 @@ export function evening(scene, renderer) {
   return {
     sun,
     lanterns,
-    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null) {
+    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring') {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
       const dt = lastT === null ? 1.0 : Math.min(0.1, Math.max(0.001, t - lastT))
       lastT = t
@@ -999,6 +1030,35 @@ export function evening(scene, renderer) {
           T.MathUtils.lerp(from.sunPos[1], to.sunPos[1], mid),
           T.MathUtils.lerp(from.sunPos[2], to.sunPos[2], mid),
         ]
+      }
+
+      // Dramatic aesthetic seasonal lighting & atmospheric color grade (strongest in daylight/sunset)
+      const dayGrade = Math.max(0, 1 - tgtK * 1.15)
+      if (dayGrade > 0.01) {
+        if (season === 'spring') {
+          // Dreamy pastel rose-gold spring sunlight & soft sakura atmospheric haze
+          tgtSunCol.lerp(new T.Color(0xfff0e8), 0.34 * dayGrade)
+          tgtHemiSky.lerp(new T.Color(0xfff2f8), 0.28 * dayGrade)
+          tgtHemiGnd.lerp(new T.Color(0x9cb89c), 0.25 * dayGrade)
+          tgtFog.lerp(new T.Color(0xf6e6f0), 0.32 * dayGrade)
+          tgtSunI *= 1 + 0.14 * dayGrade
+          tgtHemiI *= 1 + 0.08 * dayGrade
+        } else if (season === 'fall') {
+          // Dramatic golden-amber Canadian autumn light making red maples glow like fire
+          tgtSunCol.lerp(new T.Color(0xffc978), 0.58 * dayGrade)
+          tgtHemiSky.lerp(new T.Color(0xffe6c8), 0.38 * dayGrade)
+          tgtHemiGnd.lerp(new T.Color(0xa6633e), 0.44 * dayGrade)
+          tgtFog.lerp(new T.Color(0xf8d8b8), 0.42 * dayGrade)
+          tgtBg.lerp(new T.Color(0x9ac4e8), 0.22 * dayGrade)
+          tgtSunI *= 1 + 0.22 * dayGrade
+          tgtSunPos = [tgtSunPos[0] * 1.12, Math.max(18, tgtSunPos[1] * 0.78), tgtSunPos[2]]
+        } else {
+          // Radiant crisp tropical summer sunshine with vivid sky & deep shadow contrast
+          tgtSunCol.lerp(new T.Color(0xfff7dc), 0.36 * dayGrade)
+          tgtHemiSky.lerp(new T.Color(0xeaf8ff), 0.25 * dayGrade)
+          tgtFog.lerp(new T.Color(0xdaf2ff), 0.24 * dayGrade)
+          tgtSunI *= 1 + 0.18 * dayGrade
+        }
       }
 
       // Smoothly lerp ALL sky & lighting parameters — zero jarring pop!
@@ -1128,28 +1188,7 @@ export function evening(scene, renderer) {
         }
       }
 
-      // Animate soaring village birds
-      birdL.visible = birdR.visible = showDayLife
-      if (showDayLife) {
-        for (let i = 0; i < birdCount; i++) {
-          const b = birdSeeds[i]
-          const bx = ((t * b.speed + i * 9.5) % 80) - 34
-          const bz = b.z + Math.sin(t * 0.35 + b.ph) * 3.5
-          const by = b.y + Math.sin(t * 0.8 + b.ph) * 0.6
-          const flap = Math.sin(t * 7.2 + b.ph) * 0.55
-          lifeObj.position.set(bx, by, bz - 0.14)
-          lifeObj.rotation.set(flap, 0, 0)
-          lifeObj.scale.set(1, 1, 1)
-          lifeObj.updateMatrix()
-          birdL.setMatrixAt(i, lifeObj.matrix)
-          lifeObj.position.set(bx, by, bz + 0.14)
-          lifeObj.rotation.set(-flap, 0, 0)
-          lifeObj.updateMatrix()
-          birdR.setMatrixAt(i, lifeObj.matrix)
-        }
-        birdL.instanceMatrix.needsUpdate = true
-        birdR.instanceMatrix.needsUpdate = true
-      }
+
 
       // Animate swimming river fish & gentle water ripples
       fishMesh.visible = rippleMesh.visible = q > 0
@@ -1192,13 +1231,13 @@ export function evening(scene, renderer) {
         }
         cloudMesh.instanceMatrix.needsUpdate = true
       }
-      // Animate falling Sakura petals in Kampung Melati's Sakura Grove
-      sakuraMesh.visible = q > 0
+      // Animate seasonal falling foliage across the entire village (Spring=Sakura, Summer=Green, Fall=Red Maple)
+      sakuraMesh.visible = q > 0 && season === 'spring'
       if (sakuraMesh.visible) {
-        sakuraMat.opacity = 0.88 - k * 0.25
+        sakuraMat.opacity = 0.90 - k * 0.25
         for (let i = 0; i < sakuraCount; i++) {
           const p = sakuraSeeds[i]
-          const py = 0.2 + (((p.y0 - t * p.fall) % 6.2) + 6.2) % 6.2
+          const py = 0.2 + (((p.y0 - t * p.fall) % 6.8) + 6.8) % 6.8
           const px = p.x0 + Math.sin(t * p.freq + p.ph) * p.sway
           const pz = p.z0 + Math.cos(t * p.freq * 0.8 + p.ph) * p.sway * 0.8
           lifeObj.position.set(px, py, pz)
@@ -1209,13 +1248,28 @@ export function evening(scene, renderer) {
         }
         sakuraMesh.instanceMatrix.needsUpdate = true
       }
-      // Animate falling Canadian Red Maple leaves in the left Maple zone
-      mapleMesh.visible = q > 0
+      summerMesh.visible = q > 0 && season === 'summer'
+      if (summerMesh.visible) {
+        summerMat.opacity = 0.90 - k * 0.25
+        for (let i = 0; i < summerCount; i++) {
+          const p = summerSeeds[i]
+          const py = 0.2 + (((p.y0 - t * p.fall) % 6.8) + 6.8) % 6.8
+          const px = p.x0 + Math.sin(t * p.freq + p.ph) * p.sway
+          const pz = p.z0 + Math.cos(t * p.freq * 0.82 + p.ph) * p.sway * 0.8
+          lifeObj.position.set(px, py, pz)
+          lifeObj.rotation.set(t * p.spin + p.ph, t * p.spin * 0.7, Math.sin(t * 2 + p.ph) * 0.8)
+          lifeObj.scale.setScalar(p.sc)
+          lifeObj.updateMatrix()
+          summerMesh.setMatrixAt(i, lifeObj.matrix)
+        }
+        summerMesh.instanceMatrix.needsUpdate = true
+      }
+      mapleMesh.visible = q > 0 && season === 'fall'
       if (mapleMesh.visible) {
-        mapleMat.opacity = 0.92 - k * 0.25
+        mapleMat.opacity = 0.94 - k * 0.25
         for (let i = 0; i < mapleCount; i++) {
           const p = mapleSeeds[i]
-          const py = 0.2 + (((p.y0 - t * p.fall) % 6.4) + 6.4) % 6.4
+          const py = 0.2 + (((p.y0 - t * p.fall) % 6.8) + 6.8) % 6.8
           const px = p.x0 + Math.sin(t * p.freq + p.ph) * p.sway
           const pz = p.z0 + Math.cos(t * p.freq * 0.85 + p.ph) * p.sway * 0.82
           lifeObj.position.set(px, py, pz)
