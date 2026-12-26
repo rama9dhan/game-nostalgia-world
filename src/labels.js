@@ -1,4 +1,6 @@
 export const labels = {
+  pet: ['Elus kucing', 'Pet cat'],
+  winter: ['Salju · Kampung Bersalju', 'Winter · Snowy Village'],
   cat: ['Gendong kucing', 'Pick up cat'],
   catOff: ['Turunkan kucing', 'Put cat down'],
   avatar: ['Ubah avatar', 'Edit avatar'],

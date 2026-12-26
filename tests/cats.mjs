@@ -1,0 +1,60 @@
+import {page,browser,errors} from './browser.mjs'
+import assert from 'node:assert/strict'
+const click = id => page.locator(id).evaluate(el=>el.click())
+const state=()=>page.evaluate(()=>worldStats)
+const wait=ms=>page.waitForTimeout(ms)
+const snap=async key=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'.jpg',quality:96})}
+try{
+ page.setDefaultTimeout(40000)
+ await page.setViewportSize({width:1120,height:700})
+ await page.addInitScript(()=>{if(window===top && sessionStorage.catTest)localStorage.setItem('gnw:world:1',sessionStorage.catTest)})
+ for (const index of [0,5,1,2,3,4,6]){
+   const id=index?'stray-'+(index-1):'cat'
+   const gear={cat:{x:1.54,z:2.6,yaw:0},[id]:{x:.5,z:3.12,yaw:Math.PI,wp:1}}
+   await page.evaluate(data=>sessionStorage.catTest=JSON.stringify(data),{version:1,options:{master:0,quality:index===5?'high':'low',timeOfDay:'morning',season:'winter'},position:{x:.5,z:2.38,yaw:0,cameraYaw:.05,gear}})
+   await page.reload()
+   await click('[data-act=continue]')
+   await page.waitForFunction(k=>window.worldStats&&document.querySelector('#prompt')?.dataset.id===k,id)
+   await click(index?'#prompt':'[data-cat-extra]')
+   await wait(140)
+   assert((await state()).cats[index].heart)
+   await click(index?'[data-cat-extra]':'#prompt')
+   await page.waitForFunction(i=>worldStats.cats[i].clip==='Carry',index)
+   await wait(840)
+   let s=await state()
+   assert.equal(s.cats.filter(o=>o.held).length,1)
+   if(index===5||index===0){
+    await click('[data-action=camera]')
+    for(let j=0;j<5;j++)await click('[data-cam=in]')
+    await click('[data-cam=clean]');await wait(750)
+    await snap('depan-'+id)
+   }
+   const start=s.cats[0]
+   await page.keyboard.down('KeyS')
+   await page.waitForFunction(()=>worldStats.gait==='Walking')
+   await wait(230)
+   if(index===5)await snap('jalan')
+   await page.keyboard.down('Shift')
+   await page.waitForFunction(()=>worldStats.gait==='Running')
+   await wait(350)
+   if(index===5)await snap('lari')
+   s=await state()
+   assert.equal(s.cats[index].clip,'Carry')
+   assert.ok(s.support.every(v=>v<.215))
+   if(index)assert.ok(Math.hypot(start.x-s.cats[0].x,start.z-s.cats[0].z)>.08,'orange follows')
+   await page.keyboard.up('KeyS');await page.keyboard.up('Shift')
+   if(index===5||index===0)await page.keyboard.press('Escape')
+   await wait(290)
+   if(index===5)await snap('gendong')
+   if(index%2)await click('[data-drop=cat]')
+   else await page.keyboard.press('KeyF')
+   await wait(1050)
+   assert(!(await state()).cats.some(o=>o.held))
+   console.log(id,s.cats[index].coat,'pet, carry, walk, run, release OK',s.support.map(v=>v.toFixed(3)))
+ }
+ assert.deepEqual(errors,[])
+} catch(e){
+ console.log(await page.evaluate(()=>[document.body.innerText.slice(-270),window.worldStats?.support,window.worldStats?.cats?.filter(o=>o.held)]))
+ await snap('problem')
+ throw e
+} finally{await browser.close()}

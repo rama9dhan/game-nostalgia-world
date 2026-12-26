@@ -58,7 +58,7 @@ for (const k in defaults) {
           : k === 'timeOfDay'
             ? ['auto', 'morning', 'noon', 'evening', 'night'].includes(v)
             : k === 'season'
-              ? ['spring', 'summer', 'fall'].includes(v)
+              ? ['spring', 'summer', 'fall', 'winter'].includes(v)
           : Number.isFinite(v) && v >= 0 && v <= 1
   )
     opt[k] = v

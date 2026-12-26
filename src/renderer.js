@@ -16,6 +16,34 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
       type: T.HalfFloatType,
       samples: 0,
     })
+    // On a stationary camera, reuse the last scenery pass for up to two
+    // frames on Medium. Cats, rings, snow, props and the player render every
+    // frame and depth-test against the stored scene. Movement invalidates it.
+    const backdrop = new T.WebGLRenderTarget(1,1,{
+      type:T.HalfFloatType, depthTexture:new T.DepthTexture(1,1),
+    })
+    // Low uses a compact sRGB target only for a still camera. Dynamic objects
+    // keep rendering directly to the screen with the original depth.
+    const lowBuffer = new T.WebGLRenderTarget(1,1,{
+      colorSpace:T.SRGBColorSpace, depthTexture:new T.DepthTexture(1,1)
+    })
+    const copy = new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+      uniforms:{base:{value:backdrop.texture}, Z:{value:backdrop.depthTexture}},
+      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:'varying vec2 v;uniform sampler2D base,Z;void main(){gl_FragColor=texture2D(base,v);gl_FragDepth=texture2D(Z,v).r;}',
+    }))
+    const lowCopy = copy.material.clone()
+    lowCopy.uniforms={base:{value:lowBuffer.texture},Z:{value:lowBuffer.depthTexture}}
+    lowCopy.fragmentShader=lowCopy.fragmentShader.replace('gl_FragDepth=', 'gl_FragColor.rgb=linearToOutputTexel(gl_FragColor).rgb;gl_FragDepth=')
+    const hdrCopy=copy.material
+    const backgroundCam=cam.clone()
+    actors.traverse(o=>o.layers.set(1))
+    scene.traverse(o=>{if(o.isLight)o.layers.enable(1)})
+    copy.layers.set(2)
+    copy.frustumCulled=false
+    copy.renderOrder=-1000
+    scene.add(copy)
+    let age=3,stationary=0, lastQuality
     const postScene = new T.Scene()
     const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
     const postMat = new T.ShaderMaterial({
@@ -72,6 +100,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           vec3 col = mix(center, blurSum, clamp(coc * 0.88, 0.0, 0.88));
 
           // Subtle HDR bloom only on bright lamps, lanterns & warm sun highlights
+          if (uStrength > .7) {
           vec2 bRad = uTexel * 4.8;
           vec3 b1 = texture2D(tDiffuse, vUv + vec2(bRad.x, 0.0)).rgb;
           vec3 b2 = texture2D(tDiffuse, vUv - vec2(bRad.x, 0.0)).rgb;
@@ -82,6 +111,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           float hi = smoothstep(1.15, 2.25, lum);
           bloomSum = bAvg * hi * vec3(1.0, 0.97, 0.92) * 0.12 * uStrength;
           col += bloomSum;
+          }
 
           // Clean realistic Cozy 3D color balance + ultra-subtle edge vignette
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
@@ -102,12 +132,16 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
 
     // Keep the DOM controls and the final pass at display resolution. Only
     // adjust the scene texture on Medium, in steps to avoid reallocating each frame.
-    let scale = 1, last = 0, samples = 0, weight = 0, stable = 0
+    let scale = .92, last = 0, samples = 0, weight = 0, stable = 0
     const hdr = gl.getExtension('EXT_color_buffer_float')
     return {
       get scale() { return scale },
-      render() {
+      render(invalidate) {
         const q = getQuality()
+        cam.layers.set(0)
+        cam.layers.enable(1)
+        if(q!==lastQuality || invalidate || renderer.shadowMap.needsUpdate)age=3
+        lastQuality=q
         const now = performance.now()
         const elapsed = now - last
         last = now
@@ -116,9 +150,9 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           samples = weight = stable = 0
         } else if (elapsed > 0 && elapsed < 100) {
           weight += elapsed
-          if (++samples === 36) {
+          if (++samples === 24) {
             const ms = weight / samples
-            if (ms > 20) scale = Math.max(.72, scale - (ms > 25 ? .16 : .08))
+            if (ms > 18.3) scale = Math.max(.69, scale - (ms > 25 ? .17 : .08))
             stable = ms < 17.3 ? stable + 1 : 0
             if (stable >= 6) {
               scale = Math.min(1, scale + .04)
@@ -128,25 +162,74 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           }
         }
         if (q === 'low' || !hdr) {
+          const still = cam.position.distanceToSquared(backgroundCam.position)<1e-8 &&
+            cam.quaternion.angleTo(backgroundCam.quaternion)<.00005 && Math.abs(cam.fov-backgroundCam.fov)<.001
+          stationary=still?stationary+1:0
+          if (!still || stationary<4 || age>=3 || lowBuffer.width!==gl.drawingBufferWidth || lowBuffer.height!==gl.drawingBufferHeight) {
+            backgroundCam.copy(cam)
+            age=3
+            if (!still || stationary<4) {
+              renderer.render(scene,cam)
+              return
+            }
+            lowBuffer.setSize(gl.drawingBufferWidth,gl.drawingBufferHeight)
+            renderer.setRenderTarget(lowBuffer)
+            cam.layers.set(0)
+            renderer.render(scene,cam)
+            renderer.setRenderTarget(null)
+            age=0
+          }
+          age++
+          copy.material=lowCopy
+          cam.layers.set(1)
+          cam.layers.enable(2)
           renderer.render(scene, cam)
           return
         }
+        copy.material=hdrCopy
         const w = Math.max(1, Math.round(gl.drawingBufferWidth * scale))
         const h = Math.max(1, Math.round(gl.drawingBufferHeight * scale))
         if (target.width !== w || target.height !== h) {
+          age=3
           target.setSize(w, h)
           postMat.uniforms.uTexel.value.set(1 / w, 1 / h)
         }
-        postMat.uniforms.uStrength.value = q === 'high' ? 1.0 : 0.78
+        postMat.uniforms.uStrength.value = q === 'high' ? 1.0 : scale < .78 ? .68 : .78
+        const still = q==='mid' && cam.position.distanceToSquared(backgroundCam.position)<1e-8 &&
+          cam.quaternion.angleTo(backgroundCam.quaternion)<.00005 && Math.abs(cam.fov-backgroundCam.fov)<.001
+        stationary=still?stationary+1:0
+        let callsBG=0,trisBG=0
+        if (stationary>3 && scale<.94) {
+          if(age>=3) {
+            backdrop.setSize(w,h)
+            renderer.setRenderTarget(backdrop)
+            cam.layers.set(0)
+            renderer.render(scene,cam)
+            callsBG=renderer.info.render.calls
+            trisBG=renderer.info.render.triangles
+            age=0
+          }
+          age++
+          cam.layers.set(1)
+          cam.layers.enable(2)
+        } else {
+          age=3
+          backgroundCam.copy(cam)
+        }
         renderer.setRenderTarget(target)
         renderer.render(scene, cam)
         const { calls, triangles } = renderer.info.render
         renderer.setRenderTarget(null)
         renderer.render(postScene, postCam)
-        renderer.info.render.calls += calls
-        renderer.info.render.triangles += triangles
+        renderer.info.render.calls += calls + callsBG
+        renderer.info.render.triangles += triangles + trisBG
       },
       dispose() {
+        backdrop.dispose()
+        copy.geometry.dispose()
+        hdrCopy.dispose()
+        lowBuffer.dispose()
+        lowCopy.dispose()
         target.dispose()
         postQuad.geometry.dispose()
         postMat.dispose()

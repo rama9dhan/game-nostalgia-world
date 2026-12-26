@@ -928,7 +928,15 @@ export function evening(scene, renderer) {
       // Dramatic aesthetic seasonal lighting & atmospheric color grade (strongest in daylight/sunset)
       const dayGrade = Math.max(0, 1 - tgtK * 1.15)
       if (dayGrade > 0.01) {
-        if (season === 'spring') {
+        if (season === 'winter') {
+          tgtHemiSky.lerp(new T.Color(0xc0dfff), .68*dayGrade)
+          tgtHemiGnd.lerp(new T.Color(0xb6cfe4), .58*dayGrade)
+          tgtSunCol.lerp(new T.Color(0xfff0d2), .66*dayGrade)
+          tgtFog.lerp(new T.Color(0xc0d9e8), .76*dayGrade)
+          tgtSunI *= .78
+          tgtSkyTint.setRGB(.79,.93,1.09)
+          tgtFogD *= 1.35
+        } else if (season === 'spring') {
           // Dreamy pastel rose-gold spring sunlight & soft sakura atmospheric haze
           tgtSunCol.lerp(new T.Color(0xfff0e8), 0.34 * dayGrade)
           tgtHemiSky.lerp(new T.Color(0xfff2f8), 0.28 * dayGrade)
@@ -1003,7 +1011,7 @@ export function evening(scene, renderer) {
       }
 
       // Festive market & Arena Ceria lights stay softly glowing even in late afternoon, bright at night
-      const lampK = Math.min(1, k*1.21)
+      const lampK = Math.min(1, k*1.21+(season==='winter'?.36:0))
       glass.material.color.setScalar(.65 + lampK*3.75)
       const target = heroPos || cam.position
       for (const e of emitters) e.d=e.pos.distanceToSquared(target)
@@ -1044,7 +1052,7 @@ export function evening(scene, renderer) {
 
       // Gentle golden firefly drift (hidden at bright noon, glowing at sunset & night)
       // Volumetric god-rays glow gently during Pagi, Siang & Sore, fading smoothly at night
-      rayGroup.visible = q === 2 && k < 0.56
+      rayGroup.visible = season !== 'winter' && q === 2 && k < 0.56
       if (rayGroup.visible) {
         rayUniforms.uTime.value = t
         const isEve = timeOfDay === 'evening' || (k > 0.15 && k < 0.65)
@@ -1053,7 +1061,7 @@ export function evening(scene, renderer) {
       }
 
       // Subtle sunlit pollen motes by day -> abundant glowing golden fireflies (kunang-kunang) at night!
-      fireflies.visible = q > 0
+      fireflies.visible = q > 0 && season !== 'winter'
       if (fireflies.visible) {
         const arr = ffGeo.attributes.position.array
         const activeCount = k > 0.35 ? fireflyCount : 36

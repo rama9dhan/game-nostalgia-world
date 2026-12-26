@@ -118,7 +118,7 @@ function targets(place) {
 }
 export function mapPanel(world, instant, t) {
   const p = world.position()
-  const gearBusy = world.gear.some((o) => o.active)
+  const gearBusy = world.hasCat
   const carrying = world.props.some((o) => o.active && o.type === 'carry')
   const links = (items, blocked) =>
     items

@@ -92,7 +92,7 @@ export function menu(opt) {
           ) +
           select(
             'season',
-            ['spring', 'summer', 'fall'].map((v) => [v, v]),
+            ['spring', 'summer', 'fall', 'winter'].map((v) => [v, v]),
           ) +
           ['master', 'music', 'effects', 'ambient']
             .map(

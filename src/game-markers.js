@@ -79,7 +79,7 @@ export function gameMarkers(parent, camera, prompt, games) {
       if (index >= 0 && glyph.parentNode !== prompt) prompt.prepend(glyph)
       prompt.classList.toggle('game-spot', index >= 0)
       camera.updateMatrixWorld()
-      const height = near.zone === 'fair' && !near.native ? 2.97 : 1.98
+      const height = near.kind === 'cat' || near.kind === 'pet' ? .92 : near.zone === 'fair' && !near.native ? 2.97 : 1.98
       anchor.set(near.x, height + Math.sin(clock * 2.6) * 0.038, near.z).project(camera)
       head.set(x, 1.74, z).project(camera)
       const margin = prompt.offsetWidth * 0.5 + 8

@@ -1,32 +1,24 @@
 import * as T from 'three'
 import { pi, paint } from './art.js'
 import { valid } from './motion.js'
-import { cat4DirSprite } from './pixel-world.js'
+import { kitten } from './cat-models.js'
 
-export function companions(parent, street, onMeow = () => {}, solo = false) {
-  if (solo) {
-    // Keep the stored companion state untouched while the solo review is active.
-    let savedGear = {}
-    return { cat: {}, items: [], strays: [], state: () => ({}),
-      restore(data) { savedGear = data || {} }, save: () => savedGear,
-      update() {}, poseBeside() {} }
-  }
-  // Loyal orange tabby cat (4-direction Cozy Nintendo 3D sprites, follows hero everywhere)
-  const kittenRig = cat4DirSprite(parent, 'cat-orange', 0.86, 0.86, 0.56, 0.48)
-  const cat = { id: 'cat', kind: 'cat', title: ['Kucing', 'Cat'], start: [1.45, 1.9], rig: kittenRig, walkCycle: 0 }
+export function companions(parent, street, onMeow, floorY) {
+  const kittenRig = kitten(parent, 'cat-orange', 0)
+  const cat = { id: 'cat', kind: 'cat', title: ['Kucing', 'Cat'], start: [1.45, 1.9], rig: kittenRig }
   const items = [cat]
 
-  // 6 roaming village cats strolling freely on 100% unobstructed paths across Kampung Melati!
+  // Six patrols independent of the resident switch.
   const strayDefs = [
-    { id: 'stray-0', coat: 'cat-calico', scale: 0.82, speed: 1.05, pts: [[-6.5, 4.6], [6.5, 4.6], [6.5, 5.8], [-6.5, 5.8]] }, // Belang Tiga — Jalan Utama
-    { id: 'stray-1', coat: 'cat-tuxedo', scale: 0.84, speed: 1.12, pts: [[10.5, 4.4], [18.5, 4.4], [18.5, 5.6], [10.5, 5.6]] }, // Tuxedo — Warung Bu Sari
-    { id: 'stray-2', coat: 'cat-grey',   scale: 0.82, speed: 0.98, pts: [[-17.5, 4.6], [-9.5, 4.6], [-9.5, 5.8], [-17.5, 5.8]] }, // Abu-Abu — Pos Ronda
-    { id: 'stray-3', coat: 'cat-calico', scale: 0.84, speed: 1.08, pts: [[-5.0, 17.6], [5.5, 17.6], [5.5, 16.0], [-5.0, 16.0]] }, // Belang Tiga — Lapangan
-    { id: 'stray-4', coat: 'cat-grey',   scale: 0.80, speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 18.8], [-17.2, 18.8]] }, // Abu-Abu — SD Tunas Jaya
-    { id: 'stray-5', coat: 'cat-tuxedo', scale: 0.83, speed: 1.15, pts: [[-4.5, 30.4], [5.0, 30.4], [13.5, 30.4], [5.0, 31.0]] }, // Tuxedo — Pasar Malam & Arena Ceria
+    { id: 'stray-0', coat: 'cat-calico', speed: 1.05, pts: [[-6.5, 4.6], [6.5, 4.6], [6.5, 5.8], [-6.5, 5.8]] }, // Belang Tiga — Jalan Utama
+    { id: 'stray-1', coat: 'cat-tuxedo', speed: 1.12, pts: [[10.5, 4.4], [18.5, 4.4], [18.5, 5.6], [10.5, 5.6]] }, // Tuxedo — Warung Bu Sari
+    { id: 'stray-2', coat: 'cat-grey',   speed: 0.98, pts: [[-17.5, 4.6], [-9.5, 4.6], [-9.5, 5.8], [-17.5, 5.8]] }, // Abu-Abu — Pos Ronda
+    { id: 'stray-3', coat: 'cat-calico', speed: 1.08, pts: [[-5.0, 17.6], [5.5, 17.6], [5.5, 16.0], [-5.0, 16.0]] }, // Belang Tiga — Lapangan
+    { id: 'stray-4', coat: 'cat-silver',   speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 18.8], [-17.2, 18.8]] }, // Abu-Abu Polos — SD Tunas Jaya
+    { id: 'stray-5', coat: 'cat-tuxedo', speed: 1.15, pts: [[-4.5, 30.4], [5.0, 30.4], [13.5, 30.4], [5.0, 31.0]] }, // Tuxedo — Pasar Malam & Arena Ceria
   ]
   const strays = strayDefs.map((d, idx) => {
-    const rig = cat4DirSprite(parent, d.coat, d.scale, d.scale, 0.52, 0.44)
+    const rig = kitten(parent, d.coat, idx + 1)
     const [sx, sz] = d.pts[0]
     return {
       ...d,
@@ -38,7 +30,7 @@ export function companions(parent, street, onMeow = () => {}, solo = false) {
       yaw: 0,
       wp: 1,
       pause: (idx * 1.1) % 2.4,
-      walkCycle: idx * 0.9,
+
       strayIndex: idx,
     }
   })
@@ -61,267 +53,193 @@ export function companions(parent, street, onMeow = () => {}, solo = false) {
   })
   function makeHeart(rootObj) {
     const sp = new T.Sprite(new T.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false, opacity: 0 }))
-    sp.scale.set(0.46, 0.46, 1)
+    sp.scale.set(0.34, 0.34, 1)
     sp.position.set(0, 1.05, 0)
     sp.visible = false
     rootObj.add(sp)
     return sp
   }
-  const catHeart = makeHeart(kittenRig.root)
-  const strayHearts = strays.map((sc) => makeHeart(sc.rig.root))
-  let catHeartTimer = 0
-  let catWasFar = false
-  let poseTimer = 0
-  let poseYaw = 0
-  const strayHeartTimers = strays.map(() => 0)
-  let time = 0,
-    stoop = 0
-
-  function state() {
-    return {
-      bike: false,
-      cat: cat.active,
-      crank: 0,
-      stoop,
-      pet: cat.active ? Math.max(0, Math.sin(time * 1.94)) ** 8 : 0,
-    }
+  const all = [cat, ...strays]
+  const { sin, cos, hypot, atan2 } = Math
+  let held, transfer, petTime = 0
+  for (const o of all) {
+    o.home = o.start || o.pts[0]
+    o.heart = makeHeart(o.rig.root)
   }
   function restore(data) {
-    cat.from = null
-    const saved = data?.cat
-    const use = valid(saved) && street.free(saved.x, saved.z)
-    cat.x = use ? saved.x : cat.start[0]
-    cat.z = use ? saved.z : cat.start[1]
-    cat.yaw = use ? saved.yaw : -0.96
-    cat.active = use && !!saved.active
+    held = transfer = null
+    petTime = 0
+    for (const o of all) {
+      const p = data?.[o.id]
+      const use = valid(p) && street.free(p.x, p.z)
+      o.x = use ? p.x : o.home[0]
+      o.z = use ? p.z : o.home[1]
+      o.yaw = use ? p.yaw : 0
+      o.active = !held && !!p?.active
+      if (o.active) held = o
+      o.from = null
+      o.pause = use ? .6 : 0
+      o.love = 0
+      o.wasNear = false
+      o.wp = o.pts && Number.isInteger(p?.wp) && o.pts[p.wp] ? p.wp : 1
+    }
   }
   function save() {
-    return { cat: { x: cat.x, z: cat.z, yaw: cat.yaw, active: cat.active } }
+    return Object.fromEntries(all.map(o => [o.id, {
+      x: o.x, z: o.z, yaw:o.yaw, active:o.active, wp:o.wp,
+    }]))
   }
-  function clearance(x, z) {
-    return street.free(x, z)
+  function petStray(o, x, z) {
+    if (!all.includes(o) || held || transfer) return
+    o.yaw = atan2(x - o.x, z - o.z)
+    o.pause = 2.6
+    o.love = 2.3
+    petTime = .95
+    onMeow()
   }
-  function transfer(item) {
-    const model = item.rig.root
-    item.from = { at: time, pos: model.position.clone(), angle: model.rotation.y }
-  }
-  function toggle(item, x, z, yaw) {
-    if (item !== cat) return false
-    if (item.active) {
-      let found = false
-      for (const a of [pi / 2, -pi / 2, 0, pi, 0.75, -0.75, 2.35, -2.35]) {
-        const u = x + Math.sin(yaw + a) * 0.92,
-          v = z + Math.cos(yaw + a) * 0.92
-        if (!street.free(u, v)) continue
-        Object.assign(item, { x: u, z: v, yaw: yaw + pi })
-        found = true
-        break
-      }
-      if (!found) return false
+  function place(o,x,z,yaw,r) {
+    for (const a of [pi/2,-pi/2,0,pi,.75,-.75,2.35,-2.35]) {
+      const u = x + sin(yaw + a)*r, v = z + cos(yaw + a)*r
+      if (!street.free(u,v) || !street.free((u+x)/2,(v+z)/2)) continue
+      Object.assign(o,{ x:u,z:v,yaw:atan2(x-u,z-v) })
+      return true
     }
-    transfer(item)
-    item.active = !item.active
-    if (item.active) {
-      catHeartTimer = 2.4
-      onMeow()
+    return false
+  }
+  function toggle(o,x,z,yaw) {
+    if (!all.includes(o) || (held && held !== o)) return false
+    if (transfer && transfer.o!==o) transfer.o.from=null
+    if (held) {
+      const u=x+.62*sin(yaw),v=z+.62*cos(yaw)
+      if(street.free(u,v))Object.assign(o,{x:u,z:v,yaw:yaw+pi})
+      else if(!place(o,x,z,yaw,.59) && !place(o,x,z,yaw,.4))return false
     }
+    transfer = {o, age:0, rising:!held, pos:o.rig.root.position.clone(), angle:o.rig.root.rotation.y}
+    for(const other of all)other.from=null
+    o.from = transfer
+    o.active = !o.active
+    held = o.active ? o : null
+    if(!held && o.pts && hypot(o.x-o.home[0],o.z-o.home[1])>10) {
+      o.pts=[[o.x,o.z],[o.x+1.5,o.z],[o.x,o.z+1],[o.x-1.5,o.z]].filter(([a,b])=>street.free(a,b))
+      o.wp=0
+    }
+    o.pause = 1.9
+    o.love = 1.65
+    petTime = 0
+    onMeow()
     return true
   }
-  function petStray(sc, hx, hz) {
-    if (!sc || typeof sc.strayIndex !== 'number') return
-    sc.pause = 2.6
-    sc.yaw = Math.atan2(hx - sc.x, hz - sc.z)
-    strayHeartTimers[sc.strayIndex] = 2.6
+  function poseBeside(x,z,az) {
+    if (held) held.love = 2
+    else {
+      place(cat,x,z,az,.66)
+      cat.yaw = az
+      cat.pause = 4
+      cat.love = 2
+    }
     onMeow()
   }
-  function poseBeside(hx, hz, camAz) {
-    catHeartTimer = 3.2
-    onMeow()
-    if (cat.active) return
-    // Position orange cat neatly beside the hero facing the camera for Polaroid photos!
-    const sideX = Math.cos(camAz)
-    const sideZ = -Math.sin(camAz)
-    for (const s of [0.82, -0.82, 0.55, -0.55]) {
-      const px = hx + sideX * s + Math.sin(camAz) * 0.16
-      const pz = hz + sideZ * s + Math.cos(camAz) * 0.16
-      if (street.free(px, pz)) {
-        cat.x = px
-        cat.z = pz
-        break
-      }
-    }
-    poseYaw = camAz
-    poseTimer = 3.4
+  function step(o,tx,tz,dt,pace) {
+    const dx = tx-o.x, dz = tz-o.z, d = hypot(dx,dz)
+    if (d < .08) return 0
+    const rate = Math.min(pace, d / dt)
+    const u = o.x + dx/d*rate*dt, v = o.z + dz/d*rate*dt
+    const a=o.x, b=o.z
+    if (street.free(u,b)) o.x=u
+    if (street.free(o.x,v)) o.z=v
+    if (hypot(a-o.x,b-o.z)<.0001) return 0
+    o.yaw = atan2(o.x-a,o.z-b)
+    return rate
   }
-  function update(t, hero, _delta, isFilm, camAz = 0, night = 0, dt = 0, camPitch = 0.28) {
-    time = t
-    stoop = 0
-    const yaw = hero.rotation.y
-    const stepDt = dt > 0 ? Math.min(0.05, dt) : 0
-    if (stepDt > 0 && poseTimer > 0) poseTimer = Math.max(0, poseTimer - stepDt)
-
-    // 1. Loyal orange tabby cat
-    const model = cat.rig.root
-    const held = cat.active
-    model.visible = true
-    model.scale.setScalar(held ? .58 : 1)
-    if (held) {
-      cat.x = hero.position.x
-      cat.z = hero.position.z
-      cat.yaw = yaw
-      model.position.copy(hero.position)
-      model.position.x += Math.sin(yaw) * 0.24
-      model.position.z += Math.cos(yaw) * 0.24
-      model.position.y += 0.63 + 0.014 * Math.sin(t * 5)
-      model.rotation.y = cat.yaw
-      if (cat.from) {
-        const { pos, angle, at } = cat.from
-        const v = Math.min(1, (t - at) / 0.59),
-          u = v * v * (3 - 2 * v)
-        if (v >= 1 || pos.distanceTo(model.position) > 3) cat.from = null
-        else {
-          model.position.lerp(pos, 1 - u)
-          const da = angle - model.rotation.y
-          model.rotation.y += Math.atan2(Math.sin(da), Math.cos(da)) * (1 - u)
-          model.position.y += Math.sin(pi * u) * 0.094
-          stoop = Math.sin(pi * u)
-        }
-      }
-      cat.rig.updateView(camAz, night, -1, camPitch)
-    } else {
-      const hx = hero.position.x
-      const hz = hero.position.z
-      const tx = hx - Math.sin(yaw) * 1.05 + Math.cos(yaw) * 0.42
-      const tz = hz - Math.cos(yaw) * 1.05 - Math.sin(yaw) * 0.42
-      const dx = tx - cat.x
-      const dz = tz - cat.z
-      const dist = Math.hypot(dx, dz)
-      const heroDist = Math.hypot(hx - cat.x, hz - cat.z)
-      let moving = false
-
-      if (poseTimer > 0) {
-        cat.yaw = poseYaw
-      } else if (stepDt > 0 && !isFilm) {
-        if (heroDist > 13.5) {
-          for (const ang of [pi, pi * 0.7, -pi * 0.7, pi * 0.5, -pi * 0.5, 0]) {
-            const rx = hx + Math.sin(yaw + ang) * 1.15
-            const rz = hz + Math.cos(yaw + ang) * 1.15
-            if (street.free(rx, rz)) {
-              cat.x = rx
-              cat.z = rz
-              break
-            }
-          }
-        } else if (dist > 0.42 && heroDist > 0.88) {
-          const maxSpd = dist > 3.2 ? 4.4 : 2.95
-          const spd = Math.min(maxSpd, dist * 2.8)
-          const vx = (dx / dist) * spd * stepDt
-          const vz = (dz / dist) * spd * stepDt
-          let moved = false
-          if (street.free(cat.x + vx, cat.z + vz)) {
-            cat.x += vx
-            cat.z += vz
-            moved = true
-          } else {
-            if (street.free(cat.x + vx, cat.z)) {
-              cat.x += vx
-              moved = true
-            }
-            if (street.free(cat.x, cat.z + vz)) {
-              cat.z += vz
-              moved = true
-            }
-          }
-          if (moved) {
-            moving = true
-            cat.yaw = Math.atan2(dx, dz)
-            cat.walkCycle += stepDt * (spd > 3.5 ? 10.5 : 7.8)
-          }
-        } else {
-          cat.yaw = Math.atan2(hx - cat.x, hz - cat.z)
-        }
-      } else if (dist > 0.55 && heroDist > 0.95 && !isFilm) {
-        moving = true
-      }
-
-      if (heroDist > 4.2) catWasFar = true
-      if (heroDist < 1.85) {
-        if (catWasFar) {
-          catWasFar = false
-          catHeartTimer = 2.4
-          onMeow()
-        } else if (!moving && Math.sin(t * 0.55) > 0.96 && catHeartTimer <= 0) {
-          catHeartTimer = 1.8
-        }
-      }
-      if (stepDt > 0 && catHeartTimer > 0) catHeartTimer = Math.max(0, catHeartTimer - stepDt)
-      catHeart.visible = catHeartTimer > 0
-      if (catHeart.visible) {
-        const p = Math.min(1, catHeartTimer / 0.5)
-        catHeart.material.opacity = p * 0.95
-        catHeart.position.y = 0.98 + Math.sin(t * 5.2) * 0.08 + (1 - p) * 0.16
-      }
-      const hop = moving ? Math.abs(Math.sin(cat.walkCycle * 1.25)) * 0.045 : 0
-      model.position.set(cat.x, hop, cat.z)
-      model.rotation.y = cat.yaw
-      cat.rig.updateView(camAz, night, moving ? cat.walkCycle : -1, camPitch)
-    }
-
-    // 2. 6 roaming village cats strolling freely along unobstructed Kampung Melati paths
-    for (let si = 0; si < strays.length; si++) {
-      const sc = strays[si]
-      let moving = false
-      if (stepDt > 0) {
-        if (sc.pause > 0) {
-          sc.pause -= stepDt
-        } else {
-          const [gx, gz] = sc.pts[sc.wp]
-          const dx = gx - sc.x
-          const dz = gz - sc.z
-          const d = Math.hypot(dx, dz)
-          if (d < 0.28) {
-            sc.wp = (sc.wp + 1) % sc.pts.length
-            sc.pause = 1.6 + ((sc.wp * 0.9) % 2.2)
-          } else {
-            const vx = (dx / d) * sc.speed * stepDt
-            const vz = (dz / d) * sc.speed * stepDt
-            if (street.free(sc.x + vx, sc.z + vz)) {
-              sc.x += vx
-              sc.z += vz
-              moving = true
-            } else {
-              sc.wp = (sc.wp + 1) % sc.pts.length
-              sc.pause = 0.8
-            }
-            if (moving) {
-              sc.yaw = Math.atan2(dx, dz)
-              sc.walkCycle += stepDt * 6.4
-            }
-          }
-        }
+  const ease=T.MathUtils.smoothstep
+  function state(dt) {
+    petTime=Math.max(0,petTime-dt)
+    let bend=0,grip=held?1:0,settle=0
+    if(transfer){
+      const f=transfer
+      f.age=Math.min(.92,f.age+dt)
+      const u=f.rising ? f.age : .92-f.age
+      // Crouch, take the weight, lift in an arc, then settle.
+      bend=ease(u,.015,.32)*(1-ease(u,.36,.82))
+      grip=ease(u,.075,.31)
+      settle=.021*Math.sin(Math.PI*ease(u,.62,.92))
+      if(f.age>=.92){f.o.from=transfer=null}
+    }else if(petTime>0)bend=.86*Math.sin(Math.PI*petTime/.95)
+    return { cat:!!held, grip, bend, settle, pet:petTime }
+  }
+  const arc=new T.Vector3()
+  function update(t,hero,dt,clean,anchor) {
+    const {x,z}=hero.position, yaw=hero.rotation.y
+    for (const o of all) {
+      const root = o.rig.root
+      const dist = hypot(o.x-x,o.z-z)
+      o.pause = Math.max(0,o.pause-dt)
+      let pace = 0
+      if (o.active) {
+        o.x=x; o.z=z; o.yaw=yaw+1.25
+        root.position.copy(anchor)
       } else {
-        moving = sc.pause <= 0
+        if (o===cat) {
+          if (!o.from && (dist>5.8 || !street.free(o.x,o.z))) {
+            place(o,x,z,yaw,1.04)
+            o.pause=.4
+          } else if (!o.pause && dist>1.22) {
+            pace=step(o,x-.73*sin(yaw)+.42*cos(yaw),z-.73*cos(yaw)-.42*sin(yaw),dt,Math.min(5.4,dist*1.6))
+          } else if (!o.pause) o.yaw=atan2(x-o.x,z-o.z)
+        } else if (!o.pause) {
+          const [tx,tz]=o.pts[o.wp]
+          pace=step(o,tx,tz,dt,o.speed)
+          if (!pace || hypot(tx-o.x,tz-o.z)<.16) {
+            o.wp=(o.wp+1)%o.pts.length
+            o.pause=1.1+.4*o.wp
+            // A stray released across town walks to a reachable point locally.
+            if (!pace && hypot(tx-o.x,tz-o.z)>2) {
+              o.pts=[[o.x,o.z],[o.x+1.5,o.z],[o.x,o.z+1],[o.x-1.5,o.z]].filter(([a,b])=>street.free(a,b))
+              o.wp=0
+            }
+          }
+        }
+        root.position.set(o.x,floorY(o.x,o.z),o.z)
       }
-      const hop = moving ? Math.abs(Math.sin(sc.walkCycle * 1.25)) * 0.032 : 0
-      sc.rig.root.position.set(sc.x, hop, sc.z)
-      sc.rig.root.rotation.y = sc.yaw
-      sc.rig.updateView(camAz, night, moving ? sc.walkCycle : -1, camPitch)
-      const sd = Math.hypot(hero.position.x - sc.x, hero.position.z - sc.z)
-      if (sd < 2.15 && strayHeartTimers[si] <= 0) {
-        strayHeartTimers[si] = 2.2
-        if (sd < 1.55) onMeow()
+      if (!o.wasNear && dist<1.25 && !o.active) {
+        o.wasNear=true; o.love=1.4
+        if (o!==cat) onMeow()
+      } else if (dist>3) o.wasNear=false
+      let contact=o.active
+      root.scale.set(1,1,1)
+      root.rotation.z=0
+      if (o.from) {
+        const f=o.from,u=f.rising?f.age:.92-f.age
+        const fraction=ease(u,.10,.36)
+        const floor=f.rising?f.pos:root.position
+        arc.copy(floor).lerp(anchor,fraction)
+        arc.y+=.077*Math.sin(pi*fraction)
+        root.position.copy(arc)
+        const squash=.061*Math.sin(pi*ease(u,.018,.175))-.036*Math.sin(pi*ease(u,.175,.35))
+        root.scale.set(1+squash*.5,1-squash,1+squash*.5)
+        contact=u>.21
+        const start=f.rising?f.angle:o.yaw
+        const da=yaw+1.25-start
+        root.rotation.y=start+atan2(sin(da),cos(da))*ease(u,.04,.33)
       }
-      if (stepDt > 0 && strayHeartTimers[si] > 0) strayHeartTimers[si] = Math.max(0, strayHeartTimers[si] - stepDt)
-      const sh = strayHearts[si]
-      sh.visible = strayHeartTimers[si] > 0
-      if (sh.visible) {
-        const p = Math.min(1, strayHeartTimers[si] / 0.5)
-        sh.material.opacity = p * 0.92
-        sh.position.y = 0.92 + Math.sin(t * 5 + si) * 0.07 + (1 - p) * 0.14
-      }
+      if (contact) root.rotation.z=.027*sin(3.4*t)+.012*sin(t*11)
+      const angle=o.yaw-root.rotation.y
+      if(!o.from)root.rotation.y+=atan2(sin(angle),cos(angle))*(1-Math.exp(-dt*17))
+      o.rig.shade.visible=!o.active && !o.from
+      o.love=Math.max(0,o.love-dt)
+      o.heart.visible=!clean && o.love>0
+      o.heart.position.y=.54+.04*sin(t*4)+(1-Math.min(1,o.love))*.13
+      o.heart.material.opacity=Math.min(1,o.love*2)
+      o.rig.animate(dt,pace>0,contact,pace,dist<19 || o===cat || o.active)
     }
-
-    kittenRig.shade.visible = !cat.active
   }
-  return { items, strays, save, restore, state, update, toggle, petStray, poseBeside, clearance, cat }
+  return {items,strays,cat,all,save,restore,update,toggle,petStray,poseBeside,
+    get held(){ return held },
+    state,
+    get busy(){return transfer && transfer.age<.7},
+    dispose(){
+      for(const o of all){o.rig.dispose();o.heart.material.dispose()}
+      heartTex.dispose()
+    },
+  }
 }

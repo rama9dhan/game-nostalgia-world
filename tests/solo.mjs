@@ -39,7 +39,7 @@ try{
   await snap('title')
   await click('[data-act=explore]')
   await page.waitForFunction(()=>window.worldStats?.gait==='Idle')
-  assert.deepEqual(await page.evaluate(()=>[worldStats.residents,worldStats.companions,worldStats.markers]),[0,0,28])
+  assert.deepEqual(await page.evaluate(()=>[worldStats.residents,worldStats.companions,worldStats.markers]),[0,7,28])
   await page.waitForTimeout(1800)
   await measure('Jalan kampung')
   await snap('awal')

@@ -47,3 +47,21 @@
     padding: 4px 6px;
   }
 }
+
+#hud #prompt[data-id="cat"], #hud #prompt[data-id^="stray-"] {
+  background: #fff6df;
+  border: 2px solid #66462f;
+  border-radius: 21px;
+  padding: 6px 14px;
+  min-height: 42px;
+  box-shadow: inset 0 -3px #f3dfbf, 0 2px 0 #583d26;
+}
+#hud #loads button[data-cat-extra], #hud #loads button[data-drop="cat"] {
+  background: #fff6df;
+  color: #49321e;
+  border-radius: 20px;
+}
+#hud #loads button[data-cat-extra]::before {
+  content: '♥ ';
+  color: #cd4662;
+}

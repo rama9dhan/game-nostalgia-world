@@ -18,7 +18,7 @@ export function pencilOffline() {
         ...readdirSync('public/sprites', { recursive: true })
           .filter((n) => n.endsWith('.webp'))
           .map((n) => '/sprites/' + n.replaceAll('\\', '/')),
-        ...['models','assets/racing'].flatMap(dir=>readdirSync('public/'+dir)
+        ...['models','models/cats','assets/racing'].flatMap(dir=>readdirSync('public/'+dir)
           .filter(n=>/\.(glb|webp|jpg)$/.test(n)).map(n=>'/'+dir+'/'+n)),
         '/pencil-kalam.woff',
         '/legacy/assets/fonts/zen-maru-gothic-900.woff2',

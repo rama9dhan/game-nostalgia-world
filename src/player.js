@@ -1,3 +1,4 @@
+import { cradle } from './cradle.js'
 import * as T from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { shadow } from './art.js'
@@ -95,15 +96,20 @@ function gestures(model) {
       hello += dt
       gaze = damp(gaze, (state.lookAt || 0) * .28, 6, dt)
       sit = damp(sit, state.sit || state.bike ? 1 : 0, 14, dt)
-      hold = damp(hold, state.cat || state.item || state.bike ? 1 : 0, 12, dt)
+      hold = damp(hold, state.item || state.bike ? 1 : 0, 12, dt)
       const wave = smoothstep(hello, 0, .25) * (1 - smoothstep(hello, .75, 1.1))
       if (Math.abs(gaze) > .001 || wave) tilt('Head', -.04 * wave, gaze, -.065 * wave)
-      if (wave || state.stoop) tilt('Spine', (state.stoop || 0) * .52, .125 * wave, 0)
+      if (!state.pet && wave) tilt('Spine', (state.stoop || 0) * .52, .125 * wave, 0)
       if (hold > .002) {
         for (const side of ['Left', 'Right']) {
           tilt(side + 'Arm', -.69 * hold, 0, 0)
           tilt(side + 'ForeArm', -1.12 * hold, 0, 0)
         }
+      } else if (state.pet > 0) {
+        const pat = Math.sin(Math.PI*state.pet/.95)
+        tilt('Spine',.19*pat,0,0)
+        tilt('RightArm',-.87*pat+.12*Math.sin(19*state.pet)*pat,0,0)
+        tilt('RightForeArm',-.48*pat,0,0)
       } else if (wave) {
         tilt('LeftArm', -.36 * wave, 0, 1.56 * wave)
         tilt('LeftForeArm', -.18 * wave, 0, (1.23 + .34 * Math.sin(hello * 17)) * wave)
@@ -133,10 +139,12 @@ export function playerActor(parent, config) {
   const contact = shadow(root, 0, 0, .74, .49, .019)
   const costume = dress(model, config)
   const pose = gestures(model)
+  const support = cradle(root,pose.joints)
   const gait = locomotion(model, asset.animations)
   return {
     root,
     joints: pose.joints,
+    anchor: support.anchor,
     greet: pose.greet,
     animate(_t, dt, speed, yaw, state = {}) {
       if (Number.isFinite(yaw)) {
@@ -145,9 +153,11 @@ export function playerActor(parent, config) {
       }
       root.userData.riding = !!state.bike
       const pace = state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
+      support.restore()
       pose.restore()
       root.userData.gait = gait.update(pace, dt)
       pose.apply(state, dt)
+      support.update(state,dt,pace)
       costume.light(state.night || 0)
     },
     dispose() {

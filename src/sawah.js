@@ -42,7 +42,7 @@ export function fields(scene, block, detail) {
   ripples.wrapS=ripples.wrapT=T.RepeatWrapping
   ripples.magFilter=ripples.minFilter=T.LinearFilter
   ripples.needsUpdate=true
-  const waterUniforms = { uTime: { value: 0 }, darkness: {value:0}, ripples:{value:ripples} }
+  const waterUniforms = { uTime: { value: 0 }, winterSnow:{value:0}, darkness: {value:0}, ripples:{value:ripples} }
   const surface = new T.ShaderMaterial({
     uniforms: waterUniforms,
     transparent: true,
@@ -53,7 +53,7 @@ export function fields(scene, block, detail) {
       vWorld = wp.xyz;
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
-    fragmentShader: `uniform float uTime, darkness;
+    fragmentShader: `uniform float uTime, darkness, winterSnow;
     uniform sampler2D ripples;
     varying vec2 vUv; varying vec3 vWorld;
     void main() {
@@ -70,6 +70,9 @@ export function fields(scene, block, detail) {
       vec3 col=mix(water,vec3(.44,.74,.84),clamp(.14+ripple.y*.19+fresnel*.8,0.,1.));
       col+=vec3(.98,.92,.75)*spec*.78;
       col+=vec3(.12,.145,.11)*smoothstep(.84,1.,edge+.16*ripple.x);
+      float dust=smoothstep(.34,1.,edge+ripple.y*.58);
+      float amount=mix(.15,.78,step(8.24,vWorld.z));
+      col=mix(col,vec3(.62,.77,.88),winterSnow*(amount*.53+dust*.5));
       col=mix(col,col*vec3(.085,.15,.26),darkness);
       gl_FragColor=vec4(col,.96);
       #include <tonemapping_fragment>
@@ -189,6 +192,7 @@ export function fields(scene, block, detail) {
       rice.setColorAt(i, new T.Color().setScalar(0.67 + rnd() * 0.8))
     }
     rice.receiveShadow = true
+    rice.userData.snow = 4
     scene.add(rice)
   }
   // Indonesian scarecrow (orang-orangan sawah) with bamboo caping hat inside the already-blocked plot
@@ -301,9 +305,11 @@ export function fields(scene, block, detail) {
     obj.updateMatrix()
     blades.setMatrixAt(i, obj.matrix)
   })
+  blades.userData.snow = 4
   scene.add(blades)
   detail.push(blades)
   return (t, cam, low) => {
+    waterUniforms.winterSnow.value=scene.userData.winter?1:0
     waterUniforms.uTime.value = t
     waterUniforms.darkness.value=scene.userData.night || 0
     glints.position.x = 0.09 * Math.sin(t * 1.85)

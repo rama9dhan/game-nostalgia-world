@@ -170,6 +170,7 @@ export function terrain(scene) {
   m.rotation.x = -pi / 2
   m.position.set(6, 0, 13)
   scene.add(m)
+  m.userData.snow = 1
   m.receiveShadow = true
 }
 export function plant(p, x, z, pot = false, y = 0) {
@@ -350,6 +351,7 @@ function canopy(scene, dynamic = false) {
   const palettes = {
     spring: [0xffcfe2, 0xffe6f0, 0xffb5d3, 0xfff4f8, 0xffa0c7],
     summer: [0x98b45d, 0xb6c357, 0x7da555, 0xa7c96c, 0x8bba67],
+    winter: [0xcce3e8, 0x90b2aa, 0xf1fcff, 0x8bacb0, 0x9ac0c5],
     fall: [0xe82525, 0xff4230, 0xc4141c, 0xff5a2e, 0xd61e24],
   }
   let meshRef = null
@@ -401,6 +403,7 @@ function canopy(scene, dynamic = false) {
           meshRef.setColorAt(i, new T.Color(pick(palettes.summer)).multiplyScalar(0.82 + rnd() * 0.36))
         }
       })
+      meshRef.userData.snow=5
       meshRef.castShadow = meshRef.receiveShadow = true
       scene.add(meshRef)
       if (dynamic) applySeason('spring')
@@ -587,11 +590,11 @@ export function garden(scene, block, hide, detail) {
   let activeSeason = null
   return {
     setSeason(season = 'spring') {
-      const next = ['spring', 'summer', 'fall'].includes(season) ? season : 'spring'
+      const next = ['spring', 'summer', 'fall', 'winter'].includes(season) ? season : 'spring'
       if (activeSeason === next) return
       activeSeason = next
       seasonalTrees.setSeason(next)
-      palmsGroup.visible = next === 'summer'
+      palmsGroup.visible = next === 'summer' || next === 'winter'
     },
   }
 }
@@ -679,6 +682,7 @@ function lushUndergrowth(scene) {
     ferns.setColorAt(i, new T.Color().setScalar(0.82 + rnd() * 0.34))
   })
   ferns.receiveShadow = true
+  ferns.userData.snow = 4
   scene.add(ferns)
 
   // 2. Wildflower daisies & meadow blossoms carpeting path verges (like Critterz!)

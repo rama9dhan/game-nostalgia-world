@@ -85,6 +85,9 @@ export function assemble(scene, street, obstacle, templates = assets) {
         lit.push([m,id===11 || id===12 ? .62 : id===10 || id===9 ? .46 : .12])
       })
     }
+    if ([1,2,3,4,5,6,11,12].includes(id)) {
+      g.traverse(o => { if (o.isMesh) o.userData.snow = id === 4 ? 2 : 3 })
+    }
     g.name=names[id-1]+' @ '+x+', '+z
     scene.add(g)
     return g
