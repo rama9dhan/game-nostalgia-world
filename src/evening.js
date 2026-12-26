@@ -33,6 +33,7 @@ export function evening(scene, renderer) {
     uDay: { value: hillsDay },
     uEve: { value: hills },
     uMix: { value: 0.0 },
+    uClouds: { value: new T.Vector3() },
     uTint: { value: new T.Color(1, 1, 1) },
     uRepeat: { value: new T.Vector2(3, 1) },
   }
@@ -51,12 +52,25 @@ export function evening(scene, renderer) {
       fragmentShader: `uniform sampler2D uDay;
       uniform sampler2D uEve;
       uniform float uMix;
-      uniform vec3 uTint;
+      uniform vec3 uTint,uClouds;
+      float vapour(vec2 uv) {
+        vec2 p=floor(uv), f=fract(uv);
+        f=f*f*(3.-2.*f);
+        vec4 n=dot(p,vec2(1.,71.))+vec4(0.,1.,71.,72.);
+        vec4 a=fract(sin(n)*43751.43);
+        return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+      }
       uniform vec2 uRepeat;
       varying vec2 vUv;
       void main() {
         vec2 suv = vec2(vUv.x * uRepeat.x, vUv.y * uRepeat.y);
         vec3 col = mix(texture2D(uDay, suv).rgb, texture2D(uEve, suv).rgb, uMix) * uTint;
+        if(uClouds.x>0.) {
+          vec2 uv=vec2(vUv.x*23.,vUv.y*12.)+vec2(uClouds.y*.084,0.);
+          float vapor=.59*vapour(uv)+.28*vapour(uv*2.5)+.13*vapour(uv*6.);
+          vec3 cloud=vec3(.18,.239,.31)*(1.1-vapor)*(.93-.45*uMix)+vec3(.51,.57,.72)*uClouds.z;
+          col=mix(col,cloud,uClouds.x*smoothstep(.19,.54,vUv.y+vapor*.08));
+        }
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -982,6 +996,8 @@ export function evening(scene, renderer) {
 
       skyUniforms.uMix.value = curMix
       skyUniforms.uTint.value.copy(curSkyTint)
+      scene.userData.clouds=skyUniforms.uClouds.value
+      scene.userData.skyTint=skyUniforms.uTint.value
       sky.position.copy(cam.position)
       sky.position.y += 38
       scene.background.copy(curBg)

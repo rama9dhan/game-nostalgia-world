@@ -1,7 +1,7 @@
 import { catalog } from './catalog.js'
 // Each activity position is relative to the area's center. +Z points down the lane.
 export const zones = [
-  ['home', 'Rumahku', 'Home', 0, 0, { air: [-2, -1], gimbot: [1.9, -1] }],
+  ['home', 'Rumahku', 'Home', 0, 0, { air: [-2, -1], gimbot: [2.09, -1] }],
   ['shop', 'Warung Bu Sari', 'Corner Store', 14, 0, { congklak: [-2.3, 0] }],
   [
     'field',
@@ -89,6 +89,6 @@ export const activities = [mini, bajajGame, ...games]
 // Additional physical entries share the same native games and progression.
 // A route ID disambiguates map destinations without entering any saved game ID.
 export const tokoSpots = [
-  { ...mini, x: 10.2, z: 10.5, zone: 'toys', routeId: 'mini4wd-shop' },
+  { ...mini, x: 9.13, z: 10.5, zone: 'toys', routeId: 'mini4wd-shop' },
   { ...bajajGame, x: 18.35, z: 10.45, zone: 'toys', routeId: 'bajaj-shop' },
 ]

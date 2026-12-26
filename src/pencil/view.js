@@ -278,6 +278,7 @@ export function view(root, p, signal, onLost, model) {
       d = menu ? 0 : c.prevD + (c.d - c.prevD) * alpha
     const speed = menu ? 0 : clamp(c.v / 90, 0, 1)
     if (!p.motion) animate(timer)
+    if(tour)for(const o of scene.userData.blocks||[])o.visible=o.position.distanceToSquared(at(s))<155*155
     for (const x of r.cars) {
       const car = models[x.i],
         demo = menu && x.i > 0
@@ -288,6 +289,12 @@ export function view(root, p, signal, onLost, model) {
       orient(car.root, ss, dd, 0)
       car.root.rotateY(menu ? 0 : -clamp(x.side / (Math.abs(x.v) + 18), -0.19, 0.19))
       if (tour) {
+        const y=((ss-64+3850+175)%350)-175
+        if(!p.motion&&!menu){
+         car.root.position.y+=.162*Math.exp(-y*y*.47)
+         car.root.rotateX(-.034*y*Math.exp(-y*y*.28))
+         car.root.rotateY(Math.sign(dd||1)*x.hit*Math.sin(x.hit*18)*1.46)
+        }
         car.onboard?.(!menu && mode === 1)
         car.shade.visible = true
         car.update(
@@ -321,6 +328,12 @@ export function view(root, p, signal, onLost, model) {
       if (!menu && dt && Math.abs(gap(ss, s)) < 75 && !x.finish && Math.abs(x.v) > 4) {
         const dust = Math.abs(dd) > 9,
           skid = x.acc < -16 || Math.abs(x.side) > 7.5
+        if(tour&&!p.motion&&frameCount%5===0){
+          const pf=puffs[puffSlot++%puffs.length]
+          pf.m.visible=true;pf.maxLife=pf.life=.56;pf.baseScale=.28;pf.grow=1.5
+          at(ss-1.91,dd+.56,.35,pf.m.position);pf.vel.set(.19,.91,0)
+          pf.m.material.color.set('#b8c3cb');pf.m.material.opacity=.32
+        }
         if (skid || dust) {
           for (const j of [-1, 1]) {
             // Persistent dark tire skidmarks on road surface
@@ -468,6 +481,7 @@ export function view(root, p, signal, onLost, model) {
       smoothFov += (targetFov - smoothFov) * (1 - Math.exp(-dt * 6))
     }
     prev = key
+    if(tour&&!menu&&!p.motion&&c.hit>.001)camera.position.y+=.56*Math.sin(timer*113)*c.hit
     camera.lookAt(smoothLook)
     if (Math.abs(camera.fov - smoothFov) > 0.015 || snap) {
       camera.fov = smoothFov
@@ -491,7 +505,7 @@ export function view(root, p, signal, onLost, model) {
     rebuild,
     setAtmosphere,
     canvas,
-    info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale, model: model?.name || 'procedural' }),
+    info: () => ({fleet:tour?models.map(m=>[m.root.userData.livery,!!m.root.getObjectByName('Pengemudi')]):null, ...renderer.info.render, ...renderer.info.memory, scale, model: model?.name || 'procedural' }),
     dispose() {
       ro.disconnect()
       env.dispose()

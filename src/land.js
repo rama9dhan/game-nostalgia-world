@@ -166,9 +166,10 @@ export function terrain(scene) {
     `,
       )
   }
-  const m = new T.Mesh(new T.PlaneGeometry(96, 96), material)
+  const m = new T.Mesh(new T.PlaneGeometry(80,96), material)
   m.rotation.x = -pi / 2
-  m.position.set(6, 0, 13)
+  m.position.set(14,0,13)
+  tex.repeat.x=80/96;tex.offset.x=16/96
   scene.add(m)
   m.userData.snow = 1
   m.receiveShadow = true
@@ -412,7 +413,7 @@ function canopy(scene, dynamic = false) {
   }
 }
 // Curved coconut fronds, with separate tapered leaflets and drooping tips.
-function palm(scene, x, z, s) {
+export function palm(scene, x, z, s) {
   const g = group(scene, x, 0, z)
   g.scale.setScalar(s)
   const a = rnd() * 6.28
@@ -464,6 +465,7 @@ function palm(scene, x, z, s) {
   geo.computeVertexNormals()
   const mesh = new T.Mesh(geo, leafMat)
   mesh.castShadow = true
+  mesh.userData.snow=5
   g.add(mesh)
   bake(g)
 }
@@ -504,15 +506,15 @@ export function garden(scene, block, hide, detail) {
   const seasonalTrees = canopy(scene, true)
   const trees = [
     [-19.8,-2,.9],[-9.3,-2,.86],[-20.2,14.1,.8],
-    [-19.6,21.85,1.1],[7.9,22,.86],[20.91,23.2,.94],
-    [30,25,.92],[24.2,32,1.15],[5.92,.69,.75],[19.46,.68,.79],
-    [29.13,1.3,.75],[20.4,4.3,.86],
+    [-19.6,21.85,1.1],[8.69,21,.76],[19.82,22,.72],
+    [30,28.68,.82],[24.2,32,1.15],[5.92,.69,.75],[18.78,1.34,.71],
+    [29.13,1.3,.75],[22.22,1.08,.71],
     [-5.66,.63,.76],[2.5,21.5,.96],[-4.55,20.04,.84],
   ]
   for (let x = -26; x < 47; x += 4 + rnd() * 4) {
     trees.push([x, -20 - rnd() * 4, 1.23 + rnd() * 0.55], [x, 43 + rnd() * 3, 1.21 + rnd() * 0.45])
   }
-  for (let z = -7; z < 36; z += 4.5) trees.push([-33 - rnd() * 3, z, 1.23])
+  
   const trunks = group(scene)
   for (const [x, z, s] of trees) {
     mango(trunks, seasonalTrees, x, z, s)
@@ -527,9 +529,9 @@ export function garden(scene, block, hide, detail) {
     [5.4, 9.2, 1.12],
     [-5.2, 15.3, 1.18],
     [5.65, 15.3, 1.06],
-    [37.0, 9.0, 1.52],
+    [35.6, 2.29, 1.01],
     [35.8, 16.5, 1.22],
-    [23.2, 21.5, 1.38],
+    [20.23,19.66,1.11],
     [20.2, 26.2, 1.32],
     [6.7, 23.6, 1.18],
     [35.0, 29.0, 1.34],
@@ -542,6 +544,7 @@ export function garden(scene, block, hide, detail) {
   }
   batchScenery(trunks)
   batchScenery(palmsGroup)
+  palmsGroup.traverse(o=>{if(o.material===leafMat)o.userData.snow=5})
   const g = group(scene)
   for (const z of [0, 13, 26]) {
     for (const x of [-14, 0, 14]) {
@@ -570,7 +573,7 @@ export function garden(scene, block, hide, detail) {
       }
     }
     for (let x = -19.6; x < 35; x += 14) {
-      const b = z === 26 ? 32.15 : z + 2.12
+      const b = z === 26 ? 32.15 : z === 13 && x>21 ? 16.24 : z + 2.12
       cyl(g, 0x544b43, x, 3, b, 0.147, 6, 0.76)
       box(g, dark, x, 5.64, b, 0.093, 0.097, 1.22)
       block(x, b, 0.17, 0.17)
@@ -585,7 +588,7 @@ export function garden(scene, block, hide, detail) {
   // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
   seasonalTrees.finish()
-  bananaGroves(scene)
+  bananaGroves(scene,block)
   lushUndergrowth(scene)
   let activeSeason = null
   return {
@@ -763,7 +766,7 @@ const inkColor = 0x302b29
 
 // Curved banana leaves sharing a common mesh. The midrib arches above the
 // edges, the ends droop, and some lobes separate towards the tip.
-function bananaGroves(scene) {
+function bananaGroves(scene,block) {
   const verts = [],
     colors = [],
     index = []
@@ -795,20 +798,12 @@ function bananaGroves(scene) {
   geometry.setIndex(index)
   geometry.computeVertexNormals()
   // Keep banana groves strictly outside Sakura & Maple zones and away from roofs
-  const groves = [
-    [32.5, 16.2, 1.24],
-    [37.0, 9.0, 1.24],
-    [37.0, 8.33, 1.42],
-    [37.0, 18.0, 1.36],
-    [37.0, 18.5, 0.82],
-    [19.6, 24.0, 1.15],
-    [24.22, 32.4, 1.2],
-    [28.7, 24.8, 1.22], [4.83,-2.2,.92], [-4.94,-1.2,1.03], [18.25,-.68,.88], [22,4,.95],
-  ]
+  const groves = [[32.5,16.2,1.04],[37,3,.97],[37.1,20,1.09],[21.9,28.05,.92],[26.1,29.17,1.06],[26.72,26.73,1.06],[4.83,-2.2,.92],[-4.94,-2.5,.86],[19.8,-1.57,.81],[24.98,1.35,.79]]
   const leaves = new T.InstancedMesh(geometry, leafMat, groves.length)
   const g = group(scene),
     obj = new T.Object3D()
   groves.forEach(([x, z, s], i) => {
+    block(x,z,.27,.27)
     obj.position.set(x, 0, z)
     obj.rotation.y = i * 2.37
     obj.scale.setScalar(s)
@@ -817,6 +812,7 @@ function bananaGroves(scene) {
     cyl(g, 0x788046, x, s, z, 0.217 * s, 2.09 * s, 0.68, 8)
     for (let j = 0; j < 5; j++) cyl(g, 0x84704b, x, (0.19 + j * 0.27) * s, z, 0.259 * s, 0.29 * s, 0.73, 7)
   })
+  leaves.userData.snow=5
   leaves.receiveShadow = leaves.castShadow = true
   scene.add(leaves)
   bake(g)

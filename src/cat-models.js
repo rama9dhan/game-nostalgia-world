@@ -40,6 +40,9 @@ export function kitten(parent, coat, index) {
   const shade = shadow(root, 0, 0, .42, .58, .026)
   const mixer = new T.AnimationMixer(mesh)
   const actions = Object.fromEntries(source.animations.map(clip => [clip.name, mixer.clipAction(clip)]))
+  const chest=mesh.getObjectByName('Chest'),face=mesh.getObjectByName('Face')
+  const paws=[-1,1].flatMap(s=>[-1,1].map(h=>[mesh.getObjectByName('Paw'+s+'_'+h),h,s]))
+  let curl=0
   let current = actions.Idle.play()
   current.time = index * .49
   return {
@@ -55,6 +58,18 @@ export function kitten(parent, coat, index) {
       }
       current.timeScale = moving && !held ? T.MathUtils.clamp(pace / .83,.85,2.75) : 1
       mixer.update(dt)
+      curl=T.MathUtils.damp(curl,held?1:0,18,dt)
+      // Override only the live clone, keeping all three original GLB clips intact.
+      if(curl>.001){
+       chest.rotation.x=-1.12*curl
+       face.rotation.set(face.rotation.x*(1-curl)+.988*curl,face.rotation.y*(1-curl),face.rotation.z)
+       for(const [paw,h,s] of paws){
+         paw.rotation.x=paw.rotation.x*(1-curl)+(h>0?.36:1.06)*curl
+         paw.rotation.z=paw.rotation.z*(1-curl)+s*.044*curl
+       }
+       mesh.position.y=-.139*curl
+       mesh.scale.setScalar(1-.11*curl)
+      }else{chest.rotation.x=0;mesh.position.y=0;mesh.scale.setScalar(1)}
     },
     dispose() {
       mixer.stopAllAction()

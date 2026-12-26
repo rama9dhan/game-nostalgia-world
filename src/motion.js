@@ -5,7 +5,7 @@ export function valid(p) {
   return (
     p &&
     [p.x, p.z, p.yaw].every(Number.isFinite) &&
-    p.x > -20.61 &&
+    p.x > -33.6 &&
     p.x < 36.85 &&
     p.z >= -6.75 &&
     p.z <= 32.65
@@ -24,7 +24,7 @@ export function streets() {
   }
   function free(x, z) {
     return (
-      x > -20.61 &&
+      (x > -20.61 || (z>-.1 && z<32 && (x>-25.89 || (x>-33.6 && Math.abs(z-17.75)<1.14)))) &&
       x < 36.85 &&
       z >= -6.75 &&
       z <= 32.65 &&

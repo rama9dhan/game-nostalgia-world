@@ -1,3 +1,4 @@
+import {preloadPlayer} from '../playerAsset.js'
 import { loadRaceModel } from './race-model.js'
 
 export function openPencil(opt, started, closed, tour) {
@@ -35,6 +36,8 @@ export function openPencil(opt, started, closed, tour) {
   Promise.all([
     import('./game.js'),
     loadRaceModel(!!tour),
+    tour?preloadPlayer():null,
+    tour?import('../diorama.js').then(m=>m.loadSet()):null,
   ])
     .then(([{ mount }, model]) => {
       if (disposed) return

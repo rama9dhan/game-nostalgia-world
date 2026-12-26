@@ -1,78 +1,56 @@
-import { page, browser, errors } from './browser.mjs'
+import {page,browser,errors} from './browser.mjs'
 import assert from 'node:assert/strict'
-const click = (s) => page.evaluate((s) => document.querySelector(s).click(), s)
-const snap = (k) => page.screenshot({ path: 'evidence/' + k + '.jpg', quality: 94, timeout: 120000 })
-const travel = async (id, prop = false) => {
-  const result = await page.evaluate(
-    ({ id, prop }) => {
-      document.querySelector('[data-action=map]').click()
-      document.querySelector('#jump').checked = true
-      document.querySelector('.gear-links details').open = true
-      document.querySelector('[data-' + (prop ? 'object' : 'route') + '=' + id + ']').click()
-      return [!document.querySelector('.map'), document.querySelector('#prompt').dataset.id]
-    },
-    { id, prop },
-  )
-  assert(result[0], id)
-  if (prop) assert.equal(result[1], id)
+const click=sel=>page.locator(sel).first().evaluate(el=>el.click())
+const wait=t=>page.waitForTimeout(t)
+const snap=async key=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'.jpg',quality:92})}
+async function jump(id){
+ await click('[data-action=map]')
+ await page.locator('#jump').evaluate(e=>e.checked=true)
+ await click('[data-object="'+id+'"]')
+ await wait(920)
+ console.log(id,await page.evaluate(()=>[worldStats.x,worldStats.z,document.querySelector('#prompt').dataset.id]))
+ await snap(id)
+ await click('#prompt')
 }
-page.setDefaultTimeout(120000)
-try {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.evaluate(() => {
-    const raf = window.requestAnimationFrame
-    window.requestAnimationFrame = (f) =>
-      document.querySelector('#game') ? ((window.frame = f), -1) : raf(f)
-  })
-  await click('[data-act=explore]')
-  await page.waitForFunction(() => window.worldStats, null, { polling: 250 })
-  await snap('lane-phone')
-  for (const id of ['bridge', 'congklak', 'rice', 'gelang']) {
-    await travel(id)
-    await snap(id === 'bridge' ? 'portrait' : id + '-phone')
-    if (id === 'bridge') {
-      await click('[data-action=camera]')
-      await snap('portrait-selector')
-      await click('[data-cam=exit]')
-    }
-  }
-  await page.setViewportSize({ width: 960, height: 576 })
-  for (const id of ['gelang', 'bridge', 'congklak']) {
-    await travel(id)
-    await snap('walk-' + id)
-  }
-  for (const id of [
-    'bunny',
-    'stoolL',
-    'stoolR',
-    'bench',
-    'beep',
-    'beepFair',
-    'football',
-    'wind',
-    'chime',
-    'kite',
-    'lamp',
-    'shutter',
-  ]) {
-    await travel(id, true)
-    await click('#action')
-    const state = await page.evaluate(
-      (id) => JSON.parse(localStorage.getItem('gnw:world:1')).position.props[id],
-      id,
-    )
-    assert(state.on, id)
-    console.log(id, 'interacted', state.active)
-    if (['stoolL', 'bunny'].includes(id)) {
-      await page.evaluate(() => {
-        const now = performance.now()
-        for (let i = 0; i < 9; i++) window.frame(now + 90 * i)
-      })
-      await snap(id)
-    }
-    if (state.active) await click('[data-drop=prop]')
-  }
-  assert.deepEqual(errors, [])
-} finally {
-  await browser.close()
-}
+try{
+ page.setDefaultTimeout(23000)
+ await click('[data-act=explore]')
+ await wait(620);await snap('load')
+ await page.waitForFunction(()=>window.worldStats)
+ await wait(2550);await snap('start')
+ await click('[data-action=pause]')
+ await click('[data-season=winter]')
+ await click('[data-weather=storm]')
+ await wait(1200);await snap('storm')
+ await click('[data-weather=clear]');await click('[data-act=continue]')
+ await wait(500);await snap('winter')
+ await click('[data-action=phone]')
+ await wait(1200);await snap('phone')
+ await click('[data-capture]');await wait(520);await snap('share')
+ await click('#phone [data-live]');await click('#phone [data-mode=video]');await click('[data-capture]');await wait(1200);await click('[data-capture]')
+ await page.waitForSelector('#phone video');await click('#phone [data-close]')
+ console.log('phone OK')
+ await jump('bedroom')
+ await page.waitForFunction(()=>window.roomStats)
+ await wait(1200);await snap('room')
+ await click('[data-walk=pc]');await page.waitForSelector('#computer:not([hidden])')
+ await snap('desktop');await click('[data-app=Galeri]');await page.waitForSelector('#computer video',{state:'attached'})
+ await click('[data-return]');await click('[data-walk=sleep]');await page.waitForFunction(()=>roomStats.phase==='sleep')
+ await wait(960);await snap('sleep')
+ await page.waitForFunction(()=>roomStats.day===2)
+ await click('#inside [data-exit]');await wait(500)
+ console.log('sleep and PC OK')
+ await jump('portal')
+ await page.waitForSelector('[data-portal=wave]');await snap('hub')
+ await click('[data-portal=wave]');await wait(920);await snap('coast')
+ await click('#prompt')
+ await page.waitForSelector('[data-go]:enabled');await snap('boat')
+ await click('[data-sky=evening]');await click('[data-wave="1.35"]');await click('[data-go]')
+ await page.keyboard.down('KeyW');await page.waitForFunction(()=>boatStats.count>=1)
+ await page.keyboard.up('KeyW');await snap('race')
+ console.log(await page.evaluate(()=>boatStats))
+ await click('[data-pause]');await click('#regatta [data-exit]')
+ await wait(560);await snap('out')
+ assert.deepEqual(errors,[])
+ console.log('V10 OK')
+} catch(e){console.log(await page.evaluate(()=>document.body.innerText.slice(-420)));await snap('error');throw e} finally{await browser.close()}

@@ -1,3 +1,6 @@
+import {coast,visits} from './coast.js'
+import {weather} from './weather.js'
+import {fauna} from './fauna.js'
 import { assemble, loadSet } from './diorama.js'
 import {adventure} from './adventures/bajaj/session.js'
 import { bajajGame as stop, tokoSpots } from './registry.js'
@@ -9,7 +12,10 @@ import { cameraRig } from './camera.js'
 import { evening } from './evening.js'
 import { fields, landmarks } from './sawah.js'
 import { loadArt as loadTextures, paint, batchScenery } from './art.js'
-export const loadArt = () => Promise.all([loadTextures(),loadSet(),loadCats()])
+export const loadArt = (progress=()=>{}) => {
+ let count=0
+ return Promise.all([loadTextures(),loadSet(),loadCats()].map(p=>p.then(()=>progress(15+(++count)*23))))
+}
 import { details } from './details.js'
 import { places } from './places.js'
 import { loadCats } from './cat-models.js'
@@ -45,7 +51,7 @@ export function createWorld(opt, callbacks) {
   hud.innerHTML =
     '<div id="place">' +
     icon('pin') +
-    '<span></span></div><button id="compass" type="button"></button><div class="hudtop"><button class="round" data-action="camera">' +
+    '<span></span></div><button id="compass" type="button"></button><div class="hudtop"><button class="round" data-action="phone">' + icon('phone') + '</button><button class="round" data-action="camera">' +
     icon('camera') +
     '</button><button class="round" data-action="map">' +
     icon('map') +
@@ -122,6 +128,11 @@ export function createWorld(opt, callbacks) {
     p.vz = vz + (Math.random() - 0.5) * 0.35
     p.sc = sc
   }
+  const coastFrame=coast(scene,actors,street)
+  const climate=weather(scene,actors,sky,opt)
+  const flock=fauna(actors,street,set.floorY)
+  let preview='',entry=0,selfie=true
+  addEventListener('melati-camera',()=>selfie=!selfie)
   const gear = companions(actors, street, () => callbacks.meow?.(), set.floorY)
   const toys = playthings(actors, street, callbacks.effect)
   for (const o of toys.items) {
@@ -135,6 +146,7 @@ export function createWorld(opt, callbacks) {
   loads.id = 'loads'
   hud.append(loads)
   const gearButtons = () => {
+    if(flock.held){loads.innerHTML='<button data-drop="wild">Lepaskan</button>';return}
     const held = toys.held
     loads.innerHTML = held
       ? '<button data-drop="prop">' +
@@ -150,7 +162,7 @@ export function createWorld(opt, callbacks) {
     if (!o) return
     const prop = o.kind === 'prop'
     if (!prop && !o.active) yaw = Math.atan2(o.x-x,o.z-z)
-    const ok = prop ? toys.use(o, x, z, yaw) : gear.toggle(o, x, z, yaw)
+    const ok = o.kind==='wild'?flock.toggle(o,x,z,yaw):prop ? toys.use(o, x, z, yaw) : gear.toggle(o, x, z, yaw)
     if (!ok) {
       hint.textContent = translate(['Cari tempat lebih lapang dulu', 'Find an open spot first']) + ' ×'
       hint.hidden = false
@@ -307,7 +319,7 @@ export function createWorld(opt, callbacks) {
     ev.stopPropagation()
     compassIdx = (compassIdx + 1) % compassTargets.length
   }
-  const points = [...activities, ...people, ...gear.items, ...gear.strays, ...toys.items]
+  const points = [...activities, ...people, ...gear.items, ...gear.strays, ...toys.items,...visits]
   let x,
     z,
     yaw,
@@ -339,7 +351,8 @@ export function createWorld(opt, callbacks) {
     }
   })
   addEventListener('keydown', (e) => {
-    if (!running || talking || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if (!running || preview || talking || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if(e.code==='KeyF'&&flock.held)toggle(flock.held)
     if (e.code === 'KeyF' && toys.held) toggle(toys.held)
     if (e.code === 'KeyF' && gear.held) toggle(gear.held)
     if (e.code === 'KeyG' && near?.kind === 'pet' && eligible(near)) toggle(near)
@@ -384,7 +397,9 @@ export function createWorld(opt, callbacks) {
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
-    if (gear.held && o.kind) return false
+    if(o.kind==='visit')return distance(o)<1.57 && (o.id!=='bedroom'||z<.21)
+    if(o.unreachable || o.kind==='wild'&&distance(o)>1.22)return false
+    if ((gear.held||flock.held) && o.kind) return false
     if ((o.kind==='cat'||o.kind==='pet') && gear.busy) return false
     if ((o.kind === 'cat' || o.kind === 'pet') && distance(o)>1.48) return false
     if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
@@ -404,6 +419,7 @@ export function createWorld(opt, callbacks) {
   }
   function use(o) {
     if (!running || !o || !eligible(o)) return
+    if(o.kind==='visit'){path=[];callbacks.use(o);return}
     if (o.kind === 'pet') return pet(o)
     if (o.kind) return toggle(o)
     player.greet()
@@ -412,9 +428,10 @@ export function createWorld(opt, callbacks) {
     hint.hidden = true
     callbacks.use(o)
   }
+  const beach={id:'beach',title:['Area Pantai','Beach']}
   function focus() {
-    const next = [...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
-    if (zone === next && !near && !selected && points.every((o) => reach(o, x, z) > 2.14)) return
+    const next = x< -20.62?beach:[...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
+    if (zone === next && !near && !selected && [...points,...flock.animals].every((o) => reach(o, x, z) > 2.14)) return
     const label = translate
     if (zone !== next) {
       zone = next
@@ -425,19 +442,19 @@ export function createWorld(opt, callbacks) {
     near =
       selected && eligible(selected)
         ? selected
-        : points.filter(eligible).sort((a, b) => rank(a) - rank(b))[0]
+        : [...points,...flock.animals].filter(eligible).sort((a, b) => rank(a) - rank(b))[0]
     if (near !== previous) {
       if (near === mini || previous === mini) $('#place span').textContent = label(near === mini ? ['Bengkel Balap','Racing Workshop'] : zone.title)
       previous = near
       gearButtons()
       prompt.hidden = !near
       action.disabled = !near
-      const key = near?.kind === 'prop' ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || (near?.name ? 'talk' : 'play')
+      const key = ['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || (near?.name ? 'talk' : 'play')
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
-      action.setAttribute('aria-label', near?.kind === 'prop' ? label(near.title) : label(key))
+      action.setAttribute('aria-label', ['visit','prop','wild'].includes(near?.kind) ? label(near.title) : label(key))
       prompt.textContent =
-        near?.kind === 'prop'
+        ['visit','prop','wild'].includes(near?.kind)
           ? label(near.title)
           : near?.kind
             ? label(key)
@@ -474,8 +491,11 @@ export function createWorld(opt, callbacks) {
       if (near.kind === 'pet') toggle(near)
       return
     }
-    if (b?.dataset.drop) return toggle(b.dataset.drop === 'prop' ? toys.held : gear.held)
+    if (b?.dataset.drop) return toggle(b.dataset.drop==='wild'?flock.held:b.dataset.drop === 'prop' ? toys.held : gear.held)
     if (b?.dataset.action) rig.stop()
+    if(b?.dataset.action==='phone'&&(gear.held||flock.held||toys.held)){
+     hint.hidden=false;hint.textContent='Lepaskan dulu sebelum memakai hape ×';return
+    }
     if (b === hint) hint.hidden = true
     else if (b === action || b === prompt) use(near)
     else if (b) callbacks.open(b.dataset.action)
@@ -503,8 +523,8 @@ export function createWorld(opt, callbacks) {
   }
   hud.oncontextmenu = (e) => e.preventDefault()
   function move(dt) {
-    const [a, b] = gear.busy ? [0,0] : controls.axes()
-    if (gear.busy) velX = velZ = 0
+    const [a, b] = gear.busy||gear.petting ? [0,0] : controls.axes()
+    if (gear.busy||gear.petting) velX = velZ = 0
     const ca = Math.cos(rig.az),
       sa = Math.sin(rig.az)
     let dx = a * ca + b * sa,
@@ -565,7 +585,7 @@ export function createWorld(opt, callbacks) {
       set.floorY(x,z),
       z,
     )
-    const state = { ...gear.state(dt), ...toys.pose(player.root, t, dt) }
+    const state = { ...gear.state(dt), ...flock.pose(dt), ...toys.pose(player.root, t, dt) }
     if (near && d < 0.002) {
       const a = Math.atan2(near.x - x, near.z - z) - yaw
       state.lookAt = Math.sin(a)
@@ -638,7 +658,18 @@ export function createWorld(opt, callbacks) {
     }
     toys.draw(t, dt, player.root)
     rig.update(fx, fz, dt, player.root, talking)
-    gear.update(t, player.root, dt, rig.clean || rig.filming,player.anchor)
+    if(entry>0){
+     entry=Math.max(0,entry-dt)
+     const f=T.MathUtils.smoothstep(entry,0,1.55)
+     cam.position.y+=5.3*f;cam.position.x-=3.5*f;cam.position.z+=3*f
+     cam.lookAt(fx,1+f,fz)
+    }
+    if(preview==='phone'&&selfie){
+     const a=player.root.rotation.y
+     cam.position.set(x+2.34*Math.sin(a+.62),1.43,z+2.34*Math.cos(a+.62));cam.lookAt(x,.89,z)
+    }
+    flock.update(t,preview?0:dt,player.root,player.anchor,cam)
+    gear.update(t, player.root, preview?0:dt, !!preview || rig.clean || rig.filming,player.anchor)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
     player.root.visible = !rig.filming
@@ -691,6 +722,8 @@ export function createWorld(opt, callbacks) {
           : night > 0.18
             ? 'evening'
             : 'morning'
+    const cloud=climate.update(t,x,z,activePeriod)
+    coastFrame(t,activePeriod,x,z,cloud)
     callbacks.setTime?.(activePeriod)
     if (heroPoseTimer > 0) {
       heroPoseTimer = Math.max(0, heroPoseTimer - dt)
@@ -724,11 +757,11 @@ export function createWorld(opt, callbacks) {
         : night > 0.55
           ? '🌙 19.30'
           : night > .18 ? '🌇 16.45' : '☀ 08.30'
-    markers.update(t, x, z, near, rig.clean || rig.filming || !!talking, translate)
+    markers.update(t, x, z, near, !!preview || rig.clean || rig.filming || !!talking, translate)
     const scenery = pass.render(dt === 0.001) || 0
     if (location.search.includes('stats'))
       window.worldStats = {
-        gait: player.root.userData.gait,
+        weather:opt.weather, preview, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         residents: people.length,
@@ -764,11 +797,13 @@ export function createWorld(opt, callbacks) {
       if (frames.length > 90) frames.shift()
     }
     const n = Math.ceil(dt / 0.016)
-    if (!rig.filming && !talking) for (let i = 0; i < n; i++) move(dt / n)
+    if(preview==='phone')player.animate(t,dt,0,yaw,{phone:true,night:curNight})
+    if (!preview&&!rig.filming && !talking) for (let i = 0; i < n; i++) move(dt / n)
     draw(dt)
     raf = requestAnimationFrame(loop)
   }
   function pause() {
+    preview='';climate.mute()
     running = false
     cancelAnimationFrame(raf)
     rig.enable(false)
@@ -777,7 +812,7 @@ export function createWorld(opt, callbacks) {
     hud.hidden = true
   }
   function resume(npc) {
-    if (document.hidden || (running && talking === npc)) return
+    if (document.hidden || (running && !preview && talking === npc)) return
     if (running) pause()
     talking = npc
     resize()
@@ -810,6 +845,11 @@ export function createWorld(opt, callbacks) {
   return {
     pause,
     resume,
+    preview(kind){
+      if(!running)resume()
+      preview=kind;entry=0;hud.hidden=true;controls.enable(false);rig.enable(false)
+    },
+    visits,
     station:stop,
     adventure,renderer, parked,
     board(progress){
@@ -923,6 +963,8 @@ export function createWorld(opt, callbacks) {
         }
       }
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
+      if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
+      entry=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
       gear.restore(p.gear)
       toys.restore(p.props)
       x = fx = p.x
@@ -935,12 +977,12 @@ export function createWorld(opt, callbacks) {
       resume()
     },
     walk(id, instant) {
-      const dest = [...activities, ...landmarks, ...gear.items, ...toys.items].find((g) => (g.routeId || g.id) === id)
+      const dest = [...activities, ...landmarks, ...gear.items, ...toys.items,...visits,...flock.animals].find((g) => (g.routeId || g.id) === id)
       if (!dest || dest.active) return false
       if (dest.kind === 'prop' && gear.held) return false
       if (dest.menu) warm(dest.id)
       if (toys.held?.type === 'seat') toggle(toys.held)
-      path = street.route(x, z, dest)
+      entry=0;path = street.route(x, z, dest)
       hint.hidden = true
       if (!path.length) return false
       selected = dest===stop || dest.native || dest.menu || dest.kind ? dest : null
@@ -950,11 +992,11 @@ export function createWorld(opt, callbacks) {
         const [u, v] = path.at(-1)
         x = fx = u
         z = fz = v
-        yaw = player.root.rotation.y = Math.PI
+        yaw = player.root.rotation.y = dest.id==='speedboat'?-Math.PI/2:Math.PI
         if (dest!==stop && !dest.native && !dest.menu && !dest.kind)
           yaw = player.root.rotation.y =
             dest.id === 'bridge' ? 0.065 : dest.id === 'garden' ? 0 : dest.id === 'rice' ? -2.16 : 1.81
-        rig.align(dest === mini ? yaw + .41 : yaw)
+        rig.align(dest.id==='speedboat'?yaw-.6:dest === mini ? yaw + .41 : yaw)
         path = []
       }
       return true

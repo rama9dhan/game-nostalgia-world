@@ -1,3 +1,4 @@
+import {playerActor} from '../../player.js'
 import { complexions } from '../../wardrobe.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -356,7 +357,7 @@ export function vehicle(avatar) {
       fork.rotation.y = bar.rotation.y = -turn * 0.45
       tail.emissive.set(brake ? 0xff1e00 : 0x700800)
       tail.emissiveIntensity = brake ? 2.4 : 0.9
-      chassis.rotation.z = reduced ? 0 : turn * speed * 0.003
+      chassis.rotation.z = reduced ? 0 : turn * Math.min(.126,Math.abs(speed)*.006)
       chassis.rotation.x = reduced ? 0 : brake ? 0.023 : 0
       chassis.position.y = reduced
         ? 0
@@ -433,6 +434,7 @@ export function raceBajaj(model, avatar, setup, index) {
   }
   const { wheels, fork, bar } = raceRig(model, chassis, body, uniforms, bajajLivery)
   function apply(skin) {
+    root.userData.livery=skin.colors.join('|')
     uniforms.bodyPaint.value.set(skin.colors[0])
     uniforms.canvasPaint.value.set(skin.colors[1])
     uniforms.trimPaint.value.set(skin.colors[2])
@@ -461,36 +463,43 @@ export function raceBajaj(model, avatar, setup, index) {
     guards.end()
   }
 
-  // Keep the steering grips and hands visible from the onboard camera.
-  const shirt = index ? 0x474c83 : avatar.tint[0]
-  const face = complexions[avatar.skin]
-  const pilot = batch(body)
-  pilot.ball(shirt, 0, 0.88, -0.166, 0.23, 0.292, 0.146)
-  pilot.ball(face, 0, 1.244, -0.20, 0.156, 0.173, 0.156)
-  pilot.ball(0x302533, 0, 1.333, -0.18, 0.166, 0.123, 0.167)
-  const driver = pilot.end()
-  if (bar) {
-    const hands = batch(bar)
-    for (const s of [-1, 1]) {
-      hands.ball(face, s * 0.29, 0, 0.01, 0.066, 0.072, 0.075)
-      hands.cyl(shirt, s * 0.234, -0.045, 0.157, 0.067, 0.348, 1.92, s * 0.22)
+  const rider=index===0?playerActor(body,avatar):null
+  if(rider){
+    rider.root.name='Pengemudi'
+    rider.contact.visible=false
+    rider.root.scale.setScalar(.96)
+    rider.root.rotation.y=Math.PI
+    rider.root.position.set(0,.182,-.251)
+    rider.animate(0,.65,0,Math.PI,{sit:true,drive:{turn:0}})
+  }
+  if(index>0){
+    const rack=batch(body)
+    const tint=['#fff4d8','#08567e','#ffd44e','#f8b763','#99221f','#f2c260','#44f1cd','#f4e2a6'][index]
+    if(index%2===0){
+     for(const x of [-.43,.43])rack.box(tint,x,1.843,.27,.038,.066,1.27)
+     for(const z of [-.24,.21,.74])rack.box(tint,0,1.87,z,.905,.046,.04)
     }
-    hands.end()
+    if(index%3===0)for(let j=-3;j<=3;j++)rack.box(tint,.15*j,1.61,1.063,.1,.054,.14)
+    rack.end()
   }
   const pane = body.getObjectByName('windscreen')
   return {
     root, shade, apply,
     onboard(active) {
-      driver.visible = !active
+      if(rider)rider.root.visible = !active
       if (pane) pane.visible = !active
     },
     update(ds, turn, brake, time, speed, reduced) {
+      if(rider){
+        rider.animate(time,.033,0,Math.PI,{sit:true,drive:{turn},lookAt:-turn*.72})
+        rider.root.rotation.z=turn*.065
+      }
       wheels[0].rotation.x -= ds / 0.239
       wheels[1].rotation.x -= ds / 0.215
       fork.rotation.y = -turn * 0.43
       if (bar) bar.rotation.y = fork.rotation.y
       uniforms.brakeGlow.value = brake ? 2.4 : 0.22
-      chassis.rotation.z = reduced ? 0 : turn * speed * 0.003
+      chassis.rotation.z = reduced ? 0 : turn * Math.min(.126,Math.abs(speed)*.006)
       chassis.rotation.x = !reduced && brake ? 0.023 : 0
       chassis.position.y = reduced ? 0 : Math.sin(time * (19 + speed * 1.1)) * 0.0052 + Math.sin(time * 43) * 0.0017
     },

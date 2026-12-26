@@ -62,13 +62,24 @@ try {
     if (i % 3 === 2) await page.locator('#action').click()
     if (g.native) {
       const start = '#pencil [data-do="play:campaign"]'
-      await page.waitForSelector(start)
+      await page.waitForSelector(start,{timeout:42000})
+      if(g.id==='bajaj'){
+        await page.waitForFunction(()=>window.pencilStats?.().draw.fleet?.length===8)
+        const fleet=await page.evaluate(()=>pencilStats().draw.fleet)
+        assert.equal(new Set(fleet.map(([l])=>l)).size,8)
+        assert.deepEqual(fleet.map(([,rider])=>rider),[true,false,false,false,false,false,false,false])
+        await capture('garage')
+      }
       assert.equal(await page.locator('#pencil.bajaj-prix').count(), +(g.id === 'bajaj'))
       await click(start)
       await page.waitForFunction(() => window.pencilStats?.().samples.length >= 3)
       // Check actual acceleration, then leave after the native menu debounce.
       await page.keyboard.down('ArrowUp')
       await page.waitForFunction(() => window.pencilStats().cars[0].v > 1)
+      if(g.id==='bajaj'){
+        await page.waitForTimeout(1100)
+        await capture('street')
+      }
       await page.keyboard.up('ArrowUp')
       await page.keyboard.press('Escape')
       await page.waitForSelector('#pencil[data-phase=paused]')

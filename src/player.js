@@ -142,7 +142,7 @@ export function playerActor(parent, config) {
   const support = cradle(root,pose.joints)
   const gait = locomotion(model, asset.animations)
   return {
-    root,
+    root,contact,
     joints: pose.joints,
     anchor: support.anchor,
     greet: pose.greet,
@@ -158,6 +158,7 @@ export function playerActor(parent, config) {
       root.userData.gait = gait.update(pace, dt)
       pose.apply(state, dt)
       support.update(state,dt,pace)
+      costume.react(_t,state,pace,dt)
       costume.light(state.night || 0)
     },
     dispose() {

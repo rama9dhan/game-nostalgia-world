@@ -248,11 +248,11 @@ export function fields(scene, block, detail) {
         ).rotation.z = j * 0.47
     }
   }
-  const marker = group(g, 26.85, 0, 8.75)
+  const marker = group(g, 26.85, 0, 8.25)
   cyl(marker, wood, 0, 0.64, 0, 0.077, 1.28)
   sign(marker, 'SAWAH  →', 0, 1.17, 0.095, 1.65, 0.38, 0x614934)
   marker.rotation.y = -0.35
-  block(26.85, 8.75, 0.12, 0.43)
+  block(26.85, 8.25, 0.12, 0.43)
   for (let x = -24; x < 41; x += 2) {
     for (const z of [-7.2, 33.48]) {
       for (const h of [0.34, 0.69]) pole(g, wood, [x, h, z], [x + 2, h, z], 0.058)

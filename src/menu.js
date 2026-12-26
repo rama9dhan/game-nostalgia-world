@@ -3,7 +3,7 @@ import {
   Cat,
   Shirt,
   Compass,
-  Camera,
+  Camera, Smartphone,
   Clapperboard,
   Mountain,
   ScanFace,
@@ -41,7 +41,7 @@ export const icons = {
   third: PersonStanding,
   quick: Gamepad2,
   settings: Settings,
-  sound: Volume2,
+  phone: Smartphone, sound: Volume2,
   mute: VolumeX,
   full: Maximize,
   mini: Minimize,
@@ -89,10 +89,6 @@ export function menu(opt) {
           select(
             'timeOfDay',
             ['auto', 'morning', 'noon', 'evening', 'night'].map((v) => [v, v]),
-          ) +
-          select(
-            'season',
-            ['spring', 'summer', 'fall', 'winter'].map((v) => [v, v]),
           ) +
           ['master', 'music', 'effects', 'ambient']
             .map(

@@ -16,8 +16,9 @@ async function measure(place){
   console.log(place,{quality,draws,scale,triangles,fps:fps.toFixed(1)})
 }
 async function change(season,timeOfDay,quality){
-  await click('[data-action=pause]');await click('[data-act=settings]')
-  for(const [k,v] of Object.entries({season,timeOfDay,quality}))await page.selectOption('[data-opt='+k+']',v)
+  await click('[data-action=pause]');await click('[data-season="'+season+'"]')
+  await click('[data-act=settings]')
+  for(const [k,v] of Object.entries({timeOfDay,quality}))await page.selectOption('[data-opt='+k+']',v)
   await click('[data-act=close]');await click('[data-act=continue]')
   await page.waitForFunction(s=>worldStats.season===s,season)
 }

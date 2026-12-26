@@ -10,14 +10,16 @@ function tint(material, style) {
   const [shirt, trim, denim] = style.tint.map((value, i) => dye(value, outfits[0][i]))
   const skin = dye(complexions[style.skin], complexions[0])
   const hair = dye(hairColors[style.hairColor], hairColors[0])
+  const face=material.userData.face={value:new T.Vector3()}
   material.onBeforeCompile = shader => {
+    shader.uniforms.emotion=face
     for (const [key, value] of Object.entries({ shirt, trim, denim, skin, hair }))
       shader.uniforms[key] = { value }
     shader.vertexShader = 'varying vec3 restPoint;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint = position;')
     shader.fragmentShader = `
       varying vec3 restPoint;
-      uniform vec3 shirt, trim, denim, skin, hair;
+      uniform vec3 emotion; uniform vec3 shirt, trim, denim, skin, hair;
       vec3 dyeCloth(vec3 base, vec3 dye, float intensity) {
         if (dye.r < 0.0) return base;
         return dye * clamp(intensity, 0.1, 1.9) + vec3(max(0.0, intensity - 1.0) * 0.06);
@@ -40,6 +42,20 @@ function tint(material, style) {
           c = dyeCloth(c, denim, c.b / 0.175);
         else if (h > 0.55 && h < 1.01 && c.g > c.r * 1.28 && c.b > c.r * 1.31)
           c = dyeCloth(c, shirt, c.g / 0.35);
+        vec3 flesh=skin.r<0.?vec3(.79,.371,.17):skin;
+        if (restPoint.z>.077 && h>1.02){
+          vec2 eye=vec2((w-.060)/.034,(h-1.151)/.026);
+          if(length(eye)<1.12 && emotion.x>.01){
+            float lash=1.-smoothstep(.075,.164,abs(eye.y-.055+.26*eye.x*eye.x));
+            c=mix(c,mix(flesh,vec3(.053,.025,.016),lash),emotion.x*(1.-smoothstep(.94,1.12,length(eye))));
+          }
+          float smile=(h-1.076)-w*w*5.55;
+          float lip=(1.-smoothstep(.033,.04,w))*(1.-smoothstep(.001,.003+emotion.z*.003*(1.-smoothstep(.01,.035,w)),abs(smile)));
+          float lower=1.-smoothstep(.008,.017,abs(smile));
+          c=mix(c,flesh,lower*emotion.y*(1.-smoothstep(.027,.042,w))*.66);
+          c=mix(c,vec3(.255,.044,.016),lip*emotion.y*.92);
+          c+=vec3(.058,.009,.003)*emotion.y*(1.-smoothstep(.0,.03,length(vec2(w-.083,h-1.111))));
+        }
         diffuseColor.rgb = c;
       `)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;')
@@ -199,6 +215,13 @@ export function dress(model, config) {
   tint(material, settings)
   const gear = accessories(model, settings)
   return {
+    react(t,state,pace,dt){
+      const u=material.userData.face.value
+      const phase=t%3.68
+      u.x=1-T.MathUtils.smoothstep(Math.abs(phase-2.3),.018,.119)
+      u.y=T.MathUtils.damp(u.y,state.pet||state.grip||pace>3.2||state.phone||state.mood==='happy'?1:0,9,dt)
+      u.z=T.MathUtils.damp(u.z,pace>3.2||state.mood==='curious'?1:0,7,dt)
+    },
     light(night) { material.emissiveIntensity = .025 + .145 * night },
     dispose() {
       material.dispose()

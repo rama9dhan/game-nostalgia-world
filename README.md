@@ -1,14 +1,26 @@
-# Kampung Melati · Kucing dan Salju v9.5
+# Kampung Melati · V10 Mega Upgrade
 
 **Paket sumber ringkas** · Ekstrak semua file ke folder kosong. Pada peluncuran pertama, MULAI.cmd menjalankan npm ci dan npm run build. Gunakan Node.js 22.12+ atau 24 dengan npm dan koneksi internet untuk instalasi awal. Setelah itu berkas hasil build dapat dimainkan secara lokal.
 
-Ke-18 GLB aktif menggunakan Meshopt dan 42 tekstur WebP berukuran maksimal 1024 × 1024. Empat peta warna gedung telah diperkecil dari 2048 × 2048. Beberapa gambar WebP 2D dikompresi ulang tanpa mengubah dimensi atau susunan bingkai. Delapan lembar sprite pemain lama dan salinan latar menu yang identik tidak disertakan. Sprite NPC tetap ada.
+Baca [catatan dan hasil uji V10](CATATAN-V10.md). Edisi ini memuat 31 GLB, termasuk lima model asli untuk tujuh kucing. Daftar ukuran ada di [MODEL-V10.md](MODEL-V10.md).
 
 Mulai melalui [MULAI.cmd](MULAI.cmd) setelah ekstraksi. [Baca panduan bermain](BACA-DULU.txt) untuk kontrol, kualitas gambar, dan lokasi penyimpanan. Server bawaan hanya mendengarkan koneksi lokal.
 
+## Mulai di V10
+
+Peta → Jelajah Melati memberi akses ke dermaga, kamar dan Pintu Ajaib.
+Centang Pindah langsung untuk melompat ke tujuan atau ikuti petunjuk jalan.
+Di dermaga, pilih waktu dan tingkat ombak. W untuk gas, S untuk rem,
+A dan D untuk belok. Lewati pelampung hingga selesai dua putaran.
+Di Rumahku, pilih Kasur untuk tidur dan menyimpan atau Komputer untuk MelatiNet.
+Buka Hape di kanan atas dengan tangan kosong untuk memotret atau merekam.
+Buka Galeri untuk menyimpan salinan di perangkat atau membagikannya.
+Dekati ayam atau burung yang hinggap. Tekan E untuk memegang dan F untuk melepas.
+Pada menu Jeda, coba Ubah Musim dan Ubah Cuaca untuk melihat hasilnya langsung.
+
 ## Kucing dan Salju
 
-Pilih Pengaturan → Musim → Salju · Kampung Bersalju. Permainan baru dimulai
+Pilih Jeda → Ubah Musim → Salju. Permainan baru dimulai
 di musim panas. Pilihan musim ikut tersimpan di peramban.
 
 Dekati kucing, lalu ketuk Gendong kucing atau Elus kucing. Di papan ketik,
@@ -26,7 +38,7 @@ Lihat [catatan model dan 12 prinsip animasi](ANIMASI.md) untuk rincian rig dan g
 
 Karakter utama memakai rig anak laki-laki dari GLB yang diberikan. Idle menambahkan napas dan pergeseran berat badan. Walking dan Running mengikuti kecepatan aktual lewat THREE.AnimationMixer dengan transisi 0,18 detik. Pakaian, warna, dan aksesori memakai tubuh dasar yang sama. Konstanta SOLO di `src/labels.js` hanya menonaktifkan penduduk manusia. Ketujuh kucing tetap aktif. Ubah nilainya ke false dan bangun ulang bila ingin menguji penduduk lagi.
 
-Ada **26 permainan di 28 titik**. Dua akses balap di Toko Mainan memakai ID dan progres yang sama dengan akses di Pasar Malam. Lingkaran dan ikon berada di depan objek yang bisa dimainkan. Main Langsung masih tersedia di menu utama.
+Ada **26 permainan di 28 titik lama** ditambah balapan Speedboat di dermaga pantai barat. Dua akses balap di Toko Mainan memakai ID dan progres yang sama dengan akses di Pasar Malam. Lingkaran dan ikon berada di depan objek yang bisa dimainkan. Main Langsung masih tersedia di menu utama.
 
 | Lokasi | ID tersimpan |
 | --- | --- |
@@ -40,11 +52,11 @@ Ada **26 permainan di 28 titik**. Dua akses balap di Toko Mainan memakai ID dan 
 | Pasar Malam | botol, gelang, kaleng, wadah, mini4wd, bajaj |
 | Pusat Hiburan | bebek, buaya, hockey, billiard |
 
-Save dunia tetap menggunakan `gnw:world:1`. Nama rute `mini4wd-shop` dan `bajaj-shop` hanya dipakai oleh peta. Saat memuat save lama, titik yang kini berada di dalam objek padat bisa bergeser ke ruang kosong. Ketika keluar dari permainan, sesi dunia dilanjutkan dengan posisi dan arah kamera semula. Gunakan alamat asal v8 untuk mengakses penyimpanan browser yang sama.
+Save dunia tetap menggunakan `gnw:world:1`. Nama rute `mini4wd-shop` dan `bajaj-shop` hanya dipakai oleh peta. Saat memuat save lama, titik yang kini berada di dalam objek padat bisa bergeser ke ruang kosong. Ketika keluar dari permainan, sesi dunia dilanjutkan dengan posisi dan arah kamera semula. Gunakan alamat asal versi sebelumnya untuk mengakses penyimpanan browser yang sama.
 
 ## Model dan pencahayaan
 
-Edisi ini menggunakan GameNostalgiaWorld_v9.zip sebagai dasar. Lingkungan v9 berasal dari proyek v8. Tiga gambar tata letak menjadi acuan untuk suasana pagi di kampung dan sawah, sore di sekolah dan lapangan, serta malam di pasar. Jalan dan jarak disesuaikan dengan area gerak v8. Pemain baru memulai di musim panas. Pilihan musim v8 yang tersimpan tetap berlaku.
+Edisi ini menggunakan GameNostalgiaWorld_v9.5_Kucing_Salju.zip sebagai dasar. Lingkungan v9 berasal dari proyek v8. Tiga gambar tata letak menjadi acuan untuk suasana pagi di kampung dan sawah, sore di sekolah dan lapangan, serta malam di pasar. Jalan dan jarak disesuaikan dengan area gerak v8. Pemain baru memulai di musim panas. Pilihan musim v8 yang tersimpan tetap berlaku.
 
 Pada pengerjaan lingkungan v9, arsip meshy_models_glb.zip tidak tersedia. Dua belas model baru dibuat dari seluruh gambar objek menggunakan Meshy MCP Image-to-3D dengan pemakaian 240 kredit. [Manifest](public/models/manifest.json) mencatat tugas dan ukuran model lingkungan. Pemain berasal dari Meshy_AI_Boy_Character_Rig_20261225_animate.glb. Pemeriksaan geometri mentah dilakukan dengan Blender lokal dalam mode latar karena koneksi Blender MCP tidak aktif. Game tetap berjalan dengan Three.js dan WebGL. Unreal tidak diperlukan.
 
@@ -66,6 +78,11 @@ node tests/routes.mjs
 node tests/solo.mjs
 node tests/direct-games.mjs
 node tests/catalog.mjs
+node tests/placement.mjs
+node tests/village.mjs
+node tests/climate.mjs
+node tests/portrait.mjs
+node tests/sea.mjs
 ```
 
-Untuk menyiapkan ulang karakter, buka tools/player, jalankan `npm ci` lalu `node prepare.mjs "lokasi-file-asli.glb"`. Bangun ulang game dari direktori utama sesudah mengganti aset.
+Pertahankan public/models/player.glb untuk menyimpan koreksi warna rambut. Skrip impor awal di tools/player memakai model mentah dari versi terdahulu.

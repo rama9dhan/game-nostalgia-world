@@ -58,7 +58,7 @@ const words = {
   'BOLT!': 'NITRO!',
   'GO!': 'GAS!',
 }
-const rivals = ['biru-langit', 'merah-merdeka', 'hijau-betawi', 'kuning-retro', 'oranye-klasik']
+const rivals = ['biru-langit', 'merah-merdeka', 'hijau-betawi', 'kuning-retro', 'classic-orange','batik-nusantara','pasar-malam']
 // Batch siblings that share material and pivot, keeping the fork, wheels, bar and brake lights live.
 function combine(parent) {
   const groups = new Map()
@@ -101,7 +101,13 @@ export function adventure(world, opt, done) {
   const livery = (i) => {
     if (!i) return skin
     const pool = rivals.filter((k) => k !== skin.id)
-    return validate({ id: pool[(i - 1) % pool.length] })
+    const choice=validate({id:pool[i-1]})
+    if(i>pool.length||choice.colors[0].toLowerCase()===skin.colors[0].toLowerCase()){
+      choice.colors=['#1da2a9','#fff2ca','#123758']
+      if(skin.colors[0]==='#1da2a9')choice.colors[0]='#e474ad'
+    }
+    if(choice.id==='hijau-betawi')choice.colors[1]='#ffd83b'
+    return choice
   }
   const tour = {
     cat: !!world?.gear?.some?.((g) => g.active),
@@ -168,10 +174,6 @@ export function adventure(world, opt, done) {
       rig.apply(livery(i))
       combine(rig.root)
       rig.root.scale.setScalar(1.46)
-      const driver = group(rig.seat)
-      box(driver, i ? 0x474c83 : opt.avatar.tint[0], 0, 0.49, 0, 0.405, 0.54, 0.27)
-      ball(driver, 0xc37a4f, 0, 0.864, -0.03, 0.34, 0.36, 0.33)
-      ball(driver, 0x28233a, 0, 0.96, -0.028, 0.37, 0.23, 0.36)
       // Original competition stripe and twin rear guards.
       for (const side of [-1, 1]) {
         if (setup.decal !== 2) box(rig.root, 0xffefab, side * 0.55, 1.53, 1.105, 0.04, 0.33, 0.027)

@@ -1,0 +1,32 @@
+#regatta,.raceUI{position:fixed;inset:0;z-index:900;overflow:hidden;color:#fff;font:900 17px Nunito,sans-serif;touch-action:none}
+#regatta{background:#136783}
+.raceUI{display:grid;place-items:center}
+.raceUI article{background:#fff7e9f7;border:3px solid #805337;border-radius:26px;padding:22px;color:#4d3228;width:min(440px,94vw);max-height:96dvh;overflow:auto;text-align:center;box-shadow:0 12px 40px #10395255}
+.raceUI h1{font:36px 'Titan One';margin:6px 0;color:#186557}
+.raceUI p{font-size:14px;margin:10px 0}
+.raceUI button{cursor:pointer;color:#443020;border:2px solid #6b4b37;background:#fff8e7;border-radius:16px;padding:9px 12px;margin:4px;font:900 14px Nunito}
+.raceUI nav{display:flex}
+.raceUI nav button{flex:1;padding-inline:2px}
+.raceUI [aria-pressed=true]{background:#bce9e4;border-color:#147165}
+.raceUI .raceGo{background:#ffbf47}
+.raceHead,.gas{position:absolute;inset:14px 14px auto;display:flex;align-items:center;justify-content:space-between}
+.raceHead b,.knots,.turn,.mapboat{background:#062632af;padding:8px 14px;border-radius:26px;box-shadow:0 2px 6px #031f3d30}
+.gas{top:auto;bottom:12px}
+.gas i{flex:1}
+.gas button{border:2px solid #fff;color:white;background:#033f4ebd;border-radius:50%;width:clamp(58px,9vw,86px);aspect-ratio:1;font-size:18px}
+.gas button:active{background:#e48d22}
+.turn{position:absolute;top:78px;font-size:24px;color:#ffdf66}
+.turn span{display:inline-block;rotate:-90deg}
+.knots,.mapboat{position:absolute;bottom:clamp(100px,13vw,130px);right:20px;font-size:26px}
+.mapboat{left:20px;right:auto;padding:0}
+.mapboat canvas{width:clamp(100px,17vw,180px);display:block}
+.splash{position:absolute;inset:0;pointer-events:none}
+.splash i{position:absolute;aspect-ratio:1;border-radius:50%;backdrop-filter:blur(2px);box-shadow:inset 1px -2px 3px white,inset -2px 2px 4px #06415799;animation:drip 3s infinite}
+@keyframes drip{0%,100%{opacity:0;translate:0 0}20%,75%{opacity:.95}95%{translate:0 30px}}
+@media(max-height:475px){.raceUI article{padding:10px}.turn{top:15px;left:55%;font-size:17px}.mapboat{bottom:85px}.knots{bottom:85px}}
+
+#regatta .raceUI nav{flex-direction:row;width:100%;justify-content:space-around;margin:6px 0;gap:5px}
+#regatta .raceUI article{display:block}
+#regatta .raceUI nav button{flex:1;width:auto;min-width:0;min-height:40px;font-size:14px;margin:0}
+#regatta .raceUI nav button[aria-pressed=true]{background:#1c746c;color:white}
+#regatta .raceUI .gas button{padding:0}

@@ -1,0 +1,215 @@
+import * as T from 'three'
+import {prepare,interior,model,slab,mesh,tex,disposeScene} from './village.js'
+import {playerActor} from './player.js'
+import {gallery} from './smartphone.js'
+export async function bedroom(data,save,done){
+ await prepare(interior)
+ const opt=data.options
+ const el=document.createElement('section')
+ el.id='inside';el.innerHTML='<header><strong></strong><button data-exit>Ke kampung</button></header><div class="roomCtl"></div><div id="computer" hidden></div><div class="curtain"></div>'
+ document.body.append(el)
+ const q=s=>el.querySelector(s),ctl=q('.roomCtl'),pc=q('#computer')
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,38)
+ const r=new T.WebGLRenderer({antialias:true})
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18
+ el.prepend(r.domElement)
+ const wood=0x975433,dark=0x593628,cream=0xfce5b7
+ const sun=new T.DirectionalLight(0xffce84,2.3),lamp=new T.PointLight(0xffbc68,3,4),hemi=new T.HemisphereLight(0xffe9ce,0xc47e61,1.48)
+ sun.position.set(-2,4,2);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+ lamp.position.set(.66,1.32,-1.2)
+ scene.add(sun,lamp,hemi)
+ function light(){
+  const night=opt.timeOfDay==='night',gold=opt.timeOfDay==='evening'
+  scene.background=new T.Color(night?0x1c253e:gold?0x8a5244:0xeab673)
+  hemi.intensity=night?.56:1.52;sun.intensity=night?.36:gold?1.36:2.05
+  sun.color.setHex(night?0x7ba9ff:gold?0xffa05c:0xffe1a6)
+  lamp.intensity=night?6:2.2
+ }
+ light()
+ for(let j=0;j<19;j++)slab(scene,[0xac7144,0xad724f,0xb27c51][j%3],0,-.09,j*.25-2.25,6,.18,.249,.01)
+ slab(scene,cream,0,1.68,-2.4,6,.01+3.34,.15)
+ for(let i=0;i<18;i++)slab(scene,i%2?wood:0x874726,.12+i*.16,1.7,-2.298,.156,3.32,.06)
+ slab(scene,cream,-3,1.67,0,.14,3.36,4.8)
+ for(const x of [-2.92,0,2.93])slab(scene,dark,x,1.7,-2.22,.17,3.45,.2)
+ slab(scene,dark,0,3.31,-2.18,6.15,.22,.26)
+ const view=new T.TextureLoader().load('/hills-day.webp')
+ view.colorSpace=T.SRGBColorSpace;view.repeat.set(.38,.65)
+ const windowMat=new T.MeshBasicMaterial({map:view})
+ mesh(scene,new T.PlaneGeometry(1.93,1.58),windowMat,-1.5,2.03,-2.28)
+ for(const x of [-2.5,-1.5,-.5])slab(scene,dark,x,2.03,-2.18,.078,1.78,.08)
+ for(const y of [1.17,2.05,2.87])slab(scene,wood,-1.5,y,-2.14,2.18,.086,.14)
+ for(const x of [-2.73,-.26])for(let j=0;j<11;j++)slab(scene,wood,x,1.31+j*.14,-2.12,.38,.13,.065).rotation.x=-.25
+ model(scene,'Bed_Single',-1.97,0,-.19,1.4,.88,2.52)
+ slab(scene,0xfff3d7,-1.97,.52,-.19,1.316,.18,2.28,.086)
+ slab(scene,0xffe6c9,-1.97,.66,-.96,.88,.14,.42,.066)
+ const quilt=new T.MeshStandardMaterial({map:tex((c,w,h)=>{
+  for(let j=0;j<10;j++)for(let i=0;i<8;i++){
+   const x=i*64,y=j*64
+   c.fillStyle=['#993e2f','#d29146','#3e7879','#e3b776','#eee4cf'][(i*3+j*7+i*j)%5]
+   c.fillRect(x,y,64,64);c.strokeStyle='#fff3cbab';c.lineWidth=2;c.setLineDash([4,3]);c.strokeRect(x+4,y+4,56,56)
+   c.beginPath();c.arc(x+32,y+32,14,0,7);c.stroke()
+  }
+ },512,640)})
+ const duvet=mesh(scene,new T.BoxGeometry(1.35,.058,1.56,38,1,32),quilt,-1.97,.641,.19)
+ const surface=duvet.geometry.attributes.position
+ const flat=surface.array.slice()
+ function tuck(f){
+  // The sides stay sewn to the mattress while the centre rises to cover the sleeper.
+  for(let i=0;i<surface.count;i++){
+   const x=flat[3*i],z=flat[3*i+2]
+   const sides=1-T.MathUtils.smoothstep(Math.abs(x),.14,.64)
+   const feet=1-T.MathUtils.smoothstep(z,.12,.75)
+   const stitch=.007*Math.cos(23*x+3*z)*Math.sin(z*14)
+   surface.setY(i,flat[3*i+1]+stitch+f*(.313*sides*feet+.02*Math.cos(z*8)*sides))
+  }
+  surface.needsUpdate=true
+  duvet.geometry.computeVertexNormals()
+  duvet.geometry.computeBoundingSphere()
+ }
+ tuck(0)
+ const mat=new T.MeshStandardMaterial({map:tex((c,w,h)=>{
+  for(let i=0;i<w;i++){c.fillStyle=i%18<4?'#ad6233':i%3===0?'#ac8147':'#eff0a2';c.fillRect(i,0,1,h)}
+  c.strokeStyle='#82492f';c.lineWidth=14;c.strokeRect(0,0,w,h)
+ })})
+ slab(scene,mat,.69,.014,.57,3.18,.023,2.13)
+ model(scene,'furniture-kit__desk',1.05,0,-1.66,1.92,.78,.84)
+ model(scene,'furniture-kit__computerScreen',1.08,.785,-1.74,.67,.53,.25)
+ slab(scene,0xede7cb,1.08,1.081,-1.71,.72,.506,.382)
+ const screen=new T.MeshBasicMaterial({map:tex((c,w,h)=>{
+  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#194772');g.addColorStop(1,'#40b9a8');c.fillStyle=g;c.fillRect(0,0,w,h)
+  c.fillStyle='white';c.font='bold 58px Arial';c.fillText('MelatiNet',127,154)
+  for(let i=0;i<4;i++)c.fillRect(20,20+i*54,36,32)
+ })})
+ mesh(scene,new T.PlaneGeometry(.624,.394),screen,1.08,1.08,-1.51)
+ for(const x of [.625,1.54]){
+  slab(scene,0x473533,x,.96,-1.62,.145,.35,.177)
+  mesh(scene,new T.CircleGeometry(.05,14),0xeeda9c,x,.948,-1.526)
+ }
+ slab(scene,cream,1.07,.808,-1.296,.62,.067,.237)
+ for(let i=0;i<10;i++)slab(scene,dark,.83+i*.054,.849,-1.29,.031,.012,.16)
+ model(scene,'Light_Desk',.28,.78,-1.72,.34,.51,.4)
+ model(scene,'Chair_2',1.05,0,-.69,.62,.92,.57,Math.PI)
+ model(scene,'Bookshelf',2.5,0,-1.87,.86,1.98,.52)
+ for(const y of [.17,.62,1.05,1.46])for(let j=0;j<7;j++)
+  slab(scene,[0xa23523,0xffdc85,0x296f6c,0x33457a][j%4],2.19+.102*j,y+.155,-1.664,.094,.27+.081*Math.sin(j),.24)
+ for(const x of [2.25,2.53,2.78]){
+  slab(scene,dark,x,2,-1.83,.142,.046,.14)
+  mesh(scene,new T.CylinderGeometry(.111,.027,.247,12),0xefad2b,x,2.143,-1.83)
+ }
+ model(scene,'Houseplant_3',-2.45,0,1.62,.64,1,.68)
+ const hero=playerActor(scene,opt.avatar)
+ hero.contact.visible=false
+ let phase='walk',dest=null,t=0,prev=performance.now(),raf,time=0,closed=false
+ const pad=new Set(),pos=hero.root.position
+ pos.set(0,0,1.59)
+ function resize(){
+  r.setPixelRatio(Math.min(devicePixelRatio,1.55));r.setSize(innerWidth,innerHeight)
+  cam.aspect=innerWidth/innerHeight
+  const f=Math.max(1,.97/cam.aspect)
+  cam.position.set(2.05*f,4.1*f,6.36*f);cam.lookAt(0,1,0);cam.updateProjectionMatrix()
+ }
+ const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
+ on('resize',resize);resize()
+ const targets={sleep:[-1,-.27],pc:[1.05,-.1]}
+ function toolbar(){
+  q('header strong').textContent='Rumahku　•　Hari '+data.day
+  ctl.innerHTML='<button data-walk="sleep">Kasur</button><button data-use></button><button data-walk="pc">Komputer</button>'
+ }
+ toolbar()
+ let near=null
+ function use(){
+  if(!near||phase!=='walk')return
+  time=0;dest=null;pad.clear()
+  phase=near;ctl.hidden=true
+ }
+ function desktop(tab='Kabar'){
+  pc.hidden=false
+  const tabs=['Kabar','Cuaca','Permainan','Galeri','Catatan']
+  pc.innerHTML='<header><strong>MelatiNet / '+tab+'</strong><button data-return>Tutup</button></header><nav>'+tabs.map(s=>'<button data-app="'+s+'">'+s+'</button>').join('')+'</nav><div></div>'
+  const body=pc.querySelector('div')
+  if(tab==='Kabar')body.innerHTML='<h2>Selamat datang di MelatiNet</h2><p>Hari '+data.day+' • Kabar dari dermaga</p><p>Balap dua putaran Teluk Melati dibuka! Pilih Dermaga di peta, lalu cari pelampung jingga.</p><p>Kucing abu-abu terlihat di depan SD Tunas Jaya.</p>'
+  if(tab==='Cuaca')body.textContent='Cuaca hari ini • '+({clear:'Cerah',rain:'Hujan',storm:'Badai petir',cloud:'Mendung suram'})[opt.weather]+' • Besok pagi diperkirakan sama.'
+  if(tab==='Permainan'){
+   body.innerHTML='<h2>Catatan bermain</h2><p></p><p>Di peta, pilih permainan untuk menunjukkan jalan. Dekati cincin lalu tekan E. Coba balapan di Toko Mainan atau ikuti pelampung jingga di dermaga.</p>'
+   body.querySelector('p').textContent='Pernah menang • '+(data.won.join(', ')||'Belum ada')+'　 Terakhir dimainkan • '+(data.recent.join(', ')||'Belum ada')
+   for(const [i,n] of ['Klasik','Sedang','Besar'].entries()){
+    const p=document.createElement('p');body.append(p)
+    let best=0
+    try{best=Number(localStorage.getItem('gnw:speedboat:'+[.64,1.35,2.55][i]))}catch{}
+    p.textContent='Speedboat '+n+' • '+(best?best.toFixed(2)+' detik':'Belum ada catatan waktu')
+   }
+  }
+  if(tab==='Galeri')gallery(body)
+  if(tab==='Catatan'){
+   body.innerHTML='<p>Hari '+data.day+'</p><textarea placeholder="Tulis rencana untuk besok…"></textarea>'
+   const text=body.querySelector('textarea');text.value=data.notes||''
+   text.oninput=()=>{data.notes=text.value;save()}
+  }
+ }
+ function stand(){
+  pc.hidden=true;pc.replaceChildren();phase='walk';ctl.hidden=false
+  hero.root.rotation.set(0,0,0);pos.set(.68,0,.57);hero.root.scale.setScalar(1)
+  toolbar()
+ }
+ function loop(now){
+  if(closed)return
+  const dt=Math.min(.083,(now-prev)/1000);prev=now;t+=dt;time+=dt
+  if(phase==='walk'){
+   let x=+(pad.has('KeyD')||pad.has('ArrowRight'))-+(pad.has('KeyA')||pad.has('ArrowLeft')),z=+(pad.has('KeyS')||pad.has('ArrowDown'))-+(pad.has('KeyW')||pad.has('ArrowUp'))
+   if(dest){x=targets[dest][0]-pos.x;z=targets[dest][1]-pos.z}
+   const d=Math.hypot(x,z)
+   if(d>.06){
+    const rate=Math.min(dt*2,d)/d
+    pos.x=T.MathUtils.clamp(pos.x+x*rate,-1,2.4);pos.z=T.MathUtils.clamp(pos.z+z*rate,-.25,2.02)
+   }
+   hero.animate(t,dt,d>.06?2:0,d>.06?Math.atan2(x,z):hero.root.rotation.y)
+   near=Object.keys(targets).find(k=>Math.hypot(pos.x-targets[k][0],pos.z-targets[k][1])<.52)
+   q('[data-use]').hidden=!near
+   q('[data-use]').textContent=near==='pc'?'Buka komputer':'Tidur & Simpan'
+   if(dest&&d<.08)use()
+  }else if(phase==='pc'){
+   pos.set(1.05,-.117,-.605);hero.animate(t,dt,0,Math.PI,{sit:true,item:true})
+   if(pc.hidden&&time>.62)desktop()
+  }else{
+   const f=T.MathUtils.smoothstep(time,0,.88)
+   pos.set(-1-.97*f,.79*f+.21*Math.sin(f*Math.PI),-.27+.52*f)
+   hero.root.rotation.set(-Math.PI/2*f,0,0)
+   hero.animate(t,dt,0,0,{})
+   tuck(f)
+   const fade=T.MathUtils.smoothstep(time,1,1.58)
+   q('.curtain').style.opacity=fade
+   if(time>1.9){
+    data.day++;opt.timeOfDay='morning';light();stand()
+    const saved=save();tuck(0)
+    q('.curtain').style.opacity=0
+    q('header strong').textContent='Pagi • Hari '+data.day+(saved?' • Tersimpan':' • Gagal menyimpan')
+   }
+  }
+  windowMat.color.setHex(opt.timeOfDay==='night'?0x385279:opt.timeOfDay==='evening'?0xffaf78:0xffffff)
+  if(location.search.includes('stats'))window.roomStats={phase,day:data.day}
+  r.render(scene,cam);raf=requestAnimationFrame(loop)
+ }
+ function finish(){
+  if(closed)return
+  closed=true;controller.abort();cancelAnimationFrame(raf);hero.dispose()
+  disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(false)
+ }
+ function back(){if(phase==='pc')stand();else if(phase==='walk')finish()}
+ on('keydown',e=>{if(phase!=='walk')return
+  if(e.code==='KeyE'||e.code==='Space')use()
+  if(/^(Key[WASD]|Arrow)/.test(e.code)){dest=null;pad.add(e.code)}
+ })
+ on('keyup',e=>pad.delete(e.code))
+ el.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return
+  const d=b.dataset
+  if('exit'in d)return back()
+  if('return'in d)return stand()
+  if(d.app)return desktop(d.app)
+  if(d.walk)dest=d.walk
+  if('use'in d)use()
+ }
+ raf=requestAnimationFrame(loop)
+ return {finish,back}
+}

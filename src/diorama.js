@@ -7,6 +7,7 @@ import { saved, paints } from './adventures/bajaj/model.js'
 
 const names = ["01_rumahku","02_warung_bu_sari","03_pos_ronda","04_jembatan_bambu","05_sd_tunas_jaya","06_toko_mainan","07_bajaj_express","08_mini4wd_hero_car","09_mini4wd_track_table","10_mini_bianglala","11_tenda_pasar_malam","12_gerobak_bakso_pasar_malam"]
 const assets = new Map()
+export const streetModel=id=>assets.get(id)?.clone()
 let ready
 export function loadSet() {
   if (!ready) {
@@ -115,7 +116,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
   building(2,34,-3.84,1.08,.92,1)
   building(1,14,22.35,1.15,.94,.84)
   // Beyond the boundary the tiled roofs lead into the distant hills.
-  for (const [x,z,angle,i] of [[-26,0,.9,2],[-27,14,1.8,1],[-27,25,1.6,1],[7,-13,-.3,1],[-8,-14,.12,2],[27,-13,.32,1],[12,41,pi,1]]) {
+  for (const [x,z,angle,i] of [[7,-13,-.3,1],[-8,-14,.12,2],[27,-13,.32,1],[12,41,pi,1]]) {
     model(i,x,z,angle)
   }
   const signs = [
@@ -163,6 +164,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     deck.push(Math.max(0,top??0))
   }
   function floorY(x,z) {
+    if(x< -20.1)return Math.abs(z-17.75)<1.47&&x< -25.41?.163:.01
     if (Math.min(Math.abs(x-25),Math.abs(x-35))>1 || z<=5.24 || z>=9.24) return 0
     const u=(z-5.24)*20,i=Math.min(79,Math.floor(u))
     return T.MathUtils.lerp(deck[i],deck[i+1],u-i)

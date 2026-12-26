@@ -1,3 +1,5 @@
+import {slab} from './village.js'
+import {Group,MeshBasicMaterial} from 'three'
 import { Vector3, Quaternion, MathUtils as M } from 'three'
 
 // The body keeps its authored gait. Resolve a triangle for each arm from the
@@ -53,6 +55,13 @@ export function cradle(root,joints) {
     dir.applyQuaternion(o.parent.getWorldQuaternion(delta).invert())
     o.quaternion.premultiply(delta.setFromAxisAngle(dir,a))
   }
+  const device=new Group()
+  root.add(device)
+  slab(device,0x153c47,0,0,0,.15,.079,.012,.006)
+  slab(device,new MeshBasicMaterial({color:0x90deed}),0,0,-.006,.141,.069,.002)
+  slab(device,0x142226,.048,.018,.007,.026,.026,.004)
+  device.visible=false
+  let phone=0
   let loaded=false,energy=0,phase=0,delay=0
   return {
     anchor,
@@ -64,7 +73,10 @@ export function cradle(root,joints) {
       loaded=false
     },
     update(state,dt,speed){
-      const {grip=0,bend=0,settle=0}=state
+      phone=M.damp(phone,state.phone?1:0,8,dt)
+      device.visible=phone>.02
+      const {bend=0,settle=0}=state
+      const grip=Math.max(state.grip||0,phone,state.drive?1:0,state.pet?M.smoothstep(bend,.04,.61):0)
       if (grip<.001 && bend<.001) {energy=0;return}
       loaded=true
       hipPos.copy(hips.position)
@@ -95,13 +107,33 @@ export function cradle(root,joints) {
       delay=M.damp(delay,shoulders.y,17,dt)
       if(delay<.4)delay=shoulders.y
       anchor.set(shoulders.x*.55+.009*energy*Math.sin(phase),
-        shoulders.y-.267-.119*bend+settle+.24*(delay-shoulders.y),
-        shoulders.z+.204+.014*bend+.006*energy*Math.cos(phase))
+        shoulders.y-.129-.148*bend+settle+.24*(delay-shoulders.y),
+        shoulders.z+.211+.014*bend+.006*energy*Math.cos(phase))
+      if(state.wild==='hen')anchor.set(.02,.631,.238)
+      if(state.wild==='bird')anchor.set(-.194,.935,.294)
+      if(device.visible){
+       device.position.set(-.14*(1-phone),.55+.366*phone,.119+.166*phone+.055*Math.sin(phone*Math.PI))
+       device.rotation.set(-.13,.21*(1-phone),-.54*(1-phone))
+       anchor.copy(device.position)
+      }
       root.localToWorld(anchor)
       for (const side of arms) {
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
-        target.set(s*.119,.079+(s>0?.012:0),-.012-s*.023).applyQuaternion(root.quaternion).add(anchor)
+        if((state.pet||state.wild==='bird')&&s>0)continue
+        target.set(s*.091,-.033+(s>0?.009:0),.034-s*.006)
+        if(state.wild==='hen')target.set(s*.112,.104,.034)
+        if(state.wild==='bird')target.set(.034,-.044,-.073)
+        if(device.visible)target.set(s*.107,-.033,-.046)
+        target.applyQuaternion(root.quaternion).add(anchor)
+        if(state.drive){
+          target.set(s*.219,.926,-.004+.32+s*.047*state.drive.turn)
+          root.localToWorld(target)
+        }
+        if(state.pat){
+          target.set(-.025,.051+.008*Math.cos(state.pet*20),-.155+.039*Math.sin(state.pet*19))
+            .applyQuaternion(root.quaternion).add(state.pat)
+        }
         pole.set(s*.51,-.86,-.64).applyQuaternion(root.quaternion)
         side.arm(target,pole,grip)
         // Rest-space axes fitted to the outer finger vertices on each hand.
@@ -110,7 +142,10 @@ export function cradle(root,joints) {
         save(hand)
         hand.parent.getWorldQuaternion(wristSpace).invert()
         fingers.set(-s*.094,.955,.282).normalize().applyQuaternion(hand.quaternion)
-        palm.set(-s*.74,.24,.61).normalize().applyQuaternion(root.quaternion).applyQuaternion(wristSpace)
+        palm.set(-s*.98,.074,.36)
+        if(device.visible)palm.set(-s*.64,.24,.68)
+        if(state.drive||state.pat||state.wild==='bird')palm.set(.09,state.pat?-.39:.16,1)
+        palm.normalize().applyQuaternion(root.quaternion).applyQuaternion(wristSpace)
         turn.setFromUnitVectors(fingers,palm).multiply(hand.quaternion)
         hand.quaternion.slerp(turn,grip)
       }

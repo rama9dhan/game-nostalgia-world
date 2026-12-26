@@ -1,4 +1,4 @@
-KAMPUNG MELATI   /   GAME NOSTALGIA WORLD   /   v9.5 KUCING DAN SALJU
+KAMPUNG MELATI   /   GAME NOSTALGIA WORLD   /   V10 MEGA UPGRADE
 
 1. Ekstrak seluruh ZIP sebelum membuka game.
 2. Di Windows, klik dua kali MULAI.cmd. Biarkan jendela server terbuka.
@@ -15,9 +15,21 @@ Peta bisa memandu perjalanan. Centang Pindah langsung untuk melewati perjalanan.
 Ketuk jam untuk mengganti waktu. Pilih Pengaturan > Hemat bila gerakan tersendat.
 Tekan Esc saat balapan lalu pilih kembali ke kampung untuk keluar.
 
+Mulai di V10
+
+Peta → Jelajah Melati memberi akses ke dermaga, kamar dan Pintu Ajaib.
+Centang Pindah langsung untuk melompat ke tujuan atau ikuti petunjuk jalan.
+Di dermaga, pilih waktu dan tingkat ombak. W untuk gas, S untuk rem,
+A dan D untuk belok. Lewati pelampung hingga selesai dua putaran.
+Di Rumahku, pilih Kasur untuk tidur dan menyimpan atau Komputer untuk MelatiNet.
+Buka Hape di kanan atas dengan tangan kosong untuk memotret atau merekam.
+Buka Galeri untuk menyimpan salinan di perangkat atau membagikannya.
+Dekati ayam atau burung yang hinggap. Tekan E untuk memegang dan F untuk melepas.
+Pada menu Jeda, coba Ubah Musim dan Ubah Cuaca untuk melihat hasilnya langsung.
+
 Kucing dan Salju
 
-Pilih Pengaturan → Musim → Salju · Kampung Bersalju. Permainan baru dimulai
+Pilih Jeda → Ubah Musim → Salju. Permainan baru dimulai
 di musim panas. Pilihan musim ikut tersimpan di peramban.
 
 Dekati kucing, lalu ketuk Gendong kucing atau Elus kucing. Di papan ketik,

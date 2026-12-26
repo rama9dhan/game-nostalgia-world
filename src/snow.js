@@ -57,13 +57,13 @@ function snowCover(scene,amount,texture) {
             mask=up*(.56+.42*drifts);
           #elif SNOW_KIND == 3
             float rim=1.-smoothstep(2.7,4.2,snowPoint.y);
-            mask=up*(.27+.73*smoothstep(.18,.64,drifts+.19*rim))*smoothstep(.6,1.95,snowPoint.y);
+            mask=smoothstep(.14,.47,snowPoint.w+.12*drifts)*smoothstep(.68,1.43,snowPoint.y);
           #elif SNOW_KIND == 5
-            mask=.21+.63*smoothstep(.25,.84,drifts+.27*snowPoint.w);
+            mask=.985;
           #else
             mask=.27+.59*smoothstep(.03,.29,snowPoint.y);
           #endif
-          vec3 crystals=vec3(.685,.806,.94)*(.79+.20*drifts+.12*powder);
+          vec3 crystals=vec3(.83,.924,1.)*(.79+.20*drifts+.12*powder);
           diffuseColor.rgb=mix(diffuseColor.rgb,crystals,clamp(mask*frost,0.,1.));
         }`.replaceAll('SNOW_KIND',String(mode)))
     }
@@ -109,7 +109,7 @@ export function snowfall(scene,actors,lights) {
           float fade=smoothstep(.42,1.65,z)*(1.-smoothstep(.32,.50,length(p.xz-center.xz)/span.x))*smoothstep(0.,.24,p.y);
           flake=vec4(mix(vec3(1.22,1.42,1.7),vec3(3.3,1.83,.58),heat)*pulse,fade*(.58+.39*position.x)*pulse);
           gl_Position=projectionMatrix*mv;
-          gl_PointSize=clamp((15.+large*24.)/max(1.,z),1.55,6.+large*6.)*dpr;
+          gl_PointSize=clamp((11.+large*14.)/max(1.,z),1.55,6.+large*6.)*dpr;
         }`,
       fragmentShader:`
         varying vec4 flake;

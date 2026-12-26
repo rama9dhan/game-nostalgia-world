@@ -6,8 +6,9 @@ const snap=async id=>{
 }
 const change=async (season,period,quality='mid')=>{
   await click('[data-action=pause]')
+  await click('[data-season="'+season+'"]')
   await click('[data-act=settings]')
-  for (const [key,value] of Object.entries({season,timeOfDay:period,quality})) await page.selectOption('[data-opt='+key+']',value)
+  for (const [key,value] of Object.entries({timeOfDay:period,quality})) await page.selectOption('[data-opt='+key+']',value)
   await click('[data-act=close]')
   await click('[data-act=continue]')
   await page.waitForFunction(({season,quality})=>worldStats.season===season && worldStats.quality===quality,{season,quality})

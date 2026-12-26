@@ -130,27 +130,7 @@ export function details(scene, block) {
   const motes = new T.Points(moteGeo, moteMat)
   scene.add(motes)
 
-  // Two tiny butterflies orbit the front gardens + firefly updater.
-  const updaters = [0, 14].map((x, i) => {
-    const butterfly = group(scene)
-    const wings = [-1, 1].map((s) => {
-      const a = group(butterfly)
-      ball(a, i ? yellow : 0xff8247, 0.084 * s, 0, 0, 0.204, 0.049, 0.137, 7)
-      ball(a, white, 0.109 * s, 0.012, 0, 0.071, 0.048, 0.074, 7)
-      bake(a, false)
-      return a
-    })
-    return (t) => {
-      butterfly.position.set(
-        x + 2.8 + Math.sin(t * 0.72 + i),
-        0.642 + 0.274 * Math.sin(t * 2),
-        2.82 + 0.465 * Math.cos(t * 0.96),
-      )
-      butterfly.rotation.y = t * 0.94
-      wings.forEach((w, j) => (w.rotation.z = (j ? 1 : -1) * (0.43 + Math.sin(t * 24) * 0.72)))
-    }
-  })
-
+  const updaters = []
   updaters.push((t, _cam, low) => {
     motes.visible = !low
     if (low) return

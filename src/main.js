@@ -1,3 +1,7 @@
+import './adventures/speedboat/style.css'
+import {portalMenu,portalGames} from './portal-games.js'
+import {phone} from './smartphone.js'
+import './v10.css'
 import { mini, bajajGame, activities } from './registry.js'
 import { openPencil } from './pencil/session.js'
 import { adventure as openBajaj } from './adventures/bajaj/session.js'
@@ -33,7 +37,7 @@ const defaults = {
   lang: 'id',
   quality: 'mid',
   timeOfDay: 'auto',
-  season: 'summer',
+  season: 'summer', weather:'clear',
   master: 0.75,
   ambient: 0.6,
   effects: 0.8,
@@ -57,7 +61,7 @@ for (const k in defaults) {
           ? ['low', 'mid', 'high'].includes(v)
           : k === 'timeOfDay'
             ? ['auto', 'morning', 'noon', 'evening', 'night'].includes(v)
-            : k === 'season'
+            : k === 'weather' ? ['clear','rain','storm','cloud'].includes(v) : k === 'season'
               ? ['spring', 'summer', 'fall', 'winter'].includes(v)
           : Number.isFinite(v) && v >= 0 && v <= 1
   )
@@ -65,7 +69,7 @@ for (const k in defaults) {
 }
 opt.avatar = appearance(data.options?.avatar)
 data = {
-  version: 1,
+  ...data, version: 1, day:Math.max(1,Number(data.day)||1),
   options: opt,
   position: data.position,
   visited: Array.isArray(data.visited) ? data.visited : [],
@@ -109,6 +113,7 @@ const save = () => {
   if (active) data.position = world.position()
   try {
     localStorage.setItem(key, JSON.stringify(data))
+    return true
   } catch {
     showStorageNotice()
   }
@@ -121,14 +126,22 @@ const renderAvatar = () => {
 }
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
-  if (active && screen() === 'dialog' && !document.hidden && !playing()) world.resume(target)
+  if(active&&!playing()&&!document.hidden&&['phone','pause','portal'].includes(screen()))world.preview(screen())
+  else if (active && screen() === 'dialog' && !document.hidden && !playing()) world.resume(target)
   else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
   if (active && !playing() && !document.hidden && ['world', 'dialog'].includes(screen())) sound.start()
   else sound.stop()
 }
+let handset
+function pills(opt){
+ const section=(k,label,set)=>'<div class="climate"><strong>'+label+'</strong><div>'+Object.entries(set).map(([v,[icon,text]])=>'<button data-'+k+'="'+v+'" aria-pressed="'+(opt[k]===v)+'"><i>'+icon+'</i>'+text+'</button>').join('')+'</div></div>'
+ return section('season','Ubah Musim',{spring:['🌸','Semi'],summer:['☀️','Panas'],fall:['🍂','Gugur'],winter:['❄️','Salju']})+
+ section('weather','Ubah Cuaca',{clear:['🌤️','Cerah'],rain:['🌧️','Hujan'],storm:['⛈️','Badai Petir'],cloud:['☁️','Mendung Suram']})
+}
 function refresh() {
+ if(screen()!=='phone'&&handset){handset.close();handset=null}
   sync()
   const { t, btn, panel, title, settings, quick, cards } = menu(opt)
   document.documentElement.lang = opt.lang
@@ -173,15 +186,18 @@ function refresh() {
     case 'quick':
       html += quick(data.recent)
       break
+    case 'portal':html+=panel('portal',portalMenu());break
+    case 'phone':
+      app.replaceChildren()
+      handset=phone(world.renderer.domElement,back,sound.effect)
+      return
     case 'pause':
       html += panel(
         'pause',
         '<div class="column">' +
-          btn('continue', 'wide gold') +
-          btn('avatar', 'wide') +
-          btn('quick', 'wide') +
-          btn('settings', 'wide') +
-          btn('title', 'wide') +
+          btn('avatar', 'wide') +pills(opt)+
+          btn('continue','wide gold')+'<div class="pausefoot">'+
+          btn('quick') + btn('settings') + btn('title') +'</div>'+
           '</div>',
       )
       break
@@ -193,7 +209,7 @@ function refresh() {
       html += panel('error', btn('retry', 'gold') + btn('quick'))
       break
     case 'loading':
-      html += panel('loading', '')
+      html+='<div id="postcard"><article><strong>KAMPUNG MELATI</strong><div class="view"></div><h2>Memasuki kampung…</h2><div class="trail"><i><svg viewBox="0 0 56 35"><path fill="#e78528" d="M18 17 Q3 18 6 4 Q4 0 2 5 Q-3 19 15 22"/><ellipse fill="#e58b2a" cx="27" cy="20" rx="16" ry="9"/><path fill="#f39a34" d="M32 17 L33 1 L40 7 L47 6 L53 1 L54 16 Q48 28 34 21"/><path stroke="#573321" stroke-width="2.6" d="M41 12v3M50 12v3"/><path stroke="#d87b21" stroke-width="5" d="M18 24l-5 7M35 24l6 7"/></svg></i></div><small>0%</small><p id="tip">Temui si oren di depan Rumahku.</p></article></div>'
       break
   }
   app.innerHTML = html
@@ -473,6 +489,18 @@ app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
+  for(const k of ['season','weather'])if(b.dataset[k]){
+   opt[k]=b.dataset[k];save()
+   app.querySelectorAll('[data-'+k+']').forEach(el=>el.setAttribute('aria-pressed',el===b))
+   return
+  }
+  if(b.dataset.portal){
+   const dest=portalGames.find(o=>o.id===b.dataset.portal)
+   back()
+   if(dest.game)return startGame(dest.game)
+   if(dest.route){world.walk(dest.route,true);return}
+   return dest.open?.(world,opt)
+  }
   if (b.dataset.pin) return selectPin(world, b.dataset.pin, menu(opt).t)
   if (b.dataset.route || b.dataset.object) {
     instant = document.querySelector('#jump').checked
@@ -566,6 +594,23 @@ document.onfullscreenchange = () => {
 }
 refresh()
 
+let preload
+const core=()=>preload??=import('./world.js').catch(e=>{preload=null;throw e})
+const soon=()=>core().then(m=>m.loadArt()).catch(()=>{})
+if(!navigator.connection?.saveData)setTimeout(soon,350)
+async function special(id){
+ save();pendingLegacy=true;sync()
+ try{
+  const mod=await (id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
+  const done=won=>{
+   ride=null
+   if(won&&!data.won.includes(id))data.won.push(id)
+   save();sync()
+  }
+  ride=id==='speedboat'?mod.speedboat(opt,done):await mod.bedroom(data,save,done)
+ }catch(e){console.error(e);open('error')}
+ finally{pendingLegacy=false;sync()}
+}
 async function begin(k) {
   if (active && k === 'continue') return back()
   if (k === 'explore' && data.position) return open('start')
@@ -573,12 +618,23 @@ async function begin(k) {
   refresh()
   sound.start()
   try {
-    const mod = await import('./world.js')
-    await mod.loadArt()
+    const progress=n=>{
+     const box=app.querySelector('#postcard')
+     if(!box)return
+     box.querySelector('.trail i').style.width=n+'%'
+     box.querySelector('small').textContent=n+'%'
+     if(n>50)box.querySelector('p').textContent='Pilih Dermaga di peta untuk balap speedboat.'
+    }
+    await new Promise(requestAnimationFrame)
+    const mod=await core()
+    progress(12)
+    await mod.loadArt(progress)
     if (screen() !== 'loading') return
     world ??= mod.createWorld(opt, {
       use(o) {
         if(playing())return
+        if(o.id==='portal')return open('portal')
+        if(o.kind==='visit')return special(o.id)
         target = o
         if (o.name) open('dialog')
         else startGame(o.id)
@@ -594,9 +650,12 @@ async function begin(k) {
       setTime: sound.setTime,
       meow: sound.meow,
     })
+    progress(100)
+    await new Promise(r=>setTimeout(r,150))
+    if(screen()!=='loading')return
     active = true
     stack = ['world']
-    warm()
+    setTimeout(()=>warm(),2000)
     world.start(k === 'continue' ? data.position : null)
     refresh()
     save()

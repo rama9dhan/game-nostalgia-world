@@ -1,3 +1,5 @@
+import {streetModel} from '../diorama.js'
+import {palm} from '../land.js'
 import * as T from 'three'
 import { batch } from './art.js'
 import { at, nodes, step, segments } from './track.js'
@@ -25,6 +27,28 @@ export function boulevard(scene, banner) {
   const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 
   const treeMatrices = []
+  // Cull whole shopfronts before drawing their textured meshes.
+  const blocks=[]
+  for(let i=0;i<segments;i+=8){
+    const n=nodes[i]
+    if(n.bridge)continue
+    const t=i%16===0?1:-1
+    const house=streetModel([1,2,3,6][(i/8)%4])
+    if(!house)continue
+    const pos=at(i*step,t*24,-.34)
+    house.rotation.y=Math.atan2(-n.r.x*t,-n.r.z*t)
+    house.position.copy(pos)
+    house.scale.setScalar(1.7+((i/8)%3)*.16)
+    scene.add(house)
+    blocks.push(house)
+    if(i%24===0){
+      const grove=new T.Group()
+      grove.position.copy(at(i*step+12,t*19,-.14))
+      palm(grove,0,0,1.57)
+      scene.add(grove);blocks.push(grove)
+    }
+  }
+  scene.userData.blocks=blocks
   const lampPositions = []
   const dummy = new T.Object3D()
   const lamps = batch(scene, { roughness: 0.6, metalness: 0.38 })
@@ -38,7 +62,7 @@ export function boulevard(scene, banner) {
 
     for (const t of [-1, 1]) {
       // Foreground lush emerald Banyan row — placed cleanly behind the low border (zero trunk clipping!)
-      const dist1 = 19.2 + rnd() * 2.8
+      const dist1 = 36.2 + rnd() * 2.8
       const p1 = at(s, t * dist1, -0.35)
       const h1 = 13.5 + rnd() * 5.8
       const rot1 = faceAngle(t) + (rnd() - 0.5) * 0.85
@@ -52,7 +76,7 @@ export function boulevard(scene, banner) {
 
       // Second dense Banyan canopy row behind for rich dramatic emerald forest depth
       if (i % 4 === 0) {
-        const dist2 = 25.8 + rnd() * 4.8
+        const dist2 = 46.8 + rnd() * 4.8
         const p2 = at(s, t * dist2, -0.55)
         const h2 = 16.2 + rnd() * 6.5
         const rot2 = rnd() * Math.PI
@@ -75,6 +99,14 @@ export function boulevard(scene, banner) {
         lamps.ball('#ffe89c', lpBulb.x, lpBulb.y, lpBulb.z, 0.46, 0.6, 0.46)
         if (i % 20 === 2) lampPositions.push(lpBulb)
       }
+    }
+  }
+  for(let s=64;s<3820;s+=350){
+    const n=nodes[Math.floor(s/step)]
+    const yaw=Math.atan2(-n.r.z,n.r.x)
+    for(let j=-11;j<=11;j++){
+      lamps.box('#fff0d0',...at(s-6,j,.039),.56,.038,3.6,0,yaw)
+      lamps.box(j%2?'#252427':'#eebb49',...at(s,j,.047),1.013,.174,1.06,0,yaw)
     }
   }
   lamps.end()

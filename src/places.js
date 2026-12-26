@@ -31,22 +31,23 @@ import { plant } from './land.js'
 import { games } from './registry.js'
 const colors = [red, teal, yellow, blue, 0xf98746]
 function stand(g, x, y, z, w, d) {
-  box(g, wood, x, y, z, w, 0.114, d, 0.05)
-  for (const i of [-1, 1]) {
-    for (const j of [-1, 1])
-      box(g, dark, x + i * (w * 0.5 - 0.128), y * 0.5, z + j * (d * 0.5 - 0.128), 0.109, y, 0.109)
-    // Lower stretcher bar for authentic joinery
-    pole(
-      g,
-      dark,
-      [x + i * (w * 0.5 - 0.13), y * 0.26, z - (d * 0.5 - 0.13)],
-      [x + i * (w * 0.5 - 0.13), y * 0.26, z + (d * 0.5 - 0.13)],
-      0.048,
-    )
+  for(let j=-2;j<=2;j++) box(g,j%2?wood:0x9e5736,x,y,z+j*d/5,w,.11,d/5-.004,.046).userData.tile=1
+  for(const i of [-1,1]){
+    for(const j of [-1,1]){
+      const u=x+i*(w*.5-.128),v=z+j*(d*.5-.128)
+      cyl(g,dark,u,.305,v,.101,.61,1.35,8)
+      for(const h of [.074,.492]){
+       cyl(g,wood,u,h,v,.148,.084,1.14,8)
+       cyl(g,0xe3a557,u,h+.026,v,.159,.017,1,10)
+      }
+      pole(g,wood,[u,.27,v],[u-i*.22,.56,v],.061)
+    }
+    pole(g,dark,[x+i*(w*.5-.13),y*.26,z-(d*.5-.13)],[x+i*(w*.5-.13),y*.26,z+(d*.5-.13)],.058)
+    box(g,wood,0,.555,i*(d*.5-.082),w-.15,.105,.062,.06)
   }
   pole(g, dark, [x - (w * 0.5 - 0.13), y * 0.26, z], [x + (w * 0.5 - 0.13), y * 0.26, z], 0.046)
 }
-function spot(scene, { id, x, z }, block) {
+function spot(scene, { id, x, z, title }, block) {
   const g = group(scene, x, 0, z)
   const field = ['kelereng', 'gasing', 'layangan', 'karung'].includes(id),
     fair = ['botol', 'gelang', 'kaleng', 'wadah'].indexOf(id)
@@ -56,10 +57,38 @@ function spot(scene, { id, x, z }, block) {
     shadow(g, 0, 0, w * 1.55, 1.97, 0.079)
     block(x, z, w, 1.16)
   }
+  const trim=[0x226963,0x92472b,0x26496c,0x9c3d49,0x795436][games.findIndex(o=>o.id===id)%5]
+  if(!field&&fair<0){
+    const h=.492
+    box(g,trim,0,h,.558,w-.14,.218,.05,.07)
+    sign(g,title[0].toUpperCase(),0,h,.605,w*.585,.216,trim)
+    for(const s of [-1,1]){
+      for(let j=0;j<3;j++){
+       const d=.071-j*.012
+       box(g,j%2?light:yellow,(w*.43-j*.061)*s,h,.592,d,d,.031,.075).rotation.z=pi/4
+      }
+      pole(g,light,[s*.22,.475,.568],[s*.43,.329,.567],.019)
+    }
+  }else if(field){
+    // Woven rattan play mats, corner marker pennants and stitched binding.
+    const radius=id==='kelereng'?1.16:id==='layangan'?.47:.93
+    cyl(g,0xdeaa67,0,.009,0,radius*2,.016,1,36).userData.tile=1
+    for(const r of [.88,.94,1])hoop(g,r===.94?trim:light,0,.021,0,radius*r,.014)
+    const ax=id==='layangan'?-.48:.71
+    pole(g,wood,[ax,0,-.45],[ax,.94,-.45],.041)
+    for(let j=0;j<7;j++)box(g,j%3?trim:yellow,ax-.026-.052*j,.792,-.45,.055,.275*(1-j/8),.027,.016)
+    ball(g,yellow,ax,.971,-.45,.09)
+  }
   if (fair !== -1) {
     // The textured canopy and its counter are part of the Meshy stand.
     g.position.z += .38
     g.position.y = .12
+    for(let j=0;j<10;j++){
+      const px=(j-4.5)*.227
+      box(g,j%2?trim:0xffc354,px,.656,.368,.226,.25,.073,.12)
+      ball(g,white,px,.698,.41,.052,.055,.028,7)
+    }
+    for(let j=0;j<3;j++)ball(g,[red,blue,yellow][j],(j-1)*.205,.88,.256,.159,.165,.159)
     for (let i = 0; i < 3; i++)
       for (let j = 0; j <= (fair === 2 ? i : 0); j++) {
         const a = fair === 2 ? (j - i * 0.5) * 0.37 : (i - 1) * 0.615,
@@ -107,7 +136,7 @@ function spot(scene, { id, x, z }, block) {
       // Detailed Indonesian Layangan (diamond kite with bamboo cross-spars, colorful panels, tail bows & kenur spool!)
       pole(g, white, [0, 0.22, 0], [1, 3.12, -1], 0.016)
       const k = group(g, 1, 3.12, -1)
-      k.rotation.z = 0.39
+      k.rotation.z = 0.74
       k.rotation.x = -0.26
       // Four vibrant diamond paper panels
       for (let i = 0; i < 4; i++)
@@ -181,7 +210,8 @@ function spot(scene, { id, x, z }, block) {
   } else if (['air', 'gimbot'].includes(id)) {
     // Detailed 90s/2000s handheld console: Water Ring Toss (Air) & Brick Game (Gimbot)
     const c = id === 'air' ? 0x2a86c8 : 0xd6453a
-    box(g, c, 0, 1.06, 0, 0.86, 0.68, 0.21, 0.12)
+    box(g, c, 0, 1.06, 0, 0.86, 0.68, 0.21, 0.19)
+    for(const j of [-1,1])ball(g,c,.372*j,.925,0,.216,.373,.24)
     box(g, dark, 0, 1.13, 0.092, 0.68, 0.43, 0.04, 0.03)
     box(g, id === 'air' ? 0x9ceeff : 0x9eb87e, 0, 1.13, 0.112, 0.62, 0.37, 0.02)
     if (id === 'air') {

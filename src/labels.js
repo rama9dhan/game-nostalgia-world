@@ -1,4 +1,5 @@
 export const labels = {
+  portal: ['Pintu Ajaib','Magic Door'],phone:['Hape','Phone'],
   pet: ['Elus kucing', 'Pet cat'],
   winter: ['Salju · Kampung Bersalju', 'Winter · Snowy Village'],
   cat: ['Gendong kucing', 'Pick up cat'],

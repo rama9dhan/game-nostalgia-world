@@ -61,7 +61,7 @@ export function companions(parent, street, onMeow, floorY) {
   }
   const all = [cat, ...strays]
   const { sin, cos, hypot, atan2 } = Math
-  let held, transfer, petTime = 0
+  let petted, held, transfer, petTime = 0
   for (const o of all) {
     o.home = o.start || o.pts[0]
     o.heart = makeHeart(o.rig.root)
@@ -94,6 +94,10 @@ export function companions(parent, street, onMeow, floorY) {
     o.yaw = atan2(x - o.x, z - o.z)
     o.pause = 2.6
     o.love = 2.3
+    petted=o
+    const a=Math.atan2(o.x-x,o.z-z)
+    const xx=x+.54*Math.sin(a),zz=z+.54*Math.cos(a)
+    o.come=street.free(xx,zz)?{x:xx,z:zz}:null
     petTime = .95
     onMeow()
   }
@@ -165,7 +169,12 @@ export function companions(parent, street, onMeow, floorY) {
       settle=.021*Math.sin(Math.PI*ease(u,.62,.92))
       if(f.age>=.92){f.o.from=transfer=null}
     }else if(petTime>0)bend=.86*Math.sin(Math.PI*petTime/.95)
-    return { cat:!!held, grip, bend, settle, pet:petTime }
+    if(petTime>0&&petted?.come){
+      petted.x=T.MathUtils.damp(petted.x,petted.come.x,17,dt)
+      petted.z=T.MathUtils.damp(petted.z,petted.come.z,17,dt)
+    }
+    return { cat:!!held, grip, bend, settle, pet:petTime,
+      pat:petTime>0&&petted?new T.Vector3(petted.x,.283+floorY(petted.x,petted.z),petted.z):null }
   }
   const arc=new T.Vector3()
   function update(t,hero,dt,clean,anchor) {
@@ -176,7 +185,7 @@ export function companions(parent, street, onMeow, floorY) {
       o.pause = Math.max(0,o.pause-dt)
       let pace = 0
       if (o.active) {
-        o.x=x; o.z=z; o.yaw=yaw+1.25
+        o.x=x; o.z=z; o.yaw=yaw
         root.position.copy(anchor)
       } else {
         if (o===cat) {
@@ -219,7 +228,7 @@ export function companions(parent, street, onMeow, floorY) {
         root.scale.set(1+squash*.5,1-squash,1+squash*.5)
         contact=u>.21
         const start=f.rising?f.angle:o.yaw
-        const da=yaw+1.25-start
+        const da=yaw-start
         root.rotation.y=start+atan2(sin(da),cos(da))*ease(u,.04,.33)
       }
       if (contact) root.rotation.z=.027*sin(3.4*t)+.012*sin(t*11)
@@ -228,6 +237,7 @@ export function companions(parent, street, onMeow, floorY) {
       o.rig.shade.visible=!o.active && !o.from
       o.love=Math.max(0,o.love-dt)
       o.heart.visible=!clean && o.love>0
+      o.heart.position.x=o===petted&&petTime>0?.24:0
       o.heart.position.y=.54+.04*sin(t*4)+(1-Math.min(1,o.love))*.13
       o.heart.material.opacity=Math.min(1,o.love*2)
       o.rig.animate(dt,pace>0,contact,pace,dist<19 || o===cat || o.active)
@@ -236,6 +246,7 @@ export function companions(parent, street, onMeow, floorY) {
   return {items,strays,cat,all,save,restore,update,toggle,petStray,poseBeside,
     get held(){ return held },
     state,
+    get petting(){return petTime>.06},
     get busy(){return transfer && transfer.age<.7},
     dispose(){
       for(const o of all){o.rig.dispose();o.heart.material.dispose()}
