@@ -77,8 +77,7 @@ function gestures(model) {
   const edited = []
   function tilt(name, x, y, z) {
     const joint = joints[name]
-    joint.saved.copy(joint.bone.quaternion)
-    edited.push(joint)
+    if(!edited.includes(joint)){joint.saved.copy(joint.bone.quaternion);edited.push(joint)}
     delta.setFromEuler(angles.set(x, y, z))
     delta.premultiply(joint.inv).multiply(joint.basis)
     joint.bone.quaternion.premultiply(delta)
@@ -115,12 +114,39 @@ function gestures(model) {
         tilt('LeftForeArm', -.18 * wave, 0, (1.23 + .34 * Math.sin(hello * 17)) * wave)
         tilt('LeftHand', 0, 1.28 * wave, .23 * Math.sin(hello * 17) * wave)
       }
+      if(state.skate){
+        const f=state.skate, push=state.kickOff
+        tilt('Spine',.094*f,0,.062*state.carve)
+        for(const side of ['Left','Right']){
+          const k=side==='Left'?1:-1
+          tilt(side+'Arm',-.18*f,0,k*(1.04+.19*Math.sin(state.carve))*f)
+          tilt(side+'UpLeg',(-.38-k*.31+(k<0?.48*push:0))*f,0,-k*.176*f)
+          tilt(side+'Leg',(.48+.2*k)*f,0,0)
+          tilt(side+'Foot',-.09*f,k*1.05*f,0)
+        }
+      }else if(state.motion){
+        const f=state.pulse
+        for(const side of ['Left','Right']){
+          const k=side==='Left'?1:-1
+          tilt(side+'Arm',-.18*f,0,k*f*(state.motion==='cheer'?2.28:1.34))
+          tilt(side+'ForeArm',-.29*f,0,k*f*.32)
+        }
+        tilt('Spine',-.16*f,.13*f,0)
+        tilt('Head',-.18*f,0,0)
+      }
+      if(state.air||state.press){
+        const flex=state.air*.47+state.press*.33
+        for(const side of ['Left','Right']){
+         tilt(side+'UpLeg',-flex,0,0);tilt(side+'Leg',flex*1.57,0,0)
+         if(!state.grip&&!state.skate)tilt(side+'Arm',-.47*state.air,0,(side==='Left'?1:-1)*flex)
+        }
+      }
       if (sit > .002) {
         const crank = state.bike ? .34 * Math.sin(state.crank || 0) : 0
-        tilt('LeftUpLeg', (-1.41 + crank) * sit, 0, 0)
-        tilt('RightUpLeg', (-1.41 - crank) * sit, 0, 0)
-        tilt('LeftLeg', (1.42 - crank) * sit, 0, 0)
-        tilt('RightLeg', (1.42 + crank) * sit, 0, 0)
+        tilt('LeftUpLeg', ((state.groundSit?-1.65:-1.41) + crank) * sit, 0, 0)
+        tilt('RightUpLeg', ((state.groundSit?-1.65:-1.41) - crank) * sit, 0, 0)
+        tilt('LeftLeg', ((state.groundSit?.16:1.42) - crank) * sit, 0, 0)
+        tilt('RightLeg', ((state.groundSit?.16:1.42) + crank) * sit, 0, 0)
       } else if (state.kick) {
         tilt('LeftUpLeg', -1.04 * state.kick, 0, 0)
         tilt('LeftLeg', .19 * state.kick, 0, 0)
@@ -152,7 +178,7 @@ export function playerActor(parent, config) {
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
       }
       root.userData.riding = !!state.bike
-      const pace = state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
+      const pace = state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
       support.restore()
       pose.restore()
       root.userData.gait = gait.update(pace, dt)

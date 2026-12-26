@@ -1,3 +1,4 @@
+import {symbol} from '../vectors.js'
 import { at, node, nodes, clamp, MAPS } from './track.js'
 import {
   levels, parts, names, stock, stats, color,
@@ -25,7 +26,7 @@ const mapTag = (p, idx) => {
   return isEn(p) ? m.tagEn : m.tagId
 }
 const starsHtml = (n, max = 3) =>
-  `<span class="gn-stars">${'★'.repeat(n)}<span class="dim">${'★'.repeat(Math.max(0, max - n))}</span></span>`
+  `<span class="gn-stars">${symbol('star').repeat(n)}<span class="dim">${symbol('star').repeat(Math.max(0, max - n))}</span></span>`
 
 const settings = (p) =>
   select(p, 'auto', L(p, 'Gas otomatis', 'Auto throttle'), [L(p, 'Mati', 'Off'), L(p, 'Aktif', 'On')]) +
@@ -42,8 +43,8 @@ function hubHeader(p) {
     : `<h1><i></i> Mini 4WD</h1>`
   const stars = totalStars(p)
   const wallet = `<div class="gn-wallet">
-    <span class="gn-pill star">★ <b>${stars}</b>/45</span>
-    <span class="gn-pill coin">🪙 <b>${p.coins || 0}</b></span>
+    <span class="gn-pill star">${symbol('star')} <b>${stars}</b>/45</span>
+    <span class="gn-pill coin">${symbol('coin')} <b>${p.coins || 0}</b></span>
   </div>`
   const tabs = [
     ['levels', L(p, 'Level', 'Levels')],
@@ -64,14 +65,14 @@ function levelsTab(p) {
     const st = Number(p.stars?.[lv.num] || 0)
     const active = lv.num === sel.num
     return `<button class="gn-lvl ${active ? 'sel' : ''} ${locked ? 'locked' : ''}" data-do="${locked ? '' : 'picklvl:' + lv.num}" ${locked ? 'disabled' : ''}>
-      <span class="lv-num">${locked ? '🔒' : lv.num}</span>
+      <span class="lv-num">${locked ? symbol('lock') : lv.num}</span>
       <span class="lv-st">${locked ? '' : starsHtml(st)}</span>
     </button>`
   }).join('')
   return `<div class="gn-info-box">
       <div class="gn-info-top"><b>Level ${sel.num} · ${chNames[sel.chapter]}</b><span>${sel.laps} Lap</span></div>
-      <div class="gn-info-map">🗺️ ${mapName(p, sel.mapIdx)} <small>(${mapTag(p, sel.mapIdx)})</small></div>
-      <div class="gn-info-rew">${L(p, 'Hadiah', 'Reward')}: 🪙 +${sel.reward} · ★ 1–3</div>
+      <div class="gn-info-map">${symbol('map')} ${mapName(p, sel.mapIdx)} <small>(${mapTag(p, sel.mapIdx)})</small></div>
+      <div class="gn-info-rew">${L(p, 'Hadiah', 'Reward')}: ${symbol('coin')} +${sel.reward} · ${symbol('star')} 1–3</div>
     </div>
     <div class="gn-lvl-grid">${grid}</div>
     ${button('play:campaign', L(p, `MAIN LEVEL ${sel.num}`, `PLAY LEVEL ${sel.num}`), 'primary')}`
@@ -87,7 +88,7 @@ function endlessTab(p) {
   ).join('')
   return `<div class="gn-info-box">
       <div class="gn-info-top"><b>∞ ${L(p, 'Mode Endless', 'Endless Mode')}</b><span>${L(p, 'Rekor', 'Best')}: ${p.endlessBestLaps || 0} Lap</span></div>
-      <div class="gn-info-map">${L(p, 'Balapan tanpa batas lap! Dapat 🪙 +12 tiap selesai 1 lap.', 'Infinite laps! Earn 🪙 +12 every lap completed.')}</div>
+      <div class="gn-info-map">${L(p, 'Balapan tanpa batas lap! Dapat koin +12 tiap selesai 1 lap.', 'Infinite laps! Earn coins +12 every lap completed.')}</div>
     </div>
     <div class="gn-map-list">${mapBtns}</div>
     <div class="buttons">${diffBtns}</div>
@@ -100,11 +101,11 @@ function shopTab(p) {
   const skinCards = skins.map((s) => {
     const owned = s.cost === 0 || (p.ownedSkins || []).includes(s.id)
     const eq = activeSkin === s.id
-    const lbl = eq ? L(p, 'Dipakai', 'Active') : owned ? L(p, 'Pakai', 'Equip') : `🪙 ${s.cost}`
+    const lbl = eq ? L(p, 'Dipakai', 'Active') : owned ? L(p, 'Pakai', 'Equip') : `${symbol('coin')} ${s.cost}`
     const swBg = s.body
       ? `linear-gradient(135deg, ${s.body} 0% 38%, ${s.accent} 38% 76%, ${s.trim || s.wheel} 76% 100%)`
       : s.hex
-    const fxTag = s.boostFx ? `<span class="sfx" style="color:${s.boostFx.primary}">⚡ ${s.boostFx.label}</span>` : ''
+    const fxTag = s.boostFx ? `<span class="sfx" style="color:${s.boostFx.primary}">${symbol('bolt')} ${s.boostFx.label}</span>` : ''
     return `<button class="gn-shop-item ${eq ? 'eq' : ''}" data-do="skin:${s.id}">
       <span class="swatch" style="background:${swBg}"></span>
       <span class="sname">${isEn(p) ? s.nameEn : s.nameId}</span>
@@ -118,7 +119,7 @@ function shopTab(p) {
     const cost = maxed ? 0 : u.costs[cur]
     return `<button class="gn-up-item ${maxed ? 'max' : ''}" data-do="${maxed ? '' : 'up:' + u.id}" ${maxed ? 'disabled' : ''}>
       <div class="up-l"><b>${isEn(p) ? u.nameEn : u.nameId}</b><small>${isEn(p) ? u.descEn : u.descId} · Lv.${cur}/${u.max}</small></div>
-      <span class="sprice">${maxed ? 'MAX' : `🪙 ${cost}`}</span>
+      <span class="sprice">${maxed ? 'MAX' : `${symbol('coin')} ${cost}`}</span>
     </button>`
   }).join('')
   return `<div class="gn-subhead">${L(p, 'Skin Kendaraan', 'Vehicle Skins')}</div>
@@ -171,16 +172,16 @@ function results(p, r) {
     ? L(p, `Endless Selesai · ${c.laps.length} Lap`, `Endless Done · ${c.laps.length} Laps`)
     : L(p, `Finis · Posisi #${pos}`, `Finish · #${pos}`)
   const starRow = isEnd
-    ? `<div class="res-reward">🏁 ${c.laps.length} Lap · 🪙 +${sum.coins} ${L(p, 'Koin', 'Coins')}</div>`
+    ? `<div class="res-reward">${symbol('flag')} ${c.laps.length} Lap · ${symbol('coin')} +${sum.coins} ${L(p, 'Koin', 'Coins')}</div>`
     : `<div class="res-stars">${starsHtml(sum.stars)}</div>
-       <div class="res-reward">🪙 +${sum.coins} ${L(p, 'Koin', 'Coins')} ${sum.bonus ? `(${sum.bonus})` : ''}</div>`
+       <div class="res-reward">${symbol('coin')} +${sum.coins} ${L(p, 'Koin', 'Coins')} ${sum.bonus ? `(${sum.bonus})` : ''}</div>`
   const nextBtn =
     !isEnd && sum.nextLevel
       ? button(`pickplay:${sum.nextLevel}`, L(p, `LEVEL ${sum.nextLevel} →`, `LEVEL ${sum.nextLevel} →`), 'primary')
       : button('play:current', L(p, 'MAIN LAGI', 'RACE AGAIN'), 'primary')
   return `<h2>${title}</h2>
     ${starRow}
-    <div class="res-sub">🗺️ ${mapName(p, r.mapIdx || 0)}</div>
+    <div class="res-sub">${symbol('map')} ${mapName(p, r.mapIdx || 0)}</div>
     ${table
       .map(
         (x, i) =>

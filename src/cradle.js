@@ -127,7 +127,8 @@ export function cradle(root,joints) {
         if(device.visible)target.set(s*.107,-.033,-.046)
         target.applyQuaternion(root.quaternion).add(anchor)
         if(state.drive){
-          target.set(s*.219,.926,-.004+.32+s*.047*state.drive.turn)
+          if(state.bike)target.set(s*.221,.846-(state.lift||0),.332+s*.047*state.drive.turn)
+          else target.set(s*.219,.926,.316+s*.047*state.drive.turn)
           root.localToWorld(target)
         }
         if(state.pat){

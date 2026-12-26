@@ -1,3 +1,6 @@
+import {journal,chat,remember} from './npcs.js'
+import {symbol} from './vectors.js'
+import './v11.css'
 import './adventures/speedboat/style.css'
 import {portalMenu,portalGames} from './portal-games.js'
 import {phone} from './smartphone.js'
@@ -134,11 +137,12 @@ function sync() {
   if (active && !playing() && !document.hidden && ['world', 'dialog'].includes(screen())) sound.start()
   else sound.stop()
 }
+let topic=0
 let handset
 function pills(opt){
  const section=(k,label,set)=>'<div class="climate"><strong>'+label+'</strong><div>'+Object.entries(set).map(([v,[icon,text]])=>'<button data-'+k+'="'+v+'" aria-pressed="'+(opt[k]===v)+'"><i>'+icon+'</i>'+text+'</button>').join('')+'</div></div>'
- return section('season','Ubah Musim',{spring:['🌸','Semi'],summer:['☀️','Panas'],fall:['🍂','Gugur'],winter:['❄️','Salju']})+
- section('weather','Ubah Cuaca',{clear:['🌤️','Cerah'],rain:['🌧️','Hujan'],storm:['⛈️','Badai Petir'],cloud:['☁️','Mendung Suram']})
+ return section('season','Ubah Musim',{spring:[symbol('flower'),'Semi'],summer:[symbol('morning'),'Panas'],fall:[symbol('leaf'),'Gugur'],winter:[symbol('snow'),'Salju']})+
+ section('weather','Ubah Cuaca',{clear:[symbol('clear'),'Cerah'],rain:[symbol('rain'),'Hujan'],storm:[symbol('storm'),'Badai Petir'],cloud:[symbol('cloud'),'Mendung Suram']})
 }
 function refresh() {
  if(screen()!=='phone'&&handset){handset.close();handset=null}
@@ -150,7 +154,9 @@ function refresh() {
     case 'map':
       html += panel('map', mapPanel(world, instant, t))
       break
+    case 'notes':html+=panel('notes',journal());break
     case 'dialog': {
+      if(target.kind==='villager'){html+=chat(target,topic);break}
       const sheet = NPC_SHEETS[target.look] || 'npc-bima'
       const per = world?.period?.() || 'morning'
       const rep = npcReplies[target.id]
@@ -195,7 +201,7 @@ function refresh() {
       html += panel(
         'pause',
         '<div class="column">' +
-          btn('avatar', 'wide') +pills(opt)+
+          btn('avatar', 'wide') +pills(opt)+btn('notes','wide')+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
           '</div>',
@@ -494,9 +500,13 @@ app.onclick = (e) => {
    app.querySelectorAll('[data-'+k+']').forEach(el=>el.setAttribute('aria-pressed',el===b))
    return
   }
+  if('topic' in b.dataset){topic=+b.dataset.topic;refresh();return}
+  if(b.dataset.remember){b.textContent=remember(b.dataset.remember)?'Tersimpan di Catatan':'Penyimpanan tidak tersedia';return}
+  if(b.dataset.side){if(active)stack=['world'];else stack=['title'];refresh();return special(b.dataset.side)}
   if(b.dataset.portal){
    const dest=portalGames.find(o=>o.id===b.dataset.portal)
    back()
+   if(dest.side)return special(dest.side)
    if(dest.game)return startGame(dest.game)
    if(dest.route){world.walk(dest.route,true);return}
    return dest.open?.(world,opt)
@@ -601,13 +611,15 @@ if(!navigator.connection?.saveData)setTimeout(soon,350)
 async function special(id){
  save();pendingLegacy=true;sync()
  try{
-  const mod=await (id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
+  const side=['metro','ketapel','bmx'].includes(id)
+  const mod=await (side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
+   if(id==='bedroom'&&active)world.leaveRoom()
    ride=null
    if(won&&!data.won.includes(id))data.won.push(id)
    save();sync()
   }
-  ride=id==='speedboat'?mod.speedboat(opt,done):await mod.bedroom(data,save,done)
+  ride=side?await mod.start(id,opt,done):id==='speedboat'?mod.speedboat(opt,done):await mod.bedroom(data,save,done)
  }catch(e){console.error(e);open('error')}
  finally{pendingLegacy=false;sync()}
 }
@@ -635,7 +647,7 @@ async function begin(k) {
         if(playing())return
         if(o.id==='portal')return open('portal')
         if(o.kind==='visit')return special(o.id)
-        target = o
+        topic=0;target = o
         if (o.name) open('dialog')
         else startGame(o.id)
       },

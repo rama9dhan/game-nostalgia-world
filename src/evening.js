@@ -44,12 +44,12 @@ export function evening(scene, renderer) {
       side: T.BackSide,
       fog: false,
       depthWrite: false,
-      vertexShader: `varying vec2 vUv;
+      vertexShader: `varying vec2 vUv;varying float west;
       void main() {
-        vUv = uv;
+        vUv = uv;west=-position.x/92.;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
-      fragmentShader: `uniform sampler2D uDay;
+      fragmentShader: `uniform sampler2D uDay;varying float west;
       uniform sampler2D uEve;
       uniform float uMix;
       uniform vec3 uTint,uClouds;
@@ -65,6 +65,9 @@ export function evening(scene, renderer) {
       void main() {
         vec2 suv = vec2(vUv.x * uRepeat.x, vUv.y * uRepeat.y);
         vec3 col = mix(texture2D(uDay, suv).rgb, texture2D(uEve, suv).rgb, uMix) * uTint;
+        vec3 seasky=mix(vec3(.69,.884,.96),vec3(.12,.54,.91),smoothstep(.17,.49,vUv.y))*uTint;
+        seasky+=vec3(.34)*smoothstep(.59,.82,vapour(vUv*vec2(58.,21.)+uClouds.y*.015))*smoothstep(.19,.31,vUv.y)*uTint;
+        col=mix(col,seasky,smoothstep(.21,.67,west));
         if(uClouds.x>0.) {
           vec2 uv=vec2(vUv.x*23.,vUv.y*12.)+vec2(uClouds.y*.084,0.);
           float vapor=.59*vapour(uv)+.28*vapour(uv*2.5)+.13*vapour(uv*6.);
@@ -200,7 +203,7 @@ export function evening(scene, renderer) {
       }
     }
   }
-  sign(lamp, '★  PASAR MALAM MELATI  ★', 0, 5.32, 31.65, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
+  sign(lamp, 'PASAR MALAM MELATI', 0, 5.32, 31.65, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
   for (const s of [-1, 1]) {
     pole(lamp, ink, [s * 2.18, 5.60, 31.65], [s * 2.18, 5.13, 31.65], 0.016)
     bulb(s * 2.24, 5.32, 31.73, 0xffd272, 0.85, false)
@@ -257,7 +260,7 @@ export function evening(scene, renderer) {
     }
   }
   // Illuminated overhead banner for Arena Ceria
-  sign(lamp, '★  ARENA CERIA  ★', 13.85, 5.32, 31.65, 3.8, 0.54, 0x1e5c56, 0xfff1c6)
+  sign(lamp, 'ARENA CERIA', 13.85, 5.32, 31.65, 3.8, 0.54, 0x1e5c56, 0xfff1c6)
   for (const s of [-1, 1]) {
     pole(lamp, ink, [13.85 + s * 1.88, 4.0, 31.65], [13.85 + s * 1.88, 5.13, 31.65], 0.016)
     bulb(13.85 + s * 1.94, 5.32, 31.73, 0xffd272, 0.85, false)
@@ -633,7 +636,7 @@ export function evening(scene, renderer) {
     depthWrite: false,
     blending: T.AdditiveBlending,
     side: T.DoubleSide,
-    vertexShader: `varying vec2 vUv;
+    vertexShader: `varying vec2 vUv;varying float west;
     void main() {
       vUv = uv;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -911,9 +914,13 @@ export function evening(scene, renderer) {
         tgtSunPos = p.sunPos
       } else {
         // Default Auto mode: silky smooth gradient Pagi -> Sore -> Malam toward Pasar Malam!
-        const zK = .5 * T.MathUtils.smoothstep(z, 6, 13) + .5 * T.MathUtils.smoothstep(z, 17.5, 26)
+        const positionMood = .5 * T.MathUtils.smoothstep(z, 6, 13) + .5 * T.MathUtils.smoothstep(z, 17.5, 26)
+        const shore = T.MathUtils.smoothstep(-(heroPos?.x ?? 0),15,27)
+        const cycle = .5-.5*Math.cos(t*Math.PI/216)
+        const base = T.MathUtils.lerp(positionMood,.43,shore)
+        const zK = T.MathUtils.clamp(base+(1-base)*cycle,0,1)
         tgtK = zK
-        tgtMix = T.MathUtils.smoothstep(z, 6, 14)
+        tgtMix = T.MathUtils.smoothstep(zK, .09, .54)
         const a = PRESETS.morning, c2 = PRESETS.evening, c3 = PRESETS.night
         const mid = zK < 0.5 ? zK * 2 : (zK - 0.5) * 2
         const from = zK < 0.5 ? a : c2

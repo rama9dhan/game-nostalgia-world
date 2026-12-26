@@ -425,7 +425,7 @@ export function mount(root, opt, exit, win, tour, model) {
               manga.boost(accent, tour ? (tour.en ? 'NITRO!!' : 'NGEBUT!!') : 'BOLT!!')
               sound.playBoost()
             } else if (ev.type === 'lap' && r.mode === 'endless') {
-              notice = `+12 🪙 (Lap ${ev.lap})`
+              notice = `+12 koin (Lap ${ev.lap})`
               until = r.time + 1.8
               sound.beep(true)
             }

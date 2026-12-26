@@ -1,0 +1,86 @@
+import {page,browser,errors,wait} from './browser.mjs'
+import assert from 'node:assert/strict'
+const click=sel=>page.locator(sel).first().evaluate(el=>el.click())
+const snap=async name=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+name+'.jpg',quality:94,timeout:90000})}
+async function jump(id){
+ await click('[data-action=map]');await page.locator('#jump').evaluate(e=>e.checked=true)
+ await click('[data-object="'+id+'"]')
+ await page.waitForFunction(id=>worldStats&&document.querySelector('#prompt').dataset.id===id,id)
+ await wait(820)
+}
+try{
+ page.setDefaultTimeout(142000)
+ await page.addInitScript(()=>{localStorage.setItem('gnw:world:1',JSON.stringify({version:1,options:{quality:'mid',master:0,season:'summer',timeOfDay:'morning'},position:{x:0,z:2.1,yaw:0,cameraYaw:0}}))})
+ await page.reload()
+ await click('[data-act=continue]')
+ await page.waitForFunction(()=>window.worldStats)
+ await wait(2500);await snap('home')
+ const stat=()=>page.evaluate(()=>worldStats)
+ console.log('actors',(await stat()).residents)
+ assert.equal((await stat()).residents,6)
+ await click('[data-emote=board]');await wait(640);await snap('board')
+ assert((await stat()).board)
+ await page.keyboard.press('KeyJ');await page.waitForFunction(()=>worldStats.height>.38);await snap('jump')
+ await wait(1100);await page.keyboard.press('KeyB')
+ for(const id of (process.env.FULL?['sari','nelayan','guru','ronda','eko','udin']:['sari'])){
+  await jump(id)
+  await snap(id)
+  await click('#prompt');await click('[data-topic="1"]');await click('[data-remember]')
+  assert(await page.evaluate(id=>localStorage['gnw:catatan:1'].includes(id+'/1'),id))
+  await snap('talk'+id)
+  await click('[data-act=close]')
+  console.log('Ngobrol',id)
+ }
+ await click('[data-action=pause]');await click('[data-act=notes]');await snap('journal');await click('[data-act=close]');await click('[data-act=continue]')
+ await jump('portal');await click('#prompt');await snap('hub')
+ await click('[data-portal=drift]');await page.waitForFunction(()=>window.trailStats?.id==='metro')
+ await click('#arc11 [data-out]')
+ for(const game of ['bmx','ketapel']){
+  await jump(game);await snap('loc-'+game);await click('#prompt')
+  await page.waitForFunction(game=>window.trailStats?.id===game,game)
+  await click('#arc11 [data-out]')
+ }
+ console.log('Portal & field OK')
+ await jump('lounge0');await click('#prompt');await wait(1230);await snap('seated')
+ assert((await stat()).seated)
+ await page.keyboard.press('KeyF')
+ await jump('speedboat');await snap('pier')
+ await click('#prompt');await page.waitForFunction(()=>window.boatStats?.riders===1)
+ await wait(540);await snap('boat');await click('[data-go]');await page.keyboard.down('KeyW')
+ await page.waitForFunction(()=>boatStats.v>17);await snap('sprint');await page.keyboard.up('KeyW')
+ await click('[data-pause]');await click('#regatta [data-exit]');await wait(850)
+ console.log('rider OK')
+ await jump('bedroom')
+ await click('#prompt');await page.waitForFunction(()=>worldStats.door>.65);await snap('door')
+ await page.waitForFunction(()=>window.roomStats);await wait(850);await snap('room')
+ await click('[data-walk=poster]');await click('[data-dismiss]')
+ const on=await page.evaluate(()=>roomStats.fan)
+ await click('[data-walk=fan]');await page.waitForFunction(on=>roomStats.fan!==on,on)
+ await click('[data-walk=comics]');await click('[data-dismiss]')
+ await click('[data-walk=pc]');await click('[data-app=Catatan]');await snap('notespc')
+ await click('[data-app="Game Warnet"]')
+ for(const j of [0,1]){
+  await click('[data-arc="'+j+'"]');await page.waitForFunction(j=>window.arcStats?.idx===j,j)
+  if(!j){
+   const cv=page.locator('.warnet canvas'),b=await cv.boundingBox()
+   await page.mouse.click(b.x+.91*b.width,b.y+.71*b.height)
+  }
+  for(let i=0;i<9;i++){await page.keyboard.press('Space');await wait(220)}
+  await wait(1800);await snap('arc'+j)
+  console.log('Arcade',await page.evaluate(()=>window.arcStats))
+  await click('[data-list]')
+ }
+ await click('[data-return]')
+ const day=await page.evaluate(()=>roomStats.day)
+ await click('[data-walk=sleep]');await page.waitForFunction(()=>roomStats.phase==='sleep');await wait(880);await snap('sleep')
+ await page.waitForFunction(day=>roomStats.day===day+1,day)
+ await click('#inside [data-exit]')
+ await page.waitForFunction(()=>!window.roomStats)
+ await page.waitForFunction(()=>worldStats.door>0)
+ await page.waitForFunction(()=>worldStats.door===undefined)
+ await snap('backhome')
+ assert(await page.evaluate(()=>localStorage.getItem('gnw:warnet:1')>0))
+ console.log('Sleep + exit + save OK')
+ assert.deepEqual(errors,[])
+ console.log('Walkthrough OK')
+}catch(e){console.log(await page.evaluate(()=>[document.body.innerText.slice(-450),window.roomStats,window.worldStats?.x,document.querySelector('#prompt')?.dataset.id]));await snap('failure');throw e}finally{await browser.close()}

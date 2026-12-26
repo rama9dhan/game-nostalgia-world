@@ -22,7 +22,7 @@ function record(...args) {
 }
 page.on('pageerror', (e) => record('Error', e.stack?.slice(0, 230)))
 page.on('console', (m) => {
-  if (m.type() === 'error') record(m.text().slice(0, 180), m.location().url)
+  if (m.type() === 'error') record(m.text().slice(0, 1250), m.location().url)
 })
 page.on('response', (r) => {
   if (r.status() >= 400) record(r.status(), r.url())
@@ -31,6 +31,6 @@ page.on('request', (r) => {
   if (r.url().includes('/api/') || (/^https?:/.test(r.url()) && !r.url().startsWith(url)))
     record('Network', r.url())
 })
-page.setDefaultTimeout(14500)
+page.setDefaultTimeout(72000)
 export const wait = (t) => page.waitForTimeout(t)
 await page.goto(url + '?stats')

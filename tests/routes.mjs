@@ -37,9 +37,12 @@ assert.equal(models.size, 12)
 assemble(scene, s, () => {}, models)
 playthings(scene, s, () => {})
 for (const item of [stop, mini, ...tokoSpots]) assert(!s.free(item.x, item.z))
-const {visits}=await import('../src/coast.js')
+const {visits,activityBounds}=await import('../src/coast.js')
+activityBounds(s)
+const {coastline}=await import('../src/shore.js')
+coastline(scene,scene,s)
 s.block(0,8.13,1.85,.58)
-for(const [x,z] of [[-24.25,1],[-22.15,8.7],[-24,13.5],[-23.4,23],[-24,28],[-22.7,11],[-23.57,26.2]])s.block(x,z,.46,.46)
+for(const [x,z] of [[-24.25,1],[-22.15,8.7],[-24,13.5],[-23.4,23],[-24,28]])s.block(x,z,.46,.46)
 const destinations = [...visits,mini, ...games, ...landmarks, stop, ...tokoSpots]
 const paths = new Map()
 assert(s.free(spawn.x, spawn.z))
@@ -53,7 +56,7 @@ for (const g of destinations) {
 assert.equal(s.free(0, -4), false)
 assert.equal(s.free(-2, -1), false)
 assert.equal(s.free(7, 5), true)
-assert.equal(s.free(-21, 0), true) // beach extension
+assert.equal(s.free(-21, 0), false) // beach extension
 assert.equal(s.free(-27, 0), false)
 assert.equal(s.free(-32,17.75),true)
 assert.equal(s.free(-34,17.75),false)

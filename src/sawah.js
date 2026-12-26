@@ -253,13 +253,13 @@ export function fields(scene, block, detail) {
   sign(marker, 'SAWAH  →', 0, 1.17, 0.095, 1.65, 0.38, 0x614934)
   marker.rotation.y = -0.35
   block(26.85, 8.25, 0.12, 0.43)
-  for (let x = -24; x < 41; x += 2) {
+  for (let x = -27; x < 37; x += 2) {
     for (const z of [-7.2, 33.48]) {
       for (const h of [0.34, 0.69]) pole(g, wood, [x, h, z], [x + 2, h, z], 0.058)
       cyl(g, dark, x, 0.42, z, 0.094, 0.91)
     }
   }
-  for (const x of [-21.06, 37.38]) {
+  for (const x of [37.38]) {
     for (let z = -7; z < 34; z += 2) {
       for (const h of [0.34, 0.69]) pole(g, wood, [x, h, z], [x, h, z + 2], 0.058)
       cyl(g, dark, x, 0.42, z, 0.094, 0.91)

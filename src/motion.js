@@ -1,3 +1,4 @@
+import {coastalEdge} from './shore.js'
 import { approach } from './spots.js'
 export const spawn = { x: 0, z: 1.64, yaw: -0.29 }
 export const lane = { x: 9.78, z: 4.32, yaw: 1.98 }
@@ -5,10 +6,10 @@ export function valid(p) {
   return (
     p &&
     [p.x, p.z, p.yaw].every(Number.isFinite) &&
-    p.x > -33.6 &&
-    p.x < 36.85 &&
-    p.z >= -6.75 &&
-    p.z <= 32.65
+    p.x >= -33.61 &&
+    p.x <= 37.03 &&
+    p.z >= -6.85 &&
+    p.z <= 33.13
   )
 }
 export function streets() {
@@ -24,10 +25,7 @@ export function streets() {
   }
   function free(x, z) {
     return (
-      (x > -20.61 || (z>-.1 && z<32 && (x>-25.89 || (x>-33.6 && Math.abs(z-17.75)<1.14)))) &&
-      x < 36.85 &&
-      z >= -6.75 &&
-      z <= 32.65 &&
+      coastalEdge(x,z) &&
       !cells.get(Math.floor(x) * 100 + Math.floor(z))?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
     )
   }

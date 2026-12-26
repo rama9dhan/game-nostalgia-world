@@ -1,0 +1,95 @@
+import * as T from 'three'
+import {mesh,tex,slab} from './village.js'
+import {symbol} from './vectors.js'
+import {group} from './art.js'
+export function actions(parent,hud){
+ const deck=group(parent),wheels=[],shape=new T.Shape()
+ shape.moveTo(-.14,-.344);shape.bezierCurveTo(-.14,-.55,.14,-.55,.14,-.344);shape.lineTo(.14,.344);shape.bezierCurveTo(.14,.55,-.14,.55,-.14,.344);shape.closePath()
+ const g=new T.ExtrudeGeometry(shape,{depth:.018,bevelEnabled:true,bevelSegments:2,bevelThickness:.004,bevelSize:.004})
+ g.rotateX(-Math.PI/2)
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+1.81*Math.max(0,Math.abs(p.getZ(i))-.31)**2)
+ g.computeVertexNormals()
+ mesh(deck,g,0xa76834,0,.089,0)
+ const surface=g.clone()
+ mesh(deck,surface,0x173041,0,.095,0)
+ for(let i=0;i<3;i++)slab(deck,[0xffa73d,0xec6244,0x59c9ac][i],0,.118,i*.036-.049,.272,.005,.02,.001).rotation.y=.26
+ for(const s of [-1,1]){
+  const axle=group(deck,0,.046,.308*s)
+  mesh(axle,new T.CylinderGeometry(.015,.015,.256),0xc9caca,0,0,0).rotation.z=1.571
+  slab(axle,0x424853,0,.023,0,.082,.041,.082)
+  for(const k of [-1,1]){
+   const w=group(axle,k*.116,0,0)
+   mesh(w,new T.CylinderGeometry(.043,.043,.047,18),0xffba4b,0,0,0).rotation.z=1.571
+   mesh(w,new T.CylinderGeometry(.022,.022,.049,14),0x434653,0,0,0).rotation.z=1.571
+   slab(w,0xe06b24,k*.024,.028,0,.006,.014,.01,.002)
+   wheels.push(w)
+  }
+ }
+ const tools=document.createElement('div')
+ tools.className='gestures'
+ const acts={board:'Skateboard',jump:'Lompat',wave:'Lambaikan tangan',sit:'Duduk',cheer:'Selebrasi',stretch:'Peregangan'}
+ tools.innerHTML=Object.entries(acts).map(([k,title])=>'<button title="'+title+'" aria-label="'+title+'" data-emote="'+k+'">'+symbol(k)+'</button>').join('')
+ hud.append(tools)
+ let skate=false,hop=0,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false
+ deck.visible=false
+ function reset(){
+  sitting=0;seat=null;skate=false;mount=0;hop=0;pose='';deck.visible=false
+  tools.querySelector('[data-emote=board]').setAttribute('aria-pressed','false')
+ }
+ function act(k,player,place){
+  if(k==='board'){
+   if(seat||hop>0)return
+   skate=!skate;pose=''
+   tools.querySelector('[data-emote=board]').setAttribute('aria-pressed',String(skate))
+  }else if(k==='jump'&&!hop&&!seat)hop=.824
+  else if(k==='sit'&&!skate&&!hop){seat=seat?null:place||{};standing=false}
+  else if(k==='wave')player.greet()
+  else if(!seat&&!skate){pose=k;age=0}
+ }
+ function step(dt,player,yaw,speed,state,move){
+  const root=player.root
+  still=speed<.03?still+dt:0
+  if(still>9.5&&!state.item&&!state.grip&&!seat&&!skate){pose='stretch';age=0;still=0}
+  if(move&&seat)seat=null
+  sitting=T.MathUtils.damp(sitting,seat?1:0,12,dt)
+  mount=T.MathUtils.damp(mount,skate?1:0,16,dt)
+  if(seat?.seat){
+   const f=T.MathUtils.smoothstep(sitting,.01,.98)
+   root.position.x=T.MathUtils.lerp(root.position.x,seat.x-.274,f)
+   root.position.z=T.MathUtils.lerp(root.position.z,seat.z,f)
+   yaw=-Math.PI/2
+  }
+  if(sitting>.01){
+    state.sit=!!seat;state.groundSit=!seat?.seat
+    root.position.y-=(seat?.seat ? -.037 : .505)*sitting
+    player.contact.visible=false
+  }else player.contact.visible=true
+  age+=dt
+  if(age>1.66)pose=''
+  state.motion=pose
+  state.pulse=pose?Math.sin(age/1.66*Math.PI)**2:0
+  if(pose==='cheer')state.mood='happy'
+  hop=Math.max(0,hop-dt)
+  const progress=1-hop/.824
+  const air=hop?Math.sin(T.MathUtils.clamp((progress-.14)/.73,0,1)*Math.PI):0
+  const press=hop?Math.sin(Math.PI*T.MathUtils.clamp(progress/.24,0,1))+.8*Math.sin(Math.PI*T.MathUtils.clamp((progress-.79)/.21,0,1)):0
+  root.position.y+=air*(skate?.61:.51)
+  state.air=air;state.press=press
+  root.scale.set(1+.027*press,1-.054*press+.018*air,1+.027*press)
+  const d=yaw-prev;prev=yaw
+  carve=T.MathUtils.damp(carve,T.MathUtils.clamp(Math.atan2(Math.sin(d),Math.cos(d))/dt,-2.6,2.6),8,dt)
+  phase+=dt*Math.min(7.5,speed*2.3)
+  deck.visible=mount>.016
+  if(deck.visible){
+   deck.position.copy(root.position)
+   deck.rotation.set(air*(.23-.62*progress),root.rotation.y,-carve*.039,'YXZ')
+   deck.scale.setScalar(mount)
+   wheels.forEach(w=>w.rotation.x+=dt*speed/.043)
+   root.position.y+=mount*.122
+   state.skate=mount;state.carve=carve;state.kickOff=air?0:Math.max(0,Math.sin(phase))**2*Math.min(speed/2,1)
+  }
+  return yaw
+ }
+ return {act,reset,step,display(visible){tools.style.display=visible?'':'none'},get skating(){return skate},get seated(){return seat},get jumping(){return hop>0}}
+}

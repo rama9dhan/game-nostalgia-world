@@ -137,6 +137,7 @@ function drive(r, c, k) {
     c.d = Math.sign(c.d) * 13
     c.side = -Math.sign(c.d) * Math.max(1.9, Math.abs(c.side) * 0.48)
     if (c.hit === 0) { c.v *= t.wall; if (c.i === 0 && Math.abs(c.v) > 14) r.events.push({ type: 'wall', side: Math.sign(c.d) }) }
+    if(r.tour||c.hit<=0){c.impact=-Math.sign(c.d);c.shock=Math.min(1,.24+Math.abs(c.v)*.012+Math.abs(c.side)*.036)}
     c.hit = 0.28
   }
   c.s += (dt * c.v) / clamp(1 - n.k * c.d, 0.78, 1.22)

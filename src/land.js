@@ -153,6 +153,8 @@ export function terrain(scene) {
   const material = new T.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0.02 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: atlas }
+    shader.vertexShader='varying vec2 shoreXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshoreXZ=(modelMatrix*vec4(position,1.)).xz;')
+    shader.fragmentShader='varying vec2 shoreXZ;\n'+shader.fragmentShader
     shader.fragmentShader =
       'uniform sampler2D grit;\n' +
       shader.fragmentShader.replace(
@@ -163,13 +165,27 @@ export function terrain(scene) {
       vec3 fine=textureGrad(grit,vec2(.006,.506)+fract(uv)*.488,dFdx(uv)*.488,dFdy(uv)*.488).rgb;
       vec3 patches=texture2D(grit,vec2(.006,.506)+abs(fract(uv*.19)-.5)*.966).rgb;
       diffuseColor.rgb *= (.62 + fine*0.85)*(.82+patches.rrr*0.36);
+      vec2 shore=shoreXZ;
+      float bay=shore.x+26.61-.39*sin(.48*shore.y)-.17*cos(1.38*shore.y);
+      float sand=1.-smoothstep(3.42,5.38,bay+.24*sin(shore.y*.9)+.48*(fine.r-.42));
+      float grain=fract(52.982*fract(dot(shore*86.,vec2(.067,.006))));
+      vec3 dunes=mix(vec3(.58,.338,.167),vec3(.94,.703,.386),smoothstep(.31,1.27,bay+.06*grain));
+      diffuseColor.rgb=mix(diffuseColor.rgb,dunes*(.83+.18*patches.g+.093*fine.r+.055*grain),sand);
     `,
       )
   }
-  const m = new T.Mesh(new T.PlaneGeometry(80,96), material)
+  const ground=new T.PlaneGeometry(84,96,156,160)
+  const v=ground.attributes.position
+  for(let i=0;i<v.count;i++){
+    const x=v.getX(i)+12,z=13-v.getY(i)
+    const q=x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z)
+    v.setZ(i,-.18*(1-T.MathUtils.smoothstep(q,-.48,.85))-.59*(1-T.MathUtils.smoothstep(q,-2.9,-.42)))
+  }
+  ground.computeVertexNormals()
+  const m = new T.Mesh(ground, material)
   m.rotation.x = -pi / 2
-  m.position.set(14,0,13)
-  tex.repeat.x=80/96;tex.offset.x=16/96
+  m.position.set(12,0,13)
+  tex.repeat.x=84/96;tex.offset.x=12/96
   scene.add(m)
   m.userData.snow = 1
   m.receiveShadow = true
@@ -339,7 +355,7 @@ function getSummerFoliage() {
   return summerFoliageTex
 }
 
-function canopy(scene, dynamic = false) {
+export function canopy(scene, dynamic = false) {
   const cards = []
   const mat = new T.MeshLambertMaterial({
     map: dynamic ? getSakuraFoliage() : foliage,
@@ -757,8 +773,20 @@ function lushUndergrowth(scene) {
     if ([25, 35].some((bx) => Math.abs(x - bx) < 1.5)) continue
     const z = side < 0 ? 6.24 + rnd() * 0.08 : 8.24 + rnd() * 0.22
     const r = 0.18 + rnd() * 0.24
-    ball(stones, pick([0x686e60, 0x5c6655, 0x767465]), x, r * 0.36, z, r * 1.4, r * 0.85, r * 1.2, 7)
-    ball(stones, 0x4d7835, x, r * 0.65, z, r * 1.1, r * 0.38, r * 0.95, 6)
+    const rock=ball(stones,pick([0x686e60,0x5c6655,0x767465]),x,r*.36,z,r*1.52,r*.94,r*1.17,7)
+    rock.geometry=new T.DodecahedronGeometry(.51,1)
+    const verts=rock.geometry.attributes.position
+    const pigment=[]
+    for(let j=0;j<verts.count;j++){
+     const a=verts.getX(j),b=verts.getY(j),c=verts.getZ(j)
+     const v=1+.17*Math.sin(10*a+i+3*c)*Math.cos(4*b+7*c)
+     verts.setXYZ(j,v*a,v*b,v*c)
+     const moss=T.MathUtils.smoothstep(v*b+.12*Math.cos(a*14+c*6),.07,.32)
+     pigment.push(1-.21*moss,1+.56*moss,1-.43*moss)
+    }
+    rock.geometry.computeVertexNormals()
+    rock.geometry.setAttribute('color',new T.Float32BufferAttribute(pigment,3))
+    rock.rotation.y=i*2.41
   }
   bake(stones)
 }

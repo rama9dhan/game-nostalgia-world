@@ -35,7 +35,7 @@ export function companions(parent, street, onMeow, floorY) {
     }
   })
 
-  // Cute floating pink heart (♥) emote sprite texture for cats when petted/approached!
+  // Cute floating pink heart emote sprite texture for cats when petted/approached!
   const heartTex = paint(64, 64, (c) => {
     c.clearRect(0, 0, 64, 64)
     c.fillStyle = 'rgba(255,250,240,0.92)'
@@ -49,7 +49,7 @@ export function companions(parent, street, onMeow, floorY) {
     c.font = 'bold 28px sans-serif'
     c.textAlign = 'center'
     c.textBaseline = 'middle'
-    c.fillText('♥', 32, 32)
+    c.beginPath();c.moveTo(32,43);c.bezierCurveTo(3,24,25,13,32,24);c.bezierCurveTo(39,13,61,24,32,43);c.fill()
   })
   function makeHeart(rootObj) {
     const sp = new T.Sprite(new T.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false, opacity: 0 }))
@@ -240,7 +240,7 @@ export function companions(parent, street, onMeow, floorY) {
       o.heart.position.x=o===petted&&petTime>0?.24:0
       o.heart.position.y=.54+.04*sin(t*4)+(1-Math.min(1,o.love))*.13
       o.heart.material.opacity=Math.min(1,o.love*2)
-      o.rig.animate(dt,pace>0,contact,pace,dist<19 || o===cat || o.active)
+      o.rig.animate(dt,pace>0,contact,pace,dist<19 || o===cat || o.active,o.love)
     }
   }
   return {items,strays,cat,all,save,restore,update,toggle,petStray,poseBeside,

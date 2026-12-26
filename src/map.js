@@ -123,7 +123,7 @@ export function mapPanel(world, instant, t) {
   const links = (items, blocked) =>
     items
       .map((o) => {
-        if (o.active || blocked) return '<span>' + (o.active ? '✓ ' : '') + t(o.title) + '</span>'
+        if (o.active || blocked) return '<span>' + (o.active ? 'Aktif · ' : '') + t(o.title) + '</span>'
         return (
           '<button data-object="' +
           o.id +

@@ -80,8 +80,8 @@
               tId: 'Lepas buat Ulur & Dinginin Benang', dId: 'Lepas jari biar layangan naik ketiup angin dan dinginin benang sebelum kepanasan.',
               tEn: 'Release to Rise & Cool Down', dEn: 'Let go so the wind lifts your kite back up and cools down your string tension.' },
             { zone: 'ly:sky', demo: 'ly:cut', rect: [0.5, 0.44, 0.84, 0.38], gesture: 'none',
-              tId: 'Silangkan & Adu Gelasan!', dId: 'Saat benang bersilangan (⚔ ADU GELASAN!), tarik cepat untuk memotong benang lawan lebih dulu!',
-              tEn: 'Cross & Cut the String!', dEn: 'When lines cross (⚔ STRING CLASH!), pull fast to slice your rival’s string before yours snaps!' }
+              tId: 'Silangkan & Adu Gelasan!', dId: 'Saat benang bersilangan (ADU GELASAN!), tarik cepat untuk memotong benang lawan lebih dulu!',
+              tEn: 'Cross & Cut the String!', dEn: 'When lines cross (STRING CLASH!), pull fast to slice your rival’s string before yours snaps!' }
           ]
         },
         botol: {

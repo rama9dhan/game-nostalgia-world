@@ -278,7 +278,8 @@ export function view(root, p, signal, onLost, model) {
       d = menu ? 0 : c.prevD + (c.d - c.prevD) * alpha
     const speed = menu ? 0 : clamp(c.v / 90, 0, 1)
     if (!p.motion) animate(timer)
-    if(tour)for(const o of scene.userData.blocks||[])o.visible=o.position.distanceToSquared(at(s))<155*155
+    // The fog reaches full opacity before the edge of the render range.
+    if(tour&&scene.fog?.isFogExp2)scene.fog.density=.0055
     for (const x of r.cars) {
       const car = models[x.i],
         demo = menu && x.i > 0
@@ -293,7 +294,14 @@ export function view(root, p, signal, onLost, model) {
         if(!p.motion&&!menu){
          car.root.position.y+=.162*Math.exp(-y*y*.47)
          car.root.rotateX(-.034*y*Math.exp(-y*y*.28))
-         car.root.rotateY(Math.sign(dd||1)*x.hit*Math.sin(x.hit*18)*1.46)
+         if(x.hit>0&&!p.motion){
+           const impulse=(x.shock||.6)*(x.impact||1)
+           const pulse=Math.sin(x.hit*22)*Math.sqrt(x.hit/.28)
+           car.root.rotateY(impulse*pulse*.41)
+           car.root.rotateZ(-impulse*pulse*.19)
+           car.root.rotateX(-Math.abs(impulse)*.123*Math.sin(x.hit*33))
+           car.root.position.y+=Math.abs(impulse)*.23*Math.abs(pulse)
+          }
         }
         car.onboard?.(!menu && mode === 1)
         car.shade.visible = true
@@ -481,7 +489,7 @@ export function view(root, p, signal, onLost, model) {
       smoothFov += (targetFov - smoothFov) * (1 - Math.exp(-dt * 6))
     }
     prev = key
-    if(tour&&!menu&&!p.motion&&c.hit>.001)camera.position.y+=.56*Math.sin(timer*113)*c.hit
+    if(tour&&!menu&&!p.motion&&c.hit>.001){camera.position.y+=.66*Math.sin(timer*113)*c.hit;camera.position.x+=.79*Math.cos(timer*94)*c.hit*(c.impact||1)}
     camera.lookAt(smoothLook)
     if (Math.abs(camera.fov - smoothFov) > 0.015 || snap) {
       camera.fov = smoothFov

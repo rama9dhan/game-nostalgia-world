@@ -473,14 +473,14 @@ function composeHeroSheet(baseImg, ward, sheetKey, cols = HERO_COLS, rows = HERO
 
 // Clean pixel-art speech/emote bubbles (ZERO pink hearts on NPCs!)
 const EMOTE_META = {
-  happy: { bg: '#fff8e2', border: '#c47a2c', glyph: '☺', color: '#d96b1f' },
-  greet: { bg: '#fff5d6', border: '#d48224', glyph: '★', color: '#e68a19' },
+  happy: { bg: '#fff8e2', border: '#c47a2c', glyph: 'Aa', color: '#d96b1f' },
+  greet: { bg: '#fff5d6', border: '#d48224', glyph: 'Hi', color: '#e68a19' },
   talk: { bg: '#f4fbff', border: '#2e7d9b', glyph: '•••', color: '#1c6582' },
   curious: { bg: '#f4f0ff', border: '#6e56b8', glyph: '?', color: '#583fa6' },
   shy: { bg: '#f4fbff', border: '#2e7d9b', glyph: '•••', color: '#1c6582' },
   surprised: { bg: '#fff2e8', border: '#d94c26', glyph: '!', color: '#cf3815' },
-  cool: { bg: '#eefaf7', border: '#138c87', glyph: '✦', color: '#0e736e' },
-  ride: { bg: '#fff8e6', border: '#c97b22', glyph: '♪', color: '#cc6f14' },
+  cool: { bg: '#eefaf7', border: '#138c87', glyph: 'OK', color: '#0e736e' },
+  ride: { bg: '#fff8e6', border: '#c97b22', glyph: 'Go', color: '#cc6f14' },
   sit: { bg: '#f8f2ea', border: '#8c5d3c', glyph: '◡̈', color: '#754829' },
   sad: { bg: '#eef4fa', border: '#4f7399', glyph: '…', color: '#3b5c80' },
 }

@@ -15096,7 +15096,7 @@ function gnEnsureGame(gid, cb) {
         [/^(.+) • (\d+) kartu( • Meja: \+(\d+))?$/, (m, nm, cnt, mPart, pts) => `${nm} • ${cnt} cards${mPart ? ` • Table: +${pts}` : ''}`],
         [/^Kartu (.+) disembunyikan\. Oper HP lalu tekan Buka Kartu!$/, "$1's cards are hidden. Pass the device and tap Reveal Cards!"],
         [/^✓ Valid (SERI|KEMBANG) \(\+(\d+) poin\), Ketuk Turunkan (SERI|KEMBANG)!$/, '✓ Valid $1 (+$2 pts), Tap Meld $1!'],
-        [/^⚠ Sisakan minimal 1 kartu untuk dibuang \(Tutup Remi\)!$/, '⚠ Keep at least 1 card to discard (Tutup Remi)!'],
+        [/^! Sisakan minimal 1 kartu untuk dibuang \(Tutup Remi\)!$/, '! Keep at least 1 card to discard (Tutup Remi)!'],
         [/^★ SIAP TUTUP REMI dengan (.+) \(\+(\d+) bonus\)!$/, '★ READY FOR TUTUP REMI with $1 (+$2 bonus)!'],
         [/^Ketuk Buang (.+) untuk akhiri giliran, atau pilih 3\+ kartu untuk Seri\/Kembang$/, 'Tap Discard $1 to end your turn, or select 3+ cards for a Seri/Kembang'],
         [/^Tumpukan kartu sudah habis!$/, 'The stock pile is empty!'],
@@ -15436,7 +15436,7 @@ function gnEnsureGame(gid, cb) {
       })();
 
       /* =====================================================================
-         V104: UNIVERSAL ALL-LEVELS-CLEARED ("TAMAT SEMUA LEVEL! 🏆") CELEBRATION
+         V104: UNIVERSAL ALL-LEVELS-CLEARED ("TAMAT SEMUA LEVEL! ") CELEBRATION
          ===================================================================== */
       (function initAllLevelsClearedCelebration() {
         const END_MAP = {
@@ -15523,7 +15523,7 @@ function gnEnsureGame(gid, cb) {
           const banner = document.createElement('div');
           banner.className = 'gn-allclear-banner';
           banner.innerHTML = `
-            <div class="gn-ac-trophy">🏆</div>
+            <div class="gn-ac-trophy"></div>
             <div class="gn-ac-copy">
               <strong>${en ? `CONGRATS! ${gameTitle.toUpperCase()} MASTERED!` : `SELAMAT! TAMAT SEMUA LEVEL ${gameTitle.toUpperCase()}!`}</strong>
               <span>${firstGrandClear

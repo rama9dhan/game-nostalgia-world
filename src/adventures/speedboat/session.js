@@ -1,5 +1,8 @@
+import {jet} from './hull.js'
+import {playerActor,preloadPlayer} from '../../player.js'
+import {symbol} from '../../vectors.js'
 import * as T from 'three'
-import {boats,model,prepare,disposeScene,mesh,tex} from '../../village.js'
+import {disposeScene,mesh,tex} from '../../village.js'
 import {sea,swell} from './ocean.js'
 
 const {sin,cos,PI,atan2,hypot}=Math
@@ -73,7 +76,8 @@ export function speedboat(opt,done){
   c.fillStyle=g;c.fillRect(0,0,w,h)
  },32,32)}))
  spray.frustumCulled=false;scene.add(spray)
- const races=prepare(boats)
+ let rider
+ const races=preloadPlayer()
  function lights(){
   const night=time==='night',gold=time==='evening'
   sky.intensity=night?.55:1.95;sun.intensity=night?.59:2.2
@@ -104,7 +108,7 @@ export function speedboat(opt,done){
  }
  function menu(){
   mode='menu';lights()
-  const picks=(list,key,v)=>list.map(([id,l])=>'<button data-'+key+'="'+id+'" aria-pressed="'+(id===v)+'">'+l+'</button>').join('')
+  const picks=(list,key,v)=>list.map(([id,l])=>'<button data-'+key+'="'+id+'" aria-pressed="'+(id===v)+'" >'+symbol(key==='sky'?id:'waves')+l+'</button>').join('')
   panel.innerHTML=`<article><small>DERMAGA PANTAI　 /　 02 LAP</small><h1>Teluk Melati</h1><p>Lewati gerbang pelampung jingga. Ikuti panah kuning untuk menang.</p>
   <nav>${picks([['morning','Pagi'],['evening','Sore'],['night','Malam']],'sky',time)}</nav>
   <nav>${picks([[.64,'Klasik'],[1.35,'Sedang'],[2.55,'Ombak besar']],'wave',k)}</nav>
@@ -114,8 +118,8 @@ export function speedboat(opt,done){
  }
  function race(){
   mode='race'
-  panel.innerHTML=`<div class="splash"></div><div class="raceHead"><b></b><button data-pause>Ⅱ</button></div><strong class="turn"></strong><div class="mapboat"><canvas width="210" height="170"></canvas></div><div class="knots"></div>
-  <div class="gas"><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><i></i><button data-key="KeyS">Rem</button><button data-key="KeyW">Gas</button></div>`
+  panel.innerHTML=`<div class="splash"></div><div class="raceHead"><b></b><button data-pause aria-label="Jeda">${symbol('pause')}</button></div><strong class="turn"></strong><div class="mapboat"><canvas width="210" height="170"></canvas></div><div class="knots"></div>
+  <div class="gas"><button data-key="KeyA" aria-label="Kiri">${symbol('left')}</button><button data-key="KeyD" aria-label="Kanan">${symbol('right')}</button><i></i><button data-key="KeyS">Rem</button><button data-key="KeyW">Gas</button></div>`
   if(drops)for(let i=0;i<14;i++){
     const drop=document.createElement('i')
     drop.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*90+'%;animation-delay:-'+i*.3+'s;width:'+(6+Math.random()*17)+'px'
@@ -164,7 +168,7 @@ export function speedboat(opt,done){
    c.beginPath();c.arc(a,b,r,0,PI*2);c.fillStyle=col;c.fill()
   }
   c.restore()
-  panel.querySelector('.turn').innerHTML=clock<0?Math.ceil(-clock):'<span style="transform:rotate('+(-diff)+'rad)">➤</span> '+Math.round(hypot(o.x-x,o.z-z))+' m'
+  panel.querySelector('.turn').innerHTML=clock<0?Math.ceil(-clock):'<span style="transform:rotate('+(-diff)+'rad)">'+symbol('up')+'</span> '+Math.round(hypot(o.x-x,o.z-z))+' m'
   panel.querySelector('b').textContent=rank+'/4　 •　Lap '+Math.min(2,1+Math.floor(o.count/18))+'/2　 •　'+Math.max(0,clock).toFixed(1)+' s'
   panel.querySelector('.knots').innerHTML=Math.round(Math.max(0,o.v)*3.6)+' <small>km/j</small>'
   panel.firstChild.style.opacity=drops?clamp((o.v-12)*.042+o.air,0,.82):0
@@ -185,6 +189,11 @@ export function speedboat(opt,done){
     if(o.y<=h||k<1){o.y=h;o.vy=clamp(slope*o.v*.58,-4,5.4)}
    }
    o.air=Math.max(0,o.y-h)
+   o.body.userData.bar.rotation.y=o.roll*.8
+   if(!i&&rider&&rider.root.parent){
+     rider.animate(t,dt,0,0,{sit:true,drive:{turn:-o.roll*2},night:time==='night'?1:0})
+     rider.root.rotation.set(.148+Math.min(.082,Math.abs(o.v)*.003)+.012*Math.sin(t*8),0,.41*o.roll)
+   }
    o.body.position.set(o.x,o.y-.19,o.z)
    o.body.rotation.set(-Math.atan(slope)*.67-.035,o.a,o.roll+.035*sin(t*4+i),'YXZ')
    if(mode!=='pause')o.wake(o,t,k)
@@ -201,7 +210,7 @@ export function speedboat(opt,done){
   xyz.needsUpdate=true
   const a=hero.a+(mode==='menu'?1.8+.34*sin(t*.4):0)
   zoom=T.MathUtils.damp(zoom,hero.v*.09,4,dt)
-  cam.position.set(hero.x-sin(a)*(7+zoom),3.22+hero.y*.34+zoom*.24,hero.z-cos(a)*(7+zoom))
+  cam.position.set(hero.x-sin(a)*(7+zoom),2.79+hero.y*.46+zoom*.24,hero.z-cos(a)*(7+zoom))
   cam.lookAt(hero.x+sin(a)*6,1.22+hero.y*.32,hero.z+cos(a)*6)
   dome.position.copy(cam.position)
   if(mode==='race'){
@@ -215,7 +224,7 @@ export function speedboat(opt,done){
   frame=requestAnimationFrame(loop)
  }
  function resize(){
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.setSize(innerWidth,innerHeight)
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.85));renderer.setSize(innerWidth,innerHeight)
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
  }
  const ctl=new AbortController(),listen=(event,fn)=>addEventListener(event,fn,{signal:ctl.signal})
@@ -243,23 +252,23 @@ export function speedboat(opt,done){
  }
  function finish(){
   if(closed)return
-  closed=true;cancelAnimationFrame(frame);ctl.abort();socket.clear();disposeScene(scene);renderer.dispose();el.remove();delete window.boatStats;done(won)
+  closed=true;cancelAnimationFrame(frame);ctl.abort();rider?.dispose();socket.clear();disposeScene(scene);renderer.dispose();el.remove();delete window.boatStats;done(won)
  }
  resize();menu()
  races.then(()=>{
   if(closed)return
   ink.forEach((color,i)=>{
    const body=new T.Group();scene.add(body)
-   const hull=model(body,boats[i%3],0,0,0,1.86,1.18,4,0)
-   hull.traverse(m=>{
-    if(!m.isMesh)return
-    m.material=m.material.clone()
-    m.material.onBeforeCompile=shader=>{
-      shader.uniforms.hullPaint={value:new T.Color(color)}
-      shader.fragmentShader='uniform vec3 hullPaint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec3 c=diffuseColor.rgb; if(max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))>.046)diffuseColor.rgb=hullPaint*.81;')
-    }
-   })
-   if(!i)body.add(socket)
+   const hull=jet(body,ink[i])
+   body.userData.bar=hull.userData.handle
+   if(!i){
+    body.add(socket)
+    socket.position.set(0,.36,-.17)
+    rider=playerActor(socket,opt.avatar)
+    rider.contact.visible=false
+    rider.root.scale.setScalar(1.19)
+    rider.animate(0,.55,0,0,{sit:true,drive:{turn:0}})
+   }
    fleet.push({body,wake:ribbon(scene)})
   })
   ready=true;reset();menu();frame=requestAnimationFrame(loop)

@@ -1,3 +1,4 @@
+import {group as cluster,pole as rod,bake,sign as plaque} from '../art.js'
 import {streetModel} from '../diorama.js'
 import {palm} from '../land.js'
 import * as T from 'three'
@@ -28,7 +29,18 @@ export function boulevard(scene, banner) {
 
   const treeMatrices = []
   // Cull whole shopfronts before drawing their textured meshes.
-  const blocks=[]
+  const blocks=[],lines=cluster(scene)
+  const kiosks=['SATE MADURA','GADO-GADO','BAKSO URAT','CENDOL','ES CAMPUR','NASI UDUK']
+  const repeated=new Map()
+  function queue(object,i){
+    object.updateMatrixWorld(true)
+    object.traverse(m=>{
+     if(!m.isMesh)return
+     const key=m.geometry.uuid+'-'+m.material.uuid+'-'+Math.floor(i/124)
+     if(!repeated.has(key))repeated.set(key,{m,poses:[]})
+     repeated.get(key).poses.push(m.matrixWorld.clone())
+    })
+  }
   for(let i=0;i<segments;i+=8){
     const n=nodes[i]
     if(n.bridge)continue
@@ -39,8 +51,34 @@ export function boulevard(scene, banner) {
     house.rotation.y=Math.atan2(-n.r.x*t,-n.r.z*t)
     house.position.copy(pos)
     house.scale.setScalar(1.7+((i/8)%3)*.16)
-    scene.add(house)
-    blocks.push(house)
+    queue(house,i)
+    if(i%40===0){
+      const cart=streetModel(12)
+      cart.position.copy(at(i*step+6,t*17.2,-.16))
+      cart.scale.setScalar(1.62)
+      cart.rotation.y=house.rotation.y
+      queue(cart,i)
+      const kiosk=cluster(scene)
+      kiosk.position.copy(cart.position)
+      kiosk.rotation.y=house.rotation.y
+      plaque(kiosk,kiosks[(i/40)%6],0,4.43,0,4.9,.92,i%80?0xb13318:0x036866)
+      for(const u of [-1,1])rod(kiosk,0x54342c,[u*1.8,0,0],[u*1.8,4.87,0],.119)
+      bake(kiosk)
+    }
+    const off=t*18.6
+    rod(lines,0x6b5e4d,at(i*step,off,0).toArray(),at(i*step,off,8.74).toArray(),.195)
+    if(!nodes[(i+16)%segments].bridge){
+     for(const h of [7.96,8.51]){
+      const start=at(i*step,off,h),end=at((i+16)*step,off,h)
+      let last=start
+      for(let j=1;j<=5;j++){
+       const next=start.clone().lerp(end,j/5)
+       next.y-=Math.sin(Math.PI*j/5)*.68
+       rod(lines,0x2b2431,last.toArray(),next.toArray(),.045)
+       last=next
+      }
+     }
+    }
     if(i%24===0){
       const grove=new T.Group()
       grove.position.copy(at(i*step+12,t*19,-.14))
@@ -48,7 +86,13 @@ export function boulevard(scene, banner) {
       scene.add(grove);blocks.push(grove)
     }
   }
-  scene.userData.blocks=blocks
+  bake(lines)
+  for(const {m,poses} of repeated.values()){
+   const layer=new T.InstancedMesh(m.geometry,m.material,poses.length)
+   poses.forEach((p,i)=>layer.setMatrixAt(i,p))
+   layer.computeBoundingSphere()
+   scene.add(layer)
+  }
   const lampPositions = []
   const dummy = new T.Object3D()
   const lamps = batch(scene, { roughness: 0.6, metalness: 0.38 })

@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const assets=new Map(),loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-export const boats=['a','b','h'].map(c=>'watercraft-kit__boat-speed-'+c)
+
 export const interior=['Chair_2','Bookshelf','Bed_Single','Houseplant_3','Light_Desk','furniture-kit__desk','furniture-kit__computerScreen']
 export function prepare(names){
  return Promise.all(names.map(n=>{

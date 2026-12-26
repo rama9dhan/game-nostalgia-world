@@ -62,6 +62,7 @@ export const labels = {
   map: ['Peta Kampung', 'Village Map'],
   go: ['Ayo main!', 'Let’s play!'],
   later: ['Nanti aja', 'Maybe later'],
+  notes:['Buku Catatan','Notebook'],
   talk: ['Ngobrol', 'Talk'],
   play: ['Main', 'Play'],
   hint: [
@@ -88,7 +89,7 @@ export const labels = {
   ],
   ok: ['Mulai', 'Start'],
 }
-// Switch off solo review here to restore resident schedules and conversations.
+// Legacy HD-2D schedules stay off. V11 villagers use independent 3D actors in npcs.js.
 export const SOLO = true
 export const residents = SOLO ? [] : [
   [

@@ -1,3 +1,4 @@
+import {badge,finishToys} from './craft.js'
 import {
   group,
   tile,
@@ -61,7 +62,7 @@ function spot(scene, { id, x, z, title }, block) {
   if(!field&&fair<0){
     const h=.492
     box(g,trim,0,h,.558,w-.14,.218,.05,.07)
-    sign(g,title[0].toUpperCase(),0,h,.605,w*.585,.216,trim)
+    badge(g,id,title[0],h,.609,w*.675,false)
     for(const s of [-1,1]){
       for(let j=0;j<3;j++){
        const d=.071-j*.012
@@ -455,6 +456,9 @@ function spot(scene, { id, x, z, title }, block) {
     }
     cyl(g, yellow, -0.45, 0.834, 0.26, 0.145, 0.04, 1, 12) // striker
   }
+  if(field)badge(g,id,title[0],1.15,-.456,1.22,true)
+  if(fair>=0)badge(g,id,title[0],.617,.46,1.22,false)
+  finishToys(g,id)
   bake(g)
 }
 export function places(scene, block) {
@@ -466,19 +470,6 @@ export function places(scene, block) {
     [-4.46, 10.3],
     [4.46, 10.3],
   ]) {
-    cyl(p, white, x, 1.73, z, 0.074, 3.46)
-    for (let i = 0; i < 6; i++)
-      for (const s of [-1, 1])
-        box(
-          p,
-          s === 1 ? red : white,
-          x + 0.109 + i * 0.186,
-          3.14 + s * 0.144,
-          z + 0.11 * Math.sin(i),
-          0.194,
-          0.292,
-          0.046,
-        ).rotation.y = -0.46 * Math.cos(i)
     block(x, z, 0.09, 0.09)
   }
   for (let i = 0; i < 27; i++) {

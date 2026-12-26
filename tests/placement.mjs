@@ -41,12 +41,15 @@ for (const { file } of JSON.parse(await readFile(new URL('manifest.json', dir)))
   models.set(parseInt(file, 10), parsed.scene)
 }
 assert.equal(models.size, 12)
-assemble(scene, s, () => {}, models)
+const ground=assemble(scene, s, () => {}, models)
 playthings(scene, s, () => {})
 for (const item of [stop, mini, ...tokoSpots]) assert(!s.free(item.x, item.z))
-const {visits}=await import('../src/coast.js')
+const {visits,activityBounds}=await import('../src/coast.js')
+activityBounds(s)
+const {coastline}=await import('../src/shore.js')
+coastline(scene,scene,s)
 s.block(0,8.13,1.85,.58)
-for(const [x,z] of [[-24.25,1],[-22.15,8.7],[-24,13.5],[-23.4,23],[-24,28],[-22.7,11],[-23.57,26.2]])s.block(x,z,.46,.46)
+for(const [x,z] of [[-24.25,1],[-22.15,8.7],[-24,13.5],[-23.4,23],[-24,28]])s.block(x,z,.46,.46)
 const destinations = [...visits,mini, ...games, ...landmarks, stop, ...tokoSpots]
 const conflicts=[]
 for(const [i,a] of footprints.entries()){
@@ -60,3 +63,18 @@ for(const [i,a] of footprints.entries()){
 console.log('Objects checked:',footprints.length,'overlap:',conflicts.length)
 for(const a of conflicts)console.log(a.join(' '))
 assert.equal(conflicts.length,0)
+
+for(const [x,z] of [[0,-.85],[0,-1.16],[0,-2.38],[25,7.3],[35,7.28],[-29,17.75]]){
+ const y=ground.floorY(x,z)
+ console.log('Surface',x,z,y)
+ assert(y>.035&&y<.8)
+}
+for(let z=-6.7;z<33.1;z+=.075){
+ assert(!s.free(-33.71,z))
+ assert(!s.free(37.04,z))
+}
+for(let x=-33;x<37;x+=.075){assert(!s.free(x,33.15));assert(!s.free(x,-6.9))}
+for(const z of [4.75,17.75,30.15]){
+ for(let x=-25;x< -20.53;x+=.1)assert(s.free(x,z),'blocked beach approach '+x+','+z)
+}
+console.log('Perimeter & entrances OK')

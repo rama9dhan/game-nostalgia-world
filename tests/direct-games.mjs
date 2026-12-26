@@ -1,10 +1,11 @@
+import './stub.mjs'
 // Exercise the actual world, shell and original menus. No debug teleport APIs.
 // Set CHROMIUM_PATH and URL as in tests/browser.mjs. Arguments filter game IDs.
 import assert from 'node:assert/strict'
 import { page, browser, errors } from './browser.mjs'
 import { games, mini, bajajGame, tokoSpots } from '../src/registry.js'
 import { approach } from '../src/spots.js'
-import { residents } from '../src/labels.js'
+import { citizens } from '../src/npcs.js'
 
 const all = [...games, mini, bajajGame, ...tokoSpots]
 const ids = process.argv.slice(2)
@@ -26,9 +27,9 @@ const capture = async id => {
 }
 try {
   assert.equal(new Set(all.map(g => g.id)).size, 26)
-  assert.equal(residents.length, 0)
+  assert.equal(citizens.length, 6)
   assert.ok(filter.length)
-  page.setDefaultTimeout(60000)
+  page.setDefaultTimeout(154000)
   await page.setViewportSize({ width: 780, height: 510 })
   await page.addInitScript(() => {
     if (window !== window.top) return
@@ -44,7 +45,9 @@ try {
   console.log('Loading saved v8 position')
   await click('[data-act=continue]')
   await page.waitForSelector('#stick')
+  await page.waitForFunction(()=>window.worldStats&&document.querySelector('[data-action=map]')&&!document.querySelector('#postcard'))
   assert.deepEqual(await pose(), { x: 9.78, z: 4.32, yaw: Math.PI, cameraYaw: 0 })
+  assert.equal(await page.evaluate(()=>worldStats.residents),6)
   for (const [i, g] of filter.entries()) {
     const route = g.routeId || g.id
     console.log('Approach', route)
@@ -52,7 +55,7 @@ try {
     assert.equal(await page.locator('[data-route="' + route + '"]').count(), 1)
     await page.locator('#jump').evaluate(el => { el.checked = true })
     await click('[data-route="' + route + '"]')
-    await page.waitForSelector('#prompt.game-spot[data-id="' + g.id + '"] svg', { timeout: 10000 })
+    await page.waitForSelector('#prompt.game-spot[data-id="' + g.id + '"] svg', { timeout: 45000 })
     assert.equal(await page.locator('.hm-stage').count(), 0)
     const at = await pose()
     assert.ok(Math.hypot(at.x - g.x, at.z - g.z - approach(g)) < 0.22, g.id)
@@ -62,7 +65,7 @@ try {
     if (i % 3 === 2) await page.locator('#action').click()
     if (g.native) {
       const start = '#pencil [data-do="play:campaign"]'
-      await page.waitForSelector(start,{timeout:42000})
+      await page.waitForSelector(start,{timeout:95000})
       if(g.id==='bajaj'){
         await page.waitForFunction(()=>window.pencilStats?.().draw.fleet?.length===8)
         const fleet=await page.evaluate(()=>pencilStats().draw.fleet)

@@ -1,3 +1,6 @@
+import {decor} from './decor.js'
+import {journal} from './npcs.js'
+import {warnet} from './warnet-games.js'
 import * as T from 'three'
 import {prepare,interior,model,slab,mesh,tex,disposeScene} from './village.js'
 import {playerActor} from './player.js'
@@ -97,12 +100,14 @@ export async function bedroom(data,save,done){
   slab(scene,dark,x,2,-1.83,.142,.046,.14)
   mesh(scene,new T.CylinderGeometry(.111,.027,.247,12),0xefad2b,x,2.143,-1.83)
  }
- model(scene,'Houseplant_3',-2.45,0,1.62,.64,1,.68)
+ model(scene,'Houseplant_3',-.2,0,-1.81,.45,.65,.42)
+ const room=decor(scene)
+ let stopArc,notice=0
  const hero=playerActor(scene,opt.avatar)
  hero.contact.visible=false
  let phase='walk',dest=null,t=0,prev=performance.now(),raf,time=0,closed=false
  const pad=new Set(),pos=hero.root.position
- pos.set(0,0,1.59)
+ pos.set(0,0,1.92);hero.root.rotation.y=Math.PI
  function resize(){
   r.setPixelRatio(Math.min(devicePixelRatio,1.55));r.setSize(innerWidth,innerHeight)
   cam.aspect=innerWidth/innerHeight
@@ -111,23 +116,36 @@ export async function bedroom(data,save,done){
  }
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
- const targets={sleep:[-1,-.27],pc:[1.05,-.1]}
+ const targets={sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[1.87,.49],poster:[-.88,.79]}
+ const names={sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Lihat poster'}
+ function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){
   q('header strong').textContent='Rumahku　•　Hari '+data.day
-  ctl.innerHTML='<button data-walk="sleep">Kasur</button><button data-use></button><button data-walk="pc">Komputer</button>'
+  ctl.innerHTML='<button data-walk="sleep">Kasur</button><button data-walk="poster">Poster</button><button data-use></button><button data-walk="comics">Komik</button><button data-walk="fan">Kipas</button><button data-walk="pc">Komputer</button>'
  }
  toolbar()
  let near=null
  function use(){
   if(!near||phase!=='walk')return
   time=0;dest=null;pad.clear()
+  if(near==='fan'){room.fan=!room.fan;hero.greet();return say(room.fan?'Kipas dinyalakan':'Kipas dimatikan')}
+  if(near==='comics'||near==='poster'){
+   phase='inspect';ctl.hidden=true
+   const panel=document.createElement('aside')
+   panel.id='readable'
+   panel.innerHTML=(near==='comics'?'<small>KOMIK KAMPUNG · EDISI 03</small><h2>Si Oren ikut lomba</h2><p>Bel berbunyi. Bima mengayuh sekuat tenaga, tetapi si oren sudah duduk di garis finis. Rupanya ada jalan pintas di bawah pagar!</p>':'<small>ARSIP KAMAR · JULI 2004</small><h2>Tiket konser pertama</h2><p>Poster Nada Kita ini kudapat dari majalah musik bekas. Di baliknya ada jadwal turnamen bola antarkelas dan gambar mobil Mini 4WD impianku.</p>')+'<button data-dismiss>Tutup</button>'
+   el.append(panel);return
+  }
   phase=near;ctl.hidden=true
  }
  function desktop(tab='Kabar'){
+  stopArc?.();stopArc=null
   pc.hidden=false
-  const tabs=['Kabar','Cuaca','Permainan','Galeri','Catatan']
+  const tabs=['Kabar','Game Warnet','Cuaca','Permainan','Galeri','Catatan']
   pc.innerHTML='<header><strong>MelatiNet / '+tab+'</strong><button data-return>Tutup</button></header><nav>'+tabs.map(s=>'<button data-app="'+s+'">'+s+'</button>').join('')+'</nav><div></div>'
+  pc.querySelectorAll('[data-app]').forEach(b=>b.toggleAttribute('data-current',b.dataset.app===tab))
   const body=pc.querySelector('div')
+  if(tab==='Game Warnet')stopArc=warnet(body,opt)
   if(tab==='Kabar')body.innerHTML='<h2>Selamat datang di MelatiNet</h2><p>Hari '+data.day+' • Kabar dari dermaga</p><p>Balap dua putaran Teluk Melati dibuka! Pilih Dermaga di peta, lalu cari pelampung jingga.</p><p>Kucing abu-abu terlihat di depan SD Tunas Jaya.</p>'
   if(tab==='Cuaca')body.textContent='Cuaca hari ini • '+({clear:'Cerah',rain:'Hujan',storm:'Badai petir',cloud:'Mendung suram'})[opt.weather]+' • Besok pagi diperkirakan sama.'
   if(tab==='Permainan'){
@@ -143,11 +161,13 @@ export async function bedroom(data,save,done){
   if(tab==='Galeri')gallery(body)
   if(tab==='Catatan'){
    body.innerHTML='<p>Hari '+data.day+'</p><textarea placeholder="Tulis rencana untuk besok…"></textarea>'
+   body.insertAdjacentHTML('beforeend','<h3>Buku Catatan Kampung</h3>'+journal())
    const text=body.querySelector('textarea');text.value=data.notes||''
    text.oninput=()=>{data.notes=text.value;save()}
   }
  }
  function stand(){
+  stopArc?.();stopArc=null
   pc.hidden=true;pc.replaceChildren();phase='walk';ctl.hidden=false
   hero.root.rotation.set(0,0,0);pos.set(.68,0,.57);hero.root.scale.setScalar(1)
   toolbar()
@@ -156,22 +176,39 @@ export async function bedroom(data,save,done){
   if(closed)return
   const dt=Math.min(.083,(now-prev)/1000);prev=now;t+=dt;time+=dt
   if(phase==='walk'){
+   if(notice>0&&(notice-=dt)<=0)q('header strong').textContent='Rumahku • Hari '+data.day
    let x=+(pad.has('KeyD')||pad.has('ArrowRight'))-+(pad.has('KeyA')||pad.has('ArrowLeft')),z=+(pad.has('KeyS')||pad.has('ArrowDown'))-+(pad.has('KeyW')||pad.has('ArrowUp'))
-   if(dest){x=targets[dest][0]-pos.x;z=targets[dest][1]-pos.z}
+   const [jx,jz]=room.stick
+   if(jx||jz){dest=null;x=jx;z=jz}
+   if(!dest){
+    const a=room.angle
+    ;[x,z]=[x*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-x*Math.sin(a)]
+    if(t<.58&&!x&&!z)z=-1
+   }
+   if(dest){
+    x=targets[dest][0]-pos.x;z=targets[dest][1]-pos.z
+    if(dest==='comics'&&pos.z>-.36){x=1.786-pos.x;if(pos.x<1.61)z=.019-pos.z}
+    if(dest!=='comics'&&pos.x>1.92&&pos.z<-.16)z=0
+    if(pos.z<-.17&&pos.x<.54&&targets[dest][0]>.54)z=.01-pos.z
+    if(dest==='sleep'&&pos.x>1.51&&pos.z<-.17)z=.01-pos.z
+   }
    const d=Math.hypot(x,z)
    if(d>.06){
     const rate=Math.min(dt*2,d)/d
-    pos.x=T.MathUtils.clamp(pos.x+x*rate,-1,2.4);pos.z=T.MathUtils.clamp(pos.z+z*rate,-.25,2.02)
+    const u=T.MathUtils.clamp(pos.x+x*rate,-1.05,2.61),v=T.MathUtils.clamp(pos.z+z*rate,-.71,2.07)
+    const free=(x,z)=>Math.hypot(x-2.32,z-.125)>.418&&!(Math.abs(x-1.05)<.51&&z<-.17)&&!(x>1.67&&x<2.19&&z<-.67)
+    if(free(u,pos.z))pos.x=u
+    if(free(pos.x,v))pos.z=v
    }
    hero.animate(t,dt,d>.06?2:0,d>.06?Math.atan2(x,z):hero.root.rotation.y)
-   near=Object.keys(targets).find(k=>Math.hypot(pos.x-targets[k][0],pos.z-targets[k][1])<.52)
+   near=dest&&d<.088?dest:Object.keys(targets).sort((a,b)=>Math.hypot(pos.x-targets[a][0],pos.z-targets[a][1])-Math.hypot(pos.x-targets[b][0],pos.z-targets[b][1])).find(k=>Math.hypot(pos.x-targets[k][0],pos.z-targets[k][1])<.49)
    q('[data-use]').hidden=!near
-   q('[data-use]').textContent=near==='pc'?'Buka komputer':'Tidur & Simpan'
+   q('[data-use]').textContent=names[near]||''
    if(dest&&d<.08)use()
   }else if(phase==='pc'){
    pos.set(1.05,-.117,-.605);hero.animate(t,dt,0,Math.PI,{sit:true,item:true})
    if(pc.hidden&&time>.62)desktop()
-  }else{
+  }else if(phase==='sleep'){
    const f=T.MathUtils.smoothstep(time,0,.88)
    pos.set(-1-.97*f,.79*f+.21*Math.sin(f*Math.PI),-.27+.52*f)
    hero.root.rotation.set(-Math.PI/2*f,0,0)
@@ -187,15 +224,16 @@ export async function bedroom(data,save,done){
    }
   }
   windowMat.color.setHex(opt.timeOfDay==='night'?0x385279:opt.timeOfDay==='evening'?0xffaf78:0xffffff)
-  if(location.search.includes('stats'))window.roomStats={phase,day:data.day}
+  room.update(cam,dt,pos,phase)
+  if(location.search.includes('stats'))window.roomStats={phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
   r.render(scene,cam);raf=requestAnimationFrame(loop)
  }
  function finish(){
   if(closed)return
-  closed=true;controller.abort();cancelAnimationFrame(raf);hero.dispose()
+  closed=true;stopArc?.();controller.abort();cancelAnimationFrame(raf);hero.dispose()
   disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(false)
  }
- function back(){if(phase==='pc')stand();else if(phase==='walk')finish()}
+ function back(){if(phase==='inspect'){q('#readable')?.remove();phase='walk';ctl.hidden=false}else if(phase==='pc')stand();else if(phase==='walk')finish()}
  on('keydown',e=>{if(phase!=='walk')return
   if(e.code==='KeyE'||e.code==='Space')use()
   if(/^(Key[WASD]|Arrow)/.test(e.code)){dest=null;pad.add(e.code)}
@@ -204,7 +242,7 @@ export async function bedroom(data,save,done){
  el.onclick=e=>{
   const b=e.target.closest('button');if(!b)return
   const d=b.dataset
-  if('exit'in d)return back()
+  if('exit'in d||'dismiss'in d)return back()
   if('return'in d)return stand()
   if(d.app)return desktop(d.app)
   if(d.walk)dest=d.walk

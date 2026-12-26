@@ -1,24 +1,26 @@
+import {activities} from './craft.js'
+import {coastline,seats,flag} from './shore.js'
+import {jet} from './adventures/speedboat/hull.js'
 import * as T from 'three'
 import {sea,swell} from './adventures/speedboat/ocean.js'
-import {model,boats,mesh,tex,prepare} from './village.js'
+import {mesh,tex} from './village.js'
 import {group,bake,box,pole,cyl,sign,ball} from './art.js'
 import {palm} from './land.js'
 export const visits=[
- {id:'bedroom',x:0,z:-1.27,title:['Masuk kamar','Enter bedroom']},
+ ...seats.map(([x,z],i)=>({id:'lounge'+i,x,z,title:['Duduk Santai','Relax'],seat:true})),
+ {id:'bmx',x:3.74,z:11.08,title:['Balap BMX','BMX Race']},
+ {id:'ketapel',x:6.44,z:13.49,title:['Ketapel Buah','Fruit slingshot']},
+ {id:'bedroom',x:0,z:-1.86,title:['Masuk kamar','Enter bedroom']},
  {id:'portal',x:0,z:8.13,title:['Pintu Ajaib','Magic Door']},
  {id:'speedboat',x:-32,z:16.78,title:['Dermaga • Speedboat','Pier • Speedboat']}
 ].map(o=>({...o,kind:'visit'}))
 export function coast(scene,actors,street){
- const animate=sea(actors,true),shore=group(scene),sand=new T.MeshStandardMaterial({map:tex((c,w,h)=>{
-  c.fillStyle='#f3ce92';c.fillRect(0,0,w,h)
-  for(let i=0;i<7800;i++){c.fillStyle=i%2?'#9258282b':'#fff8dc75';c.fillRect(Math.random()*w,Math.random()*h,2,1)}
- })})
- sand.map.wrapS=sand.map.wrapT=T.RepeatWrapping;sand.map.repeat.set(2,13)
- const sandbank=mesh(scene,new T.PlaneGeometry(6.6,88),sand,-23.4,.009,13)
- sandbank.rotation.x=-Math.PI/2
- const waveEdge=mesh(scene,new T.PlaneGeometry(2.3,88),sand,-27.7,-.22,13)
- waveEdge.rotation.set(-Math.PI/2,.215,0,'XYZ')
- for(let i=0;i<30;i++){
+ activities(scene)
+ activityBounds(street)
+ const animate=sea(actors,true),shore=group(scene)
+ const birds=coastline(scene,actors,street),flags=[[-18,14.82],[4.86,1.62],[-4.46,10.3],[4.46,10.3],[-8.26,10.72]].map(([x,z])=>flag(actors,x,z,3.71))
+
+  for(let i=0;i<30;i++){
   const x=-25.55-i*.285
   box(shore,[0xb87842,0xcd8b4e,0xc08249][i%3],x,.088,17.75,.273,.15,2.95,.03)
   if(i%5===3)for(const s of [-1,1]){
@@ -35,16 +37,6 @@ export function coast(scene,actors,street){
   const z=-4+(i*.618%1)*36
   if(Math.abs(z-17.75)>2)ball(shore,i%2?0xfaf3d1:0xc88c65,-25.98+Math.sin(i)*.51,.04,z,.154,.095,.1)
  }
- for(const [x,z] of [[-22.7,11],[-23.57,26.2]]){
-  cyl(shore,0x9c592b,x,1.07,z,.068,2.2)
-  for(let i=0;i<10;i++){
-   const a=i*Math.PI/5
-   const panel=ball(shore,i%2?0xffefb9:0xdd5336,x+.47*Math.cos(a),2.01,z+.47*Math.sin(a),1.08,.16,.56)
-   panel.rotation.set(0,-a,-.3,'YXZ')
-  }
-  box(shore,0x1d9992,x+.7,.038,z+.12,.64,.04,1.6)
-  street.block(x,z,.15,.15)
- }
  const lamp=new T.MeshBasicMaterial({color:0xffecd3})
  for(const x of [-26.4,-32.12]){
   cyl(shore,0x613827,x,1.22,16.42,.103,2.45)
@@ -54,8 +46,9 @@ export function coast(scene,actors,street){
  board.rotation.y=.66
  sign(board,'TELUK MELATI',0,0,0,2.17,.38,0x0a6469)
  const moored=group(actors,-32.2,0,15.3)
- prepare([boats[0]]).then(()=>model(moored,boats[0],0,0,0,1.25,.88,3.35,Math.PI/2).traverse(o=>o.layers.mask=actors.layers.mask))
- const door=group(shore,0,0,8.13)
+ jet(moored,0x1a8399).rotation.y=Math.PI/2
+ moored.scale.setScalar(.84)
+  const door=group(shore,0,0,8.13)
  for(const s of [-1,1]){
   box(door,0xcc536a,s*.85,1.39,0,.19,2.78,.32,.09)
   for(const y of [.18,2.46,2.69])box(door,0xf9bb4b,s*.85,y,0,.265,.132,.4,.08)
@@ -79,8 +72,9 @@ export function coast(scene,actors,street){
  }),0,1.392,8.13)
  const stars=Array.from({length:21},()=>mesh(actors,new T.OctahedronGeometry(.031),lamp,0,0,0))
  bake(shore)
- return (t,period,x,z,cloud)=>{
-  animate(t,period,.17,cloud)
+ return (t,period,x,z,cloud,weather)=>{
+  birds(t);flags.forEach(fn=>fn(t,weather))
+  animate(t,period,.068,cloud)
   moored.position.y=-.21+swell(-31,15.3,t,.17)
   moored.rotation.z=.05*Math.cos(t*1.7)
   const f=1-T.MathUtils.smoothstep(Math.hypot(x,z-8.13),1.3,5)
@@ -90,4 +84,11 @@ export function coast(scene,actors,street){
    o.scale.setScalar((.68+.52*f)*(.75+.4*Math.sin(i+t*4)))
   })
  }
+}
+
+export function activityBounds(street){
+ street.block(-8.26,10.72,.39,.39)
+ street.block(3.44,10.88,1.49,.49)
+ street.block(6.79,13.28,.74,.43)
+ street.block(8.55,25.24,.69,.69)
 }

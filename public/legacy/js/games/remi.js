@@ -1944,7 +1944,7 @@
               subLine = _enRmTbl ? `✓ Valid ${vRes.type} (+${vRes.points} pts), Tap Meld ${vRes.type}!` : `✓ Valid ${vRes.type} (+${vRes.points} poin), Tap Turunin ${vRes.type}!`;
               subCol = '#86efac';
             } else if (vRes.valid) {
-              subLine = _enRmTbl ? '⚠ Keep at least 1 card to discard (Tutup Remi)!' : '⚠ Sisakan minimal 1 kartu untuk dibuang (Tutup Remi)!';
+              subLine = _enRmTbl ? '! Keep at least 1 card to discard (Tutup Remi)!' : '! Sisakan minimal 1 kartu untuk dibuang (Tutup Remi)!';
               subCol = '#fca5a5';
             } else {
               subLine = `✕ ${vRes.reason}`;

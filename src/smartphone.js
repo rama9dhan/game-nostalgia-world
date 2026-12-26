@@ -35,7 +35,7 @@ export function phone(canvas,exit,effect){
  el.id='phone';el.innerHTML='<article><header><strong>Melati　•　Kamera</strong><button data-close>Tutup</button></header><section></section></article>'
  document.body.append(el)
  const area=el.querySelector('section'),q=s=>area.querySelector(s)
- const caption='Hari ini di Kampung Melati 🌴 #GameNostalgiaWorld'
+ const caption='Hari ini di Kampung Melati  #GameNostalgiaWorld'
  let video=false,raf,url,rec,stream,start,files=[],i=0,closed=false
  const reset=()=>{cancelAnimationFrame(raf);if(url)URL.revokeObjectURL(url);url=null}
  function live(){

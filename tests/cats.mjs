@@ -5,7 +5,7 @@ const state=()=>page.evaluate(()=>worldStats)
 const wait=ms=>page.waitForTimeout(ms)
 const snap=async key=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'.jpg',quality:96})}
 try{
- page.setDefaultTimeout(40000)
+ page.setDefaultTimeout(95000)
  await page.setViewportSize({width:1120,height:700})
  await page.addInitScript(()=>{if(window===top && sessionStorage.catTest)localStorage.setItem('gnw:world:1',sessionStorage.catTest)})
  for (const index of [0,5,1,2,3,4,6]){

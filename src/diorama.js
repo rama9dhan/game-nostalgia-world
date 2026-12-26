@@ -1,3 +1,6 @@
+import {samplePorch} from './walkable.js'
+import {terrainY} from './shore.js'
+import {slab} from './village.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -98,13 +101,22 @@ export function assemble(scene, street, obstacle, templates = assets) {
     obstacle(x,z,w,h,d)
     shadow(props,x,z,w*1.54,d*1.52,.021)
   }
+  const surfaces=[]
   function building(id,x,z,w,h,d) {
     const g = model(id,x,z,0,w,h,d)
     const size = new T.Box3().setFromObject(g).getSize(new T.Vector3())
+    const bounds=samplePorch(g,x,z,size)
+    surfaces.push(bounds)
     if(id===1 && x===0){
-      solid(x,z-.5,7.43,size.y*.87,5.2)
+      solid(x,z-.91,7.43,size.y*.87,4.24)
       for (const post of [-3.3,-1.08,1.1,3.3]) street.block(post,-1.28,.1,.15)
-    } else solid(x,z,size.x*.96,size.y*.87,size.z*.96)
+    } else {
+     const terrace=Math.max(0,...bounds.rows.map(r=>{
+      const first=r.findIndex(h=>h>.06)
+      return first<0?0:Math.max(0,Math.min(1.03,(r.slice(first).filter(h=>h>.06).length-1)*.12))
+     }))
+     solid(x,z-terrace*.5,size.x*.96,size.y*.87,size.z*.96-terrace)
+    }
     return g
   }
   building(1,0,-4.02,1,1,1)
@@ -163,8 +175,30 @@ export function assemble(scene, street, obstacle, templates = assets) {
     const top=ray.intersectObject(bridges[0],true)[0]?.point.y
     deck.push(Math.max(0,top??0))
   }
+  const entry=group(scene,-.631,.286,-2.724)
+  const leaf=group(entry)
+  slab(leaf,0x783e26,.631,1,0,1.25,2,.078,.027)
+  for(let i=0;i<6;i++)slab(leaf,i%2?0x884b30:0x8f5232,.111+i*.208,1,.045,.199,1.93,.033,.009)
+  for(const h of [.17,1.02,1.87])slab(leaf,0x70402b,.63,h,.075,1.2,.097,.055)
+  for(const x of [-.055,1.325])slab(entry,0x63311a,x,1,0,.136,2.16,.18)
+  slab(entry,0x78432a,.638,2.034,0,1.51,.165,.22)
+  const knob=new T.Mesh(new T.SphereGeometry(.058,16,12),new T.MeshStandardMaterial({color:0xe4ae53,metalness:.42,roughness:.26}))
+  knob.position.set(1.09,.87,.106);leaf.add(knob)
+  const opening=new T.Mesh(new T.PlaneGeometry(1.33,2),new T.MeshBasicMaterial({color:0x341f16}))
+  entry.add(opening);opening.position.set(.638,1,-.048)
   function floorY(x,z) {
-    if(x< -20.1)return Math.abs(z-17.75)<1.47&&x< -25.41?.163:.01
+    if(x< -20.1)return terrainY(x,z)
+    if(Math.abs(x)<.95 && z<-.66 && z>-2.95){
+     return .118*T.MathUtils.smoothstep(-z,.695,.861)+.17*T.MathUtils.smoothstep(-z,.932,1.108)
+    }
+    if(Math.abs(x)<1.09&&Math.abs(z-8.13)<.61)return Math.abs(z-8.13)<.47?.209:.12
+    for(const a of surfaces){
+     const u=(x-a.left)/a.step,v=(a.front-z)/a.step
+     if(u<0||u>a.rows.length-1||v<0||v>a.rows[0].length-1)continue
+     const i=Math.floor(u),j=Math.floor(v),r=a.rows[i],b=a.rows[i+1]||r
+     const mix=(row)=>T.MathUtils.lerp(row[j],row[j+1]??row[j],v-j)
+     return T.MathUtils.lerp(mix(r),mix(b),u-i)
+    }
     if (Math.min(Math.abs(x-25),Math.abs(x-35))>1 || z<=5.24 || z>=9.24) return 0
     const u=(z-5.24)*20,i=Math.min(79,Math.floor(u))
     return T.MathUtils.lerp(deck[i],deck[i+1],u-i)
@@ -235,5 +269,5 @@ export function assemble(scene, street, obstacle, templates = assets) {
       car.rotation.y=Math.atan2(1.14*Math.cos(a),-.516*Math.sin(a))
     }
   }
-  return {floorY, update, parked:{apply,door:new T.Group()}}
+  return {floorY, update,leaf, parked:{apply,door:new T.Group()}}
 }
