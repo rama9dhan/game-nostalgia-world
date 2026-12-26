@@ -33,7 +33,7 @@ const defaults = {
   lang: 'id',
   quality: 'mid',
   timeOfDay: 'auto',
-  season: 'spring',
+  season: 'summer',
   master: 0.75,
   ambient: 0.6,
   effects: 0.8,
@@ -326,7 +326,9 @@ function startGame(id) {
     sync()
     return
   }
+  // Pause before the iris animation, even if a key or joystick is still held.
   pendingLegacy=true
+  sync()
   irisWipe(() => {
     pendingLegacy=false
     if (screen() === 'dialog') {
@@ -577,13 +579,6 @@ async function begin(k) {
     world ??= mod.createWorld(opt, {
       use(o) {
         if(playing())return
-        if(o===world.station){
-          save()
-          world.pause()
-          sound.stop()
-          ride=world.adventure(world,opt,()=>{ride=null;window.focus();sync()})
-          return
-        }
         target = o
         if (o.name) open('dialog')
         else startGame(o.id)

@@ -2,6 +2,8 @@ import { complexions } from '../../wardrobe.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { sign, stool, box, group, bake } from '../../art.js'
+import { batch } from '../../pencil/art.js'
+import { raceRig } from '../../pencil/race-model.js'
 
 export const stop = { id: 'bajaj', title: ['Bajaj Express', 'Bajaj Express'], x: -10.2, z: 26.1 }
 export const paints = {
@@ -45,6 +47,31 @@ function getBajajShadowTex() {
   g.fillRect(0, 0, 128, 128)
   bajajShadowTex = new T.CanvasTexture(c)
   return bajajShadowTex
+}
+
+let plateTex
+function licensePlate() {
+  if (plateTex) return plateTex
+  const cv = document.createElement('canvas')
+  cv.width = 256
+  cv.height = 96
+  const pg = cv.getContext('2d')
+  pg.fillStyle = '#181a1f'
+  pg.fillRect(0, 0, 256, 96)
+  pg.strokeStyle = '#e8ecf2'
+  pg.lineWidth = 6
+  pg.strokeRect(6, 6, 244, 84)
+  pg.fillStyle = '#f5f7fa'
+  pg.textAlign = 'center'
+  pg.textBaseline = 'middle'
+  pg.font = '900 38px sans-serif'
+  pg.fillText('B 2005 GNW', 128, 42)
+  pg.font = '700 16px sans-serif'
+  pg.fillStyle = '#cbd2dc'
+  pg.fillText('08 · 26', 128, 74)
+  plateTex = new T.CanvasTexture(cv)
+  plateTex.colorSpace = T.SRGBColorSpace
+  return plateTex
 }
 
 // Smooth arched canvas roof extrusion (authentic iconic Bajaj RE curved soft-top!)
@@ -206,29 +233,10 @@ export function vehicle(avatar) {
   for (let i = -2; i <= 2; i++) block(body, rubber, 0, 0.65 + i * 0.045, 1.128, 0.52, 0.022, 0.018, 0.008, 2)
   block(body, rubber, 0, 0.465, 1.124, 0.32, 0.095, 0.022, 0.008, 2)
 
-  const plateCv = document.createElement('canvas')
-  plateCv.width = 256
-  plateCv.height = 96
-  const pg = plateCv.getContext('2d')
-  pg.fillStyle = '#181a1f'
-  pg.fillRect(0, 0, 256, 96)
-  pg.strokeStyle = '#e8ecf2'
-  pg.lineWidth = 6
-  pg.strokeRect(6, 6, 244, 84)
-  pg.fillStyle = '#f5f7fa'
-  pg.textAlign = 'center'
-  pg.textBaseline = 'middle'
-  pg.font = '900 38px sans-serif'
-  pg.fillText('B 2005 GNW', 128, 42)
-  pg.font = '700 16px sans-serif'
-  pg.fillStyle = '#cbd2dc'
-  pg.fillText('08 · 26', 128, 74)
-  const plateTex = new T.CanvasTexture(plateCv)
-  plateTex.colorSpace = T.SRGBColorSpace
   const plateMesh = mesh(
     body,
     new T.PlaneGeometry(0.36, 0.135),
-    new T.MeshStandardMaterial({ map: plateTex, roughness: 0.35, metalness: 0.2 }),
+    new T.MeshStandardMaterial({ map: licensePlate(), roughness: 0.35, metalness: 0.2 }),
     0,
     0.465,
     1.139,
@@ -377,3 +385,114 @@ export function station(scene, street, obstacle) {
   return rig
 }
 export const place = station
+
+// The nose, canvas seams, chrome, upholstery and lamp lenses share one atlas.
+// Tint the painted regions in linear colour and leave leather and rubber intact.
+const bajajLivery = `
+  vec3 p = localPoint;
+  float x = abs(p.x);
+  vec3 c = diffuseColor.rgb;
+  bool rearLamp = p.z > 1.212 && abs(x-0.477) < 0.061 && abs(p.y-0.697) < 0.066;
+  bool headlamp = p.z < -0.985 && length(vec2(x,p.y-0.865)) < 0.091;
+  bool canopy = (p.y > 1.50 || (p.y > 0.88 && p.z > 0.58)) && c.r < 0.24;
+  if (rearLamp) {
+    totalEmissiveRadiance += p.y < 0.698 ? vec3(1.0,0.012,0.002)*brakeGlow : vec3(0.32,0.075,0.003);
+  } else if (headlamp) {
+    totalEmissiveRadiance += vec3(1.0,0.78,0.36) * smoothstep(0.12,0.6,c.r);
+  } else if (canopy) {
+    c = mix(c,canvasPaint*clamp(c.r*30.0,0.22,1.25),0.83);
+    if (p.z > 1.05 && decalStyle < 1.5 && (abs(x-0.474)<0.015 ||
+        (decalStyle > 0.5 && abs(p.y-1.446)<0.016 && x < 0.475))) c = trimPaint;
+    if (nightFair && p.z > 1.04 && length(vec2(fract(p.x*8.0+0.5)-0.5, (p.y-1.50)*8.0)) < 0.26)
+      totalEmissiveRadiance += vec3(1.8,0.68,0.08);
+  } else if (p.z > 1.09 && p.y > 1.00 && p.y < 1.40 && x < 0.38 && c.r > 0.24) {
+    c = mix(c, vec3(0.042,0.10,0.14),0.91);
+  } else if (c.r > 0.10 && c.r > 1.9*c.g && c.g > c.b*1.12) {
+    c = bodyPaint*clamp(c.r*1.28,0.06,1.2);
+    bool band = p.y > 0.793 && p.y < 0.851 && (p.z > 1.18 || (x > 0.54 && p.z > 0.48));
+    if (batik && band && abs(fract((p.x+p.z)*8.0)-0.5) + abs(p.y-0.822)*14.0 < 0.43) c = trimPaint;
+  } else if (p.y > 0.96 && p.y < 1.02 && p.z < -0.54 && c.r > 0.1) {
+    c = trimPaint*c.r*2.0;
+  }
+  diffuseColor.rgb = c;
+`
+
+export function raceBajaj(model, avatar, setup, index) {
+  const root = new T.Group()
+  root.scale.setScalar(1.46)
+  const chassis = group(root)
+  const body = group(chassis)
+  const uniforms = {
+    bodyPaint: { value: new T.Color() },
+    canvasPaint: { value: new T.Color() },
+    trimPaint: { value: new T.Color() },
+    decalStyle: { value: setup.decal || 0 },
+    nightFair: { value: false },
+    batik: { value: false },
+    brakeGlow: { value: 0.22 },
+  }
+  const { wheels, fork, bar } = raceRig(model, chassis, body, uniforms, bajajLivery)
+  function apply(skin) {
+    uniforms.bodyPaint.value.set(skin.colors[0])
+    uniforms.canvasPaint.value.set(skin.colors[1])
+    uniforms.trimPaint.value.set(skin.colors[2])
+    uniforms.nightFair.value = skin.id === 'pasar-malam'
+    uniforms.batik.value = skin.id === 'batik-nusantara'
+  }
+  const shade = new T.Mesh(
+    new T.PlaneGeometry(2.44, 4.23),
+    new T.MeshBasicMaterial({ map: getBajajShadowTex(), transparent: true, opacity: 0.98, depthWrite: false }),
+  )
+  shade.rotation.x = -Math.PI / 2
+  shade.position.y = 0.019
+  root.add(shade)
+  const plate = new T.Mesh(
+    new T.PlaneGeometry(0.38, 0.13),
+    new T.MeshStandardMaterial({ map: licensePlate(), roughness: 0.36 }),
+  )
+  plate.position.set(0, 0.582, 1.211)
+  body.add(plate)
+  if (setup.roller) {
+    const guards = batch(body, { roughness: 0.48 })
+    for (const s of [-1, 1]) {
+      guards.box(0x202433, 0.39 * s, 0.391, 1.3, 0.088, 0.19, 0.072)
+      guards.box(0xffb031, 0.39 * s, 0.391, 1.34, 0.07, 0.065, 0.014)
+    }
+    guards.end()
+  }
+
+  // Keep the steering grips and hands visible from the onboard camera.
+  const shirt = index ? 0x474c83 : avatar.tint[0]
+  const face = complexions[avatar.skin]
+  const pilot = batch(body)
+  pilot.ball(shirt, 0, 0.88, -0.166, 0.23, 0.292, 0.146)
+  pilot.ball(face, 0, 1.244, -0.20, 0.156, 0.173, 0.156)
+  pilot.ball(0x302533, 0, 1.333, -0.18, 0.166, 0.123, 0.167)
+  const driver = pilot.end()
+  if (bar) {
+    const hands = batch(bar)
+    for (const s of [-1, 1]) {
+      hands.ball(face, s * 0.29, 0, 0.01, 0.066, 0.072, 0.075)
+      hands.cyl(shirt, s * 0.234, -0.045, 0.157, 0.067, 0.348, 1.92, s * 0.22)
+    }
+    hands.end()
+  }
+  const pane = body.getObjectByName('windscreen')
+  return {
+    root, shade, apply,
+    onboard(active) {
+      driver.visible = !active
+      if (pane) pane.visible = !active
+    },
+    update(ds, turn, brake, time, speed, reduced) {
+      wheels[0].rotation.x -= ds / 0.239
+      wheels[1].rotation.x -= ds / 0.215
+      fork.rotation.y = -turn * 0.43
+      if (bar) bar.rotation.y = fork.rotation.y
+      uniforms.brakeGlow.value = brake ? 2.4 : 0.22
+      chassis.rotation.z = reduced ? 0 : turn * speed * 0.003
+      chassis.rotation.x = !reduced && brake ? 0.023 : 0
+      chassis.position.y = reduced ? 0 : Math.sin(time * (19 + speed * 1.1)) * 0.0052 + Math.sin(time * 43) * 0.0017
+    },
+  }
+}

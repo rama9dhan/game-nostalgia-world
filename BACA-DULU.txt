@@ -1,0 +1,21 @@
+KAMPUNG MELATI   /   GAME NOSTALGIA WORLD   /   v9 SOLO
+
+1. Ekstrak seluruh ZIP sebelum membuka game.
+2. Di Windows, klik dua kali MULAI.cmd. Biarkan jendela server terbuka.
+   Gunakan Node.js 22.12+ atau 24 dengan npm. Pada pemakaian pertama,
+   sediakan internet untuk mengunduh dependensi dan tunggu build selesai.
+3. Jika peramban tidak terbuka, kunjungi http://127.0.0.1:4173/
+4. Pilih Jelajahi Dunia untuk mulai, atau Lanjutkan untuk save yang sudah ada.
+   Tutup sesi dengan Ctrl+C di jendela server.
+
+WASD atau panah untuk bergerak. Tahan Shift untuk berlari.
+Seret layar untuk mengatur kamera. C membuka kamera dan R mengatur ulang arah.
+Dekati cincin emas lalu tekan E, Spasi, ketuk label, atau gunakan tombol aksi.
+Peta bisa memandu perjalanan. Centang Pindah langsung untuk melewati perjalanan.
+Ketuk jam untuk mengganti waktu. Pilih Pengaturan > Hemat bila gerakan tersendat.
+Tekan Esc saat balapan lalu pilih kembali ke kampung untuk keluar.
+
+Save tersimpan di peramban. Untuk membaca progres v8, gunakan profil, alamat
+dan port yang sama dengan saat bermain v8. localhost berbeda dari 127.0.0.1.
+Jika dahulu memakai port lain, atur PORT sebelum menjalankan node play.mjs.
+Membuka dist/index.html secara langsung lewat file:// tidak didukung.

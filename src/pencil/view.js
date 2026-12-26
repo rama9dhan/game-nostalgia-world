@@ -99,7 +99,7 @@ function createSkidTexture() {
   return tex
 }
 
-export function view(root, p, signal, onLost) {
+export function view(root, p, signal, onLost, model) {
   const { tour } = p
   const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance', antialias: true })
   renderer.shadowMap.enabled = true
@@ -194,10 +194,12 @@ export function view(root, p, signal, onLost) {
       'dash_2_burning_sun', 'gun_bluster_xto', 'max_breaker', 'proto_saber_jb',
     ].filter((id) => id !== (p.equippedSkin || 'magnum_saber'))
     for (let i = 0; i < 8; i++) {
-      const car = tour ? tour.build(i, p) : buildCar(i ? { ...stock, shell: (p.shell + i) % 3, equippedSkin: rivalPool[(i - 1) % rivalPool.length] } : p)
+      const car = tour ? tour.build(i, p, model) : buildCar(i ? {
+        ...stock, shell: (p.shell + i) % 3, equippedSkin: rivalPool[(i - 1) % rivalPool.length],
+      } : p, model)
       car.root.traverse((o) => {
         if (o.isMesh && o !== car.shadow && o !== car.shade && o !== car.glow) {
-          o.castShadow = i === 0
+          o.castShadow = i === 0 && o.name !== 'windscreen'
           o.receiveShadow = true
         }
       })
@@ -286,6 +288,7 @@ export function view(root, p, signal, onLost) {
       orient(car.root, ss, dd, 0)
       car.root.rotateY(menu ? 0 : -clamp(x.side / (Math.abs(x.v) + 18), -0.19, 0.19))
       if (tour) {
+        car.onboard?.(!menu && mode === 1)
         car.shade.visible = true
         car.update(
           menu ? (demo ? (dt * 33) / 1.46 : 0) : (dt * x.v) / 1.46,
@@ -447,7 +450,7 @@ export function view(root, p, signal, onLost) {
       if (onboard && tour) {
         const player = models[0].root
         player.updateMatrixWorld()
-        eye.set(0, 1.39, -0.29).applyMatrix4(player.matrixWorld)
+        eye.set(0, 1.345, -0.16).applyMatrix4(player.matrixWorld)
       } else at(s + (onboard ? 0.02 : 1.94), d, onboard ? 1.39 : 0.52, eye)
       at(s + 12, d, onboard ? (tour ? 1.24 : 0.32) : 0.66, look)
       targetFov = portrait ? 82 : 68
@@ -488,7 +491,7 @@ export function view(root, p, signal, onLost) {
     rebuild,
     setAtmosphere,
     canvas,
-    info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale }),
+    info: () => ({ ...renderer.info.render, ...renderer.info.memory, scale, model: model?.name || 'procedural' }),
     dispose() {
       ro.disconnect()
       env.dispose()

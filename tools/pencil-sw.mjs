@@ -18,6 +18,8 @@ export function pencilOffline() {
         ...readdirSync('public/sprites', { recursive: true })
           .filter((n) => n.endsWith('.webp'))
           .map((n) => '/sprites/' + n.replaceAll('\\', '/')),
+        ...['models','assets/racing'].flatMap(dir=>readdirSync('public/'+dir)
+          .filter(n=>/\.(glb|webp|jpg)$/.test(n)).map(n=>'/'+dir+'/'+n)),
         '/pencil-kalam.woff',
         '/legacy/assets/fonts/zen-maru-gothic-900.woff2',
         ...activities.map((g) => g.img),
@@ -25,7 +27,7 @@ export function pencilOffline() {
       const hash = createHash('sha256')
       for (const f of files.slice(1)) hash.update(readFileSync('public' + f))
       for (const path of Object.keys(bundle).sort()) {
-        if (/^assets\/(game-|world-|index-|three-|nunito-|titan-)/.test(path)) files.push('/' + path)
+        if (path.startsWith("assets/")) files.push('/' + path)
       }
       hash.update(files.join('|'))
       this.emitFile({

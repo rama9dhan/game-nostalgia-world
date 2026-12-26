@@ -85,7 +85,9 @@ export const labels = {
   ],
   ok: ['Mulai', 'Start'],
 }
-export const residents = [
+// Switch off solo review here to restore resident schedules and conversations.
+export const SOLO = true
+export const residents = SOLO ? [] : [
   [
     'Bima',
     'kelereng',

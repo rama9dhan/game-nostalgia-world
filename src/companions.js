@@ -3,7 +3,14 @@ import { pi, paint } from './art.js'
 import { valid } from './motion.js'
 import { cat4DirSprite } from './pixel-world.js'
 
-export function companions(parent, street, onMeow = () => {}) {
+export function companions(parent, street, onMeow = () => {}, solo = false) {
+  if (solo) {
+    // Keep the stored companion state untouched while the solo review is active.
+    let savedGear = {}
+    return { cat: {}, items: [], strays: [], state: () => ({}),
+      restore(data) { savedGear = data || {} }, save: () => savedGear,
+      update() {}, poseBeside() {} }
+  }
   // Loyal orange tabby cat (4-direction Cozy Nintendo 3D sprites, follows hero everywhere)
   const kittenRig = cat4DirSprite(parent, 'cat-orange', 0.86, 0.86, 0.56, 0.48)
   const cat = { id: 'cat', kind: 'cat', title: ['Kucing', 'Cat'], start: [1.45, 1.9], rig: kittenRig, walkCycle: 0 }
@@ -156,15 +163,16 @@ export function companions(parent, street, onMeow = () => {}) {
     // 1. Loyal orange tabby cat
     const model = cat.rig.root
     const held = cat.active
-    model.visible = !held
+    model.visible = true
+    model.scale.setScalar(held ? .58 : 1)
     if (held) {
       cat.x = hero.position.x
       cat.z = hero.position.z
       cat.yaw = yaw
       model.position.copy(hero.position)
-      model.position.x += Math.sin(yaw) * 0.34
-      model.position.z += Math.cos(yaw) * 0.34
-      model.position.y += 0.78 + 0.014 * Math.sin(t * 5)
+      model.position.x += Math.sin(yaw) * 0.24
+      model.position.z += Math.cos(yaw) * 0.24
+      model.position.y += 0.63 + 0.014 * Math.sin(t * 5)
       model.rotation.y = cat.yaw
       if (cat.from) {
         const { pos, angle, at } = cat.from

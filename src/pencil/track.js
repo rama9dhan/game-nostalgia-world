@@ -123,6 +123,6 @@ export function at(s, d = 0, y = 0, out = new V()) {
     .addScaledVector(a.r, d * (1 - u))
     .addScaledVector(b.r, d * u)
     .addScaledVector(a.up, y * (1 - u))
-    .addScaledVector(b.up, y * (1 - u))
+    .addScaledVector(b.up, y * u)
 }
 export const gap = (a, b) => wrap(a - b + length / 2) - length / 2

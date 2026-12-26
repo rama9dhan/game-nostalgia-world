@@ -3,6 +3,7 @@ import { act } from './actions.mjs'
 import { games } from '../src/registry.js'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+fs.mkdirSync('evidence', {recursive:true})
 const filter = process.argv.slice(2)
 const mode = process.env.MODE
 const results = []

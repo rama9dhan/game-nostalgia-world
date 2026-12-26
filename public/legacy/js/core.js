@@ -8068,6 +8068,8 @@ function gnEnsureGame(gid, cb) {
           gnSaveCommunityCache();
           gnRenderCommunityStatsUI();
         }
+        // The static World build has local totals but no community stats server.
+        if (typeof worldEntry !== 'undefined' && worldEntry) return;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         const now = Date.now();
         if (action === 'visit' && (now - _gnLastStatsSyncAt) < 15000) return;
@@ -10375,6 +10377,7 @@ function gnEnsureGame(gid, cb) {
         }
 
         async function refreshFromServer() {
+          if (typeof worldEntry !== 'undefined' && worldEntry) return;
           const now = Date.now();
           if (now - lastFetchAt < 8000) return;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return;

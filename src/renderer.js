@@ -9,7 +9,7 @@ export function software(gl) {
 export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid') {
   const gl = renderer.getContext()
   if (!software(gl)) {
-    // GPU WebGL: Lightweight single-pass HD-2D Post-Processing (Octopath-style Tilt-Shift DOF + Warm Dusk Bloom + Vignette)
+    // GPU WebGL: Single-pass tilt shift, bloom and vignette.
     const target = new T.WebGLRenderTarget(1, 1, {
       minFilter: T.LinearFilter,
       magFilter: T.LinearFilter,
@@ -41,12 +41,13 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
 
           // Gentle atmospheric edge-only DOF so hero, houses & trees stay crisp and lush
           float topBlur = smoothstep(0.80, 0.99, vUv.y);
-          float botBlur = smoothstep(0.18, 0.01, vUv.y);
+          float botBlur = (1.0 - smoothstep(0.01, 0.18, vUv.y));
           float coc = max(topBlur * 0.55, botBlur * 0.38) * uStrength;
 
           // 8-tap soft bokeh + dreamy storybook highlight bloom
           vec3 blurSum = center;
           vec3 bloomSum = vec3(0.0);
+          if (coc > 0.002) {
           float rad = 1.0 + coc * 2.6;
           vec2 o1 = vec2(1.0, 0.0) * uTexel * rad;
           vec2 o2 = vec2(0.0, 1.0) * uTexel * rad;
@@ -57,12 +58,17 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           vec3 s2 = texture2D(tDiffuse, vUv - o1).rgb;
           vec3 s3 = texture2D(tDiffuse, vUv + o2).rgb;
           vec3 s4 = texture2D(tDiffuse, vUv - o2).rgb;
+          if (uStrength > 0.9) {
           vec3 s5 = texture2D(tDiffuse, vUv + o3).rgb;
           vec3 s6 = texture2D(tDiffuse, vUv - o3).rgb;
           vec3 s7 = texture2D(tDiffuse, vUv + o4).rgb;
           vec3 s8 = texture2D(tDiffuse, vUv - o4).rgb;
 
           blurSum = (center * 2.0 + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) / 10.0;
+          } else {
+            blurSum = (center + s1 + s2 + s3 + s4) * 0.2;
+          }
+          }
           vec3 col = mix(center, blurSum, clamp(coc * 0.88, 0.0, 0.88));
 
           // Subtle HDR bloom only on bright lamps, lanterns & warm sun highlights
@@ -73,7 +79,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           vec3 b4 = texture2D(tDiffuse, vUv - vec2(0.0, bRad.y)).rgb;
           vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
           float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
-          float hi = smoothstep(0.96, 1.65, lum);
+          float hi = smoothstep(1.15, 2.25, lum);
           bloomSum = bAvg * hi * vec3(1.0, 0.97, 0.92) * 0.12 * uStrength;
           col += bloomSum;
 
@@ -94,15 +100,39 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     postQuad.frustumCulled = false
     postScene.add(postQuad)
 
+    // Keep the DOM controls and the final pass at display resolution. Only
+    // adjust the scene texture on Medium, in steps to avoid reallocating each frame.
+    let scale = 1, last = 0, samples = 0, weight = 0, stable = 0
+    const hdr = gl.getExtension('EXT_color_buffer_float')
     return {
+      get scale() { return scale },
       render() {
         const q = getQuality()
-        if (q === 'low') {
+        const now = performance.now()
+        const elapsed = now - last
+        last = now
+        if (q !== 'mid' || !hdr) {
+          scale = 1
+          samples = weight = stable = 0
+        } else if (elapsed > 0 && elapsed < 100) {
+          weight += elapsed
+          if (++samples === 36) {
+            const ms = weight / samples
+            if (ms > 20) scale = Math.max(.72, scale - (ms > 25 ? .16 : .08))
+            stable = ms < 17.3 ? stable + 1 : 0
+            if (stable >= 6) {
+              scale = Math.min(1, scale + .04)
+              stable = 0
+            }
+            weight = samples = 0
+          }
+        }
+        if (q === 'low' || !hdr) {
           renderer.render(scene, cam)
           return
         }
-        const w = Math.max(1, gl.drawingBufferWidth || 1)
-        const h = Math.max(1, gl.drawingBufferHeight || 1)
+        const w = Math.max(1, Math.round(gl.drawingBufferWidth * scale))
+        const h = Math.max(1, Math.round(gl.drawingBufferHeight * scale))
         if (target.width !== w || target.height !== h) {
           target.setSize(w, h)
           postMat.uniforms.uTexel.value.set(1 / w, 1 / h)
@@ -110,8 +140,11 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         postMat.uniforms.uStrength.value = q === 'high' ? 1.0 : 0.78
         renderer.setRenderTarget(target)
         renderer.render(scene, cam)
+        const { calls, triangles } = renderer.info.render
         renderer.setRenderTarget(null)
         renderer.render(postScene, postCam)
+        renderer.info.render.calls += calls
+        renderer.info.render.triangles += triangles
       },
       dispose() {
         target.dispose()
@@ -152,6 +185,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
   quad.layers.set(1)
   scene.add(quad)
   let dirty = true,
+    lastCalls = 0,
     last = 0
   return {
     render(invalidate) {
@@ -175,10 +209,12 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         renderer.render(scene, bakeCam)
         renderer.setRenderTarget(null)
         last = renderer.info.render.triangles
+        lastCalls = renderer.info.render.calls
         dirty = false
       }
       cam.layers.set(1)
       renderer.render(scene, cam)
+      renderer.info.render.calls += lastCalls
       return last
     },
     dispose() {

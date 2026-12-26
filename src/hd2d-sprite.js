@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { group, shadow } from './art.js'
 import { appearance, outfits, complexions, hairColors } from './wardrobe.js'
+import { preloadPlayer } from './playerAsset.js'
+import { residents } from './labels.js'
 
 const COLS = 3 // NPCs: 0: left step, 1: idle, 2: right step
 const HERO_COLS = 6 // Heroes (48-frame): 0: idle, 1: L-contact, 2: L-down/squash, 3: high push-off, 4: R-contact, 5: R-down/squash
@@ -8,36 +10,6 @@ const ROWS = 4 // NPCs: 0: front (S), 1: left (W), 2: right (E), 3: back (N)
 const HERO_ROWS = 8 // Heroes (48-frame): 0:F, 1:FL, 2:L, 3:BL, 4:B, 5:BR, 6:R, 7:FR
 const colsForKey = (k) => (k && k.startsWith('hero-') ? HERO_COLS : COLS)
 const rowsForKey = (k) => (k && k.startsWith('hero-') ? HERO_ROWS : ROWS)
-
-const HERO_KEYS = ['hero-boy', 'hero-girl', 'hero-hijab', 'hero-hoodup', 'hero-cat', 'hero-girl-cat', 'hero-hijab-cat', 'hero-hoodup-cat']
-
-const SHEET_KEYS = [
-  ...HERO_KEYS,
-  'npc-bima',
-  'npc-busari',
-  'npc-rani',
-  'npc-pakjaya',
-  'npc-bulina',
-  'npc-maseko',
-  'npc-bagas',
-  'npc-nisa',
-  'npc-bangudin',
-  'npc-mbakani',
-  'npc-fajar',
-  'npc-tari',
-  'npc-hendra',
-  'npc-bambang',
-  'npc-dedi',
-  'npc-ilham',
-  'npc-putri',
-  'npc-raka',
-  'npc-asep',
-  'npc-maya',
-  'npc-reza',
-  'npc-sinta',
-  'npc-adi',
-  'npc-yoga',
-]
 
 const sheetImages = new Map()
 const sheetLoading = new Map()
@@ -114,19 +86,16 @@ async function loadOneSprite(key) {
   return p
 }
 
+// v8 loader contracts. The solo roster is empty, so no sprite sheets are
+// fetched until the residents are re-enabled in labels.js.
 export async function loadSprites() {
-  const priority = ['hero-boy']
-  const rest = SHEET_KEYS.filter((k) => !priority.includes(k))
-  await Promise.all(priority.map(loadOneSprite))
-  // Stream all other hero models first, then NPCs in background
-  Promise.all(rest.map(loadOneSprite))
+  const roster = new Set(residents.map(n => NPC_SHEETS[n.look] || NPC_SHEETS[0]))
+  await Promise.all([preloadPlayer(), ...Array.from(roster, loadOneSprite)])
 }
-
-export async function ensureAllHeroesLoaded() {
-  await Promise.all(HERO_KEYS.map(loadOneSprite))
-}
+export { preloadPlayer as ensureAllHeroesLoaded }
 
 function getSheetTexture(key) {
+  if (!sheetImages.has(key)) loadOneSprite(key)
   const cols = colsForKey(key)
   const rows = rowsForKey(key)
   let base = baseTextures.get(key)
@@ -871,7 +840,10 @@ export function hd2dActor(scene, look = -1, config) {
       depthMat.dispose()
       emoteMesh.geometry.dispose()
       emoteMat.dispose()
-      for (const t of actorTex.values()) t.dispose()
+      for (const [key, t] of actorTex) {
+        liveTextures.get(key)?.delete(t)
+        t.dispose()
+      }
     },
   }
 }

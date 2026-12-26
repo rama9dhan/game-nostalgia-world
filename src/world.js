@@ -1,6 +1,6 @@
-import { hobby } from './pencil/hobby.js'
+import { assemble, loadSet } from './diorama.js'
 import {adventure} from './adventures/bajaj/session.js'
-import {station,stop} from './adventures/bajaj/model.js'
+import { bajajGame as stop, tokoSpots } from './registry.js'
 import { playthings } from './playthings.js'
 import * as T from 'three'
 import { terrain, garden } from './land.js'
@@ -8,8 +8,8 @@ import { createPass } from './renderer.js'
 import { cameraRig } from './camera.js'
 import { evening } from './evening.js'
 import { fields, landmarks } from './sawah.js'
-import { loadArt, paint } from './art.js'
-export { loadArt }
+import { loadArt as loadTextures, paint, batchScenery } from './art.js'
+export const loadArt = () => Promise.all([loadTextures(),loadSet()])
 import { details } from './details.js'
 import { places } from './places.js'
 import { companions } from './companions.js'
@@ -17,7 +17,9 @@ import { warm } from './launcher.js'
 import { actor } from './actor.js'
 import { spawn, lane, valid, streets, input } from './motion.js'
 import { mini, games, zones } from './registry.js'
-import { residents } from './labels.js'
+import { residents, SOLO } from './labels.js'
+import { gameMarkers } from './game-markers.js'
+import { reach, canPlayAt } from './spots.js'
 import { icon, menu } from './menu.js'
 import { exprNames } from './wardrobe.js'
 export function createWorld(opt, callbacks) {
@@ -29,8 +31,11 @@ export function createWorld(opt, callbacks) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: true,
   })
+  // Draw nearby opaque surfaces first, so occluded stalls skip fragment work.
+  renderer.setOpaqueSort((a,b) => a.groupOrder-b.groupOrder || a.renderOrder-b.renderOrder || a.z-b.z || a.id-b.id)
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.10
+  renderer.toneMappingExposure = 1.03
+  renderer.outputColorSpace = T.SRGBColorSpace
   const canvas = renderer.domElement
   canvas.id = 'game'
   const hud = document.createElement('div')
@@ -64,26 +69,23 @@ export function createWorld(opt, callbacks) {
   function obstacle(x, z, w, h, d) {
     solids.push(new T.Box3(new T.Vector3(x - w / 2, -0.1, z - d / 2), new T.Vector3(x + w / 2, h, z + d / 2)))
   }
-  function hide(g, r, h) {
+  function hide(g, r, h, base = 0) {
     const { x, z } = g.position
-    if (r < 1) obstacle(x, z, r * 2, h, r * 2)
-    else {
-      obstacle(x, z, r * 2 - 0.66, 3.37, 4.01)
-      solids.push(new T.Box3(new T.Vector3(x - r, 2.65, z - 2.3), new T.Vector3(x + r, h, z + 3.96)))
-    }
+    solids.push(new T.Box3(new T.Vector3(x-r,base,z-r), new T.Vector3(x+r,h,z+r)))
   }
-  for (const g of games) if (g.zone === 'fair') obstacle(g.x, g.z, 2.8, 2.73, 1.29)
-  obstacle(0, 23, 12, 3, 1)
   const sky = evening(scene, renderer),
     sun = sky.sun
   terrain(scene)
   const foliageCtrl = garden(scene, street.block, hide, detail)
   foliageCtrl.setSeason(opt.season || 'spring')
-  places(scene, street.block, hide)
+  const boards = new T.Group()
+  scene.add(boards)
+  places(boards, street.block)
+  batchScenery(boards)
   const motion = details(scene, street.block)
   motion.push(fields(scene, street.block, detail))
-  hobby(scene,street,obstacle)
-  const parked=station(scene,street,obstacle)
+  const set = assemble(scene,street,obstacle)
+  const { parked } = set
   const actors = new T.Group()
   scene.add(actors)
   // Lightweight pooled HD-2D footstep & vehicle dust puffs (1 InstancedMesh draw call)
@@ -118,7 +120,7 @@ export function createWorld(opt, callbacks) {
     p.vz = vz + (Math.random() - 0.5) * 0.35
     p.sc = sc
   }
-  const gear = companions(actors, street, () => callbacks.meow?.())
+  const gear = companions(actors, street, () => callbacks.meow?.(), SOLO)
   const toys = playthings(actors, street, callbacks.effect)
   for (const o of toys.items) {
     if (o.type === 'seat') obstacle(o.x, o.z, o.id === 'bench' ? 2 : 0.65, 0.96, 0.5)
@@ -201,6 +203,8 @@ export function createWorld(opt, callbacks) {
     r.root.add(em)
     return { ...n, rig: r, origin: n.x, emote: em, greeted: false }
   })
+  const activities = [stop, mini, ...games, ...tokoSpots]
+  const markers = gameMarkers(actors, cam, prompt, activities)
   const pass = createPass(renderer, scene, cam, actors, () => quality)
   // Reusable studio scene for 360-degree Wardrobe preview (avoids per-drag GPU allocations)
   const studio = new T.Scene()
@@ -220,6 +224,7 @@ export function createWorld(opt, callbacks) {
 
   function capturePolaroid() {
     callbacks.effect?.('shutter')
+    markers.hide()
     pass.render(false)
     const W = 680, H = 800, pad = 34, bot = 148
     const cv = document.createElement('canvas')
@@ -297,7 +302,7 @@ export function createWorld(opt, callbacks) {
     ev.stopPropagation()
     compassIdx = (compassIdx + 1) % compassTargets.length
   }
-  const points = [stop, mini, ...games, ...people, ...gear.items, ...gear.strays, ...toys.items]
+  const points = [...activities, ...people, ...gear.items, ...gear.strays, ...toys.items]
   let x,
     z,
     yaw,
@@ -375,6 +380,7 @@ export function createWorld(opt, callbacks) {
     if (o.kind === 'prop' && gear.cat.active) return false
     if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
     if (o.kind && o.active) return false
+    if (!o.kind && !o.name) return canPlayAt(o, x, z, street.free)
     if (distance(o) > (o.name ? 1.9 : 2.14)) return false
     for (let i = 0.1; i < 1 - (o.name ? 0.15 : 1.15) / distance(o); i += 0.1)
       if (!street.free(x + (o.x - x) * i, z + (o.z - z) * i)) return false
@@ -399,7 +405,7 @@ export function createWorld(opt, callbacks) {
   }
   function focus() {
     const next = [...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
-    if (zone === next && !near && !selected && points.every((o) => distance(o) > 2.14)) return
+    if (zone === next && !near && !selected && points.every((o) => reach(o, x, z) > 2.14)) return
     const label = translate
     if (zone !== next) {
       zone = next
@@ -409,7 +415,7 @@ export function createWorld(opt, callbacks) {
     near =
       selected && eligible(selected)
         ? selected
-        : points.filter(eligible).sort((a, b) => distance(a) - distance(b))[0]
+        : points.filter(eligible).sort((a, b) => reach(a, x, z) - reach(b, x, z))[0]
     if (near !== previous) {
       if (near === mini || previous === mini) $('#place span').textContent = label(near === mini ? ['Bengkel Balap','Racing Workshop'] : zone.title)
       previous = near
@@ -427,10 +433,7 @@ export function createWorld(opt, callbacks) {
             : near
               ? label(key) + ' · ' + (near.name || label(near.title))
               : ''
-      if(near===stop) {
-        prompt.textContent=label(stop.title)
-        action.setAttribute('aria-label',label(stop.title))
-      }
+      if (near && !near.kind && !near.name) action.setAttribute('aria-label', prompt.textContent)
       prompt.dataset.id = near?.id || ''
     }
   }
@@ -536,10 +539,10 @@ export function createWorld(opt, callbacks) {
       const bz = z - Math.cos(yaw) * 0.2
       spawnDust(bx, player.root.position.y, bz, -Math.sin(yaw) * 0.45, -Math.cos(yaw) * 0.45, 0.36)
     }
-    const bridge = [16, 25, 35].some((a) => Math.abs(a - x) < 0.92)
+
     player.root.position.set(
       x,
-      bridge ? 0.1 * T.MathUtils.smoothstep(Math.min(z - 5.78, 8.71 - z), 0, 0.42) : 0,
+      set.floorY(x,z),
       z,
     )
     const heroPitch = Math.atan2(Math.max(0, cam.position.y - 0.85), Math.max(0.001, Math.hypot(cam.position.x - x, cam.position.z - z)))
@@ -555,7 +558,7 @@ export function createWorld(opt, callbacks) {
     state.camPitch = heroPitch
     state.night = curNight
     player.animate(t, dt, d / dt, yaw, state)
-    if (auto) rig.follow(yaw, dt)
+    if (d > .0001) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
     fx += (player.root.position.x - fx) * follow
     fz += (player.root.position.z - fz) * follow
@@ -622,6 +625,7 @@ export function createWorld(opt, callbacks) {
     gear.update(t, player.root, 0, rig.filming || !!talking, rig.az, curNight, 0, drawPitch)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
+    player.root.visible = !rig.filming
     memory.root.visible = rig.filming
     if (rig.filming) {
       const u = rig.phase
@@ -661,12 +665,13 @@ export function createWorld(opt, callbacks) {
     foliageCtrl.setSeason(curSeason)
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason)
     curNight = night
+    set.update(t,night)
     const activePeriod =
       opt.timeOfDay && opt.timeOfDay !== 'auto'
         ? opt.timeOfDay
         : night > 0.55
           ? 'night'
-          : night > 0.22
+          : night > 0.18
             ? 'evening'
             : 'morning'
     callbacks.setTime?.(activePeriod)
@@ -674,7 +679,7 @@ export function createWorld(opt, callbacks) {
       heroPoseTimer = Math.max(0, heroPoseTimer - dt)
       heroPoseSprite.visible = true
       heroPoseSprite.material.opacity = Math.min(1, heroPoseTimer / 0.5)
-      heroPoseSprite.position.y = 2.12 + Math.sin(t * 5) * 0.08
+      heroPoseSprite.position.y = 1.75 + Math.sin(t * 5) * 0.08
     } else {
       heroPoseSprite.visible = false
     }
@@ -701,16 +706,16 @@ export function createWorld(opt, callbacks) {
         ? clockMap[opt.timeOfDay] || '16.45'
         : night > 0.55
           ? '🌙 19.30'
-          : '☀ 08.30'
-    if (near && !rig.clean && !rig.filming) {
-      const v = project(near),
-        w = prompt.offsetWidth / 2 + 6
-      prompt.style.left = T.MathUtils.clamp(((v.x + 1) * innerWidth) / 2, w, innerWidth - w) + 'px'
-      prompt.style.top = Math.max(92, innerHeight * 0.225) + 'px'
-    }
+          : night > .18 ? '🌇 16.45' : '☀ 08.30'
+    markers.update(t, x, z, near, rig.clean || rig.filming || !!talking, translate)
     const scenery = pass.render(dt === 0.001) || 0
     if (location.search.includes('stats'))
       window.worldStats = {
+        gait: player.root.userData.gait,
+        season: curSeason,
+        residents: people.length,
+        companions: gear.strays.length + gear.items.length,
+        markers: activities.length,
         camera: opt.camera,
         fov: cam.fov,
         eye: cam.position.toArray(),
@@ -721,6 +726,7 @@ export function createWorld(opt, callbacks) {
         path: path.length,
         quality,
         pointLights: sky.lanterns ? sky.lanterns.filter((l) => l.light.intensity > 0.01).length : 0,
+        scale: pass.scale ?? 1,
         draws: renderer.info.render.calls,
         triangles: scenery + renderer.info.render.triangles,
         frames: [...frames],
@@ -808,9 +814,9 @@ export function createWorld(opt, callbacks) {
       // Reuse persistent studio scene & camera (zero per-drag GPU leaks on mobile Safari)
       studioLens.aspect = innerWidth / Math.max(1, innerHeight)
       const isPortrait = innerHeight > innerWidth
-      const baseD = (isPortrait ? 5.65 : 3.27) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)
+      const baseD = (isPortrait ? 4.6 : 2.81) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)
       const pRad = T.MathUtils.degToRad(T.MathUtils.clamp(pitch || 0, -24, 28))
-      const targetY = 0.84
+      const targetY = 0.7
       studioLens.position.set(0, targetY + 0.36 + Math.sin(pRad) * baseD * 0.68, Math.cos(pRad) * baseD)
       studioLens.lookAt(0, targetY, 0)
       studioLens.setViewOffset(
@@ -881,6 +887,20 @@ export function createWorld(opt, callbacks) {
       // A V5 save may predate the new workbench.
       if (valid(p) && !street.free(p.x,p.z) && Math.hypot(p.x-mini.x,p.z-mini.z)<1.8)
         p = {...p, x:mini.x, z:mini.z+1.36}
+      // A wider remastered footprint may cover a v8 save. Keep the camera,
+      // inventory and progression, and move only as far as needed for clearance.
+      if (valid(p) && !street.free(p.x, p.z)) {
+        search: for (let r = .05; r < 6; r += .05) {
+          for (let i = 0; i < 48; ++i) {
+            const u = p.x + r * Math.sin(i * Math.PI / 24)
+            const v = p.z + r * Math.cos(i * Math.PI / 24)
+            if (street.free(u, v)) {
+              p = { ...p, x: u, z: v }
+              break search
+            }
+          }
+        }
+      }
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       gear.restore(p.gear)
       toys.restore(p.props)
@@ -889,12 +909,12 @@ export function createWorld(opt, callbacks) {
       yaw = player.root.rotation.y = p.yaw
       path = []
       selected = [stop,mini].find(o=>distance(o)<1.62 && eligible(o)) || null
-      rig.align(Number.isFinite(p.cameraYaw) ? p.cameraYaw + Math.PI : p === lane ? p.yaw : Math.PI - 0.39)
+      rig.align(Number.isFinite(p.cameraYaw) ? p.cameraYaw + Math.PI : p === lane ? Math.PI - .53 : Math.PI - 0.39)
       hint.hidden = p !== lane
       resume()
     },
     walk(id, instant) {
-      const dest = [stop, mini, ...games, ...landmarks, ...gear.items, ...toys.items].find((g) => g.id === id)
+      const dest = [...activities, ...landmarks, ...gear.items, ...toys.items].find((g) => (g.routeId || g.id) === id)
       if (!dest || dest.active) return false
       if (dest.kind === 'prop' && gear.cat.active) return false
       if (dest.menu) warm(dest.id)
@@ -920,7 +940,7 @@ export function createWorld(opt, callbacks) {
     },
     period() {
       if (opt.timeOfDay && opt.timeOfDay !== 'auto') return opt.timeOfDay
-      return curNight > 0.55 ? 'night' : curNight > 0.22 ? 'evening' : 'morning'
+      return curNight > 0.55 ? 'night' : curNight > 0.18 ? 'evening' : 'morning'
     },
     report() {
       const r = renderer.info
@@ -929,6 +949,10 @@ export function createWorld(opt, callbacks) {
     dispose() {
       pause()
 
+      markers.dispose()
+      player.dispose?.()
+      memory.dispose?.()
+      sky.dispose?.()
       pass.dispose()
       renderer.dispose()
       removeEventListener('resize', resize)

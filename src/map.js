@@ -1,4 +1,4 @@
-import { zones, activities as games } from './registry.js'
+import { zones, activities as games, tokoSpots } from './registry.js'
 import {
   createElement,
   House, CarFront,
@@ -111,7 +111,10 @@ function locations(world) {
   return [world.station,...zones, ...world.landmarks]
 }
 function targets(place) {
-  return place.spots ? games.filter((g) => g.zone === place.id) : [place]
+  // Bajaj has a dedicated pin. Keep landmark-only trips available alongside games.
+  const matches = games.filter((g) => g.zone === place.id && g.id !== 'bajaj')
+  if (place.id === 'toys') matches.push(...tokoSpots)
+  return place.spots ? matches : [...matches, place]
 }
 export function mapPanel(world, instant, t) {
   const p = world.position()
@@ -168,10 +171,10 @@ export function mapPanel(world, instant, t) {
     </div>
     <div class="directory"><div class="maphead">${t(['Ketuk tempat untuk melihat rute', 'Select a place to see the route'])}</div>
     <div id="districts">
-      <section class="gear-links">
+      ${world.gear.length ? `<section class="gear-links">
         <strong>${t(['Kucing & teman', 'Cat & friends'])}</strong>
         ${carrying ? help : ''}${links(world.gear, carrying)}
-      </section>
+      </section>` : ''}
       <section class="gear-links">
         <details>
           <summary>${t(['Benda di kampung', 'Around the village'])}</summary>
@@ -186,7 +189,7 @@ export function mapPanel(world, instant, t) {
             t(place.title) +
             '</strong>' +
             targets(place)
-              .map((g) => '<button data-route="' + g.id + '">' + t(g.title) + '<span>›</span></button>')
+              .map((g) => '<button data-route="' + (g.routeId || g.id) + '">' + t(g.title) + '<span>›</span></button>')
               .join('') +
             '</section>',
         )

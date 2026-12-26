@@ -1,7 +1,16 @@
 import { chromium } from 'playwright-core'
+import { existsSync } from 'node:fs'
+const candidates = [
+  process.env.CHROMIUM_PATH,
+  process.env.ProgramFiles + '/Google/Chrome/Application/chrome.exe',
+  process.env['ProgramFiles(x86)'] + '/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/google-chrome',
+]
 export const browser = await chromium.launch({
   headless: true,
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+  executablePath: candidates.find(file => file && existsSync(file)),
   args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
 })
 export const url = process.env.URL || 'http://127.0.0.1:4173/'

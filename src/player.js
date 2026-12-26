@@ -1,0 +1,160 @@
+import * as T from 'three'
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { shadow } from './art.js'
+import { playerAsset } from './playerAsset.js'
+import { dress } from './playerWardrobe.js'
+export { preloadPlayer } from './playerAsset.js'
+
+const { clamp, damp, smoothstep } = T.MathUtils
+const FADE_SECONDS = .18
+
+function locomotion(model, clips) {
+  const mixer = new T.AnimationMixer(model)
+  const actions = ['Idle', 'Walking', 'Running'].map(name =>
+    mixer.clipAction(T.AnimationClip.findByName(clips, name)))
+  const [idle, walk, run] = actions
+  const from = [1, 0, 0]
+  let current = idle, elapsed = FADE_SECONDS
+  idle.play()
+  mixer.update(0)
+  return {
+    update(speed, dt) {
+      // Hysteresis avoids repeatedly changing gait near the joystick boundary.
+      const next = speed < (current === idle ? .18 : .10) ? idle :
+        speed > (current === run ? 3.12 : 3.48) ? run : walk
+      if (current !== next) {
+        // Crossfade from the actual mix, even when the previous fade is interrupted
+        // by a quick tap of Shift or a reversal. The weights always sum to one.
+        for (let i = 0; i < actions.length; i++) {
+          const action = actions[i]
+          from[i] = action.isRunning() ? action.getEffectiveWeight() : 0
+        }
+        if (!next.isRunning()) {
+          next.reset()
+          if (current !== idle && next !== idle) {
+            next.time = current.time / current.getClip().duration * next.getClip().duration
+          }
+          next.play()
+        }
+        current = next
+        elapsed = 0
+      }
+      if (elapsed < FADE_SECONDS) {
+        elapsed = Math.min(FADE_SECONDS, elapsed + dt)
+        const k = smoothstep(elapsed, 0, FADE_SECONDS)
+        for (let i = 0; i < actions.length; i++) {
+          const action = actions[i]
+          if (!action.isRunning()) continue
+          action.setEffectiveWeight(from[i] * (1 - k) + (action === current ? k : 0))
+          if (k === 1 && action !== current) action.stop()
+        }
+      }
+      walk.timeScale = clamp(speed / 1.65, .53, 1.72)
+      run.timeScale = clamp(speed / 3.3, .86, 1.58)
+      mixer.update(dt)
+      return current.getClip().name
+    },
+    dispose() {
+      mixer.stopAllAction()
+      mixer.uncacheRoot(model)
+    },
+  }
+}
+
+// Convert pose offsets from the actor's front (+Z) into each joint's local
+// space. The imported armature has mirrored shoulder and leg axes.
+function gestures(model) {
+  const joints = {}
+  const delta = new T.Quaternion(), angles = new T.Euler()
+  model.updateMatrixWorld(true)
+  model.traverse(o => {
+    if (!o.isBone) return
+    const name = o.name.replace(/^mixamorig/, '')
+    const basis = o.parent.getWorldQuaternion(new T.Quaternion())
+    joints[name] = { bone: o, basis, inv: basis.clone().invert(), saved: o.quaternion.clone() }
+  })
+  const edited = []
+  function tilt(name, x, y, z) {
+    const joint = joints[name]
+    joint.saved.copy(joint.bone.quaternion)
+    edited.push(joint)
+    delta.setFromEuler(angles.set(x, y, z))
+    delta.premultiply(joint.inv).multiply(joint.basis)
+    joint.bone.quaternion.premultiply(delta)
+  }
+  let hello = 2, sit = 0, gaze = 0, hold = 0
+  return {
+    joints,
+    greet() { if (hello > .8) hello = 0 },
+    restore() {
+      // The mixer may reuse unchanged channels, so clear each additive gesture.
+      for (const j of edited) j.bone.quaternion.copy(j.saved)
+      edited.length = 0
+    },
+    apply(state, dt) {
+      hello += dt
+      gaze = damp(gaze, (state.lookAt || 0) * .28, 6, dt)
+      sit = damp(sit, state.sit || state.bike ? 1 : 0, 14, dt)
+      hold = damp(hold, state.cat || state.item || state.bike ? 1 : 0, 12, dt)
+      const wave = smoothstep(hello, 0, .25) * (1 - smoothstep(hello, .75, 1.1))
+      if (Math.abs(gaze) > .001 || wave) tilt('Head', -.04 * wave, gaze, -.065 * wave)
+      if (wave || state.stoop) tilt('Spine', (state.stoop || 0) * .52, .125 * wave, 0)
+      if (hold > .002) {
+        for (const side of ['Left', 'Right']) {
+          tilt(side + 'Arm', -.69 * hold, 0, 0)
+          tilt(side + 'ForeArm', -1.12 * hold, 0, 0)
+        }
+      } else if (wave) {
+        tilt('LeftArm', -.36 * wave, 0, 1.56 * wave)
+        tilt('LeftForeArm', -.18 * wave, 0, (1.23 + .34 * Math.sin(hello * 17)) * wave)
+        tilt('LeftHand', 0, 1.28 * wave, .23 * Math.sin(hello * 17) * wave)
+      }
+      if (sit > .002) {
+        const crank = state.bike ? .34 * Math.sin(state.crank || 0) : 0
+        tilt('LeftUpLeg', (-1.41 + crank) * sit, 0, 0)
+        tilt('RightUpLeg', (-1.41 - crank) * sit, 0, 0)
+        tilt('LeftLeg', (1.42 - crank) * sit, 0, 0)
+        tilt('RightLeg', (1.42 + crank) * sit, 0, 0)
+      } else if (state.kick) {
+        tilt('LeftUpLeg', -1.04 * state.kick, 0, 0)
+        tilt('LeftLeg', .19 * state.kick, 0, 0)
+      }
+    },
+  }
+}
+
+export function playerActor(parent, config) {
+  const asset = playerAsset()
+  const root = new T.Group()
+  root.name = 'Player'
+  parent.add(root)
+  const model = clone(asset.scene)
+  root.add(model)
+  const contact = shadow(root, 0, 0, .74, .49, .019)
+  const costume = dress(model, config)
+  const pose = gestures(model)
+  const gait = locomotion(model, asset.animations)
+  return {
+    root,
+    joints: pose.joints,
+    greet: pose.greet,
+    animate(_t, dt, speed, yaw, state = {}) {
+      if (Number.isFinite(yaw)) {
+        const turn = yaw - root.rotation.y
+        root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
+      }
+      root.userData.riding = !!state.bike
+      const pace = state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
+      pose.restore()
+      root.userData.gait = gait.update(pace, dt)
+      pose.apply(state, dt)
+      costume.light(state.night || 0)
+    },
+    dispose() {
+      gait.dispose()
+      contact.geometry.dispose()
+      costume.dispose()
+      model.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose() })
+    },
+  }
+}

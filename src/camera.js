@@ -4,7 +4,7 @@ import { icon, menu } from './menu.js'
 const modes = {
   third: [6.4, 0.29, 1.18, 48],
   close: [6.4, 0.29, 1.18, 48],
-  wide: [8.6, 0.46, 0.95, 50],
+  wide: [6.95, 0.397, 1.05, 48],
   cinema: [6.8, 0.26, 1.22, 46],
 }
 const { clamp, damp } = T.MathUtils
@@ -16,7 +16,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
   panel.hidden = true
   hud.append(panel)
   const hint = hud.querySelector('#hint')
-  const mode = () => modes.wide
+  const mode = () => modes[opt.camera] || modes.wide
   let clean = false,
     az = 0,
     pitch = 0,
@@ -26,6 +26,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     height,
     fov,
     arm = 100
+  let leadX = 0, leadZ = 0, drifting = false
   let dragging = false,
     active = false
   const touches = new Map()
@@ -38,7 +39,13 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     pitch = 0
     zoom = 1
     ;[range, tilt, height, fov] = mode()
+    leadX = leadZ = 0
     arm = range
+  }
+  function drift(yaw,dt) {
+    leadX = damp(leadX,.35*Math.sin(yaw),5,dt)
+    leadZ = damp(leadZ,.35*Math.cos(yaw),5,dt)
+    drifting = true
   }
   function paint() {
     const { t } = menu(opt)
@@ -143,7 +150,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     command,
     stop,
     follow(yaw, dt) {
-      // Camera locked to user's manual angle & zoom — no automatic rotation or zoom
+      drift(yaw, dt)
     },
     enable(on) {
       active = on
@@ -197,11 +204,18 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         height = ease(height, cycling ? 1.02 : m[2])
         fov = ease(fov, m[3])
         cam.fov = fov + portrait * 29
-        origin.set(x, height, z)
+        if (!drifting) { leadX=ease(leadX,0); leadZ=ease(leadZ,0) }
+        drifting=false
+        origin.set(x+leadX, height+hero.position.y, z+leadZ)
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
-        // Strictly lock camera distance to user's zoom in/out (zero automatic zoom pull-in!)
-        const reach = range + portrait * 1.4
-        arm = ease(arm, reach)
+        const reach = range + portrait * .8
+        let safe = reach
+        for (const box of solids) {
+          if (box.containsPoint(origin)) continue
+          if (ray.intersectBox(box,hit)) safe = Math.min(safe,hit.distanceTo(origin)-.32)
+        }
+        // Collapse immediately on collision, ease out only after clearing it.
+        arm = Math.max(1.83,Math.min(safe,ease(arm,safe)))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.lookAt(origin)
         hero.visible = true

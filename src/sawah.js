@@ -29,7 +29,20 @@ export const landmarks = [
 ]
 export function fields(scene, block, detail) {
   const g = group(scene)
-  const waterUniforms = { uTime: { value: 0 } }
+  // Tiled normal field for rippling water. Two current directions break
+  // up the highlight without a large reflection render pass.
+  const size=128, normalData=new Uint8Array(size*size*4)
+  for(let i=0;i<size*size;i++){
+    const a=(i%size)*pi*2/size,b=Math.floor(i/size)*pi*2/size
+    const dx=.47*Math.sin(3*a+2*b)+.24*Math.cos(5*a-6*b)+.12*Math.sin(9*a+13*b)
+    const dz=.41*Math.cos(6*b-2*a)+.28*Math.sin(13*b+a)+.16*Math.cos(13*a-17*b)
+    normalData.set([128+118*dx,128+118*dz,244,255],i*4)
+  }
+  const ripples=new T.DataTexture(normalData,size,size)
+  ripples.wrapS=ripples.wrapT=T.RepeatWrapping
+  ripples.magFilter=ripples.minFilter=T.LinearFilter
+  ripples.needsUpdate=true
+  const waterUniforms = { uTime: { value: 0 }, darkness: {value:0}, ripples:{value:ripples} }
   const surface = new T.ShaderMaterial({
     uniforms: waterUniforms,
     transparent: true,
@@ -40,24 +53,26 @@ export function fields(scene, block, detail) {
       vWorld = wp.xyz;
       gl_Position = projectionMatrix * viewMatrix * wp;
     }`,
-    fragmentShader: `uniform float uTime;
+    fragmentShader: `uniform float uTime, darkness;
+    uniform sampler2D ripples;
     varying vec2 vUv; varying vec3 vWorld;
     void main() {
-      vec2 p = vWorld.xz;
-      float w1 = sin(p.x * 3.4 - uTime * 2.2 + sin(p.y * 5.0)) * 0.5 + 0.5;
-      float w2 = cos(p.x * 6.2 - uTime * 3.1 - p.y * 4.2) * 0.5 + 0.5;
-      float ripple = w1 * 0.6 + w2 * 0.4;
-      float bank = abs(vUv.y - 0.5) * 2.0;
-      float foam = smoothstep(0.76, 0.98, bank + ripple * 0.16);
-      vec3 deepCol = vec3(0.14, 0.34, 0.36);
-      vec3 shallowCol = vec3(0.32, 0.58, 0.54);
-      vec3 skyRefl = vec3(0.72, 0.90, 0.96);
-      vec3 col = mix(deepCol, shallowCol, smoothstep(0.2, 0.85, bank));
-      col = mix(col, skyRefl, ripple * 0.28 + 0.14);
-      float spec = pow(max(0.0, sin(p.x * 9.5 - uTime * 3.6 + p.y * 7.0)), 14.0) * 0.65;
-      col += vec3(1.0, 0.96, 0.84) * spec;
-      col = mix(col, vec3(0.92, 0.97, 0.96), foam * 0.52);
-      gl_FragColor = vec4(col, 0.90);
+      vec2 p=vWorld.xz;
+      vec2 n1=texture2D(ripples,p*vec2(.21,.5)+vec2(uTime*-.074,.012*uTime)).rg-.5;
+      vec2 n2=texture2D(ripples,p.yx*vec2(.33,.24)+vec2(-.05,.021)*uTime).gr-.5;
+      vec2 ripple=n1+.64*n2;
+      vec3 N=normalize(vec3(ripple.x*.42,1.,ripple.y*.62));
+      vec3 V=normalize(cameraPosition-vWorld);
+      float fresnel=pow(1.-max(0.,dot(V,N)),3.);
+      float edge=abs(vUv.y-.5)*2.;
+      vec3 water=mix(vec3(.025,.128,.14),vec3(.11,.28,.2),smoothstep(.25,.99,edge+.19*ripple.x));
+      float spec=pow(max(dot(N,normalize(V+normalize(vec3(.13,.68,-.72)))),.0),155.);
+      vec3 col=mix(water,vec3(.44,.74,.84),clamp(.14+ripple.y*.19+fresnel*.8,0.,1.));
+      col+=vec3(.98,.92,.75)*spec*.78;
+      col+=vec3(.12,.145,.11)*smoothstep(.84,1.,edge+.16*ripple.x);
+      col=mix(col,col*vec3(.085,.15,.26),darkness);
+      gl_FragColor=vec4(col,.96);
+      #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
   })
@@ -106,28 +121,6 @@ export function fields(scene, block, detail) {
       }
     }
   }
-  for (const x of [25, 35]) {
-    for (let i = 0; i < 11; i++)
-      box(g, i % 3 === 0 ? 0x8d5f3e : i % 3 === 1 ? wood : 0xa3724d, x, 0.052, 6.04 + i * 0.24, 2, 0.1, 0.229)
-    for (const s of [-1, 1]) {
-      for (let j = 0; j < 3; j++) {
-        cyl(g, 0xb08a52, x + s * 0.91, 0.52, 6.06 + j * 1.17, 0.103, 1.1, 0.84)
-        cyl(g, dark, x + s * 0.91, 0.88, 6.06 + j * 1.17, 0.134, 0.097)
-      }
-      for (const h of [0.51, 0.93]) pole(g, wood, [x + s * 0.91, h, 5.95], [x + s * 0.91, h, 8.56], 0.085)
-      for (let j = 0; j < 3; j++) {
-        const z = 6.06 + j * 1.17
-        for (let k = -1; k < 2; k++) cyl(g, 0xd6a375, x + s * 0.91, 0.96 + k * 0.025, z, 0.147, 0.018)
-        pole(g, dark, [x + s * 0.842, 0.819, z - 0.1], [x + s * 0.842, 1.039, z + 0.104], 0.024)
-      }
-      for (let j = 0; j < 11; j++) cyl(g, dark, x + s * 0.714, 0.107, 6.04 + j * 0.24, 0.036, 0.01)
-      // Cozy hanging paper lantern at each bamboo bridge entrance post
-      pole(g, wood, [x + s * 0.91, 0.98, 6.06], [x + s * 0.91, 1.56, 6.06], 0.045)
-      ball(g, 0xffdf84, x + s * 0.91, 1.66, 6.06, 0.22, 0.28, 0.22, 8)
-      cyl(g, dark, x + s * 0.91, 1.81, 6.06, 0.16, 0.04, 0.7, 8)
-      block(x + s * 0.91, 7.24, 0.08, 2.55)
-    }
-  }
   // Irrigated rice plots with walkable bunds between them.
   const tufts = [],
     colors = [],
@@ -169,7 +162,14 @@ export function fields(scene, block, detail) {
     [33, 32, 13, 5],
   ]) {
     block(x, z, w, d)
-    box(g, 0x4b7458, x, 0.012, z, w, 0.019, d)
+    const pool = new T.Mesh(new T.PlaneGeometry(w,d), surface)
+    pool.position.set(x,.021,z)
+    pool.rotation.x=-pi/2
+    scene.add(pool)
+    for(const side of [-1,1]){
+      tile(box(g,0x71623b,x+w*side*.5,.046,z,.11,.12,d),3)
+      tile(box(g,0x766844,x,.038,z+d*side*.5,w,.11,.11),3)
+    }
     const cols = Math.floor(w / 0.32),
       rows = Math.floor(d / 0.32)
     const part = geometry.clone()
@@ -265,6 +265,7 @@ export function fields(scene, block, detail) {
   // Tidy clumps of grass strictly lining the road edges (zero in river, bridges, or cross-streets)
   const bladeSpots = []
   const badBlade = (bx, bz) =>
+    (bz > 24.15 && bz < 31.85 && Math.abs(bx) < 19) ||
     (bx > 8.2 && bz > 6.16 && bz < 8.32) ||
     (bz > 5.5 && bz < 8.9 && [16, 25, 35].some((x) => Math.abs(bx - x) < 1.55)) ||
     Math.abs(Math.abs(bx) - 7) < 1.48 ||
@@ -304,6 +305,7 @@ export function fields(scene, block, detail) {
   detail.push(blades)
   return (t, cam, low) => {
     waterUniforms.uTime.value = t
+    waterUniforms.darkness.value=scene.userData.night || 0
     glints.position.x = 0.09 * Math.sin(t * 1.85)
     strawUniforms.uTime.value = t
     strawUniforms.uWind.value = low ? 0 : 1

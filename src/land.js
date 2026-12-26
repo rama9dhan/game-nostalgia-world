@@ -7,6 +7,7 @@ import {
   group,
   bake,
   bakeCells,
+  batchScenery,
   ball,
   cyl,
   pole,
@@ -103,7 +104,7 @@ export function terrain(scene) {
     road(34, 6, 2, 13)
     road(19, 7, 2, 12)
     for (const z of [4.75, 17.75, 30.75]) {
-      c.fillStyle = z > 28 ? '#867467' : '#b7aba0'
+      c.fillStyle = z > 28 ? '#826959' : z < 8 ? '#c5a177' : '#887f74'
       c.fillRect(-22, z - 1.24, 60, 2.48)
       for (let j = 0; j < 240; j++)
         dot(
@@ -122,6 +123,19 @@ export function terrain(scene) {
           c.fillRect(x - 4.8 + i * 0.05, z - 5.8, 9.6 - i * 0.1, 6.65 - i * 0.14)
         }
       }
+    // Worn brick apron and the edges of the old school road.
+    c.save()
+    c.beginPath()
+    c.rect(-19.4,24.2,39.2,7.72)
+    c.clip()
+    c.fillStyle='#654632'
+    c.fillRect(-20,24.2,40,8)
+    for (let row=0;row<35;row++) for(let col=0;col<84;col++){
+      const x=-19.9+col*.482+(row%2)*.241
+      c.fillStyle=pick(['#9a654d','#ad8065','#b78662','#936850','#986348','#c18866'])
+      c.fillRect(x,24.2+row*.239,.452,.213)
+    }
+    c.restore()
     for (let i = 0; i < 22000; i++)
       dot(
         rnd() * 54 - 27,
@@ -295,13 +309,13 @@ function getSummerFoliage() {
   summerFoliageTex = paint(256, 256, (c, W) => {
     c.clearRect(0, 0, W, W)
     // Lush sunlit tropical emerald-green leaf clusters
-    const shades = ['#4aa83b', '#62bd44', '#398a30', '#7acc4e', '#52ad3e', '#86d658']
-    for (let i = 0; i < 68; i++) {
+    const shades = ['#9cc16c', '#b1cd68', '#75a353', '#acce76', '#79bc61', '#c5da74']
+    for (let i = 0; i < 107; i++) {
       const a = (i * 2.39996) % (pi * 2)
-      const rad = Math.sqrt((i + 0.5) / 68) * (W * 0.37)
+      const rad = Math.sqrt((i + 0.5) / 107) * (W * 0.37)
       const cx = W * 0.5 + Math.cos(a) * rad + (rnd() - 0.5) * 16
       const cy = W * 0.5 + Math.sin(a) * rad + (rnd() - 0.5) * 16
-      const rx = 15 + rnd() * 14
+      const rx = 10 + rnd() * 12
       const ry = rx * 0.56
       const rot = rnd() * pi * 2
       c.save()
@@ -335,7 +349,7 @@ function canopy(scene, dynamic = false) {
   addWindSway(mat, dynamic ? 0.066 : 0.052, dynamic ? 1.35 : 1.2)
   const palettes = {
     spring: [0xffcfe2, 0xffe6f0, 0xffb5d3, 0xfff4f8, 0xffa0c7],
-    summer: [0x58b842, 0x70cc4e, 0x429636, 0x84d658, 0x5eb846],
+    summer: [0x98b45d, 0xb6c357, 0x7da555, 0xa7c96c, 0x8bba67],
     fall: [0xe82525, 0xff4230, 0xc4141c, 0xff5a2e, 0xd61e24],
   }
   let meshRef = null
@@ -348,10 +362,10 @@ function canopy(scene, dynamic = false) {
     mat.map = mode === 'spring' ? getSakuraFoliage() : mode === 'fall' ? getMapleFoliage() : getSummerFoliage()
     if (mode === 'spring') {
       mat.emissive.setHex(0xff9ec6)
-      mat.emissiveIntensity = 0.36
+      mat.emissiveIntensity = 0.09
     } else if (mode === 'fall') {
       mat.emissive.setHex(0xa81c16)
-      mat.emissiveIntensity = 0.28
+      mat.emissiveIntensity = 0.07
     } else {
       mat.emissive.setHex(0x28541e)
       mat.emissiveIntensity = 0.14
@@ -486,53 +500,35 @@ export function garden(scene, block, hide, detail) {
   const leaves = canopy(scene, false)
   const seasonalTrees = canopy(scene, true)
   const trees = [
-    [-19.5, 1.0, 1.04],
-    [-9.1, -0.3, 0.96],
-    [-19.5, 7.2, 1.08],
-    [-9.0, 7.4, 1.04],
-    [-19.6, 13.0, 0.98],
-    [-8.8, 13.0, 1.02],
-    [-19.2, 21.8, 1.12],
-    [-10.4, 21.8, 1.02],
-    [-5.0, 0.8, 1.02],
-    [-4.45, 21.2, 0.95],
-    [9.0, 24.0, 1.18],
-    [19.0, 23.2, 1.12],
-    [30.0, 25.0, 0.92],
-    [24.2, 32.0, 1.2],
-    [5.2, 0.35, 1.1],
-    [9.1, 1.3, 1.06],
-    [19.5, 1.35, 1.26],
-    [29.5, 0.5, 0.96],
-    [8.8, 7.6, 1.08],
-    [19.4, 6.4, 1.08],
-    [24.4, 7.8, 1.06],
-    [8.9, 12.2, 1.04],
-    [19.4, 12.3, 1.2],
+    [-19.8,-2,.9],[-9.3,-2,.86],[-20.2,14.1,.8],
+    [-19.6,21.85,1.1],[7.9,22,.86],[20.91,23.2,.94],
+    [30,25,.92],[24.2,32,1.15],[5.92,.69,.75],[19.46,.68,.79],
+    [29.13,1.3,.75],[20.4,4.3,.86],
+    [-5.66,.63,.76],[2.5,21.5,.96],[-4.55,20.04,.84],
   ]
   for (let x = -26; x < 47; x += 4 + rnd() * 4) {
-    trees.push([x, -10 - rnd() * 4, 1.23 + rnd() * 0.55], [x, 36 + rnd() * 3, 1.21 + rnd() * 0.45])
+    trees.push([x, -20 - rnd() * 4, 1.23 + rnd() * 0.55], [x, 43 + rnd() * 3, 1.21 + rnd() * 0.45])
   }
-  for (let z = -7; z < 36; z += 4.5) trees.push([-24 - rnd() * 3, z, 1.23])
+  for (let z = -7; z < 36; z += 4.5) trees.push([-33 - rnd() * 3, z, 1.23])
+  const trunks = group(scene)
   for (const [x, z, s] of trees) {
-    mango(scene, seasonalTrees, x, z, s)
+    mango(trunks, seasonalTrees, x, z, s)
     block(x, z, 0.48 * s, 0.48 * s)
-    hide({ position: { x, z } }, 0.29 * s, 2.85 * s)
+    hide({ position: { x, z } }, .51*s, 3.1*s)
+    hide({ position: { x, z } }, 2.3*s, 6.9*s, 2.3*s)
   }
   // Coconut palms shown in Summer (framing Lapangan & outer Sawah/Pasar Malam, zero roof clipping)
   const palmsGroup = group(scene)
   for (const [x, z, s] of [
     [-5.4, 9.2, 1.14],
     [5.4, 9.2, 1.12],
-    [-5.8, 12.3, 1.2],
-    [5.8, 12.3, 1.16],
     [-5.2, 15.3, 1.18],
-    [5.2, 15.3, 1.06],
+    [5.65, 15.3, 1.06],
     [37.0, 9.0, 1.52],
     [35.8, 16.5, 1.22],
     [23.2, 21.5, 1.38],
     [20.2, 26.2, 1.32],
-    [8.4, 22.8, 1.26],
+    [6.7, 23.6, 1.18],
     [35.0, 29.0, 1.34],
     [-13.0, 33.4, 1.1],
     [-19.5, 26.0, 1.22],
@@ -541,6 +537,8 @@ export function garden(scene, block, hide, detail) {
     block(x, z, 0.38, 0.38)
     hide({ position: { x, z } }, 0.23, 5)
   }
+  batchScenery(trunks)
+  batchScenery(palmsGroup)
   const g = group(scene)
   for (const z of [0, 13, 26]) {
     for (const x of [-14, 0, 14]) {
@@ -584,7 +582,7 @@ export function garden(scene, block, hide, detail) {
   // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
   seasonalTrees.finish()
-  // Small banana groves removed for a clean, uncluttered village aesthetic
+  bananaGroves(scene)
   lushUndergrowth(scene)
   let activeSeason = null
   return {
@@ -636,6 +634,7 @@ function lushUndergrowth(scene) {
 
   const inRiver = (x, z) => x > 18.8 && z > 6.18 && z < 8.32
   const onCrossRoad = (x, z) =>
+    (z > 24.15 && z < 31.85 && Math.abs(x) < 19) ||
     Math.abs(Math.abs(x) - 7) < 1.55 ||
     (z > 5.8 && z < 26.5 && (Math.abs(x - 24.5) < 1.35 || Math.abs(x - 34.5) < 1.35)) ||
     (z > 5.5 && z < 8.9 && [25, 35].some((bx) => Math.abs(x - bx) < 1.55))
@@ -800,7 +799,7 @@ function bananaGroves(scene) {
     [37.0, 18.5, 0.82],
     [19.6, 24.0, 1.15],
     [24.22, 32.4, 1.2],
-    [30.1, 25.0, 1.22],
+    [28.7, 24.8, 1.22], [4.83,-2.2,.92], [-4.94,-1.2,1.03], [18.25,-.68,.88], [22,4,.95],
   ]
   const leaves = new T.InstancedMesh(geometry, leafMat, groves.length)
   const g = group(scene),

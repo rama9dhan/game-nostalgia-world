@@ -1,6 +1,8 @@
 import { page, browser } from './browser.mjs'
 import fs from 'node:fs'
+fs.mkdirSync('evidence', {recursive:true})
 import assert from 'node:assert/strict'
+import { activities } from '../src/registry.js'
 const data = []
 try {
   await page.click('[data-act=quick]')
@@ -41,8 +43,9 @@ try {
       })
   }
   fs.writeFileSync('evidence/catalog.json', JSON.stringify(data, null, 2))
-  assert(data.every((v) => v.count === 24 && !v.bad.length))
+  assert(data.every((v) => v.count === activities.length && !v.bad.length))
   await page.click('[data-game=karung]')
+  await page.waitForSelector('#runtime iframe[data-id="karung"]', { state: 'attached' })
   const f = page.frames()[1]
   await f.waitForSelector('#btn-kr-pvp:visible')
   await f.click('#btn-kr-pvp')

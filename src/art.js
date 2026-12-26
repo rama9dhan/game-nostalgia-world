@@ -1,6 +1,8 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { loadSprites } from './hd2d-sprite.js'
+import { SOLO } from './labels.js'
 import { loadPixelProps } from './pixel-world.js'
 let seed = 2005
 export const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
@@ -42,11 +44,11 @@ export async function loadArt() {
     tex.needsUpdate = true
   }
   const bg = Promise.all([[foliage, 'leaf'], [hills, 'hills'], [hillsDay, 'hills-day']].map(loadTex))
-  const cats = loadPixelProps()
+  const cats = SOLO ? null : loadPixelProps()
   await Promise.all([
     loadTex([atlas, 'surfaces']),
     loadSprites(),
-    Promise.race([Promise.all([bg, cats]), new Promise((r) => setTimeout(r, 450))]),
+    bg, cats,
   ])
 }
 export const tile = (mesh, kind) => {
@@ -299,4 +301,41 @@ export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
         ball(p, ink, x + sx * (w * 0.47), y + sy * (h * 0.42), z + 0.005, 0.026)
   }
   return o
+}
+
+// Batch only static, baked art. Separate spatial cells retain useful frustum
+// culling. Character shadows and moving items live outside these groups.
+export function batchScenery(parent) {
+  parent.updateWorldMatrix(true,true)
+  const blobs=[], bins=new Map()
+  const inverse=parent.matrixWorld.clone().invert()
+  parent.traverse(o=>{
+    if(!o.isMesh || o.isInstancedMesh) return
+    if(o.material===blob) blobs.push(o)
+    if(o.material!==base || !o.castShadow || !o.geometry.index) return
+    o.geometry.computeBoundingSphere()
+    const center=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)
+    const key=Math.floor((center.x+7)/14)+','+Math.floor((center.z+7)/14)
+    if(!bins.has(key)) bins.set(key,[])
+    bins.get(key).push(o)
+  })
+  for(const list of bins.values()){
+    if(list.length<2) continue
+    const geometries=list.map(o=>o.geometry.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld)))
+    const combined=mergeGeometries(geometries)
+    const batch=new T.Mesh(combined,base)
+    batch.castShadow=batch.receiveShadow=true
+    parent.add(batch)
+    for(const o of list) { o.removeFromParent(); o.geometry.dispose() }
+  }
+  if(blobs.length){
+    const batch=new T.InstancedMesh(new T.PlaneGeometry(),blob,blobs.length)
+    blobs.forEach((o,i)=>{
+      const {width,height}=o.geometry.parameters
+      batch.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld).scale(new V(width,height,1)))
+      o.removeFromParent()
+      o.geometry.dispose()
+    })
+    parent.add(batch)
+  }
 }

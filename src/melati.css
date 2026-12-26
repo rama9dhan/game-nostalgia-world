@@ -843,7 +843,7 @@ article.avatar {
 #hud #compass {
   position: fixed;
   left: max(14px, env(safe-area-inset-left));
-  top: calc(max(14px, env(safe-area-inset-top)) + 48px);
+  top: calc(var(--edge) + 54px);
   z-index: 6;
   pointer-events: auto;
   display: inline-flex;
@@ -866,6 +866,45 @@ article.avatar {
   transition: transform 0.12s linear;
 }
 #hud.clean #compass { opacity: 0; pointer-events: none; }
+@media (max-width: 620px) {
+  #hud #place {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: 1px 6px;
+    height: 46px;
+  }
+  #place svg {
+    grid-row: 1 / 3;
+  }
+  #place span {
+    grid-column: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #place::after {
+    grid-column: 2;
+    display: block;
+    border: 0;
+    padding: 0;
+    font-size: 11px;
+  }
+  #hud #compass {
+    left: max(8px, env(safe-area-inset-left));
+  }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  #hud #hint {
+    top: auto;
+    bottom: calc(max(6dvh, env(safe-area-inset-bottom), 18px) + 124px);
+  }
+}
+@media (max-width: 360px) {
+  #hud #place {
+    gap: 1px 0;
+    padding: 5px 6px;
+  }
+}
 #hud #lens .polaroid-btn {
   background: linear-gradient(135deg, #e8a94c, #d4822e);
   color: #2b1a0c;

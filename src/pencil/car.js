@@ -2,6 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { batch, V, ink, paper, mesh } from './art.js'
 import { getMiniSkin } from './setup.js'
+import { raceRig } from './race-model.js'
 
 let softShadowTex
 function getSoftShadowTex() {
@@ -10,8 +11,8 @@ function getSoftShadowTex() {
   c.width = c.height = 128
   const g = c.getContext('2d')
   const grad = g.createRadialGradient(64, 64, 10, 64, 64, 62)
-  grad.addColorStop(0, 'rgba(12, 14, 24, 0.72)')
-  grad.addColorStop(0.55, 'rgba(12, 14, 24, 0.36)')
+  grad.addColorStop(0, 'rgba(7, 9, 19, 0.93)')
+  grad.addColorStop(0.55, 'rgba(7, 9, 19, 0.68)')
   grad.addColorStop(1, 'rgba(12, 14, 24, 0)')
   g.fillStyle = grad
   g.fillRect(0, 0, 128, 128)
@@ -84,7 +85,7 @@ function buildSmoothLoft(sections, material, decalMode = 0, baseColor = '#ffffff
   return new T.Mesh(geo, material)
 }
 
-export function buildCar(setup) {
+export function buildCar(setup, model) {
   const root = new T.Group(),
     body = new T.Group()
   root.add(body)
@@ -103,6 +104,50 @@ export function buildCar(setup) {
   const rubber = ['#1d1e24', '#2e2733', '#242b36'][setup.tire] || '#1d1e24'
   const wheels = [],
     rollers = []
+
+  if (model) {
+    const uniforms = {
+      shellPaint: { value: new T.Color([paint, '#18c8a3', '#bc53ec', '#ff772c'][setup.paint] || paint) },
+      stripePaint: { value: new T.Color(accent) },
+      trimPaint: { value: new T.Color(trim) },
+      rimPaint: { value: new T.Color(skin.id === 'magnum_saber' && !setup.rim ? '#ffffff' : rim) },
+      glassPaint: { value: new T.Color(canopyCol) },
+      tirePaint: { value: new T.Color(rubber) },
+      framePaint: { value: new T.Color(base) },
+      decalStyle: { value: setup.decal || 0 },
+    }
+    const rig = raceRig(model, root, body, uniforms, miniLivery)
+    const details = batch(body, { roughness: 0.35, metalness: 0.32 })
+    const motor = ['#596272', '#eb3823', '#31afed'][setup.motor]
+    details.cyl(motor, 0, 0.635, 1.34, 0.102, 0.11, Math.PI / 2)
+    if (setup.pad) details.box(trim, 0, 0.185, 1.37, 1.16, 0.06, 0.15)
+    for (const s of [-1, 1]) {
+      if (arch === 'buggy') details.cyl(chrome, s * 0.34, 0.71, 1.25, 0.056, 0.53, 0.38)
+      if (arch === 'armored') details.box(trim, s * 0.94, 0.64, 0, 0.15, 0.16, 1.38)
+      if (arch === 'needle') details.box(trim, s * 0.92, 0.75, -1, 0.045, 0.21, 0.55, 0.27)
+      if (setup.roller) {
+        const roller = batch(root, { roughness: 0.28, metalness: 0.42 })
+        roller.cyl(chrome, 0, 0, 0, 0.047, 0.16)
+        roller.cyl(rubber, 0, 0.04, 0, 0.15, 0.05)
+        roller.cyl(accent, 0, 0.052, 0, 0.125, 0.055)
+        roller.cyl(chrome, 0, 0.076, 0, 0.055, 0.046)
+        const part = roller.end()
+        part.position.set(s * 1.067, 0.51, -1.705)
+        rollers.push(part)
+      }
+    }
+    if (arch === 'armored') details.box(chrome, 0, 0.94, -0.15, 1.14, 0.045, 0.13)
+    if (arch === 'needle') details.box(accent, 0, 1.02, 0.71, 0.06, 0.25, 0.79, -0.18)
+    if (arch === 'aero') details.box(accent, 0, 0.8, -1.15, 1.82, 0.052, 0.19, 0.22)
+    if (arch === 'buggy') details.box(accent, 0, 1, 0.37, 0.35, 0.12, 0.45)
+    details.end()
+    const tailMat = new T.MeshStandardMaterial({ color: '#bd0c19', emissive: '#ff131c' })
+    const lamps = new T.InstancedMesh(new RoundedBoxGeometry(0.235, 0.052, 0.057, 2, 0.022), tailMat, 2)
+    lamps.setMatrixAt(0, new T.Matrix4().makeTranslation(-0.74, 0.598, 1.334))
+    lamps.setMatrixAt(1, new T.Matrix4().makeTranslation(0.74, 0.598, 1.334))
+    body.add(lamps)
+    return finishCar(root, body, rig.wheels, rollers, skin, tailMat)
+  }
 
   // Smooth automotive clearcoat materials (vertex-colored for sculpted lofted shells!)
   const shellMat = new T.MeshPhysicalMaterial({
@@ -429,6 +474,10 @@ export function buildCar(setup) {
     }
   }
 
+  return finishCar(root, body, wheels, rollers, skin, tailMat)
+}
+
+function finishCar(root, body, wheels, rollers, skin, tailMat) {
   // 8. Signature Skin-Matched Boost Afterburner (sleek dual plasma cones!)
   const fx = skin.boostFx || { primary: '#2aa4ff', secondary: '#ff3b4a', ring: '#9be2ff' }
   const glowMat = new T.MeshBasicMaterial({ color: fx.primary, transparent: true, opacity: 0.92 })
@@ -471,11 +520,44 @@ export function buildCar(setup) {
   // Soft contact shadow underneath the car
   const shadow = mesh(
     root,
-    new T.PlaneGeometry(2.55, 4.15),
-    new T.MeshBasicMaterial({ map: getSoftShadowTex(), transparent: true, opacity: 0.72, depthWrite: false }),
+    new T.PlaneGeometry(3.55, 5.22),
+    new T.MeshBasicMaterial({ map: getSoftShadowTex(), transparent: true, opacity: 0.93, depthWrite: false }),
   )
   shadow.rotation.x = -Math.PI / 2
   shadow.position.set(0, 0.025, 0)
 
   return { root, body, wheels, rollers, shadow, glow, tailMat, skin }
 }
+
+// Preserve the painted highlights, panel lines, vents and tyre lettering
+// when changing the three colours of the reference livery.
+const miniLivery = `
+  vec3 p = localPoint;
+  vec3 c = diffuseColor.rgb;
+  float x = abs(p.x);
+  float high = max(max(c.r,c.g),c.b);
+  bool wheel = x > 0.62 && distance(vec2(p.y,abs(p.z)), vec2(0.36,1.0)) < 0.355;
+  bool cockpit = x < 0.39 && p.y > 0.71 && p.z > -0.76 && p.z < 0.61;
+  float blue = smoothstep(0.18,0.44,(c.b - max(c.r,c.g))/max(c.b,0.19));
+  float red = smoothstep(0.18,0.44,(c.r - max(c.g,c.b))/max(c.r,0.19));
+  if (wheel) {
+    c = mix(tirePaint*(0.5 + high*23.0), rimPaint*high, smoothstep(0.03,0.18,high));
+  } else if (cockpit && c.b > c.r * 1.4) {
+    c = mix(c,glassPaint,0.36);
+  } else if (max(blue, red) > 0.01 || high > 0.30) {
+    vec3 basePaint = shellPaint*clamp(high*1.05,0.10,1.0);
+    if (decalStyle > 0.5 && max(blue, red) > 0.25) basePaint = shellPaint*0.78;
+    c = mix(c,basePaint,smoothstep(0.3,0.6,high));
+    if (decalStyle < 0.5) {
+      c = mix(c,stripePaint*clamp(high*1.36,0.12,1.0),blue);
+      c = mix(c,trimPaint*clamp(high*1.35,0.12,1.0),red);
+    } else {
+      c = mix(c,basePaint,max(blue,red));
+      if (decalStyle < 1.5 && p.y > 0.44 && abs(x-0.235) < 0.077)
+        c = mix(c,stripePaint,0.92);
+    }
+  } else if (p.y < 0.41) {
+    c = mix(c,framePaint,0.5);
+  }
+  diffuseColor.rgb = c;
+`

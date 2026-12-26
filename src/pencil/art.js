@@ -75,6 +75,7 @@ export function batch(parent, matOpts) {
 export function release(root) {
   const list = new Set()
   root.traverse((o) => {
+    if (o.isInstancedMesh) list.add(o)
     if (o.geometry) list.add(o.geometry)
     if (o.material) {
       list.add(o.material)

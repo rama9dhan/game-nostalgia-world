@@ -1,3 +1,4 @@
+import { approach } from './spots.js'
 export const spawn = { x: 0, z: 1.64, yaw: -0.29 }
 export const lane = { x: 9.78, z: 4.32, yaw: 1.98 }
 export function valid(p) {
@@ -31,6 +32,7 @@ export function streets() {
     )
   }
   function route(x, z, to) {
+    const targetZ = to.z + approach(to)
     const k = (x, z) => Math.round(x * 4) * 256 + Math.round(z * 4)
     const todo = [k(x, z)],
       prev = new Map([[todo[0], null]])
@@ -38,7 +40,7 @@ export function streets() {
     for (let i = 0; i < todo.length; i++) {
       const key = todo[i],
         [a, b] = read(key)
-      if (Math.hypot(a - to.x, b - to.z - (to.kind ? 1 : 1.36)) < 0.31) {
+      if (Math.hypot(a - to.x, b - targetZ) < 0.22) {
         const path = []
         for (let h = key; h !== null; h = prev.get(h)) path.push(read(h))
         return path.reverse()

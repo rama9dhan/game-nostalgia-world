@@ -7,7 +7,7 @@
   --lift: inset 0 -3px #6a31121c, inset 0 2px #ffffff57, 0 3px var(--ink), 0 5px 0 #55260b24;
 }
 .cover {
-  background: #2b4e57 url(/pulang.webp) center 45% / cover no-repeat;
+  background: #2b4e57 url(/melati-cozy3d.webp) center 45% / cover no-repeat;
 }
 .stack {
   left: 22%;
@@ -239,7 +239,7 @@ article input,
 }
 @media (max-aspect-ratio: 1/1) {
   .cover {
-    background: #2b4e57 url(/pulang.webp) center 45% / cover no-repeat;
+    background: #2b4e57 url(/melati-cozy3d.webp) center 45% / cover no-repeat;
   }
   .stack {
     left: 50%;

@@ -9,7 +9,7 @@ export const zones = [
     'Playing Field',
     0,
     13,
-    { kelereng: [-3, 0], gasing: [0.4, 1], layangan: [3, -2], karung: [4, 2.5] },
+    { kelereng: [-3, 0], gasing: [0.4, 1], karung: [4, 2.5] },
   ],
   [
     'post',
@@ -45,12 +45,18 @@ export const zones = [
     { bebek: [-4, 0], buaya: [-1.65, 0], hockey: [1, 0], billiard: [4, 0] },
   ],
 ].map(([id, idn, en, x, z, spots]) => ({ id, title: [idn, en], x, z, spots }))
+// The kite spool sits on the bund just beyond the bamboo bridge. A game at
+// a landscape landmark gets a map route but no building of its own.
+export const gameAreas = [
+  ...zones,
+  { id: 'bridge', title: ['Jembatan Bambu', 'Bamboo Bridge'], x: 25, z: 9.25, spots: { layangan: [0.35, 0] } },
+]
 const duo =
   'karung kelereng karambol congklak hockey ulartangga sos gasing beyblade gearclash billiard remi domino catur'.split(
     ' ',
   )
 export const games = catalog.map((g) => {
-  const [zone] = zones.filter((v) => g.id in v.spots)
+  const zone = gameAreas.find((v) => g.id in v.spots)
   const [x, z] = zone.spots[g.id]
   const marble = g.id === 'kelereng'
   return {
@@ -65,7 +71,7 @@ export const games = catalog.map((g) => {
 })
 if (
   new Set(games.map((g) => g.id)).size !== 24 ||
-  zones.flatMap((z) => Object.keys(z.spots)).length !== 24
+  gameAreas.flatMap((z) => Object.keys(z.spots)).length !== 24
 )
   throw Error('Invalid v242 registry')
 
@@ -79,3 +85,10 @@ export const bajajGame = {
   x: -10.2, z: 26.1, zone: 'fair', img: '/bajaj-sketch.webp', native: true,
 }
 export const activities = [mini, bajajGame, ...games]
+
+// Additional physical entries share the same native games and progression.
+// A route ID disambiguates map destinations without entering any saved game ID.
+export const tokoSpots = [
+  { ...mini, x: 10.2, z: 10.5, zone: 'toys', routeId: 'mini4wd-shop' },
+  { ...bajajGame, x: 18.35, z: 10.45, zone: 'toys', routeId: 'bajaj-shop' },
+]

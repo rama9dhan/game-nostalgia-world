@@ -1,7 +1,7 @@
 import { Mesh } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { openPencil } from '../../pencil/session.js'
-import { key, paints, saved, validate, vehicle } from './model.js'
+import { key, paints, saved, validate, vehicle, raceBajaj } from './model.js'
 import { group, box, ball, bake } from '../../art.js'
 import './style.css'
 
@@ -157,7 +157,13 @@ export function adventure(world, opt, done) {
           : '')
       )
     },
-    build(i, setup) {
+    build(i, setup, model) {
+      if (model) {
+        const rig = raceBajaj(model, opt.avatar, setup, i)
+        const paint = () => rig.apply(livery(i))
+        paint()
+        return { ...rig, paint }
+      }
       const rig = vehicle(opt.avatar)
       rig.apply(livery(i))
       combine(rig.root)

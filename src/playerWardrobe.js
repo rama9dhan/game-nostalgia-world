@@ -1,0 +1,209 @@
+import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { appearance, outfits, complexions, hairColors } from './wardrobe.js'
+
+// The supplied rig has one hand-painted atlas. Dye it in the fragment shader
+// using the original unsmoothed rest coordinates, even during a moving pose.
+// A negative dye means "keep the original texel".
+function tint(material, style) {
+  const dye = (value, base) => value === base ? new T.Color(-1, -1, -1) : new T.Color(value)
+  const [shirt, trim, denim] = style.tint.map((value, i) => dye(value, outfits[0][i]))
+  const skin = dye(complexions[style.skin], complexions[0])
+  const hair = dye(hairColors[style.hairColor], hairColors[0])
+  material.onBeforeCompile = shader => {
+    for (const [key, value] of Object.entries({ shirt, trim, denim, skin, hair }))
+      shader.uniforms[key] = { value }
+    shader.vertexShader = 'varying vec3 restPoint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint = position;')
+    shader.fragmentShader = `
+      varying vec3 restPoint;
+      uniform vec3 shirt, trim, denim, skin, hair;
+      vec3 dyeCloth(vec3 base, vec3 dye, float intensity) {
+        if (dye.r < 0.0) return base;
+        return dye * clamp(intensity, 0.1, 1.9) + vec3(max(0.0, intensity - 1.0) * 0.06);
+      }
+    ` + shader.fragmentShader
+      .replace('#include <map_fragment>', `
+        #include <map_fragment>
+        vec3 c = diffuseColor.rgb;
+        float h = restPoint.y;
+        float w = abs(restPoint.x);
+        bool isHair = h > 1.015 && (h > 1.205 || w > 0.113 || restPoint.z < 0.073);
+        if (h > 1.255 && (c.g > c.r || c.b > 0.2)) c = vec3(0.024,0.012,0.006);
+        if (isHair && c.r < 0.16 && c.g < 0.085)
+          c = dyeCloth(c, hair, c.r / 0.024);
+        else if (c.r > 0.46 && c.g > c.b * 3.0 && c.g > 0.52 && h < 1.02)
+          c = dyeCloth(c, trim, c.r);
+        else if (c.r > 0.24 && c.r > c.g * 1.35 && c.b < c.r * 0.78)
+          c = dyeCloth(c, skin, c.r / 0.91);
+        else if (h > 0.32 && h < 0.586 && w < 0.18 && c.b > c.r * 1.22 && c.b > c.g * 1.17)
+          c = dyeCloth(c, denim, c.b / 0.175);
+        else if (h > 0.55 && h < 1.01 && c.g > c.r * 1.28 && c.b > c.r * 1.31)
+          c = dyeCloth(c, shirt, c.g / 0.35);
+        diffuseColor.rgb = c;
+      `)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;')
+  }
+}
+
+// Rigid accessories follow the animated Head joint. Batch the entire set
+// into one indexed mesh so small details add a single draw call.
+function accessories(model, style) {
+  const { hat, hood, glasses, gender } = style
+  if (!(hat || hood || glasses || gender)) return null
+  const parts = []
+  function shape(geometry, color, x, y, z, width = 1, height = 1, depth = 1, tilt = 0) {
+    geometry.scale(width, height, depth).rotateZ(tilt).translate(x, y, z)
+    const count = geometry.attributes.position.count
+    const rgb = new Float32Array(count * 3)
+    const c = new T.Color(color)
+    for (let i = 0; i < count; i++) c.toArray(rgb, i * 3)
+    geometry.setAttribute('color', new T.BufferAttribute(rgb, 3))
+    parts.push(geometry)
+    return geometry
+  }
+  function bead(...args) {
+    shape(new T.SphereGeometry(1, 14, 9), ...args)
+  }
+  function cord(points, color, radius, closed = false) {
+    const path = new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p)), closed)
+    shape(new T.TubeGeometry(path, closed ? 32 : 12, radius, 6, closed), color, 0, 0, 0)
+  }
+  const pi = Math.PI
+  const hair = hairColors[style.hairColor]
+  const yellow = 0xffbd36, rose = 0xd23a4d
+  const scarf = hat >= 4 && hat <= 6
+  if (gender && !scarf && !hood) {
+    for (const s of [-1, 1]) {
+      bead(hair, .124 * s, 1.145, -.104, .046, .065, .062)
+      // Fan out the locks and taper each one toward its tip.
+      for (let j = -2; j <= 2; j++) {
+        const path = new T.CatmullRomCurve3([
+          new T.Vector3(.13 * s, 1.134, -.105),
+          new T.Vector3((.157 + .008 * j) * s, 1.069, -.117 + .007 * j),
+          new T.Vector3((.172 + .012 * j) * s, 1.004, -.093 + .011 * j),
+          new T.Vector3((.155 + .014 * j) * s, .944 + .012 * j * j, -.076 + .012 * j),
+        ])
+        const lock = new T.TubeGeometry(path, 12, .021, 8)
+        const v = new T.Vector3()
+        const positions = lock.attributes.position
+        for (let k = 0; k < positions.count; k++) {
+          const u = Math.floor(k / 9) / 12
+          v.fromBufferAttribute(positions, k).lerp(path.getPointAt(u), u ** 4)
+          positions.setXYZ(k, v.x, v.y, v.z)
+        }
+        lock.computeVertexNormals()
+        shape(lock, new T.Color(hair).multiplyScalar(.98 + j * .09), 0, 0, 0)
+      }
+      bead(rose, .145 * s, 1.111, -.104, .041, .019, .047)
+      bead(yellow, .16 * s, 1.111, -.061, .011, .011, .011)
+    }
+  }
+  if (hood || scarf) {
+    const fabric = hood ? style.tint[1] : [style.tint[0], 0xf3dec1, 0x23385c][hat - 4]
+    const hem = new T.Color(fabric).multiplyScalar(hood ? 1.3 : .86)
+    const opening = scarf ? .713 : .879
+    // Add room at the crown for the silhouette of the original hair spikes.
+    const drape = geometry => {
+      const p = geometry.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        const top = T.MathUtils.smoothstep(p.getY(i), 1.178, 1.281)
+        p.setX(i, p.getX(i) * (1 + .028 / .19 * top))
+        p.setZ(i, (p.getZ(i) + .012) * (1 + .024 / .216 * top) - .012)
+      }
+      geometry.computeVertexNormals()
+    }
+    const shell = new T.SphereGeometry(1, 38, 22, 0, pi * 2, opening, pi - opening)
+    drape(shape(shell.rotateX(pi / 2), fabric, 0, 1.178, -.012, .19, .251, .216))
+    const ring = new T.TorusGeometry(1, .055, 8, 48)
+    drape(shape(ring, hem, 0, 1.178, .216 * Math.cos(opening) - .011,
+      .19 * Math.sin(opening), .251 * Math.sin(opening), .169))
+    if (scarf) {
+      bead(fabric, 0, .994, .029, .157, .069, .121)
+      cord([[-.131,1.023,.095],[-.077, .989,.149],[.025,.983,.155],[.113,1.042,.127]], hem,.012)
+      cord([[.138,1.056,.098],[.081,1.016,.151],[.014,.977,.157],[-.094,.953,.108]], fabric,.015)
+      bead(yellow, .083, 1.022, .164, .014, .014, .008)
+    } else {
+      cord([[-.098,.998,.067],[-.118,.976,.037],[-.133,.97,-.035],[-.109,.97,-.128]], hem,.014)
+      cord([[.098,.998,.067],[.118,.976,.037],[.133,.97,-.035],[.109,.97,-.128]], hem,.014)
+    }
+  } else if (hat === 1 || hat === 2) {
+    const cap = hat === 1 ? 0xc8312c : 0x1d548c
+    const top = new T.SphereGeometry(1, 32, 14, 0, pi * 2, 0, pi / 2)
+    shape(top, cap, 0, 1.243, 0, .193, .183, .207)
+    shape(new T.CylinderGeometry(1, 1, 1, 32), cap, 0, 1.238, 0, .194, .023, .208)
+    bead(0xffe4a1, 0, 1.229, .188, .167, .01, .106)
+    bead(cap, 0, 1.235, .188, .17, .012, .107)
+    bead(cap, 0, 1.427, 0, .019, .011, .019)
+    bead(yellow, 0, 1.311, .191, .031, .032, .012)
+    bead(0xfff4dc, 0, 1.311, .199, .017, .017, .007)
+  } else if (hat === 3) {
+    shape(new T.CylinderGeometry(.86, 1, 1, 36), 0x1e202a, 0, 1.329, 0, .192, .196, .215)
+    shape(new T.CylinderGeometry(.99, 1, 1, 36), 0x474354, 0, 1.25, 0, .194, .015, .216)
+    shape(new T.CylinderGeometry(.99, 1, 1, 36), 0x38333d, 0, 1.265, 0, .191, .005, .213)
+  } else if (hat === 7) {
+    for (const s of [-1, 1]) bead(rose, .105 + .034 * s, 1.324, .118, .038, .025, .022, .28 * s)
+    bead(yellow, .105, 1.324, .137, .016, .016, .015)
+  } else if (hat === 8) {
+    const points = []
+    for (let i = -4; i <= 4; i++) {
+      const a = i * .34
+      const x = .18 * Math.sin(a), y = 1.24 + .153 * Math.cos(a), z = .086
+      points.push([x, y, z])
+      for (let j = 0; j < 5; j++) {
+        const b = 2 * pi * j / 5
+        bead(0xfff6df, x + .018 * Math.sin(b), y + .018 * Math.cos(b), z,
+          .011, .016, .009, -b)
+      }
+      bead(yellow, x, y, z + .011, .011, .011, .008)
+    }
+    cord(points, 0x488649, .009)
+  }
+  if (glasses) {
+    const color = [0, 0x282031, 0xa97824, 0x802448][glasses]
+    for (const s of [-1, 1]) {
+      const points = []
+      for (let i = 0; i < 20; i++) {
+        const a = 2 * pi * i / 20
+        const flare = glasses === 3 ? Math.pow(Math.max(0, Math.cos(a - .62)), 9) * .015 : 0
+        points.push([s * (.053 + .04 * Math.cos(a) + flare),
+          1.149 + .036 * Math.sin(a) + flare, .155 - .007 * Math.cos(a)])
+      }
+      cord(points, color, .0037, true)
+      cord([[.092 * s, 1.151, .148], [.131 * s, 1.151, .109], [.129 * s, 1.145, .003]], color, .0037)
+    }
+    cord([[-.014, 1.153, .162], [0, 1.16, .166], [.014, 1.153, .162]], color, .0037)
+  }
+  const head = model.getObjectByName('mixamorigHead')
+  head.updateWorldMatrix(true, false)
+  const geometry = mergeGeometries(parts)
+  geometry.applyMatrix4(head.matrixWorld.clone().invert())
+  const material = new T.MeshStandardMaterial({
+    vertexColors: true, roughness: .72, side: T.DoubleSide,
+  })
+  const mesh = new T.Mesh(geometry, material)
+  mesh.castShadow = true
+  head.add(mesh)
+  return mesh
+}
+
+export function dress(model, config) {
+  const settings = appearance(config)
+  const mesh = model.getObjectByName('Mesh_0')
+  const material = mesh.material = mesh.material.clone()
+  mesh.castShadow = true
+  mesh.receiveShadow = true
+  material.emissive.setHex(0xffefdf)
+  material.emissiveIntensity = .025
+  material.map.anisotropy = 4
+  tint(material, settings)
+  const gear = accessories(model, settings)
+  return {
+    light(night) { material.emissiveIntensity = .025 + .145 * night },
+    dispose() {
+      material.dispose()
+      gear?.geometry.dispose()
+      gear?.material.dispose()
+    },
+  }
+}

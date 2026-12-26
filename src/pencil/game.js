@@ -11,7 +11,7 @@ import { controls } from './input.js'
 import { audio } from './audio.js'
 import { createMangaFX } from './manga.js'
 
-export function mount(root, opt, exit, win, tour) {
+export function mount(root, opt, exit, win, tour, model) {
   const life = new AbortController(),
     { signal } = life
   selectCourse(tour?.course)
@@ -75,7 +75,7 @@ export function mount(root, opt, exit, win, tour) {
     navigator.serviceWorker.register('/pencil-worker.js').catch(() => {})
   }
   root.replaceChildren()
-  const scene = view(root, p, signal, lost)
+  const scene = view(root, p, signal, lost, model)
   scene.setAtmosphere(MAPS[currentMapIdx])
   const manga = createMangaFX(root, tour ? tour.en : opt.lang === 'en')
   const pages = document.createElement('div')

@@ -1,3 +1,5 @@
+import { loadRaceModel } from './race-model.js'
+
 export function openPencil(opt, started, closed, tour) {
   const root = document.createElement('div'),
     focus = document.activeElement
@@ -30,10 +32,13 @@ export function openPencil(opt, started, closed, tour) {
     root.querySelector('button').onclick = finish
   }
   message(tour ? 'Bajaj • Jakarta 2005…' : 'Mini 4WD  •  Sketching the circuit…')
-  import('./game.js')
-    .then(({ mount }) => {
+  Promise.all([
+    import('./game.js'),
+    loadRaceModel(!!tour),
+  ])
+    .then(([{ mount }, model]) => {
       if (disposed) return
-      game = mount(root, opt, finish, () => (won = true), tour)
+      game = mount(root, opt, finish, () => (won = true), tour, model)
       started()
     })
     .catch((e) => {
