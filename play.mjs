@@ -20,6 +20,8 @@ const server=createServer((req,res)=>{
     if(!['HEAD','GET'].includes(req.method)) return res.writeHead(405).end()
     let pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1/').pathname)
     if(pathname.endsWith('/')) pathname+='index.html'
+    const binary=pathname==='/audio/pletokan-bgm'
+    if(binary)pathname='/audio/pletokan-bgm.mp3'
     const path=resolve(dir,'.'+pathname)
     if(!path.startsWith(resolve(dir)+sep)) return res.writeHead(403).end()
     const file=statSync(path)

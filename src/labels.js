@@ -9,7 +9,6 @@ export const labels = {
   third: ['Third Person', 'Third Person'],
   follow: ['Close Follow', 'Close Follow'],
   wide: ['Wide View', 'Wide View'],
-  cinema: ['Cinematic', 'Cinematic'],
   sensitivity: ['Sensitivitas', 'Sensitivity'],
   recenter: ['Atur ulang', 'Reset view'],
   river: ['Tepi Kali', 'Riverside'],

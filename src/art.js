@@ -19,9 +19,7 @@ export const V = T.Vector3,
 export const atlas = new T.Texture()
 atlas.colorSpace = T.SRGBColorSpace
 atlas.anisotropy = 8
-export const foliage = new T.Texture(),
-  hills = new T.Texture(),
-  hillsDay = new T.Texture()
+export const foliage = new T.Texture()
 
 export async function loadArt() {
   const loadTex = async ([tex, name]) => {
@@ -34,13 +32,9 @@ export async function loadArt() {
     tex.magFilter = T.LinearFilter
     tex.minFilter = name === 'surfaces' ? T.LinearMipmapLinearFilter : T.LinearFilter
     tex.generateMipmaps = name === 'surfaces'
-    if (name === 'hills' || name === 'hills-day') {
-      tex.wrapS = T.RepeatWrapping
-      tex.wrapT = T.ClampToEdgeWrapping
-    }
     tex.needsUpdate = true
   }
-  const bg = Promise.all([[foliage, 'leaf'], [hills, 'hills'], [hillsDay, 'hills-day']].map(loadTex))
+  const bg = Promise.all([[foliage, 'leaf']].map(loadTex))
   await Promise.all([
     loadTex([atlas, 'surfaces']),
     bg,

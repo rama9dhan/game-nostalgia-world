@@ -1,33 +1,56 @@
-KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V13
+KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V15
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
    Gunakan Node.js 22.12+ atau 24 dengan npm. Pada pemakaian pertama,
    sediakan internet untuk mengunduh dependensi dan tunggu build selesai.
 3. Jika peramban tidak terbuka, kunjungi http://127.0.0.1:4173/
-4. Pilih Jelajahi Dunia atau Lanjutkan.
+4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Membandingkan tampilan
-• Pilih Jeda → Pengaturan → Gaya render. Tekan Melati atau Sinematik.
-  Pratinjau berubah langsung dan pilihan tersimpan di browser.
-• Untuk tampilan video, coba Sinematik pada siang hari di jalur Pos Ronda
-  menuju pantai. Saat musim salju, timbunan salju menutupi genangan.
-  Di perangkat yang terasa berat, pilih Melati dan Grafis Sedang.
+Pletokan Clash
+• Pilih Karet Gelang atau Pletokan Bambu. Tim biru melawan tim jingga.
+  Raih 15 eliminasi atau unggul saat waktu 3 menit 30 detik habis.
+• WASD untuk bergerak, Spasi naik, Shift atau Ctrl turun. Gerakkan mouse
+  untuk membidik dan klik kiri untuk menembak. Klik pertama mengunci
+  penunjuk di browser yang mendukung. R mengisi ulang. P menjeda.
+• Q melesat, E memasang perisai, F meluncurkan pusaran.
+• Di HP, gunakan analog kiri, seret sisi kanan untuk membidik atau tahan
+  tombol tembak. Ketuk amunisi untuk mengisi ulang.
+• Di kampung, buka Pintu Ajaib atau dekati stand di halaman SD Tunas Jaya.
+
+• Setelah 5 detik tanpa kena tembak, HP pulih 6 per detik. Dua bola
+  bercahaya di balkon memulihkan 35 HP dan muncul lagi setelah 20 detik.
+  Busur merah di sekitar bidikan menunjukkan asal tembakan.
+• Saat jeda, atur sensitivitas, pilih senjata untuk hidup berikutnya atau
+  mulai ulang. Tembak otomatis tersedia di layar sentuh.
+
+Menjelajahi pulau
+• Jalan menembus celah pagar untuk mencapai pantai di empat penjuru.
+  Di dermaga, coba lihat laut pada 16.45 dan 19.30.
+• Di Jeda → Pengaturan, nyalakan Efek Habis Hujan (Pantulan Basah).
+  Hujan dan badai membuat jalan basah otomatis. Salju menutup genangan.
+• Ketuk ikon hape. Pilih Kamera atau Video, lalu seret untuk membidik.
+  Gunakan WASD atau stik di layar untuk berjalan. Ketuk ikon putar
+  untuk berswafoto. Tekan tombol rekam lagi untuk berhenti dan memutar
+  hasilnya. Foto dan video tersimpan di Galeri lokal. Gunakan Unduh
+  untuk menyalin berkas sebelum membersihkan data browser.
+• Video merekam tampilan permainan tanpa suara. Format MP4 atau WebM
+  bergantung pada dukungan MediaRecorder di browser.
 
 Keliling kampung
 
-• Tekan Q atau ketuk ikon sepeda di kiri untuk naik dan turun. Lepaskan
+• Dekati sepeda atau papan, lalu ketuk Naik. Tekan Turun untuk berhenti. Lepaskan
   hewan atau benda yang digendong sebelum naik. Arahkan dengan WASD,
   tombol panah atau stik sentuh. Tahan Shift untuk melaju lebih cepat.
   Lepaskan arah untuk meluncur. Tahan X atau tombol cakram untuk mengerem.
   K atau tombol bel membunyikan kring-kring. Lampu menyala saat malam.
 • Dari Rumahku, lewati Lapangan sampai Pasar Malam. Jam dan cahaya berubah
-  otomatis dari 08.00 ke 16.45 lalu 19.30. Ketuk jam untuk mengunci waktu.
+  otomatis dari pagi, siang, sore hingga malam. Ketuk jam untuk mengunci waktu.
   Setelah Malam, ketukan berikutnya mengembalikan mode Otomatis.
 • Dekati ayam di sisi Warung Bu Sari. Pilih Gendong ayam atau tekan E.
   Tekan F atau Lepaskan untuk menurunkannya. Coba juga mendekati kucing.
-• Gunakan B untuk skateboard dan J untuk melompat. B dan Q mengarahkan
+• Gunakan Q untuk sepeda, B untuk skateboard dan J untuk melompat. B dan Q mengarahkan
   pemain ke kendaraan yang ditinggalkan. Tempat parkir awal di Rumahku.
   H untuk melambai. Seret layar untuk memutar kamera.
   C membuka kamera, R mengatur ulang arah. Roda mouse mengatur jarak.

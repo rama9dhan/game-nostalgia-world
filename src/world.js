@@ -1,3 +1,7 @@
+import {contactFX} from './footfall.js'
+import {symbol} from './vectors.js'
+import {beach as beachDistance} from './island.js'
+import './island.css'
 import {viewport} from './viewport.js'
 import {bicycle} from './bicycle.js'
 import {actions} from './skateboard.js'
@@ -6,7 +10,7 @@ import {weather} from './weather.js'
 import {fauna} from './fauna.js'
 import { assemble, loadSet } from './diorama.js'
 import {adventure} from './adventures/bajaj/session.js'
-import { bajajGame as stop, metroGame, tokoSpots } from './registry.js'
+import { bajajGame as stop, clash, metroGame, tokoSpots } from './registry.js'
 import { playthings } from './playthings.js'
 import * as T from 'three'
 import { terrain, garden } from './land.js'
@@ -142,8 +146,23 @@ export function createWorld(opt, callbacks) {
   obstacle(0,8.13,2.2,3.16,.6)
   const climate=weather(scene,actors,sky,opt)
   const flock=fauna(actors,street,set.floorY)
-  let preview='',entry=0,selfie=true
-  addEventListener('melati-camera',()=>selfie=!selfie)
+  let preview='',entry=0,selfie=false,lensAngle=0,lensPitch=-.06,lensLive=false
+  const pad={x:0,z:0}
+  const lens={
+   drag(dx,dy){lensAngle-=dx*.0065;lensPitch=T.MathUtils.clamp(lensPitch+dy*.005,selfie?-.52:-1.36,selfie?.7:1.32)},
+   drive(a,b){pad.x=a;pad.z=b},
+   open(front,active){
+    if(active&&!lensLive){lensAngle=front?yaw:rig.az;lensPitch=front?.095:-.072;path=[];pickup=null;stepOn=null}
+    if(active&&lensLive&&front!==selfie){lensAngle+=Math.PI;lensPitch=front?.095:-.072}
+    if(active&&front&&(!selfie||!lensLive))player.greet()
+    lensLive=active;selfie=front
+    pad.x=pad.z=0
+    controls.enable(active||!preview&&running)
+   },
+   get clock(){return sky.clock},
+   get live(){return lensLive},
+   get selfie(){return selfie}
+  }
   const gear = companions(actors, street, () => callbacks.meow?.(), set.floorY)
   const toys = playthings(actors, street, callbacks.effect)
   for (const o of toys.items) {
@@ -225,6 +244,7 @@ export function createWorld(opt, callbacks) {
   const brakeKey=tricks.tools.querySelector('[data-emote=brake]')
   let pickup=null,stepOn=null
   const garage={bike:{x:1.22,z:2.42,yaw:1.22},board:{x:-1.27,z:2.11,yaw:1.18}}
+  const rideButtons=['bike','board'].map(id=>({id,kind:'vehicle',x:0,z:0}))
   function remember(){
     const state={...garage}
     if(bike.mounted)state.bike={x,z,yaw}
@@ -280,7 +300,7 @@ export function createWorld(opt, callbacks) {
     brake(false)
     bike.set(on)
     if(!on)park('bike',garage.bike)
-    else {bike.rest=1;bike.seat.set(.047,.56,-.001)}
+    else {bike.rest=1;bike.seat.set(.036,.621,-.001)}
     tricks.tools.classList.toggle('riding',on)
     bikeKey.setAttribute('aria-pressed',String(on))
     bikeKey.title=on?'Turun (Q)':'Sepeda (Q)'
@@ -306,9 +326,10 @@ export function createWorld(opt, callbacks) {
   addEventListener('keyup',e=>{if(e.code==='KeyX')brake(false)})
   addEventListener('blur',()=>brake(false))
   let crossing=null,stepHeight=null
-  const activities = [stop, mini, metroGame, ...games, ...tokoSpots]
+  const activities = [stop, mini, metroGame, clash, ...games, ...tokoSpots]
   const markers = gameMarkers(actors, cam, prompt, [...activities,...visits.filter(o=>o.id==='ketapel')])
   const snow = snowfall(scene, actors, sky.lanterns)
+  const stepsFX=contactFX(actors)
   const mirror=wetRoads(actors,renderer)
   atlas.anisotropy=renderer.capabilities.getMaxAnisotropy()
   atlas.needsUpdate=true
@@ -377,6 +398,10 @@ export function createWorld(opt, callbacks) {
   }
 
   function onPhoto(kind) {
+    if(kind==='live'){
+      if(gear.held||flock.held||toys.held){hint.hidden=false;hint.textContent='Lepaskan dulu sebelum memakai hape ×';return}
+      callbacks.open('phone');document.querySelector('#phone [data-live]')?.click();return
+    }
     if (kind === 'snap') {
       capturePolaroid()
       return
@@ -418,6 +443,7 @@ export function createWorld(opt, callbacks) {
     translate
   const controls = input(hud, () => {
     if (!rig.stop()) {
+      if(preview)return
       if (!near && toys.held) toggle(toys.held)
       else use(near)
     }
@@ -479,6 +505,7 @@ export function createWorld(opt, callbacks) {
   addEventListener('melati-layout', recover)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
+    if(o.kind==='vehicle')return !gear.held&&!toys.held&&!flock.held
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
     if(o.kind==='visit')return distance(o)<(o.id==='bedroom'?2.02:1.57) && (o.id!=='bedroom'||z<.21)
     if(bike.mounted&&['cat','pet','wild'].includes(o.kind))return false
@@ -504,6 +531,7 @@ export function createWorld(opt, callbacks) {
   }
   function use(o) {
     if (!running || crossing || !o || !eligible(o)) return
+    if(o.kind==='vehicle'){requestRide(o.id);return}
     mount(false)
     if(o.seat){
      if(gear.held||flock.held)return
@@ -511,7 +539,7 @@ export function createWorld(opt, callbacks) {
     }
     if(o.id==='bedroom'){
      path=[];tricks.reset();velX=velZ=0
-     crossing={x,z,u:0,door:o}
+     import('./bedroom.js').catch(()=>{});crossing={x,z,u:0,door:o}
      return
     }
     if(o.kind==='visit'){path=[];callbacks.use(o);return}
@@ -525,8 +553,8 @@ export function createWorld(opt, callbacks) {
   }
   const beach={id:'beach',title:['Area Pantai','Beach']}
   function focus() {
-    const next = x< -20.62?beach:z>20.6&&x<7.5?zones.find(a=>a.id==='fair'):[...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
-    if (zone === next && !near && !selected && [...points,...flock.animals].every((o) => reach(o, x, z) > 2.14)) return
+    const next = beachDistance(x,z)<5.7?beach:z>20.6&&x<7.5?zones.find(a=>a.id==='fair'):[...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
+
     const label = translate
     if (zone !== next) {
       zone = next
@@ -538,13 +566,27 @@ export function createWorld(opt, callbacks) {
       selected && eligible(selected)
         ? selected
         : [...points,...flock.animals].filter(eligible).sort((a, b) => rank(a) - rank(b))[0]
-    if (near !== previous) {
+    const ride=bike.mounted?'bike':tricks.skating?'board':''
+    let candidate=rideButtons.find(o=>o.id===ride)
+    if(!candidate&&!pickup&&!stepOn&&!selected&&!tricks.seated){
+     for(const o of rideButtons)Object.assign(o,garage[o.id])
+     candidate=rideButtons.filter(o=>eligible(o)&&distance(o)<1.37).sort((a,b)=>distance(a)-distance(b))[0]
+     if(near&&candidate){
+      const pet=near.kind==='pet'||near.kind==='cat'
+      if(distance(near)<Math.min(1.1,distance(candidate)+(pet?.28:0)))candidate=null
+     }
+    }
+    if(candidate)near=candidate
+    const context=near?.kind==='vehicle'
+    const labelRide=ride?'Turun':near?.id==='bike'?'Naik Sepeda':'Naik Skateboard'
+    if (near !== previous || action.dataset.ride!==(context?labelRide:'')) {
+      action.dataset.ride=context?labelRide:''
       if (near === mini || previous === mini) $('#place span').textContent = label(near === mini ? ['Bengkel Balap','Racing Workshop'] : zone.title)
       previous = near
       gearButtons()
       prompt.hidden = !near
       action.disabled = !near
-      const key = ['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
+      const key = context?'play':['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
       if(near?.seat&&tricks.seated)action.disabled=false
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
@@ -558,6 +600,11 @@ export function createWorld(opt, callbacks) {
               ? label(key) + ' · ' + (near.name || label(near.title))
               : ''
       if (near && !near.kind && !near.name) action.setAttribute('aria-label', prompt.textContent)
+      if(context){
+       action.innerHTML=symbol(near.id);action.setAttribute('aria-label',labelRide)
+       prompt.textContent=labelRide
+      }
+      if(near?.seat||near?.type==='seat'){action.innerHTML=symbol('sit');prompt.textContent='Duduk';action.setAttribute('aria-label','Duduk')}
       prompt.dataset.id = near?.id || ''
     }
   }
@@ -635,7 +682,7 @@ export function createWorld(opt, callbacks) {
        c.u=Math.min(1,c.u+dt*.85)
        const k=T.MathUtils.smoothstep(c.u,0,.86)
        x=0;z=-2.54+k*1.93;yaw=0
-       set.leaf.rotation.y=-1.48*(1-T.MathUtils.smoothstep(c.u,.26,.94))
+       set.doorway(1-T.MathUtils.smoothstep(c.u,.26,.94))
        player.root.position.set(x,set.floorY(x,z),z)
        player.animate(t,dt,c.u>.86?0:1.58,0,{})
        stepHeight=player.root.position.y;fx=x;fz=z
@@ -646,12 +693,12 @@ export function createWorld(opt, callbacks) {
       const phase=T.MathUtils.smoothstep(c.u,0,.63)
       x=c.x*(1-phase);z=T.MathUtils.lerp(c.z,-1.94,phase)-.66*T.MathUtils.smoothstep(c.u,.69,1)
       yaw=Math.PI
-      set.leaf.rotation.y=-1.48*T.MathUtils.smoothstep(c.u,.24,.62)
+      set.doorway(T.MathUtils.smoothstep(c.u,.18,.56))
       player.root.position.set(x,set.floorY(x,z),z)
       player.animate(t,dt,1.34,yaw,{item:c.u>.46&&c.u<.77})
       fx=x;fz=z
       if(c.u===1){
-        crossing=null;x=0;z=-1.74;set.leaf.rotation.y=0
+        crossing=null;x=0;z=-1.74
         callbacks.use(c.door)
       }
       return
@@ -680,10 +727,11 @@ export function createWorld(opt, callbacks) {
       }
       return
     }
-    const [a, b] = gear.busy||gear.petting ? [0,0] : controls.axes()
+    let [a,b]=gear.busy||gear.petting?[0,0]:controls.axes()
+    if(preview==='phone'&&(pad.x||pad.z)){a=pad.x*4.6;b=pad.z*4.6}
     if (gear.busy||gear.petting) velX = velZ = 0
-    const ca = Math.cos(rig.az),
-      sa = Math.sin(rig.az)
+    const direction=preview==='phone'?lensAngle:rig.az
+    const ca=Math.cos(direction),sa=Math.sin(direction)
     let dx = a * ca + b * sa,
       dz = b * ca - a * sa
     if ((a || b || path.length) && toys.held?.type === 'seat') toggle(toys.held)
@@ -748,6 +796,7 @@ export function createWorld(opt, callbacks) {
     if (gear.cat.from && !gear.held) state.mood = 'sad'
     state.camAz = Math.atan2(cam.position.x - x, cam.position.z - z)
     state.night = curNight
+    state.breeze=1-T.MathUtils.smoothstep(beachDistance(x,z),1,10);state.speed=d/dt
     const floor=player.root.position.y
     stepHeight=stepHeight===null?floor:Math.max(floor,T.MathUtils.damp(stepHeight,floor,23,dt))
     player.root.position.y=stepHeight
@@ -758,8 +807,13 @@ export function createWorld(opt, callbacks) {
       state.cycle=bike
     }else facing=tricks.step(dt,player,yaw,d/dt,state,a||b||auto)
     if(tricks.seated?.seat)yaw=facing
-    player.animate(t, dt, d / dt, facing, state)
-    if (d > .0001) rig.follow(yaw, dt)
+    if(preview==='phone'){
+      state.phone=true;state.selfie=selfie
+      facing=selfie?lensAngle:lensAngle+Math.PI
+      state.lookAt=0
+    }
+    player.animate(t,dt,d/dt,facing,state)
+    if (!preview&&d > .0001) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
     fx += (player.root.position.x - fx) * follow
     fz += (player.root.position.z - fz) * follow
@@ -773,15 +827,28 @@ export function createWorld(opt, callbacks) {
      cam.position.y+=5.3*f;cam.position.x-=3.5*f;cam.position.z+=3*f
      cam.lookAt(fx,1+f,fz)
     }
-    if(preview==='phone'&&selfie){
-     const a=player.root.rotation.y
-     cam.position.set(x+2.34*Math.sin(a+.62),1.43,z+2.34*Math.cos(a+.62));cam.lookAt(x,.89,z)
+    if(preview==='phone'&&lensLive){
+     cam.fov=(selfie?53:62)+Math.max(0,1-cam.aspect)*33
+     const y=player.root.position.y,dx=Math.sin(lensAngle),dz=Math.cos(lensAngle)
+     if(selfie){
+      const reach=cam.aspect<1?1.28:.94,offset=cam.aspect<1?.037:.18
+      const target=new T.Vector3(x+offset*dz,y+1.043,z-offset*dx)
+      const dir=new T.Vector3(dx,Math.tan(lensPitch),dz).normalize()
+      const ray=new T.Ray(target,dir),hit=new T.Vector3()
+      let len=reach
+      for(const b of solids)if(!b.containsPoint(target)&&ray.intersectBox(b,hit))len=Math.min(len,Math.max(.5,hit.distanceTo(target)-.09))
+      cam.position.copy(target).addScaledVector(dir,len);cam.lookAt(target)
+     }else{
+      cam.position.set(x,y+1.28,z)
+      cam.lookAt(x-dx,y+1.28-Math.tan(lensPitch),z-dz)
+     }
+     cam.updateProjectionMatrix()
     }
-    flock.update(t,preview?0:dt,player.root,player.anchor,cam)
-    gear.update(t, player.root, preview?0:dt, !!preview || rig.clean || rig.filming,player.anchor)
+    flock.update(t,preview&&!lensLive?0:dt,player.root,player.anchor,cam)
+    gear.update(t, player.root, preview&&!lensLive?0:dt, !!preview || rig.clean || rig.filming,player.anchor)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
-    player.root.visible = !rig.filming
+    player.root.visible = !rig.filming&&(preview!=='phone'||selfie||!lensLive)
     memory.root.visible = rig.filming
     if (rig.filming) {
       const u = rig.phase
@@ -819,7 +886,7 @@ export function createWorld(opt, callbacks) {
 
     const curSeason = opt.season || 'spring'
     foliageCtrl.setSeason(curSeason)
-    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason,opt.renderMode==="cinema")
+    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason)
     curNight = night
     set.update(t,night)
     snow.update(curSeason === 'winter', t, cam, quality, night, renderer.getPixelRatio())
@@ -830,12 +897,13 @@ export function createWorld(opt, callbacks) {
           ? 'night'
           : night > 0.18
             ? 'evening'
-            : 'morning'
+            : z>=3.18?'noon':'morning'
     const cloud=climate.update(t,x,z,activePeriod)
     mirror(t,opt,x,z)
+    stepsFX.tick(t,x,player.root.position.y,z,yaw,opt,!bike.mounted&&!tricks.skating&&!tricks.jumping&&!tricks.seated&&!crossing)
     coastFrame(t,activePeriod,x,z,cloud,opt.weather)
     callbacks.setTime?.(activePeriod)
-    callbacks.soundscape?.(x,z,rig.az,night,t)
+    callbacks.soundscape?.(x,z,preview==='phone'?lensAngle:rig.az,night,t,gear.all,flock.animals)
     if (heroPoseTimer > 0) {
       heroPoseTimer = Math.max(0, heroPoseTimer - dt)
       heroPoseSprite.visible = true
@@ -844,8 +912,9 @@ export function createWorld(opt, callbacks) {
     } else {
       heroPoseSprite.visible = false
     }
+    hud.classList.toggle('entering',!!crossing)
     focus()
-    if(near?.seat)prompt.textContent=tricks.seated?'Berdiri':'Duduk Santai'
+    if(near?.seat){prompt.textContent=tricks.seated?'Berdiri':'Duduk';action.setAttribute('aria-label',prompt.textContent)}
     if(placeEl.dataset.time!==sky.clock||placeEl.dataset.period!==activePeriod||placeEl.dataset.mode!==opt.timeOfDay){
       placeEl.dataset.time=sky.clock
       placeEl.dataset.period=activePeriod
@@ -858,13 +927,13 @@ export function createWorld(opt, callbacks) {
     const scenery = pass.render(dt === 0.001) || 0
     if (location.search.includes('stats'))
       window.worldStats = {
-        weather:opt.weather, preview, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
+        weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         height:player.root.position.y,ground:set.floorY(x,z),board:tricks.skating,jump:tricks.jumping,seated:!!tricks.seated,door:crossing?.u,
         pickup:pickup||stepOn?.k,parking:remember(),skate:tricks.skating?{contact:tricks.board.contact,error:[...tricks.board.errors]}:null,
         bike:bike.mounted?bike.stats():null, residents: 0, timeMode:opt.timeOfDay, period:activePeriod, clock:sky.clock,
-        renderMode:opt.renderMode,aspect:cam.aspect,insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
+        tracks:stepsFX.stats,wet:opt.wet,nightLevel:night,dusk:scene.userData.dusk,aspect:cam.aspect,insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
         flakes: snow.count(),
         cats: gear.all.map(o => ({id:o.id, coat:o.coat || 'cat-orange', x:o.x,z:o.z,held:o.active,clip:o.rig.mode})),
         companions: gear.strays.length + gear.items.length,
@@ -898,8 +967,8 @@ export function createWorld(opt, callbacks) {
     }
     const n = Math.ceil(dt / 0.016)
     if(preview==='portal')player.animate(t,dt,0,yaw,{night:curNight})
-    if(preview==='phone')player.animate(t,dt,0,yaw,{phone:true,night:curNight})
-    if (!preview&&!rig.filming) for (let i = 0; i < n; i++) move(dt / n)
+    if(preview==='phone'&&!lensLive)player.animate(t,dt,0,yaw,{night:curNight})
+    if ((!preview||preview==='phone'&&lensLive)&&!rig.filming) for (let i = 0; i < n; i++) move(dt / n)
     draw(dt)
     raf = requestAnimationFrame(loop)
   }
@@ -948,10 +1017,10 @@ export function createWorld(opt, callbacks) {
     refreshView(){resize(true);renderer.shadowMap.needsUpdate=true},
     preview(kind){
       if(!running)resume()
-      if(kind==='phone'||kind==='portal')mount(false)
-      preview=kind;entry=0;hud.hidden=true;controls.enable(false);rig.enable(false)
+      if(kind==='portal'||kind==='phone'&&preview!=='phone'){mount(false);tricks.reset();path=[];velX=velZ=0}
+      preview=kind;entry=0;hud.hidden=true;controls.enable(kind==='phone'&&lensLive);rig.enable(false)
     },
-    visits:[...visits],
+    lens,visits:[...visits],
     station:stop,
     adventure,renderer, parked,
     board(progress){
@@ -1048,6 +1117,7 @@ export function createWorld(opt, callbacks) {
     },
     leaveRoom(){crossing={exit:true,u:0};path=[];tricks.reset()},
     start(p) {
+      set.doorway(0)
       mount(false)
       rig.stop()
       if (!p) p = lane
@@ -1070,7 +1140,7 @@ export function createWorld(opt, callbacks) {
       }
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
-      entry=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
+      entry=p!==spawn||matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
       for(const k of ['board','bike']){
         const place=p.rides?.[k]
         park(k,valid(place)&&street.free(place.x,place.z)?place:garage[k])

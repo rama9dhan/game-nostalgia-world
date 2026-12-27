@@ -35,7 +35,7 @@ const defaults = {
   camera: 'wide',
   sensitivity: 0.5,
   lang: 'id',
-  quality: 'mid', renderMode:'melati',
+  quality: 'mid', wet:false,
   timeOfDay: 'auto',
   season: 'summer', weather:'clear',
   master: 0.75,
@@ -52,13 +52,13 @@ try {
 const opt = { ...defaults }
 for (const k in defaults) {
   if(k==='timeOfDay')continue
-  if(k==='renderMode'){if(data.options?.renderMode==='cinema')opt.renderMode='cinema';continue}
+  if(k==='wet'){opt.wet=data.options?.wet===true;continue}
   const v = data.options?.[k]
   if (
     k === 'lang'
       ? ['en', 'id'].includes(v)
       : k === 'camera'
-        ? ['third', 'close', 'wide', 'cinema'].includes(v)
+        ? ['third', 'close', 'wide'].includes(v)
         : k === 'quality'
           ? ['low', 'mid', 'high'].includes(v)
             : k === 'weather' ? ['clear','rain','storm','cloud'].includes(v) : k === 'season'
@@ -129,7 +129,7 @@ function sync() {
   else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
-  if (active && !playing() && !document.hidden && screen()==='world') sound.start()
+  if (active && !playing() && !document.hidden && ['world','phone'].includes(screen())) sound.start()
   else sound.stop()
 }
 let handset
@@ -139,7 +139,7 @@ function pills(opt){
  section('weather','Ubah Cuaca',{clear:[symbol('clear'),'Cerah'],rain:[symbol('rain'),'Hujan'],storm:[symbol('storm'),'Badai Petir'],cloud:[symbol('cloud'),'Mendung Suram']})
 }
 function refresh() {
- if(screen()!=='phone'&&handset){handset.close();handset=null}
+ if(handset){handset.close();handset=null}
   sync()
   const { t, btn, panel, title, settings, quick, cards } = menu(opt)
   document.documentElement.lang = opt.lang
@@ -160,7 +160,7 @@ function refresh() {
     case 'portal':html+=panel('portal',portalMenu());break
     case 'phone':
       app.replaceChildren()
-      handset=phone(world.renderer.domElement,back,sound.effect)
+      handset=phone(world.renderer.domElement,back,sound.effect,world.lens,k=>{if(k==='map')stack.pop();open(k)})
       return
     case 'pause':
       html += panel(
@@ -446,10 +446,8 @@ app.onclick = (e) => {
    app.querySelectorAll('[data-'+k+']').forEach(el=>el.setAttribute('aria-pressed',el===b))
    return
   }
-  if(b.dataset.render){
-   opt.renderMode=b.dataset.render
-   app.querySelectorAll('[data-render]').forEach(el=>el.setAttribute('aria-pressed',el===b))
-   save();world?.refreshView();return
+  if(b.hasAttribute('data-wet')){
+   opt.wet=!opt.wet;b.setAttribute('aria-pressed',opt.wet);save();world?.refreshView();return
   }
   if(b.dataset.side){if(active)stack=['world'];else stack=['title'];refresh();return special(b.dataset.side)}
   if(b.dataset.portal){
@@ -555,10 +553,17 @@ const soon=()=>core().then(m=>m.loadArt()).catch(()=>{})
 if(!navigator.connection?.saveData)setTimeout(soon,350)
 async function special(id){
  save();pendingLegacy=true;sync()
+ const curtain=id==='bedroom'?document.createElement('div'):null
+ if(curtain){
+  curtain.id='door-fade';curtain.style.cssText='position:fixed;inset:0;z-index:2800;background:#130e0c;opacity:0'
+  document.body.append(curtain)
+  const ease=curtain.animate([{opacity:0},{opacity:1}],{duration:250,fill:'forwards'})
+  await ease.finished
+ }
  try{
-  const side=['metro','ketapel'].includes(id)
+  const side=['metro','ketapel','pletokan'].includes(id)
   if(side||id==='speedboat')data.recent=[id,...data.recent.filter(g=>g!==id)].slice(0,activities.length)
-  const mod=await (side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
+  const mod=await (id==='pletokan'?import('./pletokan/session.js'):side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
    if(id==='bedroom'&&active)world.leaveRoom()
    ride=null
@@ -568,7 +573,10 @@ async function special(id){
   const sceneOpt=active?{...opt,timeOfDay:world.period()}:opt
   ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done)
  }catch(e){console.error(e);open('error')}
- finally{pendingLegacy=false;sync()}
+ finally{
+  pendingLegacy=false;sync()
+  if(curtain)requestAnimationFrame(()=>curtain.animate([{opacity:1},{opacity:0}],{duration:540,delay:135,fill:'forwards'}).finished.then(()=>curtain.remove()))
+ }
 }
 async function begin(k) {
   if (active && k === 'continue') return back()

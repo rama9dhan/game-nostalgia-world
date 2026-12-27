@@ -77,12 +77,12 @@ export function decor(scene){
  slab(shirt,0xba3033,0,.079,.074,.048,.275,.02)
  slab(shirt,0xad2624,.12,.069,.067,.083,.091,.028)
  // Bolster and painted rings.
- const pillow=mesh(scene,new T.CylinderGeometry(.116,.116,.83,28),0xf2c478,-2.475,.766,-.12)
+ const pillow=mesh(scene,new T.CylinderGeometry(.116,.116,.83,28),0x98bbd7,-2.475,.766,-.12)
  pillow.rotation.x=Math.PI/2
- for(const sign of [-1,1])for(let i=0;i<3;i++)mesh(pillow,new T.CylinderGeometry(.118,.118,.019,26),i===1?0x72472c:0xb56038,0,sign*(.332+i*.031),0)
- const fan=new T.Group();scene.add(fan);fan.position.set(2.32,0,.125);fan.rotation.y=-.72
- mesh(fan,new T.CylinderGeometry(.236,.282,.067,28),0x427684,0,.068,0)
- mesh(fan,new T.CylinderGeometry(.024,.039,1.13,16),cream,0,.622,0)
+ for(const sign of [-1,1])for(let i=0;i<3;i++)mesh(pillow,new T.CylinderGeometry(.118,.118,.019,26),i===1?0x345c89:0xfff4d9,0,sign*(.332+i*.031),0)
+ const fan=new T.Group();scene.add(fan);fan.position.set(-2.712,1.247,.99);fan.rotation.y=Math.PI/2
+ slab(fan,0x657789,0,1.17,-.14,.242,.335,.17)
+ slab(fan,0x4e626a,.04,.72,-.13,.01,.9,.012)
  const rotor=new T.Group();fan.add(rotor);rotor.position.y=1.194
  for(let j=0;j<3;j++){
   const s=j*2*Math.PI/3,o=mesh(rotor,new T.SphereGeometry(1,18,9),0x2d8fa5,Math.sin(s)*.159,Math.cos(s)*.159,0)
@@ -101,7 +101,7 @@ export function decor(scene){
   slab(comic,0xffedbd,0,0,.201,.304,.028,.018,.005)
  }
  // Fan sound is deliberately visual only. Its speed coasts down after switch-off.
- let spin=7,angle=.31,pitch=.415,joystick=[0,0],pointer
+ let spin=7,angle=.344,pitch=.317,joystick=[0,0],pointer
  const pad=document.createElement('div');pad.className='roomStick';pad.innerHTML='<i></i>';document.getElementById('inside').append(pad)
  function stick(e){
   if(e.pointerId!==pointer)return
@@ -122,7 +122,7 @@ export function decor(scene){
  return {frames,fan:true,get angle(){return angle},get stick(){return joystick},update(cam,dt,hero,phase){
   spin=T.MathUtils.damp(spin,this.fan?9:0,2.8,dt);rotor.rotation.z+=dt*spin
   pad.hidden=phase!=='walk'
-  const dst=cam.aspect<1?Math.min(11.8,6.63/cam.aspect):7.14
+  const dst=cam.aspect<1?Math.min(11.8,6.15/cam.aspect):6.57
   const x=Math.sin(angle),z=Math.cos(angle)
   origin.set(hero.x*.187,1,hero.z*.19)
   cam.position.set(origin.x+dst*x*Math.cos(pitch),origin.y+dst*Math.sin(pitch),origin.z+dst*z*Math.cos(pitch))

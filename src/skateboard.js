@@ -32,7 +32,7 @@ export function actions(parent,hud){
  tools.innerHTML=Object.entries(acts).map(([k,title])=>'<button title="'+title+'" aria-label="'+title+'" data-emote="'+k+'">'+symbol(k)+'</button>').join('')
  hud.append(tools)
  let skate=false,hop=0,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false
- let impulse=0
+ let impulse=0,glide=0,prevSpeed=0
  const board={deck,errors:[0,0],push:0,phase:0}
  function park({x,z,yaw},y){
   reset()
@@ -41,7 +41,7 @@ export function actions(parent,hud){
   deck.rotation.set(0,yaw,0,'YXZ')
  }
  function reset(){
-  sitting=0;seat=null;skate=false;mount=0;hop=0;pose='';impulse=0
+  sitting=0;seat=null;skate=false;mount=0;hop=0;pose='';impulse=phase=glide=prevSpeed=0
   tools.querySelector('[data-emote=board]').setAttribute('aria-pressed','false')
  }
  function act(k,player,place){
@@ -80,9 +80,16 @@ export function actions(parent,hud){
   root.scale.set(1+.027*press,1-.054*press+.018*air,1+.027*press)
   const d=yaw-prev;prev=yaw
   carve=T.MathUtils.damp(carve,T.MathUtils.clamp(Math.atan2(Math.sin(d),Math.cos(d))/dt,-2.6,2.6),8,dt)
-  impulse=T.MathUtils.damp(impulse,skate&&move&&!hop?1:0,11,dt)
-  if(impulse<.03)phase=0
-  phase=(phase+dt*(.91+Math.min(.38,speed*.07)))%1
+  glide=Math.max(0,glide-dt)
+  if(!move&&speed<.28)glide=0
+  if(skate&&!hop&&!impulse&&move&&(!glide||(speed-prevSpeed>dt*5&&glide<1.16))){
+   impulse=1;phase=0
+  }
+  if(impulse){
+   phase=Math.min(1,phase+dt*(1.25+.035*speed))
+   if(phase>=1){impulse=0;phase=0;glide=1.76+.093*speed}
+  }
+  prevSpeed=speed
   if(skate){
    deck.position.copy(root.position)
    deck.rotation.set(air*(.23-.62*progress),yaw,-carve*.039,'YXZ')

@@ -1,3 +1,4 @@
+import {fields as plots,islandRails} from './island.js'
 import * as T from 'three'
 import {
   group,
@@ -79,8 +80,8 @@ export function fields(scene, block, detail) {
       #include <colorspace_fragment>
     }`,
   })
-  const water = new T.Mesh(new T.PlaneGeometry(34, 1.82), surface)
-  water.position.set(36.2, 0.022, 7.24)
+  const water = new T.Mesh(new T.PlaneGeometry(17.45, 1.82), surface)
+  water.position.set(27.925, 0.022, 7.24)
   water.rotation.x = -pi / 2
   scene.add(water)
   // Neat stone culvert headwall where the canal begins cleanly east of Toko Mainan
@@ -91,7 +92,7 @@ export function fields(scene, block, detail) {
     box(
       glints,
       pick([0xbeb69a, 0xffe7b6, 0x94ad9e]),
-      19.4 + rnd() * 22,
+      19.4 + rnd() * 16.8,
       0.018,
       6.61 + rnd() * 1.25,
       0.07 + rnd() * 0.32,
@@ -102,7 +103,7 @@ export function fields(scene, block, detail) {
   for (const [from, to] of [
     [19.2, 24],
     [26, 34],
-    [36, 49],
+    [36, 36.64],
   ]) {
     block((from + to) / 2, 7.24, to - from, 1.53)
     for (const side of [-1, 1]) {
@@ -157,13 +158,7 @@ export function fields(scene, block, detail) {
         }`,
       )
   }
-  for (const [x, z, w, d] of [
-    [22, 12.25, 3.48, 7.48],
-    [30, 12.25, 7.7, 7.48],
-    [42, 13, 11.7, 10],
-    [37, 23.8, 17, 8],
-    [33, 32, 13, 5],
-  ]) {
+  for (const [x, z, w, d] of plots) {
     block(x, z, w, d)
     const pool = new T.Mesh(new T.PlaneGeometry(w,d), surface)
     pool.position.set(x,.021,z)
@@ -217,7 +212,8 @@ export function fields(scene, block, detail) {
   for (const [pA, pB] of scarerLines) {
     pole(g, wood, [pA[0], 0, pA[2]], pA, 0.045)
     pole(g, wood, [pB[0], 0, pB[2]], pB, 0.045)
-    pole(g, white, pA, pB, 0.012)
+    const point=u=>[pA[0]+(pB[0]-pA[0])*u,pA[1]-.16*Math.sin(u*Math.PI),pA[2]+(pB[2]-pA[2])*u]
+    for(let i=0;i<8;i++)pole(g,white,point(i/8),point((i+1)/8),.012)
     for (let f = 1; f <= 7; f++) {
       const u = f / 8
       const fx = pA[0] + (pB[0] - pA[0]) * u
@@ -253,16 +249,14 @@ export function fields(scene, block, detail) {
   sign(marker, 'SAWAH  →', 0, 1.17, 0.095, 1.65, 0.38, 0x614934)
   marker.rotation.y = -0.35
   block(26.85, 8.25, 0.12, 0.43)
-  for (let x = -27; x < 37; x += 2) {
-    for (const z of [-7.2, 33.48]) {
-      for (const h of [0.34, 0.69]) pole(g, wood, [x, h, z], [x + 2, h, z], 0.058)
-      cyl(g, dark, x, 0.42, z, 0.094, 0.91)
-    }
-  }
-  for (const x of [37.38]) {
-    for (let z = -7; z < 34; z += 2) {
-      for (const h of [0.34, 0.69]) pole(g, wood, [x, h, z], [x, h, z + 2], 0.058)
-      cyl(g, dark, x, 0.42, z, 0.094, 0.91)
+  for(const [x1,z1,x2,z2] of islandRails){
+    const count=Math.ceil(Math.hypot(x2-x1,z2-z1)/1.84)
+    for(const h of [.32,.69])pole(g,wood,[x1,h,z1],[x2,h,z2],.077)
+    for(let i=0;i<=count;i++){
+      const x=x1+(x2-x1)*i/count,z=z1+(z2-z1)*i/count
+      const gate=!i||i===count
+      cyl(g,dark,x,gate?.55:.43,z,gate?.17:.116,gate?1.1:.91)
+      if(gate)cyl(g,0xeab879,x,1.04,z,.18,.12)
     }
   }
   bakeCells(g)

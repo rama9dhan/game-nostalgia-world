@@ -50,7 +50,7 @@ export function bicycle(parent,floorY,free){
   pole(fork,leather,[s*.132,.914,-.123],[s*.251,.914,-.123],.034)
   pole(fork,gold,[s*.132,.914,-.123],[s*.143,.914,-.123],.037)
   pole(fork,steel,[s*.148,.902,-.085],[s*.148,.914,-.123],.023)
-  grips.push(group(fork,s*.179,.914,-.123))
+  grips.push(group(fork,s*.188,.914,-.123))
   pole(body,dark,[-.056,R+s*.039,-half],[-.056,crankY+s*.079,-.034],.009)
   pole(drive,steel,[s*.072,0,0],[s*.083,s*throwRadius,0],.019)
   pole(drive,dark,[s*.08,s*throwRadius,0],[s*.154,s*throwRadius,0],.018)
@@ -127,7 +127,7 @@ export function bicycle(parent,floorY,free){
   },
   settle(dt){
    const a=bike.rest=damp(bike.rest,bike.speed<.09?1:0,10,dt)
-   bike.seat.set(.047*a,.739-.179*a,-.16+.159*a)
+   bike.seat.set( .036*a,.739-.118*a,-.16+.159*a)
    bike.bank=bike.bank*(1-a)-.052*a
   },
   place(x,z,yaw,night=0){
@@ -154,7 +154,7 @@ export function bicycle(parent,floorY,free){
     }
    }
    frame.position.y+=lift+.002
-   bike.ground.set(x+.24*cos(yaw)+.06*sin(yaw),0,z-.24*sin(yaw)+.06*cos(yaw))
+   bike.ground.set(x+.175*cos(yaw)+.051*sin(yaw),0,z-.175*sin(yaw)+.051*cos(yaw))
    bike.ground.y=floorY(bike.ground.x,bike.ground.z)+.003
    shade.position.set(x,floorY(x,z)+.012,z)
    shade.rotation.set(pitch-PI/2,yaw,0,'YXZ')

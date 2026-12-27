@@ -5,7 +5,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { group, sign, shadow, bake, batchScenery, pole, cyl, box, wood, dark, ink, yellow, teal, pi } from './art.js'
-import { mini, bajajGame, metroGame, games, tokoSpots } from './registry.js'
+import { mini, bajajGame, clash, metroGame, games, tokoSpots } from './registry.js'
 import { saved, paints } from './adventures/bajaj/model.js'
 
 const names = ["01_rumahku","02_warung_bu_sari","03_pos_ronda","04_jembatan_bambu","05_sd_tunas_jaya","06_toko_mainan","07_bajaj_express","08_mini4wd_hero_car","09_mini4wd_track_table","10_mini_bianglala","11_tenda_pasar_malam","12_gerobak_bakso_pasar_malam"]
@@ -131,9 +131,29 @@ export function assemble(scene, street, obstacle, templates = assets) {
     booth.traverse(o=>{if(o.isMesh)o.material.color.setHex([0xcffff8,0xffdfdc,0xffecc1,0xe1ecff][i])})
     solid(x,24.03,[2.21,2.23,2.48,2.98][i],2.85,2.05)
   }
-  // Beyond the boundary the tiled roofs lead into the distant hills.
-  for (const [x,z,angle,i] of [[7,-13,-.3,1],[-8,-14,.12,2],[27,-13,.32,1]]) {
-    model(i,x,z,angle)
+  {
+    const {x,z}=clash, stand=group(props,x,0,z)
+    solid(x,z,2.06,2.14,1.15)
+    for(const side of [-1,1]){
+      pole(stand,wood,[side*.89,0,-.37],[side*.89,2.19,-.37],.1)
+      pole(stand,wood,[side*.89,0,.41],[side*.89,.79,.41],.1)
+    }
+    box(stand,teal,0,.49,0,2,.58,1)
+    box(stand,wood,0,.81,0,2.12,.114,1.08)
+    box(stand,0x183849,0,1.45,-.41,1.8,1.12,.09)
+    for(let i=0;i<9;i++)box(stand,i%2?0xfff4c8:0xf79432,(i-4)*.25,2.24,-.03,.25,.12,1.07).rotation.x=.17
+    for(let j=0;j<2;j++){
+      const toy=group(stand,0,1.18+j*.436,-.16)
+      toy.rotation.z=.13
+      const shade=j?0x8da838:0xc97934
+      pole(toy,shade,[-.72,0,0],[.52,0,0],.21)
+      box(toy,0xffc172,.09,.019,0,.26,.056,.59).rotation.x=.72
+      if(!j)box(toy,wood,.38,-.14,0,.18,.32,.131).rotation.z=.25
+      else pole(toy,wood,[.48,0,0],[.77,0,0],.07)
+      for(let k=0;k<3;k++)pole(toy,[0xff4d3e,0xffd237,0x179dff][k],[-.44+k*.06,0,0],[-.39+k*.06,0,0],.226)
+    }
+    sign(stand,'PLETOKAN CLASH',0,2.02,.5,2.19,.4,0x1b5062)
+    sign(stand,'DUEL UDARA   4 v 4',0,.48,.515,1.72,.34,0xae4821)
   }
   const signs = [
     ['WARUNG BU SARI',14,2.68,-.93,3,.48,0x215e59],
@@ -179,24 +199,17 @@ export function assemble(scene, street, obstacle, templates = assets) {
     const top=ray.intersectObject(bridges[0],true)[0]?.point.y
     deck.push(Math.max(0,top??0))
   }
-  // The original facade is at z=-2.748. Seat the hinge in the jamb,
-  // and cover the complete baked door, including the upper rail and knob.
-  const entry=group(scene,-.631,.286,-2.714)
-  slab(entry,new T.MeshBasicMaterial({color:0x080506}),.633,1,-.055,1.38,2.025,.074)
-  slab(entry,0x553524,.634,.003,-.01,1.37,.042,.26)
-
-  const leaf=group(entry)
-  slab(leaf,0x783e26,.631,1,0,1.25,2,.053,.027)
-  for(let i=0;i<6;i++)slab(leaf,i%2?0x884b30:0x8f5232,.111+i*.208,1,.045,.199,1.93,.033,.009)
-  for(const h of [.17,1.02,1.87])slab(leaf,0x70402b,.63,h,.075,1.2,.097,.055)
-  for(const x of [-.055,1.325])slab(entry,0x63311a,x,1,-.059,.136,2.16,.236)
-  slab(entry,0x78432a,.638,2.034,0,1.51,.165,.22)
-  const knob=new T.Mesh(new T.SphereGeometry(.058,16,12),new T.MeshStandardMaterial({color:0xe4ae53,metalness:.42,roughness:.26}))
-  knob.position.set(1.09,.87,.106);leaf.add(knob)
-  const opening=new T.Mesh(new T.PlaneGeometry(1.34,2.02),new T.MeshBasicMaterial({color:0x060405}))
-  entry.add(opening);opening.position.set(.638,1,-.014)
+  // The house already contains its door. Only mask the recessed doorway during entry.
+  const opening=new T.Mesh(new T.PlaneGeometry(1.15,1.88),new T.MeshBasicMaterial({color:0x030202,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
+  opening.visible=false;opening.position.set(0,1.21,-2.784);scene.add(opening)
+  function doorway(u){
+    opening.visible=u>0
+    opening.material.opacity=u
+    opening.scale.x=.08+.92*u
+    opening.position.x=.575*(u-1)
+  }
   function floorY(x,z) {
-    if(x< -20.1)return terrainY(x,z)
+    if(x< -20.1||x>37||z< -7||z>33)return terrainY(x,z)
     if(Math.abs(x)<.95 && z<-.66 && z>-2.95){
      return .118*T.MathUtils.smoothstep(-z,.695,.861)+.17*T.MathUtils.smoothstep(-z,.932,1.108)
     }
@@ -300,5 +313,5 @@ export function assemble(scene, street, obstacle, templates = assets) {
       car.rotation.y=Math.atan2(1.14*Math.cos(a),-.516*Math.sin(a))
     }
   }
-  return {floorY, update,leaf, parked:{apply,door:new T.Group()}}
+  return {floorY, update,doorway, parked:{apply,door:new T.Group()}}
 }

@@ -1,0 +1,88 @@
+import * as T from 'three'
+import {beach} from './island.js'
+
+// Use the same lane/noise thresholds as the planar reflection material.
+const fract=n=>n-Math.floor(n)
+function hash(x,z){
+ let a=fract(x*.1031),b=fract(z*.103),c=fract(x*.0973)
+ const f=a*(b+33.33)+b*(c+33.33)+c*(a+33.33)
+ return fract((a+b+2*f)*(c+f))
+}
+function noise(x,z){
+ const a=Math.floor(x),b=Math.floor(z),u=T.MathUtils.smoothstep(x-a,0,1),v=T.MathUtils.smoothstep(z-b,0,1)
+ return T.MathUtils.lerp(T.MathUtils.lerp(hash(a,b),hash(a+1,b),u),T.MathUtils.lerp(hash(a,b+1),hash(a+1,b+1),u),v)
+}
+export function contactFX(parent){
+ const stamp=document.createElement('canvas')
+ stamp.width=64;stamp.height=128
+ const c=stamp.getContext('2d');c.filter='blur(1px)'
+ c.fillStyle='#fff';c.beginPath();c.roundRect(5,5,54,118,26);c.fill()
+ c.globalCompositeOperation='destination-out'
+ for(let i=0;i<9;i++)c.fillRect(11,18+11*i,42,2)
+ const sole=new T.CanvasTexture(stamp),d=new T.Object3D()
+ const make=(g,n,mat)=>{
+  const o=new T.InstancedMesh(g,new T.MeshBasicMaterial({transparent:true,depthWrite:false,...mat}),n)
+  o.count=0;o.frustumCulled=false;parent.add(o);return o
+ }
+ const marks=make(new T.PlaneGeometry(.121,.249).rotateX(-Math.PI/2),64,{map:sole,opacity:.63})
+ const fades=new T.InstancedBufferAttribute(new Float32Array(64),1)
+ marks.geometry.setAttribute('soleAlpha',fades)
+ marks.material.onBeforeCompile=s=>{
+  s.vertexShader='attribute float soleAlpha; varying float vSole;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSole=soleAlpha;')
+  s.fragmentShader='varying float vSole;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','diffuseColor.a*=vSole;\n#include <alphatest_fragment>')
+ }
+ const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
+ const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xb1e6ff,opacity:.86})
+ const pool=[],stats={snow:0,mud:0,water:0}
+ let prev=null,dist=0,step=1
+ function put(m,sx,sy,sz){
+  d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
+ }
+ function tick(t,x,y,z,yaw,opt,walking){
+  const snow=opt.season==='winter',wet=opt.wet||['rain','storm'].includes(opt.weather)
+  const mode=snow?'snow':wet?'wet':'dry'
+  if(prev?.mode!==mode)pool.length=0
+  const travel=prev?Math.hypot(x-prev.x,z-prev.z):0
+  if(walking&&travel<.76)dist+=travel
+  else dist=0
+  prev={x,z,mode}
+  if(dist>.365&&mode!=='dry'){
+   dist=0;step=-step
+   const px=x+step*.087*Math.cos(yaw),pz=z-step*.087*Math.sin(yaw)
+   const lane=Math.min(Math.abs(Math.abs(px)-7),Math.abs(pz-4.75-13*T.MathUtils.clamp(Math.round((pz-4.75)/13),0,2)))
+   const road=lane<1.41&&px> -21&&px<37&&pz<32&&pz> -6
+   const tide=beach(px,pz)<.61
+   const poolLevel=.64*noise(px*.87,pz*.87)+.24*noise(px*3.4,pz*3.4)+.12*noise(px*15,pz*15)
+   const kind=snow?'snow':(tide||road&&poolLevel>.33)?'water':!road?'mud':null
+   if(kind){
+    pool.push({x:px,z:pz,y:y+(snow?.046:.024),yaw:Math.PI+yaw+.075*step,t,kind})
+    if(pool.length>64)pool.shift()
+    stats[kind]++
+   }
+  }
+  marks.count=waves.count=drops.count=0
+  while(pool.length&&t-pool[0].t>9)pool.shift()
+  for(const f of pool){
+   const a=t-f.t
+   d.rotation.set(0,f.yaw,0)
+   if(f.kind==='water'){
+    if(a>.62||waves.count>=16)continue
+    const r=.056+a*.55
+    d.position.set(f.x,f.y,f.z);put(waves,r,1,r)
+    if(a<.35)for(let j=0;j<7;j++){
+     const s=1-a/.35,b=j*2.399+f.yaw
+     d.position.set(f.x+a*.7*Math.cos(b),f.y+(2+j*.19)*a*s,f.z+a*.75*Math.sin(b));put(drops,s,s*1.7,s)
+    }
+   }else{
+    const s=1-T.MathUtils.smoothstep(a,3.4,8.9)
+    d.position.set(f.x,f.y,f.z)
+    marks.setColorAt(marks.count,new T.Color(f.kind==='snow'?0x7688aa:0x4f301c))
+    fades.setX(marks.count,s)
+    put(marks,1,1,1)
+   }
+  }
+  if(marks.count)fades.needsUpdate=true
+  for(const m of [marks,waves,drops])if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+ }
+ return {stats,tick}
+}

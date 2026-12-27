@@ -70,12 +70,12 @@ export function wetRoads(parent,renderer){
  puddle.visible=false
  parent.add(puddle)
  return (t,opt,x,z)=>{
-  const film=opt.renderMode==='cinema'
-  puddle.visible=opt.season!=='winter' && (film||['rain','storm'].includes(opt.weather)) && x> -25 && z<36
+  const after=opt.wet
+  puddle.visible=opt.season!=='winter' && (after||['rain','storm'].includes(opt.weather)) && x> -25 && z<36
   if(!puddle.visible)return
   const w=opt.quality==='low'?384:opt.quality==='high'?896:640
   if(target.width!==w)target.setSize(w,Math.round(w*.61))
-  mat.uniforms.wet.value=film?1:.53
+  mat.uniforms.wet.value=after?.86:.97
   mat.uniforms.tick.value=t
  }
 }

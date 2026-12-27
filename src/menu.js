@@ -5,7 +5,7 @@ import {
   Shirt,
   Compass,
   Camera, Smartphone,
-  Clapperboard,
+
   Mountain,
   ScanFace,
   PersonStanding,
@@ -35,7 +35,7 @@ export const icons = {
   avatar: Shirt,
   explore: Compass,
   camera: Camera,
-  cinema: Clapperboard,
+
   wide: Mountain,
   follow: ScanFace,
   third: PersonStanding,
@@ -77,10 +77,7 @@ export function menu(opt) {
     settings: () =>
       panel(
         'settings',
-        '<div class="renderName">'+t(['Gaya render','Rendering style'])+'</div><div class="render-tabs" role="group" aria-label="Render">'+
-        ['melati','cinema'].map((k,i)=>'<button data-render="'+k+'" aria-pressed="'+(opt.renderMode===k)+'">'+
-        '<i></i><strong>'+(i?t(['Sinematik','Cinematic']):'Melati')+'</strong><small>'+
-        (i?t(['Kamera rendah · Pantulan','Low angle · Reflections']):t(['Natural · Hangat','Natural · Warm']))+'</small></button>').join('')+'</div>'+
+        '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+t(['Efek Habis Hujan (Pantulan Basah)','Wet roads after rain'])+'</span><i></i></button>'+
         select('lang', [
           ['id', 'Indonesia'],
           ['en', 'English'],

@@ -1,3 +1,4 @@
+import {beach,islandGLSL} from './island.js'
 import * as T from 'three'
 import {
   paint,
@@ -154,7 +155,7 @@ export function terrain(scene) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: atlas }
     shader.vertexShader='varying vec2 shoreXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshoreXZ=(modelMatrix*vec4(position,1.)).xz;')
-    shader.fragmentShader='varying vec2 shoreXZ;\n'+shader.fragmentShader
+    shader.fragmentShader=islandGLSL+'varying vec2 shoreXZ;\n'+shader.fragmentShader
     shader.fragmentShader =
       'uniform sampler2D grit;\n' +
       shader.fragmentShader.replace(
@@ -177,8 +178,8 @@ export function terrain(scene) {
         vec3 brick=fired*(.7+.51*fine.g+.34*patches.r+bevel*.53);
         diffuseColor.rgb=mix(vec3(.121,.068,.041),brick,smoothstep(.039-aa,.057+aa,edge));
       }
-      float bay=shore.x+26.61-.39*sin(.48*shore.y)-.17*cos(1.38*shore.y);
-      float sand=1.-smoothstep(3.42,5.38,bay+.24*sin(shore.y*.9)+.48*(fine.r-.42));
+      float bay=beach(shore);
+      float sand=1.-smoothstep(3.58,5.66,bay+.24*sin(shore.y*.9)+.48*(fine.r-.42));
       float grain=fract(52.982*fract(dot(shore*86.,vec2(.067,.006))));
       vec3 dunes=mix(vec3(.58,.338,.167),vec3(.94,.703,.386),smoothstep(.31,1.27,bay+.06*grain));
       diffuseColor.rgb=mix(diffuseColor.rgb,dunes*(.83+.18*patches.g+.093*fine.r+.055*grain),sand);
@@ -189,7 +190,7 @@ export function terrain(scene) {
   const v=ground.attributes.position
   for(let i=0;i<v.count;i++){
     const x=v.getX(i)+12,z=13-v.getY(i)
-    const q=Math.min(x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z),37-z+1.05*Math.sin(x*.36)+.54*Math.cos(x))
+    const q=beach(x,z)
     v.setZ(i,-.18*(1-T.MathUtils.smoothstep(q,-.48,.85))-.59*(1-T.MathUtils.smoothstep(q,-2.9,-.42)))
   }
   ground.computeVertexNormals()
@@ -539,10 +540,6 @@ export function garden(scene, block, hide, detail) {
     [29.13,1.3,.75],[22.22,1.08,.71],
     [-5.66,.63,.76],[2.5,21.5,.96],[-4.55,20.04,.84],
   ]
-  for (let x = -26; x < 47; x += 4 + rnd() * 4) {
-    trees.push([x, -20 - rnd() * 4, 1.23 + rnd() * 0.55], [x, 43 + rnd() * 3, 1.21 + rnd() * 0.45])
-  }
-  
   const trunks = group(scene)
   for (const [x, z, s] of trees) {
     mango(trunks, seasonalTrees, x, z, s)
@@ -592,14 +589,16 @@ export function garden(scene, block, hide, detail) {
         block(X, z + 2.56, 2.33, 0.11)
       }
     }
-    for (let x = -19.6; x < 35; x += 14) {
+    for (const x of [-19.6,-5.6,8.4,22.4,36.4]) {
       const b = z === 26 ? 32.15 : z === 13 && x>21 ? 16.24 : z + 2.12
       cyl(g, 0x544b43, x, 3, b, 0.147, 6, 0.76)
       box(g, dark, x, 5.64, b, 0.093, 0.097, 1.22)
       block(x, b, 0.17, 0.17)
       for (const d of [-0.47, 0.02, 0.47]) {
         cyl(g, inkColor, x, 5.8, b + d, 0.089, 0.23)
-        const pt = (u) => [x + 14 * u, 5.9 - Math.sin(u * pi) * (0.8 + 0.39 * d), b + d]
+        if(x>36)continue
+        const nextZ=z===13&&x+14>21?16.24:b
+        const pt = (u) => [x + 14 * u, 5.9 - Math.sin(u * pi) * (0.8 + 0.39 * d), b + d+(nextZ-b)*u]
         for (let j = 0; j < 10; j++) pole(g, inkColor, pt(j / 10), pt((j + 1) / 10), 0.017, 1, 4)
       }
     }

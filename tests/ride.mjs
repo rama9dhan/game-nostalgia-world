@@ -62,8 +62,8 @@ try{
   assert(f.seat<.001&&Math.min(...f.wheels)>=-.0001)
  }
  assert(err<.001)
- await click('[data-emote=bike]');await waitFor(()=>!worldStats.bike)
- await click('[data-emote=board]');await waitFor(()=>worldStats.board)
+ await click('#action[data-ride=Turun]');await waitFor(()=>!worldStats.bike)
+ await press('B');await waitFor(()=>worldStats.board)
  await press('J');await waitFor(()=>worldStats.jump);await snap('skate')
  await waitFor(()=>!worldStats.jump);await press('B')
  assert(!errors.length)

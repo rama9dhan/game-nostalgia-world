@@ -1,0 +1,36 @@
+import {page,browser,errors,wait} from './browser.mjs'
+import assert from 'node:assert/strict'
+const click=s=>page.locator(s).first().evaluate(e=>e.click())
+const until=f=>page.waitForFunction(f,null,{timeout:41000})
+const snap=async n=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+n+'15.jpg',quality:93})}
+const read=()=>page.evaluate(()=>{const {x,z,tracks,season,weather,preview}=worldStats;return {x,z,tracks,season,weather,preview}})
+async function walk(key,f){await page.keyboard.down(key);try{await until(f)}finally{await page.keyboard.up(key)}}
+try{
+ await page.addInitScript(()=>localStorage.setItem('gnw:world:1',JSON.stringify({version:1,position:{x:0,z:2.15,yaw:0,cameraYaw:0},options:{camera:'close',quality:'mid',weather:'rain',master:.15}})))
+ await page.reload();await click('[data-act=continue]')
+ await until(()=>window.worldStats?.weather==='rain'&&!worldStats.wet)
+ await wait(1300)
+ await walk('s',()=>worldStats.z>4.25)
+ console.log(await read())
+ await walk('d',()=>worldStats.x>1.7&&worldStats.tracks.water>0)
+ await snap('rain')
+ const {tracks}=await read()
+ assert(tracks.mud>0&&tracks.water>0)
+ await click('[data-action=pause]');await click('[data-weather=storm]');await until(()=>worldStats.weather==='storm')
+ await click('[data-weather=clear]');await click('[data-season=winter]');await click('[data-act=continue]')
+ await until(()=>worldStats.season==='winter'&&worldStats.weather==='clear')
+ await walk('a',()=>worldStats.tracks.snow>=6)
+ await snap('snow')
+ console.log(await read())
+ await click('[data-action=camera]');await click('[data-cam=live]');await until(()=>worldStats.lensLive)
+ const p=await read()
+ const b=await page.locator('#phone [data-pad]').boundingBox()
+ await page.mouse.move(b.x+b.width*.9,b.y+b.height*.5);await page.mouse.down()
+ await page.waitForFunction(x=>Math.abs(worldStats.x-x)>.22,p.x,{timeout:24000})
+ await page.mouse.up();await click('#phone [data-home]');await click('#phone [data-map]')
+ await until(()=>!!document.querySelector('#jump'));await snap('map')
+ await page.keyboard.press('Escape')
+ await until(()=>!document.querySelector('#phone')&&!worldStats.preview)
+ assert.deepEqual(errors,[])
+ console.log('Mud, splashes, snow, joystick and map OK')
+}catch(e){console.log(await read());await snap('errIsland');throw e}finally{await browser.close()}

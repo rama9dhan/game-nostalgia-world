@@ -1,0 +1,54 @@
+#phone.handset{position:fixed;inset:0;z-index:1190;display:grid;place-items:center;justify-content:center;padding:0;background:#191f2366;backdrop-filter:blur(11px);font:800 14px Nunito,sans-serif;color:#fff;touch-action:none}
+#phone.handset *{box-sizing:border-box}
+#phone.handset .glass{position:relative;isolation:isolate;border-radius:clamp(27px,5.5vmin,51px);width:min(93vw,1210px);height:min(89dvh,810px);overflow:hidden;border:7px solid #10161e;box-shadow:0 0 0 2px #848c95,0 0 0 4px #303643,0 26px 57px #110d0d9e;background:#121921}
+#phone.handset header{position:absolute;z-index:2;top:0;left:0;right:0;height:39px;margin:0;padding:0 6%;background:linear-gradient(#070e1980,transparent);color:white;text-shadow:0 1px 3px #1d252e88;pointer-events:none}
+#phone.handset header i{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:88px;height:22px;background:#06080b;border-radius:20px}
+#phone.handset header svg{width:17px;height:17px;vertical-align:middle}
+#phone.handset main{position:absolute;inset:0;overflow:hidden;text-align:center}
+#phone.handset button{font:900 14px Nunito,sans-serif;border:0;color:white;cursor:pointer;background:#132234a6;box-shadow:none;outline-offset:-2px;min-width:40px;min-height:40px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+#phone.handset button:hover{background-color:#526274be}
+#phone.handset :is([data-close],[data-home]){position:absolute;right:3%;top:42px;z-index:3;padding:7px}
+#phone.handset [data-home]{right:auto;left:3%}
+#phone.handset[data-page=home] [data-home]{display:none}
+#phone.handset .sunset{position:absolute;inset:0;background:radial-gradient(ellipse at 79% 5%,#ecab6791,transparent 43%),linear-gradient(145deg,#001b37ca,#0728468a 50%,#092c36d9),url('/hills-day.webp') 20% center/cover;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:7vh 3% 3vh;color:white}
+#phone.handset .sunset small{letter-spacing:.26em;color:#ffdf9f;font-size:11px}
+#phone.handset h1{font:900 clamp(25px,5.4vmin,51px) Nunito,sans-serif;letter-spacing:-.04em;color:white;margin:3px 0}
+#phone.handset .sunset p{color:#f8e5ce;margin:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#phone.handset .sunset nav{display:flex;margin:0;justify-content:center;gap:clamp(16px,3vw,50px);max-width:100%;flex-wrap:wrap}
+#phone.handset .sunset button{padding:0;display:grid;background:none;gap:10px;justify-items:center;min-width:78px;text-shadow:0 2px 5px #0e283a}
+#phone.handset .sunset i{width:clamp(53px,8.5vmin,84px);aspect-ratio:1;display:grid;place-items:center;border-radius:26%;box-shadow:0 7px 22px #03152250,inset 0 2px 3px #ffffff61}
+#phone.handset .sunset i svg{width:51%;height:51%;stroke-width:1.75}
+#phone.handset .sunset button:hover i{transform:translateY(-4px)}
+#phone.handset canvas{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;cursor:grab}
+#phone.handset[data-page=live] main:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(transparent 67%,#07152884)}
+#phone.handset[data-page=live] nav,#phone.handset .aimModes{position:absolute;display:flex;bottom:4%;left:50%;transform:translateX(-50%);gap:20px;margin:0;align-items:center;z-index:2}
+#phone.handset .aimModes{bottom:calc(4% + 72px);gap:3px;background:#0c151ea3;border-radius:25px;padding:3px}
+#phone.handset .aimModes button{background:none;font-size:12px;min-height:28px;padding:2px 14px}
+#phone.handset .aimModes button.active{color:#ffe299;background:#ffffff29}
+#phone.handset [data-capture]{padding:4px;border-radius:50%;width:64px;height:64px;border:3px solid white;background:none}
+#phone.handset [data-capture] i{background:white;border-radius:50%;width:100%;height:100%;transition:all .2s}
+#phone.handset [data-capture].video i{background:#fd513f}
+#phone.handset [data-capture].active i{border-radius:6px;width:52%;height:52%}
+#phone.handset [data-pad]{position:absolute;bottom:6%;left:5%;border:2px solid #fff9;background:#13223860;width:clamp(79px,15vmin,128px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;z-index:2}
+#phone.handset [data-pad] i{width:45%;aspect-ratio:1;border-radius:50%;background:#fffe;box-shadow:0 3px 10px #1322385a}
+#phone.handset .recClock:not(:empty){position:absolute;top:42px;left:50%;transform:translateX(-50%);color:white;border-radius:14px;background:#cc3628;padding:.37em 1em;z-index:3}
+#phone.handset .meter{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);width:14vmin;height:14vmin;border:1.5px solid #ffdc82;border-radius:9px;mask-image:conic-gradient(transparent 8%,black 9% 16%,transparent 17% 33%,black 34% 41%,transparent 42% 58%,black 59% 66%,transparent 67% 83%,black 84% 91%,transparent 92%);pointer-events:none}
+#phone.handset[data-page=gallery] main{padding:84px 6% 20px;overflow:auto;touch-action:pan-y}
+#phone.handset[data-page=gallery] :is(img,video){object-fit:contain;width:100%;height:48vh;max-height:48vh}
+#phone.handset[data-page=gallery] nav{display:flex;gap:6px;margin:12px auto;justify-content:center;flex-wrap:wrap;align-items:center}
+#phone.handset .shareTo{max-width:560px;margin:auto}
+@media(orientation:portrait){
+ #phone.handset .glass{width:min(95vw,620px);height:93dvh}
+ #phone.handset .sunset nav{max-width:295px;gap:23px 16px}
+ #phone.handset .sunset button{font-size:12px}
+ #phone.handset [data-pad]{bottom:23%;width:85px}
+}
+@media(max-height:500px){
+ #phone.handset .glass{height:94dvh;width:95vw}
+ #phone.handset .sunset{padding:40px 0 6px}
+ #phone.handset .sunset nav{gap:9px}
+ #phone.handset [data-pad]{bottom:5%}
+ #phone.handset[data-page=live] nav{left:auto;right:2%;bottom:50%;transform:translateY(60%);flex-direction:column;gap:9px}
+ #phone.handset .aimModes{bottom:4%}
+ #phone.handset [data-close]{top:29px}
+}

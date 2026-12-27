@@ -48,7 +48,7 @@ try{
   await zoom()
   const w=await stat()
   console.log('home',w.x,w.z,w.timeMode,w.clock,w.fauna,w.clips)
-  assert.deepEqual([w.residents,w.companions,w.insects,w.markers,w.timeMode,w.clock],[0,7,28,29,'auto','08.00'])
+  assert.deepEqual([w.residents,w.companions,w.insects,w.markers,w.timeMode,w.clock],[0,7,28,30,'auto','08.00'])
   assert.deepEqual(w.fauna.map(f=>f[0]),['hen0','hen1','hen2','bird3','bird4','bird5'])
   await snap('ayam')
   console.log(await page.locator('#prompt').textContent())
@@ -88,7 +88,7 @@ try{
   const periods=[...new Set(log.map(a=>a[3]))]
   const steps=new Set(log.map(a=>a[0])).size
   console.log('walking',periods,steps,[...new Set(log.map(a=>a[4]))])
-  assert.deepEqual(periods,['morning','evening','night'])
+  assert.deepEqual(periods,['morning','noon','evening','night'])
   assert(steps>20)
   for(let j=1;j<log.length;j++)assert(log[j][1]>=log[j-1][1]-.00001)
   for(const mode of ['morning','noon','evening','night','auto']){

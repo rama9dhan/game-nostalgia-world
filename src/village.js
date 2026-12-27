@@ -44,8 +44,13 @@ export function motion(root){
   const clip=clips.find(c=>c.name.endsWith(name))||clips[0]
   if(!clip)return
   if(current?.getClip()!==clip){
-   current?.fadeOut(.14)
-   current=mixer.clipAction(clip).reset().fadeIn(.14).play()
+   if(name==='Carry'){
+    mixer.stopAllAction();current=mixer.clipAction(clip).reset().play()
+    current.time=Math.min(.15,clip.duration*.25)
+   }else{
+    current?.fadeOut(.14)
+    current=mixer.clipAction(clip).reset().fadeIn(.14).play()
+   }
   }
   mixer.update(dt*rate)
  }

@@ -1,8 +1,9 @@
+import {shores} from './island.js'
 // All voices share the game's master bus, including weather and transients.
 // The instrumental beds are locally bundled so the village also plays offline.
 export function audio(opt){
  let ctx,bus,music,ambient,fx,hiss,active=false,period='morning',zone='home'
- let last=-1,lastCall=-30,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0,storm=-1
+ let last=-1,lastCall=-39,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0,storm=-1
  const beds=[],wind={},clamp=x=>Math.min(1,Math.max(0,x))
  const smooth=(p,n,t=.12)=>p.setTargetAtTime(n,ctx.currentTime,t)
  function gain(to,level=0){
@@ -67,16 +68,22 @@ export function audio(opt){
    .exponentialRampToValueAtTime(.00001,t+len)
   s.start(t);s.stop(t+len+.02)
  }
- function position(x,z,az,night,t){
+ let nextGull=0,nextCat=0,nextHen=0,catPan=0
+ function position(x,z,az,night,t,cats=[],flock=[]){
   if(!ctx||!active||ctx.currentTime-last<.045)return
   last=ctx.currentTime
   const dir=(a,b)=>((a-x)*Math.cos(az)-(b-z)*Math.sin(az))/(Math.hypot(a-x,b-z)+3)
-  const shore=clamp((-x-8)/17)**2,waves=(.55+.31*Math.sin(t*1.39)+.14*Math.sin(t*2.97))
+  const distances=shores(x,z),edge=Math.min(...distances)
+  const [sx,sz]=[[-29,z],[47,z],[x,-17],[x,43]][distances.indexOf(edge)]
+  const nearest=list=>list.filter(o=>!o.active).map(o=>({dist:Math.hypot(o.x-x,o.z-z),pan:dir(o.x,o.z)})).sort((a,b)=>a.dist-b.dist)[0]
+  const cat=nearest(cats),hen=nearest(flock.filter(o=>!o.bird))
+  catPan=cat?.pan||0
+  const shore=clamp(1-edge/17)**2,waves=(.55+.31*Math.sin(t*1.39)+.14*Math.sin(t*2.97))
   const market=clamp(1-Math.hypot(x+3,z-26)/17),farm=clamp(1-Math.hypot(x-25,z-11)/15)
   const rain=opt.weather==='storm'?1:opt.weather==='rain'?.59:0
   function level(k,v,p=0){smooth(wind[k].g.gain,v);smooth(wind[k].p.pan,p)}
-  level('surf',shore*waves*.54,dir(-29,z+4))
-  level('swell',shore*(.21+.43*waves),dir(-30,z-6))
+  level('surf',shore*waves*.54,dir(sx,sz))
+  level('swell',shore*(.21+.43*waves),dir(sx+2,sz-2))
   level('fair',market*(.082+.025*Math.sin(t*5)),dir(-5,26))
   level('gust',(opt.season==='winter'?.13:.034)*(1+.36*Math.sin(t)),Math.sin(t*.47)*.43)
   level('rain',rain*.17,.24);level('mist',rain*.25,-.23)
@@ -94,7 +101,25 @@ export function audio(opt){
   if(period==='morning'&&last-lastCall>39){
    lastCall=last
    for(const [a,b,l,d] of [[525,720,.25,0],[590,840,.24,.19],[670,870,.23,.36],[807,527,.97,.53]])
-    for(const h of [1,2,3])voice(a*h,b*h,l,.046/h,d,dir(2,1),'triangle')
+    for(const h of [1,2,3])voice(a*h,b*h,l,.046/h,d,hen?.pan||0,'triangle')
+  }
+  if(cat?.dist<2.45&&last>nextCat&&last-lastMeow>2){
+   nextCat=last+8+Math.random()*6;lastMeow=last
+   const v=.087*(1-cat.dist/3.25)
+   voice(546,882,.22,v,0,catPan,'triangle');voice(885,486,.42,v*.79,.17,catPan,'triangle')
+  }
+  if(hen?.dist<4&&last>nextHen){
+   nextHen=last+3.6+Math.random()*5
+   for(let j=0;j<3;j++)voice(636+j*35,286,.088+j*.022,.067*(1-hen.dist/4.61),.14*j,hen.pan,'triangle')
+  }
+  if(last>nextGull&&shore>.07){
+   nextGull=last+5+Math.random()*6
+   for(let i=0;i<2;i++){
+    const side=(i?-.46:.46)+dir(sx,sz)*.46
+    const v=shore*(1-.91*night)*.044
+    voice(1170-i*140,1520,.141,v,i*1.2,side,'triangle')
+    voice(1520,665-i*94,.64,v,i*1.2+.127,side,'triangle')
+   }
   }
   if(last>nextSong){
    nextSong=last+1+Math.random()*2.3
@@ -131,6 +156,6 @@ export function audio(opt){
   step(){effect('step')},meow(){
    if(!active||ctx.currentTime-lastMeow<1.4)return
    lastMeow=ctx.currentTime
-   voice(570,908,.21,.094,0,.12,'triangle',fx);voice(898,443,.59,.087,.13,.12,'triangle',fx)
+   voice(570,908,.21,.094,0,catPan,'triangle',fx);voice(898,443,.59,.087,.13,catPan,'triangle',fx)
   }}
 }

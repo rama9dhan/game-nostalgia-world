@@ -1,0 +1,18 @@
+#hud .gestures{top:auto;left:auto;right:max(18px,env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));grid-template-columns:auto;gap:7px}
+#hud .gestures :is([data-emote=bike],[data-emote=board],[data-emote=sit]){display:none}
+#hud .gestures:not(.riding) button[data-emote=wave]{display:none}
+#hud .gestures:not(.riding) button[data-emote=jump]{border-radius:50%;width:44px;height:44px}
+#hud:has(.animalActions:not([hidden])) .gestures{display:none}
+#hud #action:disabled{visibility:hidden}
+#hud #prompt[data-id=bike],#hud #prompt[data-id=board]{top:auto;bottom:calc(34px + env(safe-area-inset-bottom));max-width:48vw;left:50%;right:auto;translate:-50% 0;transform:none}
+#hud:has(#action[data-ride]:not([data-ride=""])) #hint{top:calc(77px + env(safe-area-inset-top));bottom:auto;max-width:min(92%,470px);pointer-events:auto;text-align:center}
+button.wetChoice{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:12px;width:100%;border-radius:13px;border:1px solid #b5824e6b;background:#faefd6;color:#48321f;padding:13px;font:900 14px Nunito,sans-serif;cursor:pointer}
+.wetChoice i{display:block;width:44px;flex:none;height:25px;background:#b8aa97;border-radius:22px;padding:3px}
+.wetChoice i:after{content:'';display:block;width:19px;height:19px;border-radius:100%;background:white;box-shadow:0 2px 4px #4f3d2666;transition:transform .18s}
+.wetChoice[aria-pressed=true] i{background:#087b70}
+.wetChoice[aria-pressed=true] i:after{transform:translateX(19px)}
+@media(max-height:500px){#hud .gestures{bottom:95px;right:22px}}
+
+
+#hud.entering {opacity:0;transition:opacity .19s ease;pointer-events:none}
+#hud.entering *{pointer-events:none!important}

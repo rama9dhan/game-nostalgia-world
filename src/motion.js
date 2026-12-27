@@ -6,10 +6,7 @@ export function valid(p) {
   return (
     p &&
     [p.x, p.z, p.yaw].every(Number.isFinite) &&
-    p.x >= -33.61 &&
-    p.x <= 37.03 &&
-    p.z >= -6.85 &&
-    p.z <= 33.13
+    coastalEdge(p.x,p.z)
   )
 }
 export function streets() {
@@ -18,7 +15,7 @@ export function streets() {
     const r = { l: x - w / 2 - 0.32, r: x + w / 2 + 0.32, t: z - d / 2 - 0.32, b: z + d / 2 + 0.32 }
     for (let i = Math.floor(r.l); i <= r.r; i++)
       for (let j = Math.floor(r.t); j <= r.b; j++) {
-        const key = i * 100 + j
+        const key = i * 128 + j
         if (!cells.has(key)) cells.set(key, [])
         cells.get(key).push(r)
       }
@@ -26,15 +23,15 @@ export function streets() {
   function free(x, z) {
     return (
       coastalEdge(x,z) &&
-      !cells.get(Math.floor(x) * 100 + Math.floor(z))?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
+      !cells.get(Math.floor(x) * 128 + Math.floor(z))?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
     )
   }
   function route(x, z, to) {
     const targetZ = to.z + (to.parking?0:approach(to))
-    const k = (x, z) => Math.round(x * 4) * 256 + Math.round(z * 4)
+    const k = (x, z) => Math.round(x * 4) * 512 + Math.round(z * 4)
     const todo = [k(x, z)],
       prev = new Map([[todo[0], null]])
-    const read = (n) => [Math.floor((n + 64) / 256) / 4, (n - Math.floor((n + 64) / 256) * 256) / 4]
+    const read = (n) => [Math.floor((n + 128) / 512) / 4, (n - Math.floor((n + 128) / 512) * 512) / 4]
     for (let i = 0; i < todo.length; i++) {
       const key = todo[i],
         [a, b] = read(key)
@@ -43,7 +40,7 @@ export function streets() {
         for (let h = key; h !== null; h = prev.get(h)) path.push(read(h))
         return path.reverse()
       }
-      for (const off of [1, -1, 256, -256]) {
+      for (const off of [1, -1, 512, -512]) {
         const n = key + off
         if (!prev.has(n) && free(...read(n))) {
           todo.push(n)

@@ -74,6 +74,10 @@ export function gameMarkers(parent, camera, prompt, games) {
       uniforms.player.value.set(x, z)
       uniforms.selected.value = index
       if (!near) return
+      if(near.kind==='vehicle'){
+        prompt.classList.remove('game-spot');prompt.style.left='';prompt.style.top=''
+        return
+      }
       // The existing prompt remains the real, keyboard-accessible tap target.
       // World.focus() replaces its text node on target or language changes.
       if (index >= 0 && glyph.parentNode !== prompt) prompt.prepend(glyph)

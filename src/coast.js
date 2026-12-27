@@ -7,7 +7,7 @@ import {mesh,tex} from './village.js'
 import {group,bake,box,pole,cyl,sign,ball} from './art.js'
 import {palm} from './land.js'
 export const visits=[
- ...seats.map(([x,z],i)=>({id:'lounge'+i,x,z,title:['Duduk Santai','Relax'],seat:true})),
+ ...seats.map(([x,z],i)=>({id:'lounge'+i,x,z,title:[['Duduk di pantai utara','Duduk dekat dermaga','Duduk di pantai selatan'][i],['North beach seat','Seat near the pier','South beach seat'][i]],seat:true})),
  {id:'ketapel',x:6.44,z:13.49,title:['Ketapel Buah','Fruit slingshot']},
  {id:'bedroom',x:0,z:-1.86,title:['Masuk kamar','Enter bedroom']},
  {id:'portal',x:0,z:8.13,title:['Pintu Ajaib','Magic Door']},
@@ -32,17 +32,22 @@ export function coast(scene,actors,street){
 
   street.block(x,z,.46,.46)
  }
+ for(const [x,z,s] of [[-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,26,.8],[38,35,.85],[29,36,.76],[20,35,.87],[10,36,1.04],[2,35,.8],[-10,36,.84],[-18,35,.93]]){
+  const tree=group(scene);palm(tree,x,z,s);street.block(x,z,.42,.42)
+ }
  for(let i=0;i<68;i++){
   const z=-4+(i*.618%1)*36
   if(Math.abs(z-17.75)>2)ball(shore,i%2?0xfaf3d1:0xc88c65,-25.98+Math.sin(i)*.51,.04,z,.154,.095,.1)
  }
  const lamp=new T.MeshBasicMaterial({color:0xffecd3})
  for(const x of [-26.4,-32.12]){
-  cyl(shore,0x613827,x,1.22,16.42,.103,2.45)
-  mesh(scene,new T.SphereGeometry(.143),lamp,x,2.48,16.42)
+  const side=x> -30?19.08:16.42
+  cyl(shore,0x613827,x,1.22,side,.103,2.45)
+  mesh(scene,new T.SphereGeometry(.143),lamp,x,2.48,side)
  }
  const board=group(shore,-32.1,2,16.42)
- board.rotation.y=.66
+ board.rotation.y=1.19
+ board.translateZ(.203)
  sign(board,'TELUK MELATI',0,0,0,2.17,.38,0x0a6469)
  const moored=group(actors,-32.2,0,15.3)
  jet(moored,0x1a8399).rotation.y=Math.PI/2
@@ -73,7 +78,7 @@ export function coast(scene,actors,street){
  bake(shore)
  return (t,period,x,z,cloud,weather)=>{
   birds(t);flags.forEach(fn=>fn(t,weather))
-  animate(t,period,.068,cloud)
+  animate(t,period,.068,cloud,scene.userData)
   moored.position.y=-.21+swell(-31,15.3,t,.17)
   moored.rotation.z=.05*Math.cos(t*1.7)
   const f=1-T.MathUtils.smoothstep(Math.hypot(x,z-8.13),1.3,5)

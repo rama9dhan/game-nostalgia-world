@@ -16,16 +16,17 @@ export function weather(scene,actors,sky,opt){
    const a=storm?.86:dim?.74:wet?.46:0
    const phase=(t+1)%9
    const flash=storm&& !matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.exp(-phase*7):0
-   rim.color.setHex(opt.season==='winter'?0xc0ddff:period==='evening'?0xff9844:0xffdfaa)
-   rim.intensity=(period==='evening'?.89:period==='night'?.15:.43)*(1-a)+flash*1.6
+   const {night,dusk}=scene.userData
+   rim.color.setHex(opt.season==='winter'?0xc0ddff:0xffe2b9).lerp(new T.Color(0xffa35d),dusk).lerp(new T.Color(0x83cfff),night)
+   rim.intensity=(.34+.43*dusk-.42*night)*(1-a)+flash*1.6
    scene.fog.density*=1+a*1.45
    scene.fog.color.lerp(new T.Color(0x40546c),a)
    sky.sun.intensity*=1-a*.89
    scene.userData.skyTint?.multiplyScalar(1-a*.94+flash*.95)
    scene.userData.clouds?.set(a,t,flash)
    if(road){
-    road.material.roughness=wet?.23:.94
-    road.material.color.setHex(wet?0x99abc1:0xffffff)
+    road.material.roughness=wet||opt.wet?.43:.94
+    road.material.color.setHex(wet||opt.wet?0xabb2bb:0xffffff)
    }
    streams.visible=splash.visible=wet
    if(!wet)return a

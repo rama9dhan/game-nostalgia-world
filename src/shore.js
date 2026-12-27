@@ -1,3 +1,4 @@
+import {beach,shoreFence} from './island.js'
 import * as T from 'three'
 import {group,box,pole,cyl,bake,ball,shadow} from './art.js'
 import {mesh,slab} from './village.js'
@@ -9,13 +10,13 @@ export const tideLine=z=>-26.61+.39*Math.sin(.48*z)+.17*Math.cos(z*1.38)
 export function terrainY(x,z){
  const pier=Math.abs(z-17.75)<1.49&&x< -25.27
  if(pier)return .163*T.MathUtils.smoothstep(-x,25.27,25.77)
- const v=x-tideLine(z)
+ const v=beach(x,z)
  return -.18*(1-T.MathUtils.smoothstep(v,-.48,.85))
 }
 export function coastalEdge(x,z){
- if(z< -6.85||z>33.13||x>37.03)return false
- if(Math.abs(x+21.06)<.38&&!gates.some((g,i)=>Math.abs(z-g)<[1.42,1.49,1.33][i]))return false
- return x>=tideLine(z)-.03 || (x>=-33.61&&Math.abs(z-17.75)<1.12)
+ if(shoreFence(x,z))return false
+ if(z>=-7.46&&z<33.71&&Math.abs(x+21.06)<.38&&!gates.some((g,i)=>Math.abs(z-g)<[1.42,1.49,1.33][i]))return false
+ return beach(x,z)>=-.03 || (x>=-33.61&&x< -25.27&&Math.abs(z-17.75)<1.12)
 }
 export function coastline(scene,actors,street){
  const timber=group(scene)

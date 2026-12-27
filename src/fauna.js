@@ -58,8 +58,8 @@ export function fauna(actors,street,floorY){
     if(held===o){
      const a=T.MathUtils.smoothstep(age,.06,.53)
      root.position.lerpVectors(o.start,anchor,a);root.position.y+=.08*sin(a*PI)
-     root.rotation.set(.04*sin(t*5),hero.rotation.y+(o.bird?1.3:.72),.05*sin(t*9))
-     o.clip=o.bird?'Action':'Carry';animate(o.clip,dt,o.bird?.16:1);return
+     root.position.y+=.003*Math.sin(t*2.9);root.rotation.set(.009*sin(t*2.9),hero.rotation.y+(o.bird?1.3:.72),.004*sin(t*2.6))
+     o.clip=o.bird?'Action':'Carry';animate(o.clip,dt,o.bird?.16:0);return
     }
     o.freeTime=(o.freeTime||0)+dt
     o.phase=(o.phase??i*.74)+((dist>1.36||o.air)?dt:0)

@@ -1,3 +1,15 @@
+# Suasana Pulau · V15
+
+Keempat gambar referensi pengguna menjadi acuan kamar, suasana pantai, antarmuka hape dan pose. Langit, aurora, garis pantai, jejak, perabot dan interaksi baru dibuat dengan Three.js, shader, Canvas dan CSS. Semua 36 GLB berasal dari V14. Musik arena dipindahkan dari modul JavaScript proyek itu ke berkas MP3. Efek suara lingkungan menggunakan Web Audio.
+
+# Pletokan Clash · V14
+
+- Poster `pletokan-sketch.webp` dari paket referensi pengguna, dipasang utuh.
+- Kedua mainan dibuat dengan Meshy AI melalui Multi-View. Setiap mainan menggunakan empat potongan karakter dari paket pengguna. Kompresi lokal menggunakan glTF Transform, Meshopt dan WebP.
+- Gedung, properti, material, tulisan papan, lambang, tekstur kayu, kaca, lantai dan efek dibuat secara prosedural dengan Three.js dan Canvas. Arena tidak menggunakan model Meshy tambahan atau aset unduhan.
+- Musik arcade instrumental orisinal dibuat untuk permainan ini dengan Sound. Efek mainan dan pusaran dibuat dengan Web Audio. Tidak ada audio yang disalin dari video acuan.
+- Ikon Lucide dan huruf Nunito serta Titan One mengikuti lisensi masing-masing.
+
 # Tambahan aset V12
 
 - Ayam kampung dibuat di Meshy AI dari empat gambar referensi pengguna. Model, rig lokal, animasi dan kompresi dijelaskan di CATATAN-V12.md. Model ayam lama telah diganti.

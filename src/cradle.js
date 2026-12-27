@@ -84,8 +84,8 @@ export function cradle(root,joints) {
     root.updateMatrixWorld(true)
     bike.seatError=hips.getWorldPosition(check).distanceTo(point)
     const weight=bike.powering?Math.min(1,speed*.32):0
-    pitch(bone('Spine'),.46-.24*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
-    pitch(bone('Neck'),-.31)
+    pitch(bone('Spine'),.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
+    pitch(bone('Neck'),-.31+.21*bike.rest)
     pitch(bone('Head'),-.054)
     const back=bone('Spine2')
     save(back)
@@ -143,6 +143,13 @@ export function cradle(root,joints) {
       pole.set(i?.17:.61,0,1).applyQuaternion(basis)
       placeLimb(side.leg,side.foot,offset,foot,pole,orientation,errors,i)
     }
+    for(const side of arms){
+      const arm=side.segments[0],fore=side.segments[1]
+      save(arm);save(fore)
+      arm.rotateZ(side.sign*(.09+.22*press))
+      arm.rotateX(side.sign*.24*press)
+      fore.rotateX(-.09-.15*press)
+    }
     board.contact=press
   }
   const device=new Group()
@@ -175,7 +182,7 @@ export function cradle(root,joints) {
         return
       }
       phone=M.damp(phone,state.phone?1:0,8,dt)
-      device.visible=phone>.02
+      device.visible=phone>.02&&!state.selfie
       const {bend=0,settle=0}=state
       const grip=Math.max(state.grip||0,phone,state.drive?1:0,state.pet?M.smoothstep(bend,.04,.61):0)
       if (grip<.001 && bend<.001) {energy=0;return}
@@ -222,7 +229,7 @@ export function cradle(root,joints) {
       for (const side of arms) {
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
-        if((state.pet||state.wild==='bird')&&s>0)continue
+        if((state.selfie||state.pet||state.wild==='bird')&&s>0)continue
         target.set(s*.091,-.033+(s>0?.009:0),.034-s*.006)
         if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)

@@ -26,7 +26,6 @@ const definitions = [
   ['chime', 'bell', -18.13, 13.68, 'Bunyikan bel', 'Ring school bell'],
   ['kite', 'fly', 4.63, 10.75, 'Terbangkan layangan', 'Fly kite'],
   ['lamp', 'switch', 5.83, 27.56, 'Sakelar lampion', 'Switch lantern'],
-  ['shutter', 'gate', 0.02, -2.015, 'Buka / tutup pintu', 'Open / shut door'],
 ]
 function build(parent, o) {
   const g = group(parent, o.x, 0, o.z)
@@ -91,12 +90,6 @@ function build(parent, o) {
     o.string = group(g)
     cyl(o.string, white, 0, 0.5, 0, 0.009, 1)
     bake(o.string, false)
-  }
-  if (type === 'gate') {
-    part.position.set(-0.616, 0, -0.118)
-    for (let i = 0; i < 5; i++) box(part, wood, 0.124 + i * 0.248, 1.24, 0, 0.239, 2.306, 0.076)
-    for (const h of [0.25, 0.73, 1.93, 2.2]) box(part, light, 0.615, h, 0.044, 1.23, 0.083, 0.052)
-    ball(part, yellow, 1.04, 1.14, 0.109, 0.127)
   }
   bake(part, false)
   bake(g, false)
@@ -229,7 +222,6 @@ export function playthings(parent, street, sound) {
       if (type === 'spin') part.rotation.z -= dt * (0.42 + 22 * Math.exp(-1.2 * age))
       if (type === 'bell') part.rotation.z = 0.78 * Math.sin(age * 15) * Math.exp(-2.3 * age)
       if (type === 'switch') o.bulb.visible = o.on
-      if (type === 'gate') part.rotation.y = M.damp(part.rotation.y, o.on ? -1.39 : 0, 7, dt)
       if (type === 'fly') {
         o.value = M.damp(o.value, +o.on, 3, dt)
         part.position.y = 0.58 + o.value * (3.1 + 0.28 * Math.sin(t * 2))

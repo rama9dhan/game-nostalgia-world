@@ -5,7 +5,7 @@ const modes = {
   third: [6.4, 0.29, 1.18, 48],
   close: [4.24, 0.175, .91, 43],
   wide: [6.95, 0.397, 1.05, 48],
-  cinema: [6.8, 0.26, 1.22, 46],
+
 }
 const { clamp, damp } = T.MathUtils
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -17,7 +17,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
   hud.append(panel)
   const hint = hud.querySelector('#hint')
   let roll=0,lastAz=0
-  const mode = () => opt.renderMode==='cinema' ? [3.94,.054,.89,57] : modes[opt.camera] || modes.wide
+  const mode = () => modes[opt.camera] || modes.wide
   let clean = false,
     az = 0,
     pitch = 0,
@@ -66,6 +66,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
       '<input type="range" min="0" max="1" step=".05" value="' +
       opt.sensitivity +
       '"></label>' +
+      '<button data-cam="live" class="polaroid-btn">' + icon('phone') + ' ' + t('phone') + ' · ' + t('camera') + '</button>' +
       '<button data-cam="polaroid" class="polaroid-btn">' +
       icon('camera') +
       ' ' +
@@ -97,6 +98,8 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
       if (clean) stop()
       if (panel.hidden) paint()
       panel.hidden = !panel.hidden
+    } else if (k === 'live') {
+      stop(); onPhoto('live')
     } else if (k === 'polaroid') {
       panel.hidden = true
       onPhoto('snap')
@@ -183,14 +186,14 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     update(x, z, dt, hero) {
         const m = mode(),
           portrait = clamp(1 - cam.aspect, 0, 0.62)
-        const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, opt.camera === 'cinema' ? 4 : 10, dt))
+        const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, 10, dt))
         const cycling = hero.userData.riding
         range = ease(range, (cycling ? m[0]*.91 : m[0]) * zoom)
         tilt = ease(tilt, clamp(m[1] + pitch, 0.035, 1.13))
         height = ease(height, cycling ? .76 : m[2])
-        const film=opt.renderMode==='cinema',motion=Math.min(1,(hero.userData.speed||0)/6)
-        fov = ease(fov, m[3]+(film?5*motion:0))
-        roll=damp(roll,film?clamp(wrap(az-lastAz)/Math.max(dt,.01)*.024,-.06,.06)*motion:0,5,dt)
+        const motion=Math.min(1,(hero.userData.speed||0)/6)
+        fov = ease(fov, m[3]+2.5*motion)
+        roll=damp(roll,clamp(wrap(az-lastAz)/Math.max(dt,.01)*.024,-.06,.06)*motion,5,dt)
         lastAz=az
         cam.fov = fov + portrait * 29
         if (!drifting) { leadX=ease(leadX,0); leadZ=ease(leadZ,0) }
@@ -204,7 +207,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
           if (ray.intersectBox(box,hit)) safe = Math.min(safe,hit.distanceTo(origin)-.32)
         }
         // Collapse immediately on collision, ease out only after clearing it.
-        arm = Math.max(1.83,Math.min(safe,ease(arm,safe)))
+        arm = Math.max(.46,Math.min(safe,ease(arm,safe)))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.lookAt(origin)
         cam.rotateZ(roll)

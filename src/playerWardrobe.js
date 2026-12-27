@@ -10,13 +10,14 @@ function tint(material, style) {
   const [shirt, trim, denim] = style.tint.map((value, i) => dye(value, outfits[0][i]))
   const skin = dye(complexions[style.skin], complexions[0])
   const hair = dye(hairColors[style.hairColor], hairColors[0])
+  const sway=material.userData.sway={value:new T.Vector3()}
   const face=material.userData.face={value:new T.Vector3()}
   material.onBeforeCompile = shader => {
-    shader.uniforms.emotion=face
+    shader.uniforms.emotion=face;shader.uniforms.tuft=sway
     for (const [key, value] of Object.entries({ shirt, trim, denim, skin, hair }))
       shader.uniforms[key] = { value }
-    shader.vertexShader = 'varying vec3 restPoint;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint = position;')
+    shader.vertexShader = 'uniform vec3 tuft; varying vec3 restPoint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint = position; transformed+=tuft*smoothstep(1.203,1.386,position.y)*(.68+.32*sin(35.*position.x+18.*position.z));')
     shader.fragmentShader = `
       varying vec3 restPoint;
       uniform vec3 emotion; uniform vec3 shirt, trim, denim, skin, hair;
@@ -211,11 +212,29 @@ export function dress(model, config) {
   mesh.receiveShadow = true
   material.emissive.setHex(0xffefdf)
   material.emissiveIntensity = .025
-  material.map.anisotropy = 4
+  material.map.anisotropy = 12
   tint(material, settings)
+  const velocity=new T.Vector3(),goal=new T.Vector3()
+  let prevYaw=0,prevAir=0
+  const head=model.getObjectByName('mixamorigHead')
   const gear = accessories(model, settings)
   return {
     react(t,state,pace,dt){
+      // Critically damped secondary motion in bind space. The crown mask
+      // leaves eyebrows, ears and skin unaffected as the head turns.
+      const yaw=model.parent.rotation.y+head.rotation.y
+      const rate=T.MathUtils.clamp(Math.atan2(Math.sin(yaw-prevYaw),Math.cos(yaw-prevYaw))/Math.max(.005,dt),-6,6)
+      const lift=(state.air||0)-prevAir
+      prevYaw=yaw;prevAir=state.air||0
+      const moving=state.cycle?.speed??(state.board?state.speed:pace)
+      const wind=(.002+.011*(state.breeze||0))*Math.sin(t*3.2+.4*Math.sin(t*4.2))
+      goal.set(wind-.003*rate,Math.min(.011,(moving||0)*.0017)*Math.sin(t*14)-.24*lift,-Math.min(.025,(moving||0)*.004)+.49*wind)
+      const tuft=material.userData.sway.value
+      for(let left=Math.min(.09,dt);left>0;left-=.008){
+       const delta=Math.min(left,.008)
+       velocity.addScaledVector(goal,delta*224).addScaledVector(tuft,-224*delta).multiplyScalar(Math.exp(-delta*15))
+       tuft.addScaledVector(velocity,delta).clampLength(0,.041)
+      }
       const u=material.userData.face.value
       const phase=t%3.68
       u.x=1-T.MathUtils.smoothstep(Math.abs(phase-2.3),.018,.119)

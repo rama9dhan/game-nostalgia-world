@@ -1,8 +1,7 @@
+import {horizon,blendProbes} from './horizon.js'
 import * as T from 'three'
 import { carts } from './diorama.js'
 import {
-  hills,
-  hillsDay,
   paint,
   pi,
   rnd,
@@ -29,81 +28,7 @@ import {
 } from './art.js'
 
 export function evening(scene, renderer) {
-  const panorama=new T.TextureLoader().load('/awan.webp')
-  panorama.colorSpace=T.SRGBColorSpace
-  panorama.wrapS=T.RepeatWrapping
-  const skyUniforms = {
-    uSky:{value:panorama},uCinema:{value:0},uNight:{value:0},
-    uDay: { value: hillsDay },
-    uEve: { value: hills },
-    uMix: { value: 0.0 },
-    uClouds: { value: new T.Vector3() },
-    uTint: { value: new T.Color(1, 1, 1) },
-    uRepeat: { value: new T.Vector2(3, 1) },
-  }
-  const sky = new T.Mesh(
-    new T.CylinderGeometry(92, 92, 115, 88, 1, true),
-    new T.ShaderMaterial({
-      uniforms: skyUniforms,
-      side: T.BackSide,
-      fog: false,
-      depthWrite: false,
-      vertexShader: `varying vec2 vUv;varying float west;
-      void main() {
-        vUv = uv;west=-position.x/92.;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-      fragmentShader: `uniform sampler2D uDay;varying float west;
-      uniform sampler2D uEve;
-      uniform float uMix,uCinema,uNight;uniform sampler2D uSky;
-      uniform vec3 uTint,uClouds;
-      float vapour(vec2 uv) {
-        vec2 p=floor(uv), f=fract(uv);
-        f=f*f*(3.-2.*f);
-        vec4 n=dot(p,vec2(1.,71.))+vec4(0.,1.,71.,72.);
-        vec4 a=fract(sin(n)*43751.43);
-        return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
-      }
-      uniform vec2 uRepeat;
-      varying vec2 vUv;
-      void main() {
-        vec2 suv = vec2(vUv.x * uRepeat.x, vUv.y * uRepeat.y);
-        vec3 col = mix(texture2D(uDay, suv).rgb, texture2D(uEve, suv).rgb, uMix) * uTint;
-        vec3 seasky=mix(vec3(.69,.884,.96),vec3(.12,.54,.91),smoothstep(.17,.49,vUv.y))*uTint;
-        seasky+=vec3(.34)*smoothstep(.59,.82,vapour(vUv*vec2(58.,21.)+uClouds.y*.015))*smoothstep(.19,.31,vUv.y)*uTint;
-        col=mix(col,seasky,smoothstep(.21,.67,west));
-        vec3 island=texture2D(uSky,vec2(vUv.x*2.+uClouds.y*.0008,clamp(.15+1.67*(vUv.y-.17),.01,.99))).rgb;
-        vec3 sunset=island*vec3(1.22,.62,.57)+vec3(.34,.078,.018)*(1.-smoothstep(.17,.48,vUv.y));
-        col=mix(col,mix(island,sunset,uMix)*(.98-uClouds.x*.34),(.22+.78*uCinema)*(1.-smoothstep(.19,.91,uNight)));
-        if(uNight>.3){
-          float night=smoothstep(.3,.91,uNight);
-          vec2 stars=vUv*vec2(1600.,360.);
-          vec2 dotUV=fract(stars)-.5;
-          float roll=fract(sin(dot(floor(stars),vec2(127.1,311.7)))*42151.);
-          float star=smoothstep(.977,1.,roll)*(1.-smoothstep(0.,.23,length(dotUV)));
-          float twinkle=.62+.38*sin(1.27*uClouds.y+roll*884.);
-          vec3 blue=mix(vec3(.088,.123,.246),vec3(.006,.012,.055),smoothstep(.17,.48,vUv.y));
-          blue+=island*vec3(.026,.033,.056);
-          col=mix(col,blue+vec3(.86,.94,1.)*star*twinkle*smoothstep(.218,.33,vUv.y),night*.91);
-        }
-        if(uClouds.x>0.) {
-          vec2 uv=vec2(vUv.x*23.,vUv.y*12.)+vec2(uClouds.y*.084,0.);
-          float vapor=.59*vapour(uv)+.28*vapour(uv*2.5)+.13*vapour(uv*6.);
-          vec3 cloud=vec3(.18,.239,.31)*(1.1-vapor)*(.93-.45*uMix)+vec3(.51,.57,.72)*uClouds.z;
-          col=mix(col,cloud,uClouds.x*smoothstep(.19,.54,vUv.y+vapor*.08));
-        }
-        gl_FragColor = vec4(col, 1.0);
-        #include <colorspace_fragment>
-      }`,
-    }),
-  )
-  sky.renderOrder = 100
-  hills.wrapS = T.RepeatWrapping
-  hills.repeat.set(3, 1)
-  hills.offset.x = 0.0
-  hillsDay.wrapS = T.RepeatWrapping
-  hillsDay.repeat.set(3, 1)
-  hillsDay.offset.x = 0.0
+  const {sky,uniforms:skyUniforms}=horizon()
   scene.background = new T.Color(0x729ec5)
   scene.fog = new T.FogExp2(0xffcfa0, 0.017)
   const hemi = new T.HemisphereLight(0xe6f4ff, 0x9e9478, 1.32)
@@ -113,7 +38,7 @@ export function evening(scene, renderer) {
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -39, right: 39, top: 35, bottom: -35, near: 0.1, far: 112 })
   sun.shadow.bias = -0.00019
-  sun.shadow.normalBias = 0.022
+  sun.shadow.normalBias = 0.014
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   scene.add(sky, hemi, sun, sun.target)
@@ -138,6 +63,7 @@ export function evening(scene, renderer) {
   }
   const probes = [skyProbe('#82c8ff','#fff2db','#ac945a'), skyProbe('#937bb0','#ffbe7d','#885738'), skyProbe('#162238','#536483','#372e29')]
   pmrem.dispose()
+  const radiance=blendProbes(renderer,probes)
   let shadowTime=-1, lastSeason, lastShade=-1
   // Soft warm follow-light around hero so characters & faces stay crisp and well-lit even at night
   const heroLight = new T.PointLight(0xfff8ee, 0, 8.5, 1.45)
@@ -555,11 +481,10 @@ export function evening(scene, renderer) {
     scene.add(light)
     return {light}
   })
-  // 4 distinct Pagi / Siang / Sore / Malam lighting moods sharing the same crisp village hills backdrop
+  // Pagi / Siang / Sore / Malam share one continuous shader dome
   const PRESETS = {
     morning: {
       // PAGI: Luminous golden-pastel morning sunrise with warm atmospheric glow
-      skyMap: hillsDay,
       skyRgb: [1.09, 1.02, 0.96],
       bg: new T.Color(0x98d4f8),
       fog: new T.Color(0xf5ecdf),
@@ -574,7 +499,6 @@ export function evening(scene, renderer) {
     },
     noon: {
       // SIANG: Radiant vibrant tropical daylight with lush bounce light
-      skyMap: hillsDay,
       skyRgb: [1.08, 1.10, 1.14],
       bg: new T.Color(0x5ab5f7),
       fog: new T.Color(0xe2f3ff),
@@ -589,7 +513,6 @@ export function evening(scene, renderer) {
     },
     evening: {
       // SORE: Dramatic cinematic golden-amber sunset glow across Kampung Melati
-      skyMap: hillsDay,
       skyRgb: [1.20, 0.80, 0.56],
       bg: new T.Color(0xdf7c44),
       fog: new T.Color(0xf6b882),
@@ -599,12 +522,11 @@ export function evening(scene, renderer) {
       hemiI: 1.18,
       sunCol: new T.Color(0xffb46b),
       sunI: 2.95,
-      sunPos: [44, 16, 36],
+      sunPos: [-44, 19, 2],
       nightAmt: 0.22,
     },
     night: {
       // MALAM: Darker atmospheric moonlit indigo (same backdrop) so lanterns & fireflies truly shine
-      skyMap: hillsDay,
       skyRgb: [0.20, 0.28, 0.52],
       bg: new T.Color(0x162238),
       fog: new T.Color(0x1a2748),
@@ -885,19 +807,19 @@ export function evening(scene, renderer) {
   let lastT = null, minutes=480
 
   return {
-    dispose(){ probes.forEach(target => target.dispose()) },
+    dispose(){radiance.dispose(); probes.forEach(target => target.dispose()) },
     sun,
     get clock(){
       const m=Math.round(minutes)
       return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')
     },
     lanterns,
-    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring', film=false) {
+    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring') {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
       const first = lastT === null
       const dt = lastT === null ? 1.0 : Math.min(0.1, Math.max(0.001, t - lastT))
       lastT = t
-      const smooth = first ? 1.0 : 1.0 - Math.exp(-dt * 4.8)
+      const smooth = first ? 1.0 : 1.0 - Math.exp(-dt * 2.84)
 
       let tgtK = 0, tgtMix = 0, tgtFogD = 0.006, tgtHemiI = 2.0, tgtSunI = 2.9
       let tgtSunPos = [44, 34, 32]
@@ -920,15 +842,14 @@ export function evening(scene, renderer) {
         tgtSunI = p.sunI
         tgtSunPos = p.sunPos
       } else {
-        const middle = T.MathUtils.smoothstep(z,4.2,7.02)
-        const market = T.MathUtils.smoothstep(z,17.9,23.4)
-        const zK = (middle+market)*.5
-        clockTarget=480+525*middle+165*market
-        tgtMix = middle
-        const a = PRESETS.morning, c2 = PRESETS.evening, c3 = PRESETS.night
-        const mid = zK < 0.5 ? zK * 2 : (zK - 0.5) * 2
-        const from = zK < 0.5 ? a : c2
-        const to = zK < 0.5 ? c2 : c3
+        const midDay=T.MathUtils.smoothstep(z,2.52,4.48)
+        const sunset=T.MathUtils.smoothstep(z,4.95,7.85)
+        const market=T.MathUtils.smoothstep(z,17.9,23.4)
+        const mid=market||sunset||midDay
+        const from=market?PRESETS.evening:sunset?PRESETS.noon:PRESETS.morning
+        const to=market?PRESETS.night:sunset?PRESETS.evening:PRESETS.noon
+        clockTarget=480+270*midDay+255*sunset+165*market
+        tgtMix=sunset
         tgtK = T.MathUtils.lerp(from.nightAmt,to.nightAmt,mid)
         tgtSkyTint.setRGB(
           T.MathUtils.lerp(from.skyRgb[0], to.skyRgb[0], mid),
@@ -1007,24 +928,25 @@ export function evening(scene, renderer) {
       scene.userData.night = k
 
       skyUniforms.uMix.value = curMix
-      skyUniforms.uCinema.value=film?1:0
+      scene.userData.dusk=curMix
+      renderer.toneMappingExposure=1.026+.03*curMix-.125*k
       skyUniforms.uNight.value=k
       skyUniforms.uTint.value.copy(curSkyTint)
       scene.userData.clouds=skyUniforms.uClouds.value
       scene.userData.skyTint=skyUniforms.uTint.value
       sky.position.copy(cam.position)
-      sky.position.y += 38
+
       scene.background.copy(curBg)
       scene.fog.color.copy(curFog)
       scene.fog.density = curFogD
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-      hemi.intensity = curHemiI*(film?1.06:1)
+      hemi.intensity = curHemiI*(.99-.18*k)
       sun.color.copy(curSunCol)
-      sun.intensity = curSunI*(film?1.19:1.07)
+      sun.intensity = curSunI*(1.07+.072*curMix-.16*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
-      scene.environment = probes[k<.13?0:k<.63?1:2].texture
+      scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
       scene.environmentIntensity = .36 - .24*k
       if (lastSeason!==season || (Math.abs(lastShade-k)>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
@@ -1035,7 +957,7 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = k * 1.07
+        heroLight.intensity = .21 + k * .79
       } else {
         heroLight.intensity = 0
       }

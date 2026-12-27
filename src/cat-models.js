@@ -55,10 +55,10 @@ export function kitten(parent, coat, index) {
       if (!visible) return
       const next = held ? actions.Carry : moving ? actions.Walking : actions.Idle
       if (next !== current) {
-        current.fadeOut(.16)
-        current = next.reset().fadeIn(.16).play()
+        if(held) mixer.stopAllAction();else current.fadeOut(.16)
+        current = next.reset().play();if(!held)current.fadeIn(.16);else current.time=.12
       }
-      current.timeScale = moving && !held ? T.MathUtils.clamp(pace / .83,.85,2.75) : 1
+      current.timeScale = held?0:moving ? T.MathUtils.clamp(pace / .83,.85,2.75) : 1
       for(const [b,q] of added)b.quaternion.copy(q)
       mixer.update(dt)
       for(const [b,q] of added)q.copy(b.quaternion)
@@ -67,17 +67,17 @@ export function kitten(parent, coat, index) {
       curl=T.MathUtils.damp(curl,held?1:0,18,dt)
       // Override only the live clone, keeping all three original GLB clips intact.
       if(curl>.001){
-       chest.rotation.x=-1.12*curl
+       chest.rotation.x=(-1.12+.009*Math.sin(clock*2.5))*curl
        face.rotation.set(face.rotation.x*(1-curl)+.988*curl,face.rotation.y*(1-curl),face.rotation.z)
        for(const [paw,h,s] of paws){
-         paw.rotation.x=paw.rotation.x*(1-curl)+((h>0?.36:1.06)+.185*Math.sin(clock*4.8+s*1.65+h*.88)+.088*Math.sin(clock*2.6+h))*curl
-         paw.rotation.z=paw.rotation.z*(1-curl)+s*(.121+.085*Math.cos(clock*4.7+s+h))*curl
-         paw.rotateY(.14*Math.sin(clock*3.8+s*1.1+h)*curl)
+         paw.rotation.x=paw.rotation.x*(1-curl)+((h>0?.36:1.06))*curl
+         paw.rotation.z=paw.rotation.z*(1-curl)+s*(.121)*curl
+         paw.rotateY(.04*s*curl)
        }
        mesh.position.y=-.139*curl
        mesh.scale.setScalar(1-.11*curl)
       }else{chest.rotation.x=0;mesh.position.y=0;mesh.scale.setScalar(1)}
-      plume.rotateY(.22*curl*Math.sin(clock*3.2))
+      plume.rotateY(.018*curl*Math.sin(clock*2.5))
       face.rotateZ((.14*smile+.043*curl)*Math.sin(clock*2.1))
       face.rotateX(-.11*smile+.035*curl*Math.cos(clock*3.82))
       face.rotateY(.13*curl*Math.sin(clock*1.68))

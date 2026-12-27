@@ -1,3 +1,4 @@
+import {fields as plots} from './island.js'
 import { zones, activities as games, tokoSpots } from './registry.js'
 import {
   createElement,
@@ -33,16 +34,9 @@ const pins = {
 const X = (x) => (x + 23) * 10,
   Y = (z) => (z + 8) * 10
 const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('')
-const xy = (x, z) => 'left:' + X(x) / 6.1 + '%;top:' + Y(z) / 4.2 + '%'
+const xy = (x, z) => 'left:' + (X(x)+125) / 8.4 + '%;top:' + (Y(z)+76) / 5.8 + '%'
 const pathOf = (path) => path.map(([x, z]) => X(x) + ',' + Y(z)).join(' ')
 function drawing() {
-  const plots = [
-    [22, 12.25, 3.48, 7.48],
-    [30, 12.25, 7.7, 7.48],
-    [42, 13, 11.7, 10],
-    [37, 23.8, 17, 8],
-    [33, 32, 13, 5],
-  ]
   const field = plots
     .map(
       ([x, z, w, d]) =>
@@ -65,13 +59,10 @@ function drawing() {
     ])
     .map(({ x, z }) => '<use href="#roof" x="' + X(x) + '" y="' + Y(z - 4.17) + '"/>')
     .join('')
-  const forest = repeat(90, (i) => {
-    const v = ((i * 99971) % 79) / 79,
-      x = i < 52 ? (i % 26) * 23 + v * 10 : i < 74 ? (i % 2 ? 10 : 602) : (i % 4) * 140 + 40
-    const y = i < 52 ? (i < 26 ? 0 : 416) : i < 74 ? (i % 11) * 41 : (i % 3) * 130 + 73
-    return '<use href="#tree" transform="translate(' + x + ' ' + y + ') scale(' + (0.57 + v * 0.68) + ')"/>'
-  })
-  return `<svg class="cartography" viewBox="0 0 610 420" aria-hidden="true">
+  const forest=[[-19,-2],[-9,-2],[-18,14],[19,1],[2.5,21.5],[19,22],[31,29],[24,32],[22,1],
+   [-24,1],[-24,14],[-24,27],[-9,-9.7],[1,-10],[18,-10],[35,-10],[40,10],[39,22],[29,36],[10,36],[-10,36]]
+    .map(([x,z])=>'<use href="#tree" transform="translate('+X(x)+' '+Y(z)+') scale(.83)"/>').join('')
+  return `<svg class="cartography" viewBox="-125 -76 840 580" aria-hidden="true">
     <defs>
       <pattern id="crop" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
         <rect width="9" height="9" fill="#a9bd61"/><path d="M2 0V9" stroke="#7e9c4a" stroke-width="3"/>
@@ -91,7 +82,11 @@ function drawing() {
       </g>
       <path id="roads" d="M-1 127H615 M-1 257H615 M-2 387H615 M160 0V430 M300 0V430 M480 120V337 M580 120V257"/>
     </defs>
-    <rect width="610" height="420" fill="url(#lawn)"/>
+    <rect x="-125" y="-76" width="840" height="580" fill="#409aa7"/>
+    <rect x="-39" y="-56" width="710" height="538" rx="82" fill="#f5dfac" stroke="#9eddda" stroke-width="14"/>
+    <rect x="-4" y="-14" width="636" height="457" rx="57" fill="url(#lawn)" stroke="#eed599" stroke-width="6"/>
+    <path d="M-102 257H-16" stroke="#995931" stroke-width="27" />
+    <path d="M-100 257H-16" stroke="#dc9857" stroke-width="24" stroke-dasharray="10 2"/>
     <g fill="#dfd098">${[0, 13, 26].map((z) => [-14, 0, 14].map((x) => '<rect x="' + (X(x) - 53) + '" y="' + (Y(z) - 51) + '" width="106" height="99" rx="16"/>').join('')).join('')}</g>
     ${field}
     <use href="#roads" stroke="#c4a873" stroke-width="25"/><use href="#roads" stroke="#f6e2ae" stroke-width="21"/>
@@ -143,7 +138,7 @@ export function mapPanel(world, instant, t) {
     .map(({ id, x, z, title }) => {
       const [shape, idn, en] = pins[id]
       const marker =
-        id === 'bridge' ? [25, 7.24] : id === 'garden' ? [25, 23] : id === 'rice' ? [30, 13] : [x, z - 0.7]
+        id === 'bridge' ? [26, 7.24] : id === 'garden' ? [25, 23] : id === 'rice' ? [30, 13] : [x, z - 0.7]
       return (
         '<button data-pin="' +
         id +

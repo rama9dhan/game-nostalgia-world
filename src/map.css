@@ -257,3 +257,18 @@ article.map {
     flex-direction: row;
   }
 }
+
+/* Keep the two close markers at the river on opposite sides of the road. */
+.map .plan button[data-pin=bajaj] {flex-direction:column-reverse;translate:-50% -80%}
+.map .plan button[data-pin=bridge] {flex-direction:column-reverse;translate:-36% -77%}
+@container (max-width: 520px) {
+ .map .plan button[data-pin]{min-width:30px;min-height:30px}
+ .map .plan button[data-pin] b{font-size:clamp(8px,2.2cqw,11px);padding:1px 3px}
+ .map .plan button[data-pin=bajaj]{translate:-50% -65%}
+ .map .plan button[data-pin=bridge]{translate:-31% -80%}
+ .map .plan button[data-pin=rice]{translate:-32% -40%}
+}
+@container (max-width: 360px) {
+ .map .plan button[data-pin] b{display:none}
+ .map .plan button[data-pin][aria-pressed=true] b{display:block;position:absolute;top:100%;z-index:4}
+}
