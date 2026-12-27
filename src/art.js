@@ -1,9 +1,6 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { loadSprites } from './hd2d-sprite.js'
-import { SOLO } from './labels.js'
-import { loadPixelProps } from './pixel-world.js'
 let seed = 2005
 export const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 export const pick = (a) => a[Math.floor(rnd() * a.length)]
@@ -44,11 +41,9 @@ export async function loadArt() {
     tex.needsUpdate = true
   }
   const bg = Promise.all([[foliage, 'leaf'], [hills, 'hills'], [hillsDay, 'hills-day']].map(loadTex))
-  const cats = SOLO ? null : loadPixelProps()
   await Promise.all([
     loadTex([atlas, 'surfaces']),
-    loadSprites(),
-    bg, cats,
+    bg,
   ])
 }
 export const tile = (mesh, kind) => {

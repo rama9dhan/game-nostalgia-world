@@ -5,7 +5,7 @@ const snap=async name=>{if(process.env.CAPTURES)await page.screenshot({path:proc
 page.setDefaultTimeout(69000)
 const stat=()=>page.evaluate(()=>window.trailStats)
 try{
- for(const id of (process.env.MODES||'bmx metro ketapel').split(' ')){
+ for(const id of (process.env.MODES||'metro ketapel').split(' ')){
   await click('[data-act=quick]');await click('[data-side="'+id+'"]')
   await page.waitForFunction(id=>window.trailStats?.id===id,id)
   await click('#arc11 [data-start]')
@@ -19,8 +19,7 @@ try{
    await page.waitForFunction(()=>trailStats.s>3)
    await snap(id)
    await page.keyboard.down('KeyD');await page.keyboard.down('Space')
-   if(id==='metro')await page.waitForFunction(()=>trailStats.drift>.27)
-   else await page.waitForFunction(()=>trailStats.y>.15)
+   await page.waitForFunction(()=>trailStats.drift>.27)
    await snap(id+'action')
    await page.keyboard.up('KeyD');await page.keyboard.up('Space')
    await page.waitForFunction(()=>trailStats.s>26)

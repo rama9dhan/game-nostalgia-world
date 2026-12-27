@@ -6,33 +6,20 @@ export function fauna(actors,street,floorY){
  const animals=[],wings=[]
  prepare(['bird','Chicken','butterfly']).then(()=>{
   const spawn=(n,x,z,w)=>{
-   const root=model(actors,n,x,0,z,w)
+   const root=model(actors,n,x,0,z,w,n==='Chicken'?.35:null)
    root.traverse(m=>m.layers.mask=actors.layers.mask)
-   const flutter={value:0}
-   if(n==='Chicken')root.traverse(m=>{
-    if(!m.isMesh)return
-    m.material=m.material.clone()
-    m.material.onBeforeCompile=shader=>{
-     shader.uniforms.flutter=flutter
-     shader.vertexShader='uniform float flutter;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      float wingMask=smoothstep(.00165,.00297,abs(position.x))*(1.-smoothstep(.002,.004,abs(position.z-.0059)));
-      transformed.x+=sign(position.x)*.00042*flutter*wingMask;
-      transformed.z+=.0006*flutter*wingMask;`)
-    }
-   })
-   return {root,flutter,scale:root.scale.x,animate:motion(root)}
+   return {root,scale:root.scale.x,animate:motion(root)}
   }
   for(const [i,[x,z]] of [[10.1,2],[-7.24,5.33],[16,15],[-4.1,2.56],[9.87,2.56],[-10.1,15.56]].entries()){
    const bird=i>2
-   const rig=spawn(bird?'bird':'Chicken',x,z,bird?.19:.199)
+   const rig=spawn(bird?'bird':'Chicken',x,z,bird?.19:null)
    animals.push({x,z,home:[x,z],id:bird?'bird'+i:'hen'+i,kind:'wild',bird,rig,
     title:bird?['Pegang burung','Hold bird']:['Gendong ayam','Hold chicken']})
   }
   for(const [i,x] of [2.6,16.8,-16.5,-10.3,6.1,23].entries())wings.push({...spawn('butterfly',x,2,.17),x,z:[2.78,2.78,2.9,15.3,12,22][i]})
  })
  return {
-  animals,get held(){return held},
+  animals,get count(){return wings.length},get held(){return held},
   toggle(o,x,z,yaw){
    if(held){
     let ok=false
@@ -63,12 +50,11 @@ export function fauna(actors,street,floorY){
    animals.forEach((o,i)=>{
     const [x,z]=o.home,{root,animate}=o.rig
     const dist=hypot(hero.position.x-o.x,hero.position.z-o.z)
-    o.rig.flutter.value=held===o?(.5+.5*sin(26*t))*(.22+.78*Math.exp(-age*1.4)):0
     if(held===o){
      const a=T.MathUtils.smoothstep(age,.06,.53)
      root.position.lerpVectors(o.start,anchor,a);root.position.y+=.08*sin(a*PI)
      root.rotation.set(.04*sin(t*5),hero.rotation.y+(o.bird?1.3:.72),.05*sin(t*9))
-     animate(o.bird?'Action':'Idle',dt,o.bird?.16:1.3);return
+     o.clip=o.bird?'Action':'Carry';animate(o.clip,dt,o.bird?.16:1);return
     }
     o.freeTime=(o.freeTime||0)+dt
     o.phase=(o.phase??i*.74)+((dist>1.36||o.air)?dt:0)
@@ -85,7 +71,8 @@ export function fauna(actors,street,floorY){
      o.homeChanged=true
     }else root.position.set(o.x,height+floorY(o.x,o.z),o.z)
     root.rotation.set(0,air?atan(f):o.bird?-.62:cos(o.phase*1.05)>0?1.62:-1.62,air?.3*sin(f*PI*2):0)
-    animate(o.bird?'ArmatureAction':walk?'Run':'Idle_Peck',dt,o.bird?(air?1.9:0):walk?.6:.85)
+    o.clip=o.bird?'ArmatureAction':walk?'Run':dist<1.36||phase>10?'Idle':'Idle_Peck'
+    animate(o.clip,dt,o.bird?(air?1.9:0):walk?1.15:1)
     o.unreachable=air
    })
   }

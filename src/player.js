@@ -94,8 +94,8 @@ function gestures(model) {
     apply(state, dt) {
       hello += dt
       gaze = damp(gaze, (state.lookAt || 0) * .28, 6, dt)
-      sit = damp(sit, state.sit || state.bike ? 1 : 0, 14, dt)
-      hold = damp(hold, state.item || state.bike ? 1 : 0, 12, dt)
+      sit = damp(sit, state.sit ? 1 : 0, 14, dt)
+      hold = damp(hold, state.item ? 1 : 0, 12, dt)
       const wave = smoothstep(hello, 0, .25) * (1 - smoothstep(hello, .75, 1.1))
       if (Math.abs(gaze) > .001 || wave) tilt('Head', -.04 * wave, gaze, -.065 * wave)
       if (!state.pet && wave) tilt('Spine', (state.stoop || 0) * .52, .125 * wave, 0)
@@ -142,11 +142,10 @@ function gestures(model) {
         }
       }
       if (sit > .002) {
-        const crank = state.bike ? .34 * Math.sin(state.crank || 0) : 0
-        tilt('LeftUpLeg', ((state.groundSit?-1.65:-1.41) + crank) * sit, 0, 0)
-        tilt('RightUpLeg', ((state.groundSit?-1.65:-1.41) - crank) * sit, 0, 0)
-        tilt('LeftLeg', ((state.groundSit?.16:1.42) - crank) * sit, 0, 0)
-        tilt('RightLeg', ((state.groundSit?.16:1.42) + crank) * sit, 0, 0)
+        for (const side of ['Left','Right']) {
+          tilt(side+'UpLeg', (state.groundSit?-1.65:-1.41)*sit, 0, 0)
+          tilt(side+'Leg', (state.groundSit?.16:1.42)*sit, 0, 0)
+        }
       } else if (state.kick) {
         tilt('LeftUpLeg', -1.04 * state.kick, 0, 0)
         tilt('LeftLeg', .19 * state.kick, 0, 0)
@@ -173,16 +172,17 @@ export function playerActor(parent, config) {
     anchor: support.anchor,
     greet: pose.greet,
     animate(_t, dt, speed, yaw, state = {}) {
-      if (Number.isFinite(yaw)) {
+      if(root.userData.riding&&!state.cycle)root.rotation.set(0,yaw,0,'YXZ')
+      if (!state.cycle&&Number.isFinite(yaw)) {
         const turn = yaw - root.rotation.y
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
       }
-      root.userData.riding = !!state.bike
-      const pace = state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
+      root.userData.riding = !!state.cycle
+      const pace = state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
       support.restore()
       pose.restore()
       root.userData.gait = gait.update(pace, dt)
-      pose.apply(state, dt)
+      if(!state.cycle) pose.apply(state, dt)
       support.update(state,dt,pace)
       costume.react(_t,state,pace,dt)
       costume.light(state.night || 0)

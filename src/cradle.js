@@ -43,7 +43,15 @@ export function cradle(root,joints) {
   const fingers=new Vector3(), palm=new Vector3(), wristSpace=new Quaternion(), turn=new Quaternion()
   const arms=['Left','Right'].map((name,i)=>{
     const segments=['Arm','ForeArm','Hand','UpLeg','Leg','Foot'].map(s=>bone(name+s))
-    return {sign:i?-1:1, footQ:new Quaternion(), shoulder:segments[0],foot:segments[5], pin:new Vector3(),
+    // The shoe sole sits 82 mm below the ankle in the authored neutral mesh.
+    const s=i?-1:1
+    const sole=new Vector3(.005*s,-.082,.059)
+    const hand=segments[2]
+    const grip=new Vector3(-s*.009,.076,.025)
+    const localFinger=new Vector3(-s*.094,.955,.282).normalize()
+    const handRest=new Quaternion().setFromUnitVectors(localFinger,new Vector3(0,-.29,.957).normalize())
+    const shoeRest=segments[5].getWorldQuaternion(new Quaternion())
+    return {segments,hand,sole,grip,handRest,shoeRest,sign:s, footQ:new Quaternion(), shoulder:segments[0],foot:segments[5], pin:new Vector3(),
       arm:limb(...segments.slice(0,3)),leg:limb(...segments.slice(3))}
   })
   function save(o){
@@ -54,6 +62,45 @@ export function cradle(root,joints) {
     const dir=point.copy(axis).applyQuaternion(root.quaternion)
     dir.applyQuaternion(o.parent.getWorldQuaternion(delta).invert())
     o.quaternion.premultiply(delta.setFromAxisAngle(dir,a))
+  }
+  const endpoint=new Vector3(),offset=new Vector3(),orientation=new Quaternion(),basis=new Quaternion()
+  const measured=new Vector3(),check=new Vector3()
+  function placeLimb(chain,last,contact,pin,bendDir,q,errors,index){
+    pin.getWorldPosition(endpoint)
+    target.copy(endpoint).sub(contact)
+    chain(target,bendDir,1)
+    last.quaternion.copy(last.parent.getWorldQuaternion(delta).invert().multiply(q))
+    last.getWorldPosition(measured)
+    errors[index]=measured.add(contact).distanceTo(endpoint)
+  }
+  function pedal(bike){
+    const {frame,fork,seat,grips,pedals,bank,crankAngle,speed,errors}=bike
+    root.quaternion.copy(frame.quaternion)
+    root.updateMatrixWorld(true)
+    frame.getWorldQuaternion(basis)
+    frame.localToWorld(point.copy(seat))
+    root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
+    root.updateMatrixWorld(true)
+    bike.seatError=hips.getWorldPosition(check).distanceTo(point)
+    const weight=bike.powering?Math.min(1,speed*.32):0
+    pitch(bone('Spine'),.46+.034*weight+.012*Math.sin(crankAngle*2)*weight)
+    pitch(bone('Neck'),-.31)
+    pitch(bone('Head'),-.054)
+    const back=bone('Spine2')
+    save(back)
+    back.rotateZ(bank*.23+.025*weight*Math.sin(crankAngle))
+    for(let i=0;i<2;i++){
+      const side=arms[i],s=side.sign
+      for(const joint of side.segments)save(joint)
+      orientation.copy(basis).multiply(side.shoeRest)
+      offset.copy(side.sole).applyQuaternion(basis)
+      pole.set(.185*s,0,1).applyQuaternion(basis)
+      placeLimb(side.leg,side.foot,offset,pedals[i],pole,orientation,errors,i)
+      fork.getWorldQuaternion(orientation).multiply(side.handRest)
+      offset.copy(side.grip).applyQuaternion(orientation)
+      pole.set(.95*s,-.83,-.54).applyQuaternion(basis)
+      placeLimb(side.arm,side.hand,offset,grips[i],pole,orientation,errors,i+2)
+    }
   }
   const device=new Group()
   root.add(device)
@@ -73,6 +120,12 @@ export function cradle(root,joints) {
       loaded=false
     },
     update(state,dt,speed){
+      if(state.cycle){
+        phone=0;device.visible=false;loaded=true
+        hipPos.copy(hips.position)
+        pedal(state.cycle)
+        return
+      }
       phone=M.damp(phone,state.phone?1:0,8,dt)
       device.visible=phone>.02
       const {bend=0,settle=0}=state
@@ -97,6 +150,7 @@ export function cradle(root,joints) {
           foot.quaternion.copy(foot.parent.getWorldQuaternion(delta).invert().multiply(orientation))
         }
       }
+      if(state.wild==='hen')pitch(bone('Spine'),.104*grip)
       pitch(bone('Head'),.14*grip+.065*Math.cos(phase*.48)*grip)
       if (grip<.001)return
       arms[0].shoulder.getWorldPosition(shoulders)
@@ -109,7 +163,7 @@ export function cradle(root,joints) {
       anchor.set(shoulders.x*.55+.009*energy*Math.sin(phase),
         shoulders.y-.129-.148*bend+settle+.24*(delay-shoulders.y),
         shoulders.z+.211+.014*bend+.006*energy*Math.cos(phase))
-      if(state.wild==='hen')anchor.set(.02,.631,.238)
+      if(state.wild==='hen')anchor.set(shoulders.x*.35,shoulders.y-.213+.16*(delay-shoulders.y)-.117*bend,shoulders.z+.229+.005*Math.cos(phase)*energy)
       if(state.wild==='bird')anchor.set(-.194,.935,.294)
       if(device.visible){
        device.position.set(-.14*(1-phone),.55+.366*phone,.119+.166*phone+.055*Math.sin(phone*Math.PI))
@@ -122,13 +176,12 @@ export function cradle(root,joints) {
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
         if((state.pet||state.wild==='bird')&&s>0)continue
         target.set(s*.091,-.033+(s>0?.009:0),.034-s*.006)
-        if(state.wild==='hen')target.set(s*.112,.104,.034)
+        if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)
         if(device.visible)target.set(s*.107,-.033,-.046)
         target.applyQuaternion(root.quaternion).add(anchor)
         if(state.drive){
-          if(state.bike)target.set(s*.221,.846-(state.lift||0),.332+s*.047*state.drive.turn)
-          else target.set(s*.219,.926,.316+s*.047*state.drive.turn)
+          target.set(s*.219,.926,.316+s*.047*state.drive.turn)
           root.localToWorld(target)
         }
         if(state.pat){
@@ -144,6 +197,7 @@ export function cradle(root,joints) {
         hand.parent.getWorldQuaternion(wristSpace).invert()
         fingers.set(-s*.094,.955,.282).normalize().applyQuaternion(hand.quaternion)
         palm.set(-s*.98,.074,.36)
+        if(state.wild==='hen')palm.set(-s*.94,-.185,.62)
         if(device.visible)palm.set(-s*.64,.24,.68)
         if(state.drive||state.pat||state.wild==='bird')palm.set(.09,state.pat?-.39:.16,1)
         palm.normalize().applyQuaternion(root.quaternion).applyQuaternion(wristSpace)

@@ -864,41 +864,30 @@ export function evening(scene, renderer) {
   const tgtSkyTint = new T.Color(1, 1, 1)
   let curMix = 0, curK = 0, curFogD = 0.0046, curHemiI = 1.05, curSunI = 1.45, curLampK = 0
   let curSunPos = [44, 34, 32]
-  let lastT = null
+  let lastT = null, minutes=480
 
   return {
     dispose(){ probes.forEach(target => target.dispose()) },
     sun,
+    get clock(){
+      const m=Math.round(minutes)
+      return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')
+    },
     lanterns,
     update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring') {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
       const first = lastT === null
       const dt = lastT === null ? 1.0 : Math.min(0.1, Math.max(0.001, t - lastT))
       lastT = t
-      const smooth = first ? 1.0 : 1.0 - Math.exp(-dt * 2.2)
+      const smooth = first ? 1.0 : 1.0 - Math.exp(-dt * 4.8)
 
       let tgtK = 0, tgtMix = 0, tgtFogD = 0.006, tgtHemiI = 2.0, tgtSunI = 2.9
       let tgtSunPos = [44, 34, 32]
 
-      if (override !== null && override !== undefined) {
-        tgtK = Number(override)
-        tgtMix = 1.0
-        const a = PRESETS.evening, c2 = PRESETS.night
-        tgtSkyTint.setRGB(
-          T.MathUtils.lerp(a.skyRgb[0], c2.skyRgb[0], tgtK),
-          T.MathUtils.lerp(a.skyRgb[1], c2.skyRgb[1], tgtK),
-          T.MathUtils.lerp(a.skyRgb[2], c2.skyRgb[2], tgtK),
-        )
-        tgtBg.copy(a.bg).lerp(c2.bg, tgtK)
-        tgtFog.copy(a.fog).lerp(c2.fog, tgtK)
-        tgtFogD = T.MathUtils.lerp(a.fogDensity, c2.fogDensity, tgtK)
-        tgtHemiSky.copy(a.hemiSky).lerp(c2.hemiSky, tgtK)
-        tgtHemiGnd.copy(a.hemiGround).lerp(c2.hemiGround, tgtK)
-        tgtHemiI = T.MathUtils.lerp(a.hemiI, c2.hemiI, tgtK)
-        tgtSunCol.copy(a.sunCol).lerp(c2.sunCol, tgtK)
-        tgtSunI = T.MathUtils.lerp(a.sunI, c2.sunI, tgtK)
-        tgtSunPos = [38, 29, 42]
-      } else if (timeOfDay && timeOfDay !== 'auto' && PRESETS[timeOfDay]) {
+      // The village has three rows. Crossing the canal brings the first sunset.
+      let clockTarget=480
+      if (timeOfDay !== 'auto' && PRESETS[timeOfDay]) {
+        clockTarget={morning:480,noon:750,evening:1005,night:1170}[timeOfDay]
         const p = PRESETS[timeOfDay]
         tgtK = p.nightAmt
         tgtMix = (timeOfDay === 'evening' || timeOfDay === 'night') ? 1.0 : 0.0
@@ -913,14 +902,11 @@ export function evening(scene, renderer) {
         tgtSunI = p.sunI
         tgtSunPos = p.sunPos
       } else {
-        // Default Auto mode: silky smooth gradient Pagi -> Sore -> Malam toward Pasar Malam!
-        const positionMood = .5 * T.MathUtils.smoothstep(z, 6, 13) + .5 * T.MathUtils.smoothstep(z, 17.5, 26)
-        const shore = T.MathUtils.smoothstep(-(heroPos?.x ?? 0),15,27)
-        const cycle = .5-.5*Math.cos(t*Math.PI/216)
-        const base = T.MathUtils.lerp(positionMood,.43,shore)
-        const zK = T.MathUtils.clamp(base+(1-base)*cycle,0,1)
-        tgtK = zK
-        tgtMix = T.MathUtils.smoothstep(zK, .09, .54)
+        const middle = T.MathUtils.smoothstep(z,4.2,7.02)
+        const market = T.MathUtils.smoothstep(z,17.9,23.4)
+        const zK = (middle+market)*.5
+        clockTarget=480+525*middle+165*market
+        tgtMix = middle
         const a = PRESETS.morning, c2 = PRESETS.evening, c3 = PRESETS.night
         const mid = zK < 0.5 ? zK * 2 : (zK - 0.5) * 2
         const from = zK < 0.5 ? a : c2
@@ -984,6 +970,7 @@ export function evening(scene, renderer) {
       }
 
       // Smoothly lerp ALL sky & lighting parameters — zero jarring pop!
+      minutes=T.MathUtils.lerp(minutes,clockTarget,smooth)
       curK = T.MathUtils.lerp(curK, tgtK, smooth)
       curMix = T.MathUtils.lerp(curMix, tgtMix, smooth)
       curSkyTint.lerp(tgtSkyTint, smooth)
@@ -1028,7 +1015,7 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = timeOfDay === 'morning' || timeOfDay === 'noon' ? 0 : 0.12 + k * 0.95
+        heroLight.intensity = k * 1.07
       } else {
         heroLight.intensity = 0
       }

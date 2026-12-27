@@ -5,7 +5,6 @@ import assert from 'node:assert/strict'
 import { page, browser, errors } from './browser.mjs'
 import { games, mini, bajajGame, tokoSpots } from '../src/registry.js'
 import { approach } from '../src/spots.js'
-import { citizens } from '../src/npcs.js'
 
 const all = [...games, mini, bajajGame, ...tokoSpots]
 const ids = process.argv.slice(2)
@@ -27,7 +26,6 @@ const capture = async id => {
 }
 try {
   assert.equal(new Set(all.map(g => g.id)).size, 26)
-  assert.equal(citizens.length, 6)
   assert.ok(filter.length)
   page.setDefaultTimeout(154000)
   await page.setViewportSize({ width: 780, height: 510 })
@@ -47,7 +45,7 @@ try {
   await page.waitForSelector('#stick')
   await page.waitForFunction(()=>window.worldStats&&document.querySelector('[data-action=map]')&&!document.querySelector('#postcard'))
   assert.deepEqual(await pose(), { x: 9.78, z: 4.32, yaw: Math.PI, cameraYaw: 0 })
-  assert.equal(await page.evaluate(()=>worldStats.residents),6)
+  assert.equal(await page.evaluate(()=>worldStats.residents),0)
   for (const [i, g] of filter.entries()) {
     const route = g.routeId || g.id
     console.log('Approach', route)

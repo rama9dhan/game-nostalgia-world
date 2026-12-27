@@ -8,7 +8,6 @@ import {group,bake,box,pole,cyl,sign,ball} from './art.js'
 import {palm} from './land.js'
 export const visits=[
  ...seats.map(([x,z],i)=>({id:'lounge'+i,x,z,title:['Duduk Santai','Relax'],seat:true})),
- {id:'bmx',x:3.74,z:11.08,title:['Balap BMX','BMX Race']},
  {id:'ketapel',x:6.44,z:13.49,title:['Ketapel Buah','Fruit slingshot']},
  {id:'bedroom',x:0,z:-1.86,title:['Masuk kamar','Enter bedroom']},
  {id:'portal',x:0,z:8.13,title:['Pintu Ajaib','Magic Door']},
@@ -88,7 +87,7 @@ export function coast(scene,actors,street){
 
 export function activityBounds(street){
  street.block(-8.26,10.72,.39,.39)
- street.block(3.44,10.88,1.49,.49)
+
  street.block(6.79,13.28,.74,.43)
  street.block(8.55,25.24,.69,.69)
 }

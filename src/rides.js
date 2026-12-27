@@ -1,49 +1,6 @@
 import * as T from 'three'
 import {slab,mesh,tex} from './village.js'
-import {playerActor} from './player.js'
 import {group,pole,box,cyl,hoop,bake,shadow,ball} from './art.js'
-export function cycle(parent,i,opt,display=false){
- const g=group(parent),c=[0x17afc1,0xd24e36,0xffb234,0x2863d0][i],frame=group(g)
- const fork=group(g,0,.338,.423),wheels=[]
- for(const side of [-1,1]){
-  const pivot=group(side<0?g:fork,0,side<0?.314:0,side<0?-.441:0)
-  wheels.push(pivot)
-  for(const [radius,thick,paint] of [[.27,.044,0x201f26],[.229,.014,0xeae0cd],[.041,.018,0x323943]]){
-   const rim=hoop(pivot,paint,0,0,0,radius,thick,true)
-   rim.rotation.y=1.571
-  }
-  for(let j=0;j<16;j++)pole(pivot,0x989eac,[j%2?.028:-.028,0,0],[0,.23*Math.sin(j*.393),.23*Math.cos(j*.393)],.005)
-  bake(pivot)
-  pole(frame,0x252b31,[side*.05,.314,-.44],[side*.05,.314,-.064],.026)
-  pole(frame,c,[side*.05,.314,-.44],[0,.606,-.147],.021)
-  pole(fork,0x2b3341,[side*.052,0,0],[0,.378,-.122],.036)
-  pole(fork,0xc3cfdd,[0,.442,-.12],[side*.231,.594,-.128],.026)
-  pole(fork,0x261e23,[side*.174,.592,-.127],[side*.296,.592,-.127],.048)
- }
- for(const [a,b] of [[[0,.31,-.045],[0,.63,-.16]],[[0,.31,-.045],[0,.674,.331]],[[0,.605,-.15],[0,.692,.33]],[[0,.636,.341],[0,.813,.294]]])pole(frame,c,a,b,.048)
- pole(frame,0xacb8bb,[0,.598,-.156],[0,.722,-.175],.028)
- ball(frame,0x29262d,0,.718,-.144,.186,.086,.259)
- const pedals=group(g,0,.337,-.045)
- for(const s of [-1,1]){
-  pole(pedals,0x32333a,[s*.082,0,0],[s*.082,s*.112,0],.021)
-  box(pedals,0xfaaf31,s*.13,s*.112,0,.095,.024,.066,.05)
- }
- bake(fork);bake(frame);bake(pedals)
- if(display)return g
- const rider=playerActor(g,i?{suit:i,hat:i,hairColor:i,tint:[c,0xf8e9b6,0x2d465b]}:opt.avatar)
- rider.contact.visible=false
- const drop=shadow(g,0,0,.98,1.92,.036)
- return {root:g,rider,update(t,dt,v,turn,y){
-  const spin=v*dt/.313
-  for(const w of wheels)w.rotation.x+=spin
-  pedals.rotation.x+=spin*.39
-  fork.rotation.y=turn*.21
-  rider.root.position.set(0,.115+.096*y,-.13)
-  rider.animate(t,dt,0,0,{bike:true,lift:.096*y,crank:pedals.rotation.x,drive:{turn},air:0})
-  rider.root.rotation.set(.117-y*.043,0,.077*turn)
-  drop.visible=y<.04
- }}
-}
 const companies=[['METRO MINI','S 76','BLOK M','KAMPUNG MELAYU',0xf26420,0x1d519a],['KOPAJA','P 20','SENEN','LEBAK BULUS',0xfcf6d5,0x02875b],['MAYASARI','AC 14','BEKASI','GROGOL',0x1865af,0xd92337],['P P D','B 04','KOTA','RAWAMANGUN',0xecd033,0x87304d]]
 export function minibus(parent,i){
  const g=group(parent),body=group(g)

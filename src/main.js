@@ -1,4 +1,3 @@
-import {journal,chat,remember} from './npcs.js'
 import {symbol} from './vectors.js'
 import './v11.css'
 import './adventures/speedboat/style.css'
@@ -14,8 +13,6 @@ import './ui.css'
 import './melati.css'
 import './album.css'
 import { menu } from './menu.js'
-import { npcReplies } from './labels.js'
-import { NPC_SHEETS, ensureAllHeroesLoaded } from './hd2d-sprite.js'
 import { wardrobe, appearance, outfits, randomAppearance } from './wardrobe.js'
 import { launch, leave, playing as legacyPlaying, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
@@ -54,6 +51,7 @@ try {
 } catch {}
 const opt = { ...defaults }
 for (const k in defaults) {
+  if(k==='timeOfDay')continue
   const v = data.options?.[k]
   if (
     k === 'lang'
@@ -62,8 +60,6 @@ for (const k in defaults) {
         ? ['third', 'close', 'wide', 'cinema'].includes(v)
         : k === 'quality'
           ? ['low', 'mid', 'high'].includes(v)
-          : k === 'timeOfDay'
-            ? ['auto', 'morning', 'noon', 'evening', 'night'].includes(v)
             : k === 'weather' ? ['clear','rain','storm','cloud'].includes(v) : k === 'season'
               ? ['spring', 'summer', 'fall', 'winter'].includes(v)
           : Number.isFinite(v) && v >= 0 && v <= 1
@@ -85,7 +81,6 @@ let instant = false
 let stack = ['title'],
   world,
   active = false,
-  target,
   avatarYaw = 0,
   avatarPitch = 0,
   avatarZoom = 1,
@@ -130,14 +125,12 @@ const renderAvatar = () => {
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
   if(active&&!playing()&&!document.hidden&&['phone','pause','portal'].includes(screen()))world.preview(screen())
-  else if (active && screen() === 'dialog' && !document.hidden && !playing()) world.resume(target)
   else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
-  if (active && !playing() && !document.hidden && ['world', 'dialog'].includes(screen())) sound.start()
+  if (active && !playing() && !document.hidden && screen()==='world') sound.start()
   else sound.stop()
 }
-let topic=0
 let handset
 function pills(opt){
  const section=(k,label,set)=>'<div class="climate"><strong>'+label+'</strong><div>'+Object.entries(set).map(([v,[icon,text]])=>'<button data-'+k+'="'+v+'" aria-pressed="'+(opt[k]===v)+'"><i>'+icon+'</i>'+text+'</button>').join('')+'</div></div>'
@@ -154,35 +147,6 @@ function refresh() {
     case 'map':
       html += panel('map', mapPanel(world, instant, t))
       break
-    case 'notes':html+=panel('notes',journal());break
-    case 'dialog': {
-      if(target.kind==='villager'){html+=chat(target,topic);break}
-      const sheet = NPC_SHEETS[target.look] || 'npc-bima'
-      const per = world?.period?.() || 'morning'
-      const rep = npcReplies[target.id]
-      const played = Array.isArray(data.won) ? data.won.includes(target.id) : data.recent.includes(target.id)
-      const chosenLine = played && rep?.won ? rep.won : (per === 'evening' || per === 'night') && rep?.eve ? rep.eve : target.line
-      const lineText = t(chosenLine)
-      html +=
-        '<section class="shade conversation"><div class="hm-stage">' +
-        '<div class="hm-portrait is-talking"><div class="hm-face" style="background-image:url(/sprites/' +
-        sheet +
-        '.webp)"></div><span class="hm-mouth"></span></div>' +
-        '<article class="hm-box">' +
-        '<div class="hm-name-pill">' +
-        target.name +
-        '</div>' +
-        '<p class="hm-text" data-full="' +
-        lineText.replace(/"/g, '&quot;') +
-        '"></p>' +
-        '<div class="hm-actions">' +
-        btn('go', 'gold') +
-        btn('later') +
-        '</div>' +
-        '<span class="hm-next" aria-hidden="true">▼</span>' +
-        '</article></div></section>'
-      break
-    }
     case 'avatar':
       html += wardrobe(t, opt.avatar)
       break
@@ -201,7 +165,7 @@ function refresh() {
       html += panel(
         'pause',
         '<div class="column">' +
-          btn('avatar', 'wide') +pills(opt)+btn('notes','wide')+
+          btn('avatar', 'wide') +pills(opt)+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
           '</div>',
@@ -219,27 +183,6 @@ function refresh() {
       break
   }
   app.innerHTML = html
-  if (window._hmTimer) { clearInterval(window._hmTimer); window._hmTimer = null }
-  if (screen() === 'dialog') {
-    const pEl = app.querySelector('.hm-text')
-    const port = app.querySelector('.hm-portrait')
-    if (pEl) {
-      const full = pEl.dataset.full || ''
-      let idx = 0
-      const finish = () => {
-        pEl.textContent = full
-        port?.classList.remove('is-talking')
-        port?.classList.add('is-smile')
-        if (window._hmTimer) { clearInterval(window._hmTimer); window._hmTimer = null }
-      }
-      pEl.onclick = finish
-      window._hmTimer = setInterval(() => {
-        idx += 2
-        if (idx >= full.length) finish()
-        else pEl.textContent = full.slice(0, idx)
-      }, 28)
-    }
-  }
   if (screen() === 'avatar') renderAvatar()
   if (screen() === 'quick') {
     warm()
@@ -278,7 +221,7 @@ function open(k) {
       avatarYaw = 0
       avatarPitch = 0
       avatarZoom = 1
-      ensureAllHeroesLoaded().then(() => {
+      Promise.resolve().then(() => {
         if (screen() === 'avatar' && world) {
           world.customize(opt.avatar)
           renderAvatar()
@@ -353,10 +296,6 @@ function startGame(id) {
   sync()
   irisWipe(() => {
     pendingLegacy=false
-    if (screen() === 'dialog') {
-      stack.pop()
-      app.replaceChildren()
-    }
     save()
     world?.pause()
     sound.stop()
@@ -500,8 +439,6 @@ app.onclick = (e) => {
    app.querySelectorAll('[data-'+k+']').forEach(el=>el.setAttribute('aria-pressed',el===b))
    return
   }
-  if('topic' in b.dataset){topic=+b.dataset.topic;refresh();return}
-  if(b.dataset.remember){b.textContent=remember(b.dataset.remember)?'Tersimpan di Catatan':'Penyimpanan tidak tersedia';return}
   if(b.dataset.side){if(active)stack=['world'];else stack=['title'];refresh();return special(b.dataset.side)}
   if(b.dataset.portal){
    const dest=portalGames.find(o=>o.id===b.dataset.portal)
@@ -536,9 +473,6 @@ app.onclick = (e) => {
         : document.documentElement.requestFullscreen()
       ).catch(() => {})
       break
-    case 'go':
-      startGame(target.id)
-      break
     case 'random-avatar':
       opt.avatar = randomAppearance()
       world?.customize(opt.avatar)
@@ -560,7 +494,6 @@ app.onclick = (e) => {
       avatarBackup = null
       back()
       break
-    case 'later':
     case 'close':
     case 'cancel':
       if (k === 'close') avatarBackup = null
@@ -611,7 +544,7 @@ if(!navigator.connection?.saveData)setTimeout(soon,350)
 async function special(id){
  save();pendingLegacy=true;sync()
  try{
-  const side=['metro','ketapel','bmx'].includes(id)
+  const side=['metro','ketapel'].includes(id)
   const mod=await (side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
    if(id==='bedroom'&&active)world.leaveRoom()
@@ -647,9 +580,7 @@ async function begin(k) {
         if(playing())return
         if(o.id==='portal')return open('portal')
         if(o.kind==='visit')return special(o.id)
-        topic=0;target = o
-        if (o.name) open('dialog')
-        else startGame(o.id)
+        startGame(o.id)
       },
       visit(id) {
         sound.setZone(id)

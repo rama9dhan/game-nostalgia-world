@@ -192,6 +192,10 @@ export function companions(parent, street, onMeow, floorY) {
           if (!o.from && (dist>5.8 || !street.free(o.x,o.z))) {
             place(o,x,z,yaw,1.04)
             o.pause=.4
+          } else if(hero.userData.riding){
+            const u=sin(yaw),v=cos(yaw)
+            const side=(o.x-x)*v-(o.z-z)*u>=0?1:-1
+            pace=step(o,x-1.32*u+.69*side*v,z-1.32*v-.69*side*u,dt,Math.min(6.2,2.55*dist))
           } else if (!o.pause && dist>1.22) {
             pace=step(o,x-.73*sin(yaw)+.42*cos(yaw),z-.73*cos(yaw)-.42*sin(yaw),dt,Math.min(5.4,dist*1.6))
           } else if (!o.pause) o.yaw=atan2(x-o.x,z-o.z)

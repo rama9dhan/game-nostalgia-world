@@ -1,42 +1,37 @@
-KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V11
+KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V12
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
    Gunakan Node.js 22.12+ atau 24 dengan npm. Pada pemakaian pertama,
    sediakan internet untuk mengunduh dependensi dan tunggu build selesai.
 3. Jika peramban tidak terbuka, kunjungi http://127.0.0.1:4173/
-4. Pilih Jelajahi Dunia atau Lanjutkan. Untuk mencoba balapan dan Ketapel
-   Buah dari layar judul, pilih Main Langsung.
+4. Pilih Jelajahi Dunia atau Lanjutkan.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Tur singkat V11
+Keliling kampung
 
-• Tekan B untuk naik skateboard. Tekan J untuk lompat atau ollie.
-  Tekan H untuk melambai dan V untuk selebrasi. Tombol di kiri layar
-  juga bisa digunakan untuk duduk dan melakukan peregangan.
-• Dari peta, aktifkan Pindah langsung atau jalan ke cincin tujuan.
-  Tekan E atau Spasi, ketuk label, atau pakai tombol aksi.
-• Temui Bu Sari di warung. Pilih topik dan Simpan ke Catatan.
-  Buka Catatan dari menu Jeda atau komputer MelatiNet di Rumahku.
-• Masuk kamar dari pintu depan Rumahku. Seret untuk memutar kamera.
-  Coba kipas, poster, komik, Komputer > Game Warnet, dan Kasur.
-• Naik BMX atau main Ketapel Buah di tepi Lapangan. Di Pintu Ajaib,
-  pilih Metro Mini Drift. Dekati kursi pantai atau gazebo untuk duduk.
-  Ujung dermaga adalah titik awal balap speedboat.
-• Untuk waktu yang berubah saat menjelajah, pilih Otomatis di Pengaturan.
-  Mode Hemat mengurangi beban grafis pada perangkat yang lebih lambat.
+• Tekan Q atau ketuk ikon sepeda di kiri untuk naik dan turun. Lepaskan
+  hewan atau benda yang digendong sebelum naik. Arahkan dengan WASD,
+  tombol panah atau stik sentuh. Tahan Shift untuk melaju lebih cepat.
+  Lepaskan arah untuk meluncur. Tahan X atau tombol cakram untuk mengerem.
+  K atau tombol bel membunyikan kring-kring. Lampu menyala saat malam.
+• Dari Rumahku, lewati Lapangan sampai Pasar Malam. Jam dan cahaya berubah
+  otomatis dari 08.00 ke 16.45 lalu 19.30. Ketuk jam untuk mengunci waktu.
+  Setelah Malam, ketukan berikutnya mengembalikan mode Otomatis.
+• Dekati ayam di sisi Warung Bu Sari. Pilih Gendong ayam atau tekan E.
+  Tekan F atau Lepaskan untuk menurunkannya. Coba juga mendekati kucing.
+• Tekan B untuk naik atau turun skateboard dan J untuk melompat.
+  H untuk melambai dan V untuk selebrasi. Seret layar untuk memutar kamera.
+  C membuka kamera, R mengatur ulang arah. Roda mouse mengatur jarak.
+• Ikuti rute dari peta atau gunakan Pindah langsung. Tekan E, Spasi,
+  ketuk label, atau gunakan tombol aksi di dekat cincin permainan.
+• Ketapel Buah ada di Lapangan. Metro Mini Drift bisa dimainkan dari
+  Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
+  Speedboat. Bajaj Express bisa diakses dari pangkalan dan Toko Mainan.
+• Masuk kamar dari pintu Rumahku. Di MelatiNet, buka Catatan untuk
+  menulis rencana sendiri, atau Galeri untuk melihat foto.
 
-Kontrol
-
-WASD atau panah untuk bergerak. Tahan Shift untuk lari. Seret layar
-untuk memutar kamera. C membuka kamera dan R mengatur ulang arah.
-Dekati kucing, lalu gunakan aksi yang muncul. F untuk menurunkannya.
-BMX dan Metro Mini memakai W untuk gas, A dan D untuk arah, S untuk rem.
-Spasi untuk melompat di BMX. Tahan Spasi sambil membelok untuk drift,
-kemudian lepas untuk mendapat dorongan. Esc membuka jeda balapan.
-Ketuk sasaran atau tarik ketapel ke belakang lalu lepas.
-
-Save dan skor tetap di penyimpanan lokal browser. Gunakan profil, alamat,
-dan port yang sama dengan V10 agar save lama terbaca. Mode privat dan
-penghapusan data situs dapat menghapus progres. Game membutuhkan WebGL 2.
+Progres tersimpan di browser. Gunakan profil, alamat dan port yang sama
+dengan versi sebelumnya agar save lama terbaca. Mode privat dan penghapusan
+data situs dapat menghapus progres. Game membutuhkan WebGL 2.
 Jangan membuka dist/index.html langsung dari File Explorer.

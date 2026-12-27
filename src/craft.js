@@ -2,7 +2,6 @@ import {canopy} from './land.js'
 import * as T from 'three'
 import {paint,group,ball,pole,cyl,box,hoop,bake,shadow,sign} from './art.js'
 import {mesh,model} from './village.js'
-import {cycle} from './rides.js'
 
 const patterns={
  air:['#156c9a','rings'],gimbot:['#bb4033','bricks'],congklak:['#873a21','seeds'],gasing:['#b64827','top'],
@@ -89,9 +88,6 @@ export function finishToys(g,id){
 }
 export function activities(scene){
  const g=group(scene)
- const bike=cycle(g,0,{},true)
- bike.position.set(3.44,.012,10.88);bike.rotation.set(0,1.27,-.092)
- shadow(g,3.44,10.88,2.24,.97)
  const tree=group(g,7.01,0,13.17),leaves=canopy(scene)
  shadow(tree,0,0,3.28,2.91)
  pole(tree,0x65472e,[0,0,0],[.1,2.69,.11],.27,.63)

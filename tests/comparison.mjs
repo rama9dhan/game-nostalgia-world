@@ -13,7 +13,7 @@ try {
         resolveDir: process.cwd(),
         contents: `
         import * as T from 'three'
-        import {actor} from './src/actor.js'
+        import {playerActor as actor} from './src/player.js'
         import {companions} from './src/companions.js'
         const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
         renderer.setSize(1960,390)

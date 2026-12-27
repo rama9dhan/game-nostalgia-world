@@ -1,6 +1,6 @@
 import {symbol} from './vectors.js'
 import {
-  createElement,BookOpen,
+  createElement,
   Cat,
   Shirt,
   Compass,
@@ -25,7 +25,6 @@ import {
   Hand,
   Search,
   Footprints,
-  MessageCircle,
   ArrowLeft,
 } from 'lucide'
 import { activities as games, gameAreas as zones } from './registry.js'
@@ -40,7 +39,7 @@ export const icons = {
   wide: Mountain,
   follow: ScanFace,
   third: PersonStanding,
-  quick: Gamepad2,notes:BookOpen,
+  quick: Gamepad2,
   settings: Settings,
   phone: Smartphone, sound: Volume2,
   mute: VolumeX,
@@ -56,7 +55,6 @@ export const icons = {
   play: Hand,
   find: Search,
   go: Footprints,
-  talk: MessageCircle,
   back: ArrowLeft,
 }
 export const icon = (k) => (icons[k] ? createElement(icons[k], { 'stroke-width': 2.6 }).outerHTML : '')
@@ -106,7 +104,7 @@ export function menu(opt) {
       const clearLbl = t(['Hapus pencarian', 'Clear search'])
       return panel(
         'quick',
-        `<div class="shortcuts">${[['metro','Metro Mini Drift'],['bmx','Balap BMX'],['ketapel','Ketapel Buah']].map(([k,n])=>'<button data-side="'+k+'">'+symbol(k)+n+'</button>').join('')}</div><div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
+        `<div class="shortcuts">${[['metro','Metro Mini Drift'],['ketapel','Ketapel Buah']].map(([k,n])=>'<button data-side="'+k+'">'+symbol(k)+n+'</button>').join('')}</div><div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
       )
     },
     cards: (q, filter, recent = []) => {

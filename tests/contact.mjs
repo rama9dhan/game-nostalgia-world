@@ -6,7 +6,7 @@ import { garden } from '../src/land.js'
 import { details } from '../src/details.js'
 import { places } from '../src/places.js'
 import { playthings } from '../src/playthings.js'
-import { actor } from '../src/actor.js'
+import { playerActor as actor } from '../src/player.js'
 import { companions } from '../src/companions.js'
 import assert from 'node:assert/strict'
 const scene = new Scene(),

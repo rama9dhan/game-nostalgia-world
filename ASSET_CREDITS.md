@@ -1,3 +1,12 @@
+# Tambahan aset V12
+
+- Ayam kampung dibuat di Meshy AI dari empat gambar referensi pengguna. Model, rig lokal, animasi dan kompresi dijelaskan di CATATAN-V12.md. Model ayam lama telah diganti.
+- Sepeda, lampu dan kontrol geraknya dibuat dalam kode proyek ini.
+- Aset jalan V11 memakai [Modular Streets](https://quaternius.com/packs/modularstreets.html) dari Quaternius. Mesin arcade, meja hoki dan skateboard pajangan memakai aset [Mini Arcade](https://kenney.nl/assets/mini-arcade) dan [Mini Skate](https://kenney.nl/assets/mini-skate) dari Kenney. Semuanya berlisensi CC0.
+- Aset interior Quaternius, monitor dan meja [Furniture Kit](https://kenney.nl/assets/furniture-kit) dari Kenney, [burung Quaternius](https://models.codelove.in/models/q-animals-bird/) dan kupu-kupu Čestmír Dammer dengan tekstur dari foto Rick Hoppmann berasal dari versi sebelumnya.
+
+## Arsip kredit versi sebelumnya
+
 # Credits and visual target
 
 The user supplied Game Nostalgia v242. The playable runtime, original art, sprite sheets, thumbnails, typefaces, themes, mechanics and sound code under public/legacy come from that package. No independent chain of title was supplied for those assets. This private experiment assumes permission for use by the source owner. Confirm redistribution rights and any missing upstream notices before public release. The legacy package includes notices in vendor/three-LICENSE.txt and vendor/sakuga-vfx/LICENSE. It also contains the Bangers, Press Start 2P and Zen Maru Gothic font files. Their OFL notices from the google/fonts upstream repository are included in public/licenses.

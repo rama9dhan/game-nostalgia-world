@@ -2,7 +2,7 @@ import {symbol} from './vectors.js'
 import './arcade.css'
 
 export function cabinet(id,done,rules,buttons){
- const host=document.createElement('section'),name={bmx:'Balap BMX',metro:'Metro Mini Drift',ketapel:'Ketapel Buah'}[id]
+ const host=document.createElement('section'),name={metro:'Metro Mini Drift',ketapel:'Ketapel Buah'}[id]
  host.id='arc11'
  host.className=id
  host.innerHTML=`<canvas aria-label="${name}"></canvas>

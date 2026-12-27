@@ -1,5 +1,5 @@
+import {bicycle} from './bicycle.js'
 import {actions} from './skateboard.js'
-import {citizens,inhabit,neighborsReady} from './npcs.js'
 import {coast,visits} from './coast.js'
 import {weather} from './weather.js'
 import {fauna} from './fauna.js'
@@ -16,7 +16,7 @@ import { fields, landmarks } from './sawah.js'
 import { loadArt as loadTextures, paint, batchScenery } from './art.js'
 export const loadArt = (progress=()=>{}) => {
  let count=0
- return Promise.all([loadTextures(),loadSet(),Promise.all([loadCats(),neighborsReady()])].map(p=>p.then(()=>progress(15+(++count)*23))))
+ return Promise.all([loadTextures(),preloadPlayer(),loadSet(),Promise.all([loadCats(),prepare(['mini-skate__skateboard','mini-arcade__arcade-machine','mini-arcade__air-hockey'])])].map(p=>p.then(()=>progress(15+(++count)*18))))
 }
 import { details } from './details.js'
 import { places } from './places.js'
@@ -24,7 +24,8 @@ import { loadCats } from './cat-models.js'
 import { snowfall } from './snow.js'
 import { companions } from './companions.js'
 import { warm } from './launcher.js'
-import { actor } from './actor.js'
+import { playerActor, preloadPlayer } from './player.js'
+import {prepare} from './village.js'
 import { spawn, lane, valid, streets, input } from './motion.js'
 import { mini, games, zones } from './registry.js'
 
@@ -51,7 +52,7 @@ export function createWorld(opt, callbacks) {
   const hud = document.createElement('div')
   hud.id = 'hud'
   hud.innerHTML =
-    '<div id="place">' +
+    '<div id="place" role="button" tabindex="0">' +
     icon('pin') +
     '<span></span></div><button id="compass" type="button"></button><div class="hudtop"><button class="round" data-action="phone">' + icon('phone') + '</button><button class="round" data-action="camera">' +
     icon('camera') +
@@ -72,6 +73,11 @@ export function createWorld(opt, callbacks) {
     hint = $('#hint')
   placeEl.style.pointerEvents = 'auto'
   placeEl.style.cursor = 'pointer'
+  placeEl.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();e.stopPropagation();placeEl.click()
+    }
+  }
   placeEl.title = 'Ketuk untuk ubah waktu (Pagi / Siang / Sore / Malam)'
   const street = streets(),
     detail = [],
@@ -131,6 +137,7 @@ export function createWorld(opt, callbacks) {
     p.sc = sc
   }
   const coastFrame=coast(scene,actors,street)
+  obstacle(0,8.13,2.2,3.16,.6)
   const climate=weather(scene,actors,sky,opt)
   const flock=fauna(actors,street,set.floorY)
   let preview='',entry=0,selfie=true
@@ -142,8 +149,8 @@ export function createWorld(opt, callbacks) {
     if (o.type === 'horn') obstacle(o.x, o.z, 1.8, 1.42, 0.73)
   }
   for (const box of solids) box.expandByScalar(0.055)
-  let player = actor(actors, -1, opt.avatar),
-    memory = actor(actors, -1, opt.avatar)
+  let player = playerActor(actors, opt.avatar),
+    memory = playerActor(actors, opt.avatar)
   const loads = document.createElement('div')
   loads.id = 'loads'
   hud.append(loads)
@@ -162,6 +169,7 @@ export function createWorld(opt, callbacks) {
   }
   const toggle = (o) => {
     if (!o) return
+    mount(false)
     const prop = o.kind === 'prop'
     if (!prop && !o.active) yaw = Math.atan2(o.x-x,o.z-z)
     const ok = o.kind==='wild'?flock.toggle(o,x,z,yaw):prop ? toys.use(o, x, z, yaw) : gear.toggle(o, x, z, yaw)
@@ -181,7 +189,7 @@ export function createWorld(opt, callbacks) {
     gearButtons()
     callbacks.save()
   }
-  // Floating emote billboard textures for NPCs (!, !, ...) and Hero Polaroid poses (Hi, V)
+  // Hero Polaroid poses
   function makeEmoteTex(glyph, borderHex, textHex) {
     return paint(64, 64, (c) => {
       c.clearRect(0, 0, 64, 64)
@@ -199,9 +207,6 @@ export function createWorld(opt, callbacks) {
       c.fillText(glyph, 32, 31)
     })
   }
-  const emoteBang = makeEmoteTex('!', '#d9902b', '#c46a14')
-  const emoteNote = makeEmoteTex('!', '#3d9970', '#2b7a57')
-  const emoteCoffee = makeEmoteTex('...', '#8c5a3c', '#6e3f24')
   const emoteWave = makeEmoteTex('Hi', '#d9902b', '#c46a14')
   const emotePeace = makeEmoteTex('V', '#e05688', '#c9386b')
 
@@ -213,18 +218,47 @@ export function createWorld(opt, callbacks) {
   let heroPoseTimer = 0
 
   const tricks=actions(actors,hud)
+  const bike=bicycle(actors,set.floorY,street.free)
+  const bikeKey=tricks.tools.querySelector('[data-emote=bike]')
+  const brakeKey=tricks.tools.querySelector('[data-emote=brake]')
+  function mount(on){
+    if(on===bike.mounted)return
+    if(on&&(gear.busy||gear.petting||gear.held||toys.held||flock.held||crossing||tricks.jumping))return
+    path=[];velX=velZ=0;walking=0
+    tricks.reset()
+    player.root.scale.setScalar(1)
+    player.root.position.set(x,set.floorY(x,z),z)
+    player.root.rotation.set(0,yaw,0,'YXZ')
+    player.contact.visible=!on
+    brake(false)
+    bike.set(on)
+    tricks.tools.classList.toggle('riding',on)
+    bikeKey.setAttribute('aria-pressed',String(on))
+    bikeKey.title=on?'Turun (Q)':'Sepeda (Q)'
+    bikeKey.setAttribute('aria-label',bikeKey.title)
+    if(on){
+      hint.textContent=opt.lang==='id'?'X Rem   ·   K Bel   ·   Q Turun   ×':'X Brake   ·   K Bell   ·   Q Dismount   ×'
+      hint.hidden=false
+    }else hint.hidden=true
+  }
+  function bell(){
+    if(!bike.mounted)return
+    callbacks.effect('cycleBell')
+    bike.bells++
+    tricks.tools.querySelector('[data-emote=cycleBell]').animate(
+      [{transform:'rotate(-16deg)'},{transform:'rotate(16deg)'},{transform:'rotate(0)'}],{duration:160,iterations:2})
+  }
+  function brake(down){
+    bike.brake=down&&bike.mounted
+    brakeKey.setAttribute('aria-pressed',String(bike.brake))
+  }
+  brakeKey.onpointerdown=e=>{brakeKey.setPointerCapture(e.pointerId);brake(true)}
+  brakeKey.onlostpointercapture=brakeKey.onpointerup=brakeKey.onpointercancel=()=>brake(false)
+  addEventListener('keyup',e=>{if(e.code==='KeyX')brake(false)})
+  addEventListener('blur',()=>brake(false))
   let crossing=null,stepHeight=null
-  const people = citizens.map((n) => {
-    const r = inhabit(actors,n)
-    const em = new T.Sprite(new T.SpriteMaterial({ map: emoteBang, transparent: true, depthWrite: false, opacity: 0 }))
-    em.scale.set(0.48, 0.48, 1)
-    em.position.set(0, 2.05, 0)
-    em.visible = false
-    r.root.add(em)
-    return { ...n, rig: r, origin: n.x, emote: em, greeted: false }
-  })
   const activities = [stop, mini, ...games, ...tokoSpots]
-  const markers = gameMarkers(actors, cam, prompt, [...activities,...visits.filter(o=>o.id==='bmx'||o.id==='ketapel')])
+  const markers = gameMarkers(actors, cam, prompt, [...activities,...visits.filter(o=>o.id==='ketapel')])
   const snow = snowfall(scene, actors, sky.lanterns)
   const pass = createPass(renderer, scene, cam, actors, () => quality)
   // Reusable studio scene for 360-degree Wardrobe preview (avoids per-drag GPU allocations)
@@ -323,7 +357,7 @@ export function createWorld(opt, callbacks) {
     ev.stopPropagation()
     compassIdx = (compassIdx + 1) % compassTargets.length
   }
-  const points = [...activities, ...people, ...gear.items, ...gear.strays, ...toys.items,...visits]
+  const points = [...activities, ...gear.items, ...gear.strays, ...toys.items,...visits]
   let x,
     z,
     yaw,
@@ -340,7 +374,6 @@ export function createWorld(opt, callbacks) {
     path = [],
     walking = 0,
     running = false,
-    talking,
     quality,
     frames = [],
     paused = false,
@@ -355,7 +388,11 @@ export function createWorld(opt, callbacks) {
     }
   })
   addEventListener('keydown', (e) => {
-    if (!running || preview || talking || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if (!running || preview || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if(e.code==='KeyQ'){mount(!bike.mounted);return}
+    if(e.code==='KeyK'){bell();return}
+    if(e.code==='KeyX'){brake(true);return}
+    if(bike.mounted&&['KeyB','KeyJ','KeyH','KeyV'].includes(e.code))return
     if(['KeyB','KeyJ','KeyH','KeyV'].includes(e.code)&&!gear.held&&!toys.held&&!flock.held&&!crossing)
       tricks.act(({KeyB:'board',KeyJ:'jump',KeyH:'wave',KeyV:'cheer'})[e.code],player)
     if(e.code==='KeyF'&&tricks.seated)tricks.act('sit',player)
@@ -404,8 +441,8 @@ export function createWorld(opt, callbacks) {
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
-    if(o.kind==='villager')return distance(o)<1.72
     if(o.kind==='visit')return distance(o)<(o.id==='bedroom'?2.02:1.57) && (o.id!=='bedroom'||z<.21)
+    if(bike.mounted&&['cat','pet','wild'].includes(o.kind))return false
     if(o.unreachable || o.kind==='wild'&&distance(o)>1.22)return false
     if ((gear.held||flock.held) && o.kind) return false
     if ((o.kind==='cat'||o.kind==='pet') && gear.busy) return false
@@ -420,6 +457,7 @@ export function createWorld(opt, callbacks) {
   }
   function pet(o) {
     if (!eligible(o)) return
+    mount(false)
     yaw = Math.atan2(o.x - x, o.z - z)
     gear.petStray(o, x, z)
     path = []
@@ -427,11 +465,11 @@ export function createWorld(opt, callbacks) {
   }
   function use(o) {
     if (!running || crossing || !o || !eligible(o)) return
+    mount(false)
     if(o.seat){
      if(gear.held||flock.held)return
      path=[];velX=velZ=0;tricks.act('sit',player,o);return
     }
-    if(o.kind==='villager'){yaw=Math.atan2(o.x-x,o.z-z);path=[];o.rig.greet();callbacks.use(o);return}
     if(o.id==='bedroom'){
      path=[];tricks.reset();velX=velZ=0
      crossing={x,z,u:0,door:o}
@@ -442,7 +480,6 @@ export function createWorld(opt, callbacks) {
     if (o.kind === 'pet') return pet(o)
     if (o.kind) return toggle(o)
     player.greet()
-    o.rig?.greet()
     path = []
     hint.hidden = true
     callbacks.use(o)
@@ -468,12 +505,12 @@ export function createWorld(opt, callbacks) {
       gearButtons()
       prompt.hidden = !near
       action.disabled = !near
-      const key = near?.kind==='villager'?'talk':['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || (near?.name ? 'talk' : 'play')
+      const key = ['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
       if(near?.seat&&tricks.seated)action.disabled=false
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
       action.setAttribute('aria-label', ['visit','prop','wild'].includes(near?.kind) ? label(near.title) : label(key))
-      prompt.textContent = near?.kind==='villager'?'Ngobrol · '+near.name:
+      prompt.textContent = 
         ['visit','prop','wild'].includes(near?.kind)
           ? label(near.title)
           : near?.kind
@@ -492,7 +529,11 @@ export function createWorld(opt, callbacks) {
     if(crossing)return
     if(b?.dataset.emote){
       if(gear.held||flock.held||toys.held){hint.textContent='Lepaskan dulu untuk bergerak bebas ×';hint.hidden=false;return}
-      tricks.act(b.dataset.emote,player);return
+      if(b.dataset.emote==='bike')return mount(!bike.mounted)
+      if(b.dataset.emote==='cycleBell')return bell()
+      if(b.dataset.emote==='brake')return
+      if(!bike.mounted)tricks.act(b.dataset.emote,player)
+      return
     }
     if (!b && e.target.closest('#place')) {
       const order = ['auto', 'morning', 'noon', 'evening', 'night']
@@ -598,27 +639,22 @@ export function createWorld(opt, callbacks) {
       dz = ((v - z) * s) / (l || 1)
       if (l <= dt * maxAuto + 0.001) path.shift()
     }
-    const blend = auto ? 1 : 1 - Math.exp(-dt * (tricks.skating?5.9:24))
-    velX += (dx - velX) * blend
-    velZ += (dz - velZ) * blend
-    const px = x,
-      pz = z
-    const clear = (u, v) => {
-      if (!street.free(u, v)) return false
-      if (auto) return true
-      for (const o of people) {
-        if (o.active) continue
-        const dist = Math.hypot(o.x - u, o.z - v)
-        if (dist < 0.58 && dist < distance(o)) return false
-      }
-      return true
+    const px=x,pz=z
+    if(bike.mounted){
+      ;[x,z,yaw]=bike.drive(x,z,yaw,dx,dz,dt)
+    }else{
+      const blend = auto ? 1 : 1 - Math.exp(-dt * (tricks.skating?5.9:24))
+      velX += (dx - velX) * blend
+      velZ += (dz - velZ) * blend
+      if (street.free(x + velX * dt, z)) x += velX * dt
+      if (street.free(x, z + velZ * dt)) z += velZ * dt
+      if (auto && !path.length) velX = velZ = 0
     }
-    if (clear(x + velX * dt, z)) x += velX * dt
-    if (clear(x, z + velZ * dt)) z += velZ * dt
-    if (auto && !path.length) velX = velZ = 0
-    const d = Math.hypot(x - px, z - pz)
-    if (d > 0.00001) yaw = Math.atan2(x - px, z - pz)
-    walking += d
+    const d=Math.hypot(x-px,z-pz)
+    if(!bike.mounted){
+      if(d>.00001)yaw=Math.atan2(x-px,z-pz)
+      walking+=d
+    }
     if (walking > 0.79) {
       walking = 0
       const onWood = [16, 25, 35].some((a) => Math.abs(a - x) < 1.0 && z > 5.4 && z < 9.0)
@@ -650,7 +686,11 @@ export function createWorld(opt, callbacks) {
     const floor=player.root.position.y
     stepHeight=stepHeight===null?floor:Math.max(floor,T.MathUtils.damp(stepHeight,floor,23,dt))
     player.root.position.y=stepHeight
-    const facing=tricks.step(dt,player,yaw,d/dt,state,a||b||auto)
+    let facing=yaw
+    if(bike.mounted){
+      bike.place(x,z,yaw,curNight)
+      state.cycle=bike
+    }else facing=tricks.step(dt,player,yaw,d/dt,state,a||b||auto)
     if(tricks.seated?.seat)yaw=facing
     player.animate(t, dt, d / dt, facing, state)
     if (d > .0001) rig.follow(yaw, dt)
@@ -659,74 +699,13 @@ export function createWorld(opt, callbacks) {
     fz += (player.root.position.z - fz) * follow
   }
   function draw(dt) {
-    const wanderIds = []
-    const posRondaNight = [3, 12, 13, 14] // Pak Jaya, Pak Hendra, Om Bambang, Kang Dedi
-    for (const [i, n] of people.entries()) {
-      const prev = n.x
-      const dHero = distance(n)
-      if (dHero > 2.25 && wanderIds.includes(i)) {
-        const span = i % 2 === 0 ? 0.58 : 0.42
-        const goal = n.origin + Math.sin(t * (0.72 + (i % 4) * 0.14) + i * 1.3) * span
-        const nextX = n.x + T.MathUtils.clamp(goal - n.x, -dt * 0.62, dt * 0.62)
-        if (street.free(nextX, n.z)) n.x = nextX
-      }
-      // Cute wave & floating emote (! when hero approaches, ! when chatting/relaxed, ... at Pos Ronda at night!)
-      if (dHero < 2.6 && !n.greeted) {
-        n.greeted = true
-        n.rig.greet()
-      } else if (dHero > 4.2) {
-        n.greeted = false
-      }
-      const isNightRonda = curNight > 0.52 && posRondaNight.includes(i)
-      const showEm = (dHero < 2.6 && talking !== n) || isNightRonda
-      n.emote.visible = showEm
-      if (showEm) {
-        const wantTex = isNightRonda && dHero >= 2.6 ? (i % 2 === 0 ? emoteCoffee : emoteNote) : dHero < 2.0 ? emoteBang : emoteNote
-        if (n.emote.material.map !== wantTex) {
-          n.emote.material.map = wantTex
-          n.emote.material.needsUpdate = true
-        }
-        n.emote.material.opacity = isNightRonda && dHero >= 2.6 ? 0.78 + 0.18 * Math.sin(t * 2.2 + i) : 0.94
-        n.emote.position.y = 2.02 + Math.sin(t * 3.6 + i) * 0.08
-      }
-      n.rig.root.visible = dHero<32
-      n.rig.root.position.set(n.x, set.floorY(n.x,n.z), n.z)
-      const speed = Math.abs(n.x - prev) / dt
-      const nearPlayer = distance(n) < 3.2
-      const act = [1, 6, 7].includes(i) ? 'vendor' : [8, 9].includes(i) ? 'watch' : 'chat'
-      n.rig.animate(
-        t + i * 2.37,
-        dt,
-        Math.min(speed, 0.65),
-        distance(n) < 2.4
-          ? Math.atan2(x - n.x, z - n.z)
-          : speed > 0.08
-            ? Math.sign(n.x - prev) * 1.3
-            : Math.sin(t * 0.52 + i * 1.91) * 0.54,
-        {
-          talk: talking === n,
-          activity: act,
-          lookAt: nearPlayer ? Math.sin(Math.atan2(x - n.x, z - n.z) - n.rig.root.rotation.y) : undefined,
-          mood: talking === n || distance(n) < 2.6 ? 'talk' : undefined,
-          camAz: Math.atan2(cam.position.x - n.x, cam.position.z - n.z),
-          camPitch: Math.atan2(Math.max(0, cam.position.y - 0.85), Math.max(0.001, Math.hypot(cam.position.x - n.x, cam.position.z - n.z))),
-          night: curNight,
-        },
-      )
-    }
     toys.draw(t, dt, player.root)
-    rig.update(fx, fz, dt, player.root, talking)
+    rig.update(fx, fz, dt, player.root)
     if(entry>0){
      entry=Math.max(0,entry-dt)
      const f=T.MathUtils.smoothstep(entry,0,1.55)
      cam.position.y+=5.3*f;cam.position.x-=3.5*f;cam.position.z+=3*f
      cam.lookAt(fx,1+f,fz)
-    }
-    if(talking?.kind==='villager'){
-     const a=Math.atan2(x-talking.x,z-talking.z)+.52
-     const h=talking.rig.root.position.y+talking.height*.64
-     cam.position.set(talking.x+Math.sin(a)*3.14,h+.43,talking.z+Math.cos(a)*3.14)
-     cam.lookAt(talking.x,h-.34,talking.z)
     }
     if(tricks.seated?.seat){
      const {x:u,z:v}=tricks.seated
@@ -820,15 +799,15 @@ export function createWorld(opt, callbacks) {
     }
     focus()
     if(near?.seat)prompt.textContent=tricks.seated?'Berdiri':'Duduk Santai'
-    const clockMap = { morning: '08.00', noon: '12.30', evening: '16.45', night: '19.30' }
-    placeEl.dataset.time =
-      opt.timeOfDay && opt.timeOfDay !== 'auto'
-        ? clockMap[opt.timeOfDay] || '16.45'
-        : night > 0.55
-          ? '19.30'
-          : night > .18 ? '16.45' : '08.30'
-    tricks.display(!preview&&!rig.clean&&!rig.filming&&!talking)
-    markers.update(t, x, z, near, !!preview || rig.clean || rig.filming || !!talking, translate)
+    if(placeEl.dataset.time!==sky.clock||placeEl.dataset.period!==activePeriod||placeEl.dataset.mode!==opt.timeOfDay){
+      placeEl.dataset.time=sky.clock
+      placeEl.dataset.period=activePeriod
+      placeEl.dataset.mode=opt.timeOfDay
+      placeEl.title=(opt.timeOfDay==='auto'?translate('auto')+' · ':'')+translate(activePeriod).split(' · ')[0]+' · '+sky.clock
+      placeEl.setAttribute('aria-label',placeEl.title)
+    }
+    tricks.display(!preview&&!rig.clean&&!rig.filming)
+    markers.update(t, x, z, near, !!preview || rig.clean || rig.filming, translate)
     const scenery = pass.render(dt === 0.001) || 0
     if (location.search.includes('stats'))
       window.worldStats = {
@@ -836,7 +815,8 @@ export function createWorld(opt, callbacks) {
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         height:player.root.position.y,ground:set.floorY(x,z),board:tricks.skating,jump:tricks.jumping,seated:!!tricks.seated,door:crossing?.u,
-        residents: people.length,
+        bike:bike.mounted?bike.stats():null, residents: 0, timeMode:opt.timeOfDay, period:activePeriod, clock:sky.clock,
+        insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
         flakes: snow.count(),
         cats: gear.all.map(o => ({id:o.id, coat:o.coat || 'cat-orange', x:o.x,z:o.z,held:o.active,heart:o.heart.visible,clip:o.rig.mode})),
         companions: gear.strays.length + gear.items.length,
@@ -871,11 +851,12 @@ export function createWorld(opt, callbacks) {
     const n = Math.ceil(dt / 0.016)
     if(preview==='portal')player.animate(t,dt,0,yaw,{night:curNight})
     if(preview==='phone')player.animate(t,dt,0,yaw,{phone:true,night:curNight})
-    if (!preview&&!rig.filming && !talking) for (let i = 0; i < n; i++) move(dt / n)
+    if (!preview&&!rig.filming) for (let i = 0; i < n; i++) move(dt / n)
     draw(dt)
     raf = requestAnimationFrame(loop)
   }
   function pause() {
+    brake(false)
     preview='';climate.mute()
     running = false
     cancelAnimationFrame(raf)
@@ -884,18 +865,16 @@ export function createWorld(opt, callbacks) {
     velX = velZ = 0
     hud.hidden = true
   }
-  function resume(npc) {
-    if (document.hidden || (running && !preview && talking === npc)) return
+  function resume() {
+    if (document.hidden || (running && !preview)) return
     if (running) pause()
-    talking = npc
     resize()
     running = true
     zone = undefined
     previous = null
     hud.hidden = canvas.hidden = false
-    hud.hidden = !!talking
-    controls.enable(!talking)
-    rig.enable(!talking)
+    controls.enable(true)
+    rig.enable(true)
     const { t: label } = menu(opt)
     translate = label
     gearButtons()
@@ -920,12 +899,14 @@ export function createWorld(opt, callbacks) {
     resume,
     preview(kind){
       if(!running)resume()
+      if(kind==='phone'||kind==='portal')mount(false)
       preview=kind;entry=0;hud.hidden=true;controls.enable(false);rig.enable(false)
     },
-    visits:[...visits,...people],
+    visits:[...visits],
     station:stop,
     adventure,renderer, parked,
     board(progress){
+      mount(false)
       // Only the display transform moves. The simulation stays at the safe approach.
       const a=Math.min(1,progress*1.6),b=Math.max(0,(progress-.625)/.375)
       player.root.position.set(T.MathUtils.lerp(x,stop.x+.27,a),b*.38+Math.sin(b*Math.PI)*.18,T.MathUtils.lerp(z,stop.z+1-b,a))
@@ -989,15 +970,16 @@ export function createWorld(opt, callbacks) {
       model.visible = false
     },
     customize(config) {
+      mount(false)
       for (const o of [player, memory]) {
         o.dispose?.()
         o.root.removeFromParent()
       }
-      player = actor(actors, -1, config)
+      player = playerActor(actors, config)
       player.root.position.set(x, 0, z)
       player.root.rotation.y = yaw
       player.root.add(heroPoseSprite)
-      memory = actor(actors, -1, config)
+      memory = playerActor(actors, config)
       memory.root.visible = false
       for (const o of [player, memory]) o.root.traverse((m) => (m.layers.mask = actors.layers.mask))
     },
@@ -1017,6 +999,7 @@ export function createWorld(opt, callbacks) {
     },
     leaveRoom(){crossing={exit:true,u:0};path=[];tricks.reset()},
     start(p) {
+      mount(false)
       rig.stop()
       if (!p) p = lane
       // A V5 save may predate the new workbench.
@@ -1051,12 +1034,12 @@ export function createWorld(opt, callbacks) {
       resume()
     },
     walk(id, instant) {
-      const dest = [...activities, ...landmarks, ...gear.items, ...toys.items,...visits,...people,...flock.animals].find((g) => (g.routeId || g.id) === id)
+      const dest = [...activities, ...landmarks, ...gear.items, ...toys.items,...visits,...flock.animals].find((g) => (g.routeId || g.id) === id)
       if (!dest || dest.active) return false
       if (dest.kind === 'prop' && gear.held) return false
       if (dest.menu) warm(dest.id)
       if (toys.held?.type === 'seat') toggle(toys.held)
-      tricks.reset();stepHeight=null;entry=0;path = street.route(x, z, dest)
+      mount(false);tricks.reset();stepHeight=null;entry=0;path = street.route(x, z, dest)
       hint.hidden = true
       if (!path.length) return false
       selected = dest===stop || dest.native || dest.menu || dest.kind ? dest : null

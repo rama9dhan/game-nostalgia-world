@@ -1,5 +1,4 @@
 import {decor} from './decor.js'
-import {journal} from './npcs.js'
 import {warnet} from './warnet-games.js'
 import * as T from 'three'
 import {prepare,interior,model,slab,mesh,tex,disposeScene} from './village.js'
@@ -161,7 +160,6 @@ export async function bedroom(data,save,done){
   if(tab==='Galeri')gallery(body)
   if(tab==='Catatan'){
    body.innerHTML='<p>Hari '+data.day+'</p><textarea placeholder="Tulis rencana untuk besok…"></textarea>'
-   body.insertAdjacentHTML('beforeend','<h3>Buku Catatan Kampung</h3>'+journal())
    const text=body.querySelector('textarea');text.value=data.notes||''
    text.oninput=()=>{data.notes=text.value;save()}
   }
@@ -217,7 +215,7 @@ export async function bedroom(data,save,done){
    const fade=T.MathUtils.smoothstep(time,1,1.58)
    q('.curtain').style.opacity=fade
    if(time>1.9){
-    data.day++;opt.timeOfDay='morning';light();stand()
+    data.day++;opt.timeOfDay='auto';light();stand()
     const saved=save();tuck(0)
     q('.curtain').style.opacity=0
     q('header strong').textContent='Pagi • Hari '+data.day+(saved?' • Tersimpan':' • Gagal menyimpan')

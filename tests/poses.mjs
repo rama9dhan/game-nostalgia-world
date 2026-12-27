@@ -7,7 +7,7 @@ try {
     stdin: {
       contents: `
     import * as T from 'three'
-    import {actor} from './src/actor.js'
+    import {playerActor as actor} from './src/player.js'
     import {companions} from './src/companions.js'
     window.inspectMotion=()=>{
       const canvas=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})

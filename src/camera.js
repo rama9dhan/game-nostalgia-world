@@ -3,7 +3,7 @@ import { icon, menu } from './menu.js'
 
 const modes = {
   third: [6.4, 0.29, 1.18, 48],
-  close: [6.4, 0.29, 1.18, 48],
+  close: [4.24, 0.175, .91, 43],
   wide: [6.95, 0.397, 1.05, 48],
   cinema: [6.8, 0.26, 1.22, 46],
 }
@@ -179,29 +179,14 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     get night() {
       return null
     },
-    update(x, z, dt, hero, npc) {
-      if (npc) {
-        const mx = (hero.position.x + npc.x) * 0.5
-        const mz = (hero.position.z + npc.z) * 0.5
-        origin.set(mx, 1.12, mz)
-        const talkTilt = 0.29
-        dir.set(Math.sin(az) * Math.cos(talkTilt), Math.sin(talkTilt), Math.cos(az) * Math.cos(talkTilt))
-        let reach = 5.8
-        for (const box of solids)
-          if (ray.intersectBox(box, hit))
-            reach = Math.min(reach, Math.max(4.4, hit.distanceTo(origin) - 0.16))
-        cam.position.copy(origin).addScaledVector(dir, reach)
-        cam.lookAt(origin)
-        cam.fov = 48 + clamp(1 - cam.aspect, 0, 0.55) * 24
-        hero.visible = true
-      } else {
+    update(x, z, dt, hero) {
         const m = mode(),
           portrait = clamp(1 - cam.aspect, 0, 0.62)
         const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, opt.camera === 'cinema' ? 4 : 10, dt))
-        const cycling = hero.userData.riding && opt.camera === 'third'
-        range = ease(range, (m[0] + (cycling ? 0.46 : 0)) * zoom)
+        const cycling = hero.userData.riding
+        range = ease(range, (cycling ? m[0]*.91 : m[0]) * zoom)
         tilt = ease(tilt, clamp(m[1] + pitch, 0.035, 1.13))
-        height = ease(height, cycling ? 1.02 : m[2])
+        height = ease(height, cycling ? .76 : m[2])
         fov = ease(fov, m[3])
         cam.fov = fov + portrait * 29
         if (!drifting) { leadX=ease(leadX,0); leadZ=ease(leadZ,0) }
@@ -219,7 +204,6 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.lookAt(origin)
         hero.visible = true
-      }
       cam.updateProjectionMatrix()
     },
   }

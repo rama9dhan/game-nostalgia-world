@@ -1,21 +1,46 @@
-# Kampung Melati V11 · Mega Expansion
+# Kampung Melati V12
 
-Untuk bermain di Windows, ekstrak ZIP lalu buka [MULAI.cmd](MULAI.cmd). Lihat [petunjuk dan kontrol](BACA-DULU.txt). Versi sumber memasang dependensi pada pemakaian pertama.
+Ekstrak ZIP, lalu buka [MULAI.cmd](MULAI.cmd) di Windows. Tekan **Q** untuk bersepeda, **X** untuk mengerem dan **K** untuk membunyikan bel. Waktu otomatis mengikuti lokasi saat dunia dibuka.
 
-- [Catatan V11, asal model dan pengujian](CATATAN-V11.md)
-- [Ukuran semua model yang dimuat](MODEL-V11.md)
-- [Kredit aset sebelumnya](ASSET_CREDITS.md)
+- [Petunjuk bermain](BACA-DULU.txt)
+- [Revisi dan pemeriksaan V12](CATATAN-V12.md)
+- [Ukuran seluruh GLB](MODEL-V12.md)
+- [Kredit aset](ASSET_CREDITS.md)
 
-## Menjalankan dari sumber
+## Menjalankan dari kode sumber
 
-Gunakan Node.js 22.12+ atau 24.
+Gunakan Node.js 22.12+ atau 24 dan npm.
 
-```
+```sh
 npm ci
 npm run build
 node play.mjs --open
 ```
 
-Server lokal memakai http://127.0.0.1:4173/. Untuk pengembangan jalankan `npm run dev`. Berkas produksi dihasilkan di `dist`. Folder tersebut tidak disertakan dalam ZIP sumber.
+Server lokal memakai http://127.0.0.1:4173/. Untuk pengembangan gunakan `npm run dev`. Vite membuat folder `dist` saat build. Gunakan profil browser dan port penyimpanan sebelumnya untuk melanjutkan permainan.
 
-Dokumen, demo dan tes bertanda versi terdahulu merekam perilaku versi masing-masing. Untuk V11, ikuti daftar pengujian di CATATAN-V11.md.
+## Pengujian
+
+```sh
+node tools/check.mjs
+node tools/check-bike.mjs
+node tools/check-chicken.mjs
+node tools/check-cats.mjs
+node tools/player/check.mjs
+node tests/placement.mjs
+node tests/routes.mjs
+```
+
+Pengujian browser memerlukan server lokal aktif dan Chrome atau Edge. Jalankan perintah berikut di jendela kedua. Sesuaikan variabel CHROMIUM_PATH bila lokasi browser berbeda. Tes menggunakan profil browser sementara.
+
+```sh
+node tests/ride.mjs
+node tests/surfaces.mjs
+node tests/polish.mjs
+node tests/village.mjs
+node tests/expansion.mjs
+node tests/sea.mjs
+node tests/direct-games.mjs
+```
+
+Untuk menguji Metro Mini Drift sampai finis, setel FINISH=1 sebelum menjalankan expansion.mjs. CAPTURES dapat diisi dengan direktori keluaran untuk menyimpan foto pengujian. Tes dan dokumen versi lama berfungsi sebagai arsip pengembangan.

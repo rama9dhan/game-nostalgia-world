@@ -28,7 +28,7 @@ export function actions(parent,hud){
  }
  const tools=document.createElement('div')
  tools.className='gestures'
- const acts={board:'Skateboard',jump:'Lompat',wave:'Lambaikan tangan',sit:'Duduk',cheer:'Selebrasi',stretch:'Peregangan'}
+ const acts={bike:'Sepeda (Q)',cycleBell:'Bel (K)',brake:'Tahan untuk rem (X)',board:'Skateboard',jump:'Lompat',wave:'Lambaikan tangan',sit:'Duduk',cheer:'Selebrasi',stretch:'Peregangan'}
  tools.innerHTML=Object.entries(acts).map(([k,title])=>'<button title="'+title+'" aria-label="'+title+'" data-emote="'+k+'">'+symbol(k)+'</button>').join('')
  hud.append(tools)
  let skate=false,hop=0,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false
@@ -91,5 +91,5 @@ export function actions(parent,hud){
   }
   return yaw
  }
- return {act,reset,step,display(visible){tools.style.display=visible?'':'none'},get skating(){return skate},get seated(){return seat},get jumping(){return hop>0}}
+ return {act,reset,step,tools,display(visible){tools.style.display=visible?'':'none'},get skating(){return skate},get seated(){return seat},get jumping(){return hop>0}}
 }

@@ -180,6 +180,14 @@ export function audio(opt) {
       ctx?.suspend().catch(() => {})
     },
     effect(type) {
+      if(type==='cycleBell'){
+        for(const t of [0,.129]){
+          note(1620,1618,.57,opt.effects*.16,'sine',t)
+          note(2467,2460,.32,opt.effects*.062,'sine',t)
+          note(3960,3920,.12,opt.effects*.036,'sine',t)
+        }
+        return
+      }
       const f = { horn: 391, bell: 1270, kick: 109, switch: 590, shutter: 880 }[type] || 520
       note(
         f,
