@@ -20,6 +20,7 @@ export function sea(scene,coast=false){
   float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
   void main(){
    vec2 q=P.xz;float t=clock;
+   ${coast?'if(P.x> -25. && P.z<34.)discard;':''}
    float d=length(cameraPosition-P);
    vec3 eye=normalize(cameraPosition-P);
    vec3 N=normalize(cross(dFdx(P),dFdy(P)));if(N.y<0.)N=-N;
@@ -30,7 +31,7 @@ export function sea(scene,coast=false){
    float spec=pow(max(0.,dot(reflect(-eye,N),light)),68.);
    vec3 sky=mix(vec3(.45,.78,.98),vec3(1.,.47,.18),dusk);
    sky=mix(sky,vec3(.035,.065,.16),night);
-   float shallow=${coast?'smoothstep(-47.,-27.,P.x)':'smoothstep(.18,.68,P.y/amplitude+.16*s.x)'};
+   float shallow=${coast?'smoothstep(-47.,-27.,min(P.x,10.-P.z))':'smoothstep(.18,.68,P.y/amplitude+.16*s.x)'};
    vec3 c=mix(vec3(.002,.061,.192),vec3(.012,.61,.545),shallow);
    c=mix(c,sky,f*.83)*(.81+.33*N.y-.65*night);
    float foam=smoothstep(.31,.62,(P.y+.083)/max(amplitude,.15)+.18*s.y);
@@ -38,15 +39,16 @@ export function sea(scene,coast=false){
    c=mix(c,vec3(.87,.97,1.)*(1.-.72*night),clamp(foam,0.,.96));
    c+=${coast?'.81':'1.7'}*spec*mix(vec3(1.,.93,.77),sky,.55);
    c=mix(c,sky,smoothstep(52.,158.,d)*.8);
+   c=mix(c,sky*.84,smoothstep(39.,88.,d));
    gl_FragColor=vec4(c*(1.-.57*cloud),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`
  })
- const geo=new T.PlaneGeometry(coast?140:360,coast?200:360,coast?175:290,coast?152:290)
+ const geo=new T.PlaneGeometry(coast?338:360,coast?420:360,coast?175:290,coast?152:290)
  geo.rotateX(-Math.PI/2)
  const ocean=new T.Mesh(geo,mat)
- if(coast)ocean.position.set(-95,-.112,12)
+ if(coast)ocean.position.set(-75,-.112,12)
  scene.add(ocean)
  const islands=new T.Group()
  scene.add(islands)

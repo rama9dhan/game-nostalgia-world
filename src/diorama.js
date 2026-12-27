@@ -5,7 +5,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { group, sign, shadow, bake, batchScenery, pole, cyl, box, wood, dark, ink, yellow, teal, pi } from './art.js'
-import { mini, bajajGame, games, tokoSpots } from './registry.js'
+import { mini, bajajGame, metroGame, games, tokoSpots } from './registry.js'
 import { saved, paints } from './adventures/bajaj/model.js'
 
 const names = ["01_rumahku","02_warung_bu_sari","03_pos_ronda","04_jembatan_bambu","05_sd_tunas_jaya","06_toko_mainan","07_bajaj_express","08_mini4wd_hero_car","09_mini4wd_track_table","10_mini_bianglala","11_tenda_pasar_malam","12_gerobak_bakso_pasar_malam"]
@@ -126,16 +126,20 @@ export function assemble(scene, street, obstacle, templates = assets) {
   building(6,14,9.59,1,1,1)
   building(1,24,-4,.95,.89,.98)
   building(2,34,-3.84,1.08,.92,1)
-  building(1,14,22.35,1.15,.94,.84)
+  for(const [i,x] of [10,12.35,15,18].entries()){
+    const booth=model(11,x,24.03,0,[.63,.62,.71,.83][i],1,.81)
+    booth.traverse(o=>{if(o.isMesh)o.material.color.setHex([0xcffff8,0xffdfdc,0xffecc1,0xe1ecff][i])})
+    solid(x,24.03,[2.21,2.23,2.48,2.98][i],2.85,2.05)
+  }
   // Beyond the boundary the tiled roofs lead into the distant hills.
-  for (const [x,z,angle,i] of [[7,-13,-.3,1],[-8,-14,.12,2],[27,-13,.32,1],[12,41,pi,1]]) {
+  for (const [x,z,angle,i] of [[7,-13,-.3,1],[-8,-14,.12,2],[27,-13,.32,1]]) {
     model(i,x,z,angle)
   }
   const signs = [
     ['WARUNG BU SARI',14,2.68,-.93,3,.48,0x215e59],
-    ['POS RONDA',-14,2.29,-1.32,2.16,.39,0x7a4025],
+    ['POS RONDA',-14,1.85,-1.09,2.23,.39,0x7a4025],
     ['SD TUNAS JAYA',-13.12,1.47,12.13,2.6,.4,0x994630],
-    ['PUSAT HIBURAN',14,2.36,25.08,3.65,.56,0x245d58],
+    ['PUSAT HIBURAN',14,3.28,25.18,4.23,.57,0x245d58],
   ]
   for(const [s,x,y,z,w,h,col] of signs){
     sign(props,s,x,y,z,w,h,col)
@@ -148,13 +152,13 @@ export function assemble(scene, street, obstacle, templates = assets) {
   const colors = [0xb93c29,0x1e6b65,0x996334,0x254a76]
   for(const [i,game] of games.filter(g=>g.zone==='fair').sort((a,b)=>a.x-b.x).entries()) {
     const {x,z}=game
-    const booth=model(11,x,z-.33,0,.766,.982,.758)
+    const booth=model(11,x,z-(i===0?1.39:.33),0,.766,.982,.758)
     booth.traverse(o=>{
       if(!o.isMesh) return
       o.material.color.setHex([0xfff3ed,0xe1fffc,0xffefc8,0xe7edff][i])
     })
     solid(x,z-.33,2.81,2.83,1.96)
-    sign(props,['PANCING BOTOL','LEMPAR GELANG','LEMPAR KALENG','PING PONG'][i],x,2.42,z+.7,2.14,.4,colors[i])
+    sign(props,['MANCING BOTOL','LEMPAR GELANG','LEMPAR KALENG','PING PONG'][i],x,2.42,z+.7,2.14,.4,colors[i])
   }
   const wheel=model(10,-12.66,21.77)
   solid(-12.66,21.77,7.5,8.3,4.18)
@@ -175,17 +179,22 @@ export function assemble(scene, street, obstacle, templates = assets) {
     const top=ray.intersectObject(bridges[0],true)[0]?.point.y
     deck.push(Math.max(0,top??0))
   }
-  const entry=group(scene,-.631,.286,-2.724)
+  // The original facade is at z=-2.748. Seat the hinge in the jamb,
+  // and cover the complete baked door, including the upper rail and knob.
+  const entry=group(scene,-.631,.286,-2.714)
+  slab(entry,new T.MeshBasicMaterial({color:0x080506}),.633,1,-.055,1.38,2.025,.074)
+  slab(entry,0x553524,.634,.003,-.01,1.37,.042,.26)
+
   const leaf=group(entry)
-  slab(leaf,0x783e26,.631,1,0,1.25,2,.078,.027)
+  slab(leaf,0x783e26,.631,1,0,1.25,2,.053,.027)
   for(let i=0;i<6;i++)slab(leaf,i%2?0x884b30:0x8f5232,.111+i*.208,1,.045,.199,1.93,.033,.009)
   for(const h of [.17,1.02,1.87])slab(leaf,0x70402b,.63,h,.075,1.2,.097,.055)
-  for(const x of [-.055,1.325])slab(entry,0x63311a,x,1,0,.136,2.16,.18)
+  for(const x of [-.055,1.325])slab(entry,0x63311a,x,1,-.059,.136,2.16,.236)
   slab(entry,0x78432a,.638,2.034,0,1.51,.165,.22)
   const knob=new T.Mesh(new T.SphereGeometry(.058,16,12),new T.MeshStandardMaterial({color:0xe4ae53,metalness:.42,roughness:.26}))
   knob.position.set(1.09,.87,.106);leaf.add(knob)
-  const opening=new T.Mesh(new T.PlaneGeometry(1.33,2),new T.MeshBasicMaterial({color:0x341f16}))
-  entry.add(opening);opening.position.set(.638,1,-.048)
+  const opening=new T.Mesh(new T.PlaneGeometry(1.34,2.02),new T.MeshBasicMaterial({color:0x060405}))
+  entry.add(opening);opening.position.set(.638,1,-.014)
   function floorY(x,z) {
     if(x< -20.1)return terrainY(x,z)
     if(Math.abs(x)<.95 && z<-.66 && z>-2.95){
@@ -217,7 +226,29 @@ export function assemble(scene, street, obstacle, templates = assets) {
     sign(props,'MINI 4WD',x,1.96,z-.69,2.93,.4,teal)
     miniCars.push(model(8,x,z,pi/2,1.48))
   }
-  for (const {x,z} of [bajajGame,tokoSpots[1]]) {
+  {
+    const {x,z}=metroGame
+    const bus=group(props,x,0,z)
+    bus.rotation.y=.29
+    const red=0xe84e2f, glass=0x1b414b
+    box(bus,red,0,.83,0,3.32,1.4,1.35,.081)
+    box(bus,0xffdfaa,0,1.544,0,3.36,.097,1.34,.12)
+    box(bus,0x20479b,0,.384,0,3.34,.377,1.36,.05)
+    box(bus,0xfff6d4,0,.594,0,3.335,.064,1.372)
+    for(const dir of [-1,1]){
+      for(let i=0;i<6;i++)box(bus,glass,-1.346+.532*i,1.13,.681*dir,.481,.537,.032,.06)
+      box(bus,glass,1.657,1.139,0,.039,.565,1.19,.06)
+      box(bus,0xffe792,1.663,.539,.452*dir,.049,.162,.28,.12)
+      for(const x1 of [-1,1]){
+       cyl(bus,0x292531,x1,.268,.651*dir,.53,.177,1,20).rotation.x=pi/2
+       cyl(bus,0xcabfae,x1,.268,.752*dir,.274,.024,1,16).rotation.x=pi/2
+      }
+    }
+    sign(bus,'METRO MINI',0,.726,.711,1.82,.195,0x274683)
+    sign(bus,'METRO MINI DRIFT',0,1.82,0,2.76,.375,0xa3311d)
+    solid(x,z,3.39,1.77,2.07)
+  }
+  for (const {x,z} of [bajajGame]) {
     const a=-.27, vehicle=model(7,x,z,a)
     solid(x,z,2.1,1.75,2.9)
     vehicle.traverse(o=>{

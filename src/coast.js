@@ -17,7 +17,7 @@ export function coast(scene,actors,street){
  activities(scene)
  activityBounds(street)
  const animate=sea(actors,true),shore=group(scene)
- const birds=coastline(scene,actors,street),flags=[[-18,14.82],[4.86,1.62],[-4.46,10.3],[4.46,10.3],[-8.26,10.72]].map(([x,z])=>flag(actors,x,z,3.71))
+ const birds=coastline(scene,actors,street),flags=[[-4.46,10.3]].map(([x,z])=>flag(actors,x,z,3.71))
 
   for(let i=0;i<30;i++){
   const x=-25.55-i*.285
@@ -86,7 +86,6 @@ export function coast(scene,actors,street){
 }
 
 export function activityBounds(street){
- street.block(-8.26,10.72,.39,.39)
 
  street.block(6.79,13.28,.74,.43)
  street.block(8.55,25.24,.69,.69)

@@ -99,6 +99,14 @@ function spot(scene, { id, x, z, title }, block) {
         hoop(g, white, a, h + 0.323, 0, fair === 3 ? 0.2 : 0.155)
       }
     if (id === 'botol') {
+      box(g,teal,0,.667,-.119,2.28,.27,1.036,.085)
+      for(let j=-2;j<=2;j++){
+        const u=.425*j
+        cyl(g,[0x42736c,0x4a8197][Math.abs(j)%2],u,.98,-.367,.232,.368,.92)
+        cyl(g,0x365645,u,1.21,-.367,.107,.193)
+        cyl(g,0xfef5c3,u,.985,-.367,.237,.13)
+        hoop(g,yellow,u,1.31,-.367,.056,.009)
+      }
       // Detailed bamboo fishing rod + wire hook ring poised over upright bottles
       pole(g, wood, [-0.88, 0.84, 0.36], [-0.15, 1.88, 0.02], 0.028)
       pole(g, white, [-0.15, 1.88, 0.02], [-0.15, 1.44, 0.02], 0.008)
@@ -234,39 +242,48 @@ function spot(scene, { id, x, z, title }, block) {
         box(g, ink, bx, by, 0.128, 0.062, 0.062, 0.015)
     }
   } else if (id === 'bebek') {
-    // Detailed Pancing Bebek: round blue water pool + cute yellow ducks with beaks & top hook rings + mini fishing rods!
-    cyl(g, 0x2674b8, 0, 0.82, 0, 1.38, 0.24, 1.04, 16)
-    cyl(g, 0x62ccf5, 0, 0.92, 0, 1.22, 0.06, 1, 16)
-    hoop(g, white, 0, 0.945, 0, 0.65, 0.045)
-    for (let i = 0; i < 5; i++) {
-      const ang = (i * pi * 2) / 5 + 0.3
-      const dx = Math.cos(ang) * 0.34, dz = Math.sin(ang) * 0.32
-      ball(g, 0xffd53d, dx, 0.99, dz, 0.2, 0.14, 0.24, 10)
-      ball(g, 0xffe066, dx, 1.09, dz + 0.06, 0.13, 0.13, 0.13, 10)
-      box(g, 0xf26422, dx, 1.08, dz + 0.14, 0.07, 0.04, 0.08, 0.015)
-      hoop(g, white, dx, 1.17, dz + 0.06, 0.028, 0.01, true)
+    box(g,teal,0,1.39,-.43,2.03,1.37,.131,.085)
+    for(let row=0;row<2;row++){
+      const y=1.06+row*.456
+      box(g,wood,0,y-.091,-.265,1.98,.067,.32)
+      for(let j=-2;j<=2;j++){
+        const x=j*.366
+        ball(g,yellow,x,y,-.213,.288,.191,.134)
+        ball(g,yellow,x+.071,y+.115,-.213,.17)
+        ball(g,red,x+.164,y+.096,-.204,.096,.055,.099)
+        ball(g,ink,x+.106,y+.138,-.139,.032)
+        ball(g,white,x-.034,y,-.152,.136,.069,.044)
+      }
     }
-    // Miniature bamboo fishing rod leaning on pool rim
-    pole(g, wood, [0.58, 0.78, 0.42], [0.18, 1.56, 0.08], 0.022)
-    pole(g, white, [0.18, 1.56, 0.08], [0.18, 1.22, 0.08], 0.008)
+    for(const x of [-.5,.5]){
+      const gun=group(g,x,.786,.343)
+      gun.rotation.x=.27
+      box(gun,red,0,.097,.031,.122,.132,.456,.11)
+      box(gun,blue,0,.009,.146,.115,.194,.113,.15).rotation.x=-.35
+      pole(gun,teal,[0,.119,.067],[0,.119,-.37],.076)
+      pole(gun,yellow,[0,.119,-.38],[0,.119,-.312],.093)
+    }
   } else if (id === 'buaya') {
-    // Detailed Gigit Buaya (Crocodile Dentist): sculpted green croc head, open jaw, pushable white teeth, pink tongue & cartoon eyes!
-    box(g, 0x2f8f46, 0, 0.82, 0.04, 0.96, 0.22, 0.88, 0.09)
-    // Lower jaw & pink mouth interior
-    box(g, 0xd86b7a, 0, 0.93, 0.08, 0.76, 0.05, 0.68, 0.02)
-    // Row of white pushable teeth along lower jaw
-    for (let i = -3; i <= 3; i++) {
-      box(g, white, i * 0.1, 0.98, 0.34 - Math.abs(i) * 0.045, 0.065, 0.09, 0.065, 0.015)
+    box(g,red,0,.85,0,1.72,.36,1.06,.099)
+    box(g,teal,0,1.035,0,1.681,.059,1.025,.11)
+    for(let k=0;k<6;k++){
+      const x=(k%3-1)*.494,z=k<3?-.245:.214
+      cyl(g,0xffc950,x,1.068,z,.371,.012,1,24)
+      cyl(g,0x2c1b24,x,1.081,z,.306,.017,1,24)
+      if(k===0||k===2||k===4){
+        const h=k===4?1.163:1.237
+        ball(g,0x975c3a,x,h,z,.279,.309,.251)
+        for(const s of [-1,1]){
+          ball(g,0x60372c,x+s*.107,h+.094,z,.088)
+          ball(g,ink,x+s*.051,h+.026,z+.112,.036)
+        }
+        ball(g,0xffdeb3,x,h-.032,z+.117,.123,.089,.058)
+        ball(g,ink,x,h-.018,z+.153,.045)
+      }
     }
-    // Hinged upper snout angled open!
-    const jaw = group(g, 0, 0.96, -0.3)
-    jaw.rotation.x = -0.52
-    box(jaw, 0x39a853, 0, 0.12, 0.36, 0.92, 0.22, 0.82, 0.09)
-    for (const s of [-1, 1]) {
-      ball(jaw, white, s * 0.26, 0.25, 0.12, 0.18, 0.18, 0.16, 10)
-      ball(jaw, ink, s * 0.26, 0.25, 0.19, 0.08, 0.08, 0.06, 8)
-      ball(jaw, 0x1d5c2c, s * 0.24, 0.21, 0.66, 0.08, 0.06, 0.08, 8)
-    }
+    pole(g,wood,[.76,1.094,.531],[.64,1.36,-.102],.083)
+    pole(g,red,[.451,1.36,-.102],[.845,1.36,-.102],.232)
+    for(const x of [.48,.82])pole(g,yellow,[x,1.36,-.102],[x+.032,1.36,-.102],.245)
   } else if (['beyblade', 'gearclash'].includes(id)) {
     if (id === 'beyblade') {
       // Concave Beyblade stadium with raised colored walls, launch pockets & 2 detailed multi-layer spinning tops
@@ -456,6 +473,7 @@ function spot(scene, { id, x, z, title }, block) {
     }
     cyl(g, yellow, -0.45, 0.834, 0.26, 0.145, 0.04, 1, 12) // striker
   }
+  if(['bebek','buaya'].includes(id))badge(g,id,title[0],.504,.62,1.63,false)
   if(field)badge(g,id,title[0],1.15,-.456,1.22,true)
   if(fair>=0)badge(g,id,title[0],.617,.46,1.22,false)
   finishToys(g,id)
@@ -465,10 +483,7 @@ export function places(scene, block) {
   for (const g of games) spot(scene, g, block)
   const p = group(scene)
   for (const [x, z] of [
-    [-18, 14.82],
-    [4.86, 1.62],
     [-4.46, 10.3],
-    [4.46, 10.3],
   ]) {
     block(x, z, 0.09, 0.09)
   }

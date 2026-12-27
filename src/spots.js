@@ -1,7 +1,9 @@
 // The object anchor is often inside a collider. Use the same walkable point
 // for navigation, marker placement and proximity, including the longer Bajaj.
 export function approach(o) {
+  if(o.kind==='pet'||o.kind==='cat')return .56
   if (o.kind) return 1
+  if(o.id==='metro')return 1.65
   if (o.id === 'bajaj') return 1.96
   if (o.id === 'layangan') return 1.04
   return 1.36

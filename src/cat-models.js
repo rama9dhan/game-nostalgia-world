@@ -42,32 +42,6 @@ export function kitten(parent, coat, index) {
   const actions = Object.fromEntries(source.animations.map(clip => [clip.name, mixer.clipAction(clip)]))
   const chest=mesh.getObjectByName('Chest'),face=mesh.getObjectByName('Face')
   const paws=[-1,1].flatMap(s=>[-1,1].map(h=>[mesh.getObjectByName('Paw'+s+'_'+h),h,s]))
-  // Eye centres in the original, unskinned mesh (metres). Each coat has its own face.
-  const [x0,x1,y,z,fur]={
-   'cat-orange':[-.001,.054,.256,.122,0xe3a158],
-   'cat-calico':[.008,.059,.267,.101,0xdec5a7],
-   'cat-tuxedo':[-.043,.006,.248,.087,0x292526],
-   'cat-grey':[-.008,.059,.249,.112,0xaaa291],
-   'cat-silver':[-.008,.059,.249,.112,0x797a82],
-  }[coat]
-  const wink={value:0},eyes={value:new T.Vector4(x0,x1,y,z)},tone={value:new T.Color(fur)}
-  mesh.traverse(o=>{
-   if(!o.isSkinnedMesh)return
-   const mat=o.material=o.material.clone()
-   mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{wink,eyes,tone})
-    s.vertexShader='varying vec3 faceRest;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfaceRest=position;')
-    s.fragmentShader='varying vec3 faceRest;uniform vec4 eyes; uniform float wink;uniform vec3 tone;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    if(wink>.001&&faceRest.z>eyes.w){
-      vec2 pupil=vec2(min(abs(faceRest.x-eyes.x),abs(faceRest.x-eyes.y)),faceRest.y-eyes.z);
-      float mask=1.-smoothstep(.78,1.,length(pupil/vec2(.021,.019)));
-      float line=(1.-smoothstep(.001,.003,abs(pupil.y-.002+20.*pupil.x*pupil.x)))*(1.-smoothstep(.009,.015,pupil.x));
-      diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone,vec3(.022,.012,.009),line),wink*mask);
-    }`)
-    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-wink*.54;')
-   }
-  })
   let curl=0,clock=index*.72,smile=0
   const plume=mesh.getObjectByName('Plume')
   const added=[face,chest,plume,...paws.map(p=>p[0])].map(b=>[b,b.quaternion.clone()])
@@ -90,9 +64,6 @@ export function kitten(parent, coat, index) {
       for(const [b,q] of added)q.copy(b.quaternion)
       clock+=dt
       smile=T.MathUtils.damp(smile,love>.09?1:0,6,dt)
-      const delay=3.46+index*.125
-      const shut=1-T.MathUtils.smoothstep(Math.abs(clock%delay-.19),.046,.144)
-      wink.value=Math.max(shut,smile*T.MathUtils.smoothstep(Math.sin(clock*4.3),.05,.79))
       curl=T.MathUtils.damp(curl,held?1:0,18,dt)
       // Override only the live clone, keeping all three original GLB clips intact.
       if(curl>.001){
@@ -114,7 +85,7 @@ export function kitten(parent, coat, index) {
     dispose() {
       mixer.stopAllAction()
       mixer.uncacheRoot(mesh)
-      mesh.traverse(o => { if (o.isSkinnedMesh){o.skeleton.dispose();o.material.dispose()} })
+      mesh.traverse(o => { if (o.isSkinnedMesh){o.skeleton.dispose()} })
       shade.geometry.dispose()
     },
   }

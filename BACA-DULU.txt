@@ -1,4 +1,4 @@
-KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V12
+KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V13
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -7,6 +7,13 @@ KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V12
 3. Jika peramban tidak terbuka, kunjungi http://127.0.0.1:4173/
 4. Pilih Jelajahi Dunia atau Lanjutkan.
 5. Tekan Ctrl+C di jendela server saat selesai.
+
+Membandingkan tampilan
+• Pilih Jeda → Pengaturan → Gaya render. Tekan Melati atau Sinematik.
+  Pratinjau berubah langsung dan pilihan tersimpan di browser.
+• Untuk tampilan video, coba Sinematik pada siang hari di jalur Pos Ronda
+  menuju pantai. Saat musim salju, timbunan salju menutupi genangan.
+  Di perangkat yang terasa berat, pilih Melati dan Grafis Sedang.
 
 Keliling kampung
 
@@ -20,16 +27,27 @@ Keliling kampung
   Setelah Malam, ketukan berikutnya mengembalikan mode Otomatis.
 • Dekati ayam di sisi Warung Bu Sari. Pilih Gendong ayam atau tekan E.
   Tekan F atau Lepaskan untuk menurunkannya. Coba juga mendekati kucing.
-• Tekan B untuk naik atau turun skateboard dan J untuk melompat.
-  H untuk melambai dan V untuk selebrasi. Seret layar untuk memutar kamera.
+• Gunakan B untuk skateboard dan J untuk melompat. B dan Q mengarahkan
+  pemain ke kendaraan yang ditinggalkan. Tempat parkir awal di Rumahku.
+  H untuk melambai. Seret layar untuk memutar kamera.
   C membuka kamera, R mengatur ulang arah. Roda mouse mengatur jarak.
 • Ikuti rute dari peta atau gunakan Pindah langsung. Tekan E, Spasi,
   ketuk label, atau gunakan tombol aksi di dekat cincin permainan.
 • Ketapel Buah ada di Lapangan. Metro Mini Drift bisa dimainkan dari
-  Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
-  Speedboat. Bajaj Express bisa diakses dari pangkalan dan Toko Mainan.
+  Pasar Malam, Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
+  Speedboat. Bajaj Express bisa diakses di samping Toko Mainan.
 • Masuk kamar dari pintu Rumahku. Di MelatiNet, buka Catatan untuk
   menulis rencana sendiri, atau Galeri untuk melihat foto.
+
+• Ketuk bingkai poster atau pilih Poster. Pilih nomor lalu Pilih foto.
+  Foto pribadi disimpan setempat dan bisa dihapus dengan Foto awal.
+• Gunakan Buka Tautan di komputer untuk situs HTTP atau HTTPS.
+  Beberapa situs hanya mendukung tab baru. Situs internet memerlukan koneksi.
+• Metro Mini Drift dan Speedboat memakai gas otomatis di layar sentuh.
+  Tahan sisi kiri atau kanan untuk belok, gunakan Rem dan Boost bila perlu.
+  Di komputer, gunakan WASD, Shift untuk Boost dan Spasi untuk drift bus.
+• Ketapel Buah bisa dimainkan dengan mengetuk buah atau menarik ketapel.
+  Putar ponsel mendatar. Kumpulkan 8 buah dalam 60 detik.
 
 Progres tersimpan di browser. Gunakan profil, alamat dan port yang sama
 dengan versi sebelumnya agar save lama terbaca. Mode privat dan penghapusan

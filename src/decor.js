@@ -45,11 +45,12 @@ export function decor(scene){
   },384,512)
   return new T.MeshStandardMaterial({map:art,roughness:.81})
  }
- const posters=['NADA KITA','BOLA 04','LANGIT','TURBO','2004']
+ const frames=[],posters=['NADA KITA','BOLA 04','LANGIT','TURBO','2004']
  for(const [i,title] of posters.entries()){
   const art=poster(title,i)
   const left=i<2
   const sheet=mesh(scene,new T.PlaneGeometry(.652,.878),art,left?-2.906:.52+.76*(i-2),2.374,left?-.58+i*1.01:-2.176)
+  sheet.name=title;frames.push(sheet)
   sheet.rotation.y=left?Math.PI/2:0;sheet.rotation.z=.034*(i%2?-1:1)
   for(const k of [-1,1]){
    const pin=mesh(sheet,new T.SphereGeometry(.017,9,6),i%2?0xbe7042:0x3d7672,k*.277,.39,.012)
@@ -118,7 +119,7 @@ export function decor(scene){
  }
  canvas.onlostpointercapture=()=>drag=null
  const origin=new T.Vector3()
- return {fan:true,get angle(){return angle},get stick(){return joystick},update(cam,dt,hero,phase){
+ return {frames,fan:true,get angle(){return angle},get stick(){return joystick},update(cam,dt,hero,phase){
   spin=T.MathUtils.damp(spin,this.fan?9:0,2.8,dt);rotor.rotation.z+=dt*spin
   pad.hidden=phase!=='walk'
   const dst=cam.aspect<1?Math.min(11.8,6.63/cam.aspect):7.14

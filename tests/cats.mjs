@@ -1,6 +1,7 @@
 import {page,browser,errors} from './browser.mjs'
 import assert from 'node:assert/strict'
 const click = id => page.locator(id).evaluate(el=>el.click())
+const documentHasHeart=s=>/[\u2665\u2764]/u.test(s)
 const state=()=>page.evaluate(()=>worldStats)
 const wait=ms=>page.waitForTimeout(ms)
 const snap=async key=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+key+'.jpg',quality:96})}
@@ -17,7 +18,9 @@ try{
    await page.waitForFunction(k=>window.worldStats&&document.querySelector('#prompt')?.dataset.id===k,id)
    await click(index?'#prompt':'[data-cat-extra]')
    await wait(140)
-   assert((await state()).cats[index].heart)
+   const catState=await state()
+   assert(!documentHasHeart(await page.locator('#hud').innerText()))
+   assert(Math.hypot(catState.x-catState.cats[index].x,catState.z-catState.cats[index].z)<=.83)
    await click(index?'[data-cat-extra]':'#prompt')
    await page.waitForFunction(i=>worldStats.cats[i].clip==='Carry',index)
    await wait(840)

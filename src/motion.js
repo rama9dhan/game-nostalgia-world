@@ -30,7 +30,7 @@ export function streets() {
     )
   }
   function route(x, z, to) {
-    const targetZ = to.z + approach(to)
+    const targetZ = to.z + (to.parking?0:approach(to))
     const k = (x, z) => Math.round(x * 4) * 256 + Math.round(z * 4)
     const todo = [k(x, z)],
       prev = new Map([[todo[0], null]])
@@ -54,11 +54,11 @@ export function streets() {
     // A parked bike or stall can have a fence directly in front. Pick a reachable side.
     if (to.kind) {
       let best,
-        distance = 1.85
+        distance = ['cat','pet'].includes(to.kind)?.82:1.85
       for (const key of todo) {
         const [a, b] = read(key)
         const d = Math.hypot(a - to.x, b - to.z)
-        if (d >= distance || d < 0.82) continue
+        if (d >= distance || d < (['cat','pet'].includes(to.kind)?.35:.82)) continue
         if (!free((a * 3 + to.x) / 4, (b * 3 + to.z) / 4)) continue
         distance = d
         best = key

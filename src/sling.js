@@ -1,170 +1,251 @@
+import * as T from 'three'
 import {cabinet} from './arcade-shell.js'
+import {streetModel} from './diorama.js'
+import {mesh,slab,disposeScene} from './village.js'
+import {bake,group,ball,pole,box} from './art.js'
+
 export function sling(opt,done){
- const ui=cabinet('ketapel',done,'Petik delapan buah sebelum waktu habis. Ketuk buah atau tarik karet ketapel ke belakang, lalu lepas. Hindari kaca dan sarang tawon. Tembakan beruntun menggandakan poin.',[])
- ui.volume=opt.master
- const canvas=ui.view,a=canvas.getContext('2d')
- const {sin,cos,PI,hypot}=Math
- const W=1200,H=760,cx=600,cy=609
- let fruits,shot,targets,combo,score,time,aim,drag,burst,bees,scale,ox,oy,hits,shards
- let seed=817
- const random=()=>{seed=seed*16807%2147483647;return seed/2147483647}
- function oval(x,y,w,h,c,r=0){a.fillStyle=c;a.beginPath();a.ellipse(x,y,w,h,r,0,PI*2);a.fill()}
- function path(points,c,width=0){
-  a.beginPath();points.forEach(([x,y])=>a.lineTo(x,y));a.lineCap='round';a.lineJoin='round'
-  if(width){a.strokeStyle=c;a.lineWidth=width;a.stroke()}else{a.fillStyle=c;a.fill()}
+ const ui=cabinet('ketapel',done,'Petik 8 buah dalam 60 detik. Ketuk sasaran atau tarik kantong ketapel ke belakang lalu lepas. Hindari kaca dan sarang tawon. Setiap tembakan tepat menambah kombo.',[])
+ ui.volume=opt.master*opt.effects
+ const gl=new T.WebGLRenderer({canvas:ui.view,antialias:true})
+ gl.toneMapping=T.ACESFilmicToneMapping
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.04,90)
+ const V=T.Vector3,clamp=T.MathUtils.clamp
+ cam.position.set(0,3.1,10)
+ const winter=opt.season==='winter',fall=opt.season==='fall'
+ const rain=['rain','storm'].includes(opt.weather),cloudy=rain||opt.weather==='cloud'
+ const dark=opt.timeOfDay==='night',dusk=opt.timeOfDay==='evening'
+ const sky=dark?0x425481:cloudy?0xa5c4ca:dusk?0xffc690:0x87d8f9
+ scene.background=new T.Color(sky);scene.fog=new T.Fog(sky,11,36)
+ const sun=new T.DirectionalLight(dusk||dark?0xffad69:0xffedc6,cloudy?1.25:2.65)
+ sun.position.set(-7,8,4)
+ const fill=new T.HemisphereLight(dark?0x9cbeff:0xe4f8ff,0xe3c38a,dark?1.18:1.81)
+ scene.add(sun,fill)
+ const house=streetModel(1)
+ if(house){
+  const bb=new T.Box3().setFromObject(house)
+  const k=7.2/bb.getSize(new V()).x
+  house.scale.multiplyScalar(k)
+  house.position.set(4.65,-bb.min.y*k,-6-bb.max.z*k)
+  scene.add(house)
  }
- function rect(x,y,w,h,c){a.fillStyle=c;a.fillRect(x,y,w,h)}
- function grad(y,h,top,bottom){
-  const g=a.createLinearGradient(0,y,0,y+h);g.addColorStop(0,top);g.addColorStop(1,bottom);return g
+ if(!cloudy&&!dark&&opt.quality!=='low'){
+  gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+  Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:29})
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.normalBias=.017
  }
- const fruitPos=[[199,253],[338,174],[387,337],[242,417],[501,263],[717,235],[901,155],[842,354],[999,296],[955,454],[637,344],[1094,221]]
- const hazards=[[142,367,'nest'],[828,243,'nest'],[417,480,'glass'],[766,491,'glass']]
- ui.reset=()=>{
-  fruits=fruitPos.map(([x,y],i)=>({x,y,type:i%3,r:33}))
-  targets=fruits.concat(hazards.map(([x,y,type])=>({x,y,type,r:type==='nest'?38:53})))
-  shot=drag=null;aim=velocity(387,337);combo=score=bees=hits=0;time=60;burst=[];shards=[]
+ const grove=group(scene),bark=0x784024
+ const palette=winter?[0xd8edf1,0x91beba,0x5c927b,0xf7fbff]:fall?[0xa44c27,0xe3a030,0xb77029,0xf0ca52]:[0x205638,0x4a872c,0x35713d,0x8fba34]
+ const wood=(a,b,r)=>pole(grove,bark,a,b,r,1,11)
+ let seed=9
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ box(grove,winter?0xe8f3f7:0x8bae52,0,-.15,0,56,.3,55)
+ for(let j=0;j<32;j++){
+  const x=rand()*40-20,y=1+rand()*3,z=-13-rand()*12
+  wood([x,0,z],[x,y,z],.32)
+  ball(grove,palette[j%4],x,y,z,5,5,5,8)
  }
- function velocity(x,y){return {x:(x-cx)/.74,y:(y-cy-219.04)/.74}}
- const arc=(v,t)=>[cx+v.x*t,cy+v.y*t+400*t*t]
- function pointer(e){
-  const x=(e.clientX-ox)/scale,y=(e.clientY-oy)/scale
-  if(drag?.pull){
-   const dx=x-cx,dy=y-cy,f=Math.min(1,157/(hypot(dx,dy)||1))
-   return {x:-dx*7.3*f,y:-Math.max(35,dy)*7.3*f}
-  }
-  return velocity(x,y)
+ for(let i=-12;i<=12;i++){
+  const x=i*.41
+  box(grove,0xac6c37,x,.48,-2.28,.32,1.01+.08*rand(),.091)
+  for(let j=0;j<3;j++)ball(grove,palette[(i+16+j)%4],x,.24,-1.8+rand(),.51,.78,.61,6)
  }
- ui.listen(canvas,'pointerdown',e=>{
-  if(!ui.active||shot||drag)return
-  canvas.setPointerCapture(e.pointerId)
-  drag={id:e.pointerId,pull:hypot((e.clientX-ox)/scale-cx,(e.clientY-oy)/scale-cy)<112};aim=pointer(e)
- })
- ui.listen(canvas,'pointermove',e=>{if(ui.active&&!shot)aim=pointer(e)})
- ui.listen(canvas,'pointercancel',()=>drag=null)
- ui.listen(canvas,'pointerup',e=>{
-  if(!drag||!ui.active||e.pointerId!==drag.id)return
-  aim=pointer(e);shot={...aim,t:0};drag=null;ui.beep(310)
- })
- function scenery(){
-  seed=2011
-  rect(-1200,-1800,3600,3000,grad(0,630,'#5ec1e2','#ffecb5'))
-  for(let i=0;i<22;i++)oval(500+random()*338,143+random()*70,70,32,'#fff9d74a')
-  for(let j=0;j<3;j++)for(let i=-2;i<11;i++)oval(i*157,424+j*45+random()*68,152,174-j*24,['#67b0a8','#5d9683','#42826a'][j])
-  rect(-2000,532,5400,2000,grad(532,372,'#d59d63','#ffe3a8'))
-  path([[-50,533],[432,535],[96,760],[-50,760]],'#a2b557')
-  path([[830,532],[1500,532],[1500,760],[1115,760]],'#698d42')
-  for(const [x,y,type] of hazards)if(type==='glass'){
-   rect(x-117,y-69,228,151,'#fbe3a4')
-   rect(x-117,y-76,230,35,'#bd7f56')
-   path([[x-148,y-52],[x-45,y-138],[x+62,y-138],[x+145,y-52]],'#953c33')
-   for(let i=-8;i<=8;i++)path([[x+i*13,y-91],[x+i*16,y-56]],'#db6741',9)
-   rect(x-64,y-48,128,103,'#743f32')
-   rect(x-57,y-40,114,88,grad(y-40,88,'#4f93b2','#b8eee7'))
-   for(const i of [-41,8])path([[x+i,y+15],[x+i+23,y-19]],'#d8f6f3',5)
-   rect(x-5,y-42,10,93,'#734335');rect(x-71,y+51,142,11,'#a35639')
-  }
-  for(let s of [-1,1]){
-   const x=cx+s*525
-   oval(x,600,254,42,'#67593150')
-   path([[x+64,604],[x+45,238],[x-32,215],[x-52,607]],'#643931')
-   for(let i=0;i<16;i++){
-    let xx=x+random()*87-47
-    path([[xx+s*17,594],[xx,441],[xx-8,285]],i%2?'#8e5337':'#a86238',8)
+ for(const y of [.23,.82])box(grove,bark,0,y,-2.17,11,.12,.08)
+ wood([-.53,-.3,-1],[-.26,2.22,-1.22],.94)
+ wood([-.26,2.22,-1.22],[.34,5.88,-1.53],.64)
+ for(const s of [-1,1]){
+  wood([-.26,1.76,-1.2],[s*1.96,3.36,-1.03],.53)
+  wood([s*1.96,3.36,-1.03],[s*4.59,4.35,-.57],.28)
+  wood([.06,3.5,-1.2],[s*2.72,5.56,-1.09],.34)
+ }
+ for(let j=0;j<90;j++){
+  const x=rand()*11-5.5,y=4.59+rand()*2.04-.043*x*x
+  const z=-1.47-rand()*2.25
+  ball(grove,palette[j%4],x,y,z,1.66+rand(),1.4+rand(),2,9)
+ }
+ const leaf=(parent,x,y,z,angle,color)=>{ball(parent,color,x,y,z,.39,.138,.12,8).rotation.z=angle}
+ const layout=[[-3.45,4.18],[-2.31,4.89],[-1.19,4.08],[-.19,4.87],[.95,4.29],[2.18,4.9],[3.43,4.12],[-2.12,3.32],[-.57,2.94],[1.56,3.24],[-3.32,2.67,'nest'],[2.68,3.63,'nest'],[3.29,2.03,'glass'],[-1.98,1.77,'glass']]
+ const targets=layout.map(([x,y,type],i)=>{
+  const z=type==='glass'?-.69:.21+rand()*.2,g=group(scene,x,y,z)
+  if(type==='glass'){
+   const glass=new T.MeshPhysicalMaterial({color:dark?0xffb859:0x76c8e9,roughness:.1,clearcoat:1,emissive:dark?0x884208:0x0c3848})
+   slab(g,0x884828,0,0,-.066,1.32,1.29,.12)
+   slab(g,glass,0,0,0,1.14,1.14,.07)
+   for(const s of [-1,1]){
+    slab(g,0xffdd9c,.62*s,0,.07,.083,1.36,.107)
+    slab(g,0xffdd9c,0,.62*s,.07,1.32,.09,.11)
    }
-   for(let j=0;j<7;j++)path([[x,422],[x-s*108,309],[x-s*(176+j*49),245-j%3*48]],'#714431',31-j*2)
-   for(let i=0;i<124;i++){
-    let px=x-s*(random()*596-108),py=random()*263+28
-    oval(px,py,55+random()*66,54+random()*40,py>209?'#186347':py>138?'#328043':'#60a33b')
+   slab(g,bark,0,0,.05,.06,1.22,.09);slab(g,bark,0,0,.05,1.22,.057,.09)
+   box(grove,0xcc8654,x,1.41,z-.21,2.14,2.82,.22)
+   for(let j=-7;j<=7;j++){
+    const tile=j%2?0xa44225:0xc6572c
+    pole(grove,tile,[x+j*.16,y+.77,z+.36],[x+j*.16,y+1.07,z-.46],.184,1,9)
    }
-   for(let j=0;j<740;j++){
-    const xx=x-s*(random()*645-132),yy=random()*344-8
-    oval(xx,yy,7+random()*12,4+random()*6,['#dafa6f55','#214c3233','#88de4255','#12493255'][j%4],random()*2.7)
+   for(let j=-4;j<5;j++){
+    leaf(grove,x+.218*j,.56+rand()*.24,z+.23,rand()*2.4,palette[(j+4)%4])
    }
-   for(let j=0;j<220;j++){
-    const xx=x-s*(random()*364-135),yy=random()*113+561
-    oval(xx,yy,4+random()*6,15+random()*14,j%2?'#579134':'#89b537',random()*2-1)
-   }
-  }
-  for(let i=0;i<73;i++)oval(random()*1200,571+random()*178,random()*8+3,2,'#8d65302b')
- }
- function paintFruit(x,y,j,spin){
-  a.save();a.translate(x,y);a.rotate(spin)
-  const g=grad(-25,53,['#fff45a','#fdac87','#dafa61'][j],['#fa8010','#c12c32','#4d9e34'][j])
-  oval(2,4,25,30,'#562d1e88',.3);oval(0,0,24,29,g,.3)
-  oval(-7,-9,5,10,'#fffad882',.43);oval(15,-28,18,7,'#8cd346',-.4)
-  path([[0,-24],[4,-37]],'#814b29',4);a.restore()
- }
- function burstAt(o){
-  if(o.type==='nest'){bees=2.5;combo=0;score=Math.max(0,score-200);time=Math.max(0,time-4);ui.message('Disengat tawon!   −4 dtk');ui.beep(96,.82)}
-  else if(o.type==='glass'){
-   combo=0;score=Math.max(0,score-220);ui.message('Kaca pecah   −220')
-   for(let i=0;i<12;i++){ui.beep(1100+random()*2300,.04+random()*.22)
-    shards.push([o.x,o.y,cos(i)*46,sin(i)*39])}
+   for(const s of [-1,1])box(grove,0x99532d,x+s*1.01,y-.63,z-.046,.083,2.66,.16)
   }else{
-   hits++;combo=Math.min(5,combo+1);score+=100*combo
-   ui.message(['Mangga','Jambu air','Jambu biji'][o.type]+'   +'+100*combo+'   /   Kombo '+combo,.91)
-   ui.beep(430+combo*89)
-   o.hit=true
-   burst.push({...o,vy:-173,vx:100*(random()-.5),age:0})
-  }
-  for(let i=0;i<21;i++)burst.push({x:o.x,y:o.y,vy:-542*random(),vx:673*(random()-.5),age:0,c:o.type==='glass'?'#bbf1ff':['#ffe86c','#ff8c24','#ee5945'][i%3]})
- }
- const bg=document.createElement('canvas')
- bg.width=W;bg.height=H
- ui.reset()
- let staticLayer=false
- ui.render=(dt,t)=>{
-  if(!staticLayer){
-   canvas.width=W;canvas.height=H;scenery();bg.getContext('2d').drawImage(canvas,0,0);staticLayer=true
-  }
-  const ratio=Math.min(2,devicePixelRatio)
-  const w=innerWidth,h=innerHeight
-  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
-  scale=Math.min(w/W,h/H);ox=(w-W*scale)/2;oy=(h-H*scale)/2
-  a.setTransform(ratio,0,0,ratio,0,0)
-  rect(0,0,w,h,grad(0,h,'#144d48','#112e35'))
-  a.translate(ox,oy);a.scale(scale,scale);a.drawImage(bg,0,0)
-  time=Math.max(0,time-dt);bees=Math.max(0,bees-dt)
-  for(const o of targets)if(!o.hit){
-   const {x,y,type}=o
-   if(type==='glass')continue
-   path([[x,y],[x+7,y-83]],'#48652c',4)
+   const a=[x*.71,y+.93,-1.23],b=[x,y+.6,z]
+   wood(a,b,.105);wood(b,[x,y+.15,z],.04)
+   for(let k=0;k<12;k++)leaf(grove,x+(rand()-.5)*.92,y+.51+rand()*.48,z-rand()*.38,(rand()-.5)*2,palette[k%4])
    if(type==='nest'){
-    for(let j=-3;j<=3;j++)oval(x,y+j*10,37-j*j*2,13,j%2?'#e2a142':'#bc7325')
-    oval(x+12,y+8,12,10,'#543324')
-    for(let j=0;j<(bees?35:4);j++){
-     const px=(bees?cx:x)+sin(t*5+j)*((bees?210:40)+j*2),py=(bees?cy-100:y)+cos(j*2.57+t*4)*(bees?173:42)
-     oval(px,py-6,7,4,'#f4ffff');oval(px,py,10,6,'#ffcb29');rect(px-2,py-6,4,12,'#372428')
+    for(let j=0;j<6;j++){
+     const r=.64*Math.sqrt(1-((j-2.8)/3.5)**2)
+     ball(g,j%2?0xb46428:0xdc933f,0,.26-j*.105,0,r,.22,r,14)
     }
-   }else paintFruit(x,y,type,.14*sin(t*2+y))
-  }
-  for(const [x,y,dx,dy] of shards)path([[x,y],[x+dx*.59,y+dy*.5],[x+dx,y+dy]],'#eefefa',1.7)
-  for(const p of burst){
-   p.age+=dt;p.vy+=1060*dt;p.x+=p.vx*dt;p.y+=p.vy*dt
-   if(p.c)oval(p.x,p.y,4,7,p.c,p.age*7);else paintFruit(p.x,p.y,p.type,p.age*6)
-  }
-  burst=burst.filter(p=>p.age<1.26)
-  if(shot){
-   for(let n=0;n<6&&shot;n++){
-    shot.t+=dt/6
-    const [x,y]=arc(shot,shot.t),o=targets.find(o=>!o.hit&&hypot(x-o.x,y-o.y)<o.r+5)
-    oval(x,y,10,10,'#3d2b2c')
-    if(o){burstAt(o);shot=null}
-    else if(y>721||x<0||x>W||shot.t>2.6){shot=null;combo=0}
+    ball(g,0x321a11,0,0,.304,.16,.15,.08,10)
+   }else{
+    const mango=i%2===0
+    const fruit=ball(g,mango?0xffac19:0xff5153,0,0,0,mango?.461:.544,mango?.67:.517,.5,20)
+    fruit.rotation.z=mango?.4:-.06
+    leaf(g,.146,.29,0,.3,0x75be33);leaf(g,-.088,.29,.017,-.55,0x2e782d)
+    ball(g,0xffefbb,-.099,.098,.221,.075,.114,.047,10)
    }
-  }else if(ui.active)for(let j=1;j<28;j++)oval(...arc(aim,j*.039),4,4,j%2?'#ffed8e':'white')
-  const sx=shot?cx:cx-aim.x*.107,sy=shot?cy:cy-aim.y*.107
-  for(let s of [-1,1]){
-   const line=[[cx,752],[cx,684],[cx+65*s,632],[cx+72*s,cy]]
-   path(line,'#72331e',36);path(line,'#d78737',26);path(line,'#fba854',10)
-   path([[cx+72*s,cy],[sx,sy]],'#481e20',13);path([[cx+72*s,cy-3],[sx,sy-3]],'#ee6350',6)
   }
-  oval(sx,sy,19,14,'#492731')
-  if(!shot)oval(sx,sy-8,12,11,'#696173')
-  const f=fruits.find(o=>!o.hit)||fruits[0]
-  ui.stats(score+' poin   ·   '+hits+'/8   ·   '+Math.ceil(time)+' dtk',{time,score,hits,fruit:{x:ox+scale*f.x,y:oy+scale*f.y}})
-  if(ui.active&&(time<=0||hits>=8))ui.end(hits>=8,hits+' buah dipetik',score+Math.floor(time)*10)
+  if(type!=='glass'){
+   const m=bake(g,false)
+   m.material=m.material.clone()
+   m.material.roughness=.47;m.castShadow=true
+  }
+  return {g,x,y,z,i,type,r:type==='glass'?.64:.404}
+ })
+ bake(grove)
+ const fork=group(scene),pins=[]
+ pole(fork,0x89431c,[0,1.2,6],[0,2.04,6],.136,1,18)
+ for(const s of [-1,1]){
+  const pin=new V(s*.297,2.41,6)
+  pins.push(pin)
+  pole(fork,0xba6627,[0,1.98,6],pin.toArray(),.112,1,16)
+  ball(fork,0xe5943c,pin.x,pin.y,6,.119,.13,.12,14)
+  pole(fork,0x662720,[pin.x*.91,2.354,6],pin.toArray(),.131,1,12)
  }
+ for(let i=0;i<6;i++)pole(fork,i%2?0x28746f:0x3c9083,[0,1.77+i*.041,6],[0,1.81+i*.041,6],.144,1,14)
+ bake(fork,false).castShadow=true
+ const bands=pins.map(()=>mesh(scene,new T.CylinderGeometry(.017,.017,1,9),0x54221b,0,0,0))
+ const up=new V(0,1,0),dir=new V(),start=new V(0,2.4,6.15),goal=new V(),pocket=new V()
+ const stone=mesh(scene,new T.IcosahedronGeometry(.076,1),0x584336,0,0,0)
+ const dots=Array.from({length:12},()=>mesh(scene,new T.SphereGeometry(.026,8,6),new T.MeshBasicMaterial({color:0xfff2c7}),0,0,0))
+ const particles=Array.from({length:32},()=>({g:mesh(scene,new T.IcosahedronGeometry(.065),0xffd861,0,0,0),v:new V()}))
+ const bees=Array.from({length:9},()=>{
+  const g=group(scene)
+  ball(g,0xffb409,0,0,0,.17,.099,.084,9)
+  ball(g,0x2f1912,.015,0,0,.052,.117,.096,8)
+  ball(g,0xf8ffff,0,.076,0,.048,.077,.15,9)
+  bake(g,false);return g
+ })
+ const drops=new Float32Array(720*3),geometry=new T.BufferGeometry()
+ for(let i=0;i<drops.length;i+=3)drops.set([rand()*18-9,rand()*10,rand()*12-6],i)
+ geometry.setAttribute('position',new T.BufferAttribute(drops,3))
+ const veil=new T.Points(geometry,new T.PointsMaterial({size:rain?.034:.06,opacity:.76,transparent:true,depthWrite:false}))
+ veil.visible=rain||winter;scene.add(veil)
+ let time,score,hits,combo,shot,drag,swarm=0,age=0,width,height,portrait
+ ui.reset=()=>{
+  time=60;score=hits=combo=swarm=0;shot=drag=null
+  for(const o of targets){o.dead=false;o.v=0;o.g.position.set(o.x,o.y,o.z);o.g.visible=true;o.g.rotation.set(0,0,0)}
+  for(const p of particles)p.g.visible=false
+ }
+ ui.reset()
+ function coords(e){return portrait?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY]}
+ function aim(e){
+  const [x,y]=coords(e),dx=x-drag.x,dy=y-drag.y
+  drag.pull=Math.min(1,Math.hypot(dx,dy)/(height*.21))
+  const pull=drag.pull>.1
+  const a=pull?width*.5-dx*2.8:x,b=pull?height*.59-dy*1.9:y
+  dir.set(2*a/width-1,1-2*b/height,.2).unproject(cam).sub(cam.position).normalize()
+  goal.copy(cam.position).addScaledVector(dir,-cam.position.z/dir.z)
+  let best=.54
+  for(const o of targets){
+   if(o.dead)continue
+   const d=dir.clone().cross(o.g.position.clone().sub(cam.position)).length()
+   if(d<best){best=d;goal.copy(o.g.position)}
+  }
+  pocket.copy(start);pocket.z+=.72*drag.pull;pocket.x+=clamp(dx/height,-.31,.31);pocket.y+=clamp(-dy/height,-.34,.34)
+ }
+ ui.listen(ui.view,'pointerdown',e=>{
+  if(!ui.active||shot||drag)return
+  const [x,y]=coords(e);drag={x,y,id:e.pointerId}
+  ui.view.setPointerCapture(e.pointerId);aim(e)
+ })
+ ui.listen(ui.view,'pointermove',e=>{if(drag?.id===e.pointerId)aim(e)})
+ ui.listen(ui.view,'pointercancel',()=>drag=null)
+ ui.listen(ui.view,'pointerup',e=>{
+  if(!ui.active||drag?.id!==e.pointerId)return
+  aim(e);drag=null;shot={p:pocket.clone(),t:0};ui.beep(204,.095)
+ })
+ function arc(out,from,u){
+  out.lerpVectors(from,goal,u)
+  out.y+=.5*9.81*.54*.54*u*(1-u)
+ }
+ function hit(o){
+  if(!o){combo=0;return}
+  if(o.type==='nest'){
+   swarm=2.5;time=Math.max(0,time-4);score=Math.max(0,score-200);combo=0
+   ui.message('Disengat tawon!   −4 dtk');ui.beep(96,.82);return
+  }
+  o.dead=true
+  if(o.type==='glass'){
+   score=Math.max(0,score-220);combo=0;ui.message('Kaca pecah   −220');o.g.visible=false;ui.beep(147)
+  }else{
+   combo=Math.min(combo+1,5);score+=100*combo;hits++;o.v=1.45
+   ui.message('+'+100*combo+'   ·   '+(o.i%2?'Jambu':'Mangga'),.62);ui.beep(534+combo*80)
+  }
+  for(const {g,v} of particles){
+   g.position.copy(o.g.position);g.visible=true;g.material.color.setHex(o.type?0xb1f0fa:rand()>.5?0xffc320:0xff7342)
+   v.set((rand()-.5)*3.7,rand()*3.4-.53,rand()*2.36)
+  }
+ }
+ ui.render=(dt,t)=>{
+  const w=Math.max(innerWidth,innerHeight),h=Math.min(innerWidth,innerHeight)
+  portrait=innerHeight>innerWidth
+  if(w!==width||h!==height){
+   width=w;height=h;cam.aspect=w/h
+   cam.fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(.316,.425/cam.aspect)))
+   cam.updateProjectionMatrix();cam.updateMatrixWorld()
+   gl.setPixelRatio(Math.min(devicePixelRatio,1.65));gl.setSize(w,h,false)
+  }
+  age+=dt;time=Math.max(0,time-dt);swarm=Math.max(0,swarm-dt)
+  for(const o of targets){
+   if(o.dead&&o.g.visible){
+    o.v-=dt*9.81;o.g.position.y+=o.v*dt;o.g.position.z+=dt*.88;o.g.rotation.z+=dt*3
+    if(o.g.position.y<.22){o.g.position.y=.22;o.v=-.37*o.v;if(o.v<.33)o.g.visible=false}
+   }else if(!o.type){o.g.position.x=o.x+.067*Math.sin(age*1.72+o.i);o.g.rotation.z=(o.x-o.g.position.x)*2}
+  }
+  if(shot){
+   const n=Math.max(1,Math.ceil(dt*120))
+   for(let j=0;j<n&&shot;j++){
+    shot.t+=dt/.54;arc(stone.position,shot.p,shot.t)
+    const o=targets.find(o=>!o.dead&&o.g.position.distanceTo(stone.position)<o.r)
+    if(o||shot.t>1.12){shot=null;hit(o)}
+   }
+  }else stone.position.copy(drag?pocket:start)
+  const base=drag?pocket:start
+  pins.forEach((p,i)=>{
+   const b=bands[i];b.position.lerpVectors(p,base,.5)
+   b.scale.y=base.distanceTo(p);b.quaternion.setFromUnitVectors(up,dir.subVectors(p,base).normalize())
+  })
+  dots.forEach((d,i)=>{d.visible=!!drag;if(d.visible)arc(d.position,pocket,(i+1)/13)})
+  for(const {g,v} of particles)if(g.visible){
+   v.y-=dt*9.81;g.position.addScaledVector(v,dt)
+   if(g.position.y<0)g.visible=false
+  }
+  bees.forEach((g,i)=>{
+   const o=targets[10+i%2],s=swarm?Math.min(1,swarm*2):0
+   g.position.set((1-s)*o.x+Math.sin(age*4+i)*(s+.36),o.y+Math.cos(age*6+i*2)*.46,1+s*5.49)
+  })
+  if(veil.visible){
+   for(let i=1;i<drops.length;i+=3)drops[i]=(drops[i]+10-dt*(rain?11:.93))%10
+   geometry.attributes.position.needsUpdate=true
+  }
+  if(!ui.active)drag=null
+  const f=targets.find(o=>!o.dead&&!o.type),q=f.g.position.clone().project(cam),a=(q.x+1)*width/2,b=(1-q.y)*height/2
+  ui.stats(score+' poin   ·   '+hits+'/8   ·   '+Math.ceil(time)+' dtk',{time,score,hits,weather:opt.weather,season:opt.season,fruit:{x:portrait?innerWidth-b:a,y:portrait?a:b}})
+  if(ui.active&&(time<=0||hits>=8))ui.end(hits>=8,hits+' buah dipetik',score+Math.floor(time)*10)
+  gl.render(scene,cam)
+ }
+ ui.release=()=>{house?.removeFromParent();disposeScene(scene);gl.dispose();gl.forceContextLoss()}
  ui.run()
  return ui
 }

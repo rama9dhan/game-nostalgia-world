@@ -1,3 +1,4 @@
+import {viewport} from './viewport.js'
 import {bicycle} from './bicycle.js'
 import {actions} from './skateboard.js'
 import {coast,visits} from './coast.js'
@@ -5,15 +6,16 @@ import {weather} from './weather.js'
 import {fauna} from './fauna.js'
 import { assemble, loadSet } from './diorama.js'
 import {adventure} from './adventures/bajaj/session.js'
-import { bajajGame as stop, tokoSpots } from './registry.js'
+import { bajajGame as stop, metroGame, tokoSpots } from './registry.js'
 import { playthings } from './playthings.js'
 import * as T from 'three'
 import { terrain, garden } from './land.js'
+import { wetRoads, sharpen } from './reflections.js'
 import { createPass } from './renderer.js'
 import { cameraRig } from './camera.js'
 import { evening } from './evening.js'
 import { fields, landmarks } from './sawah.js'
-import { loadArt as loadTextures, paint, batchScenery } from './art.js'
+import { loadArt as loadTextures, paint, batchScenery, atlas } from './art.js'
 export const loadArt = (progress=()=>{}) => {
  let count=0
  return Promise.all([loadTextures(),preloadPlayer(),loadSet(),Promise.all([loadCats(),prepare(['mini-skate__skateboard','mini-arcade__arcade-machine','mini-arcade__air-hockey'])])].map(p=>p.then(()=>progress(15+(++count)*18))))
@@ -54,7 +56,7 @@ export function createWorld(opt, callbacks) {
   hud.innerHTML =
     '<div id="place" role="button" tabindex="0">' +
     icon('pin') +
-    '<span></span></div><button id="compass" type="button"></button><div class="hudtop"><button class="round" data-action="phone">' + icon('phone') + '</button><button class="round" data-action="camera">' +
+    '<span></span></div><div class="hudtop"><button class="round" data-action="phone">' + icon('phone') + '</button><button class="round" data-action="camera">' +
     icon('camera') +
     '</button><button class="round" data-action="map">' +
     icon('map') +
@@ -221,7 +223,52 @@ export function createWorld(opt, callbacks) {
   const bike=bicycle(actors,set.floorY,street.free)
   const bikeKey=tricks.tools.querySelector('[data-emote=bike]')
   const brakeKey=tricks.tools.querySelector('[data-emote=brake]')
+  let pickup=null,stepOn=null
+  const garage={bike:{x:1.22,z:2.42,yaw:1.22},board:{x:-1.27,z:2.11,yaw:1.18}}
+  function remember(){
+    const state={...garage}
+    if(bike.mounted)state.bike={x,z,yaw}
+    if(tricks.skating)state.board={x,z,yaw}
+    return state
+  }
+  function park(k,at){
+    const p=garage[k]=at
+    if(k==='bike')bike.park(p)
+    else tricks.park(p,set.floorY(p.x,p.z))
+  }
+  function beside(p){
+    for(const a of [1.57,-1.57,2.3,-2.3,0,3.14]){
+      const x=p.x+.56*Math.sin(p.yaw+a),z=p.z+.56*Math.cos(p.yaw+a)
+      if(street.free(x,z)&&street.free((p.x+x)/2,(p.z+z)/2))return {x,z,parking:true}
+    }
+    return {...p,parking:true}
+  }
+  function requestRide(k){
+    if(crossing||tricks.jumping||gear.busy||gear.petting||gear.held||toys.held||flock.held||stepOn)return
+    const riding=bike.mounted?'bike':tricks.skating?'board':null
+    if(riding){
+      mount(false)
+      if(k===riding){
+        const p=beside(garage[k])
+        path=[[p.x,p.z]]
+        return
+      }
+    }
+    if(pickup===k){pickup=null;path=[];hint.hidden=true;return}
+    tricks.reset();selected=null;stepHeight=null
+    path=street.route(x,z,beside(garage[k]))
+    if(!path.length)path=street.route(x,z,{...garage[k],parking:true})
+    if(!path.length){hint.hidden=false;hint.textContent='Jalan terhalang';return}
+    pickup=k
+    hint.textContent=k==='bike'?'Menuju sepeda…':'Menuju skateboard…'
+    hint.hidden=false
+  }
   function mount(on){
+    if(!on){
+      pickup=stepOn=null
+      if(tricks.skating)park('board',{x,z,yaw})
+      if(bike.mounted)garage.bike={x,z,yaw}
+    }
     if(on===bike.mounted)return
     if(on&&(gear.busy||gear.petting||gear.held||toys.held||flock.held||crossing||tricks.jumping))return
     path=[];velX=velZ=0;walking=0
@@ -232,6 +279,8 @@ export function createWorld(opt, callbacks) {
     player.contact.visible=!on
     brake(false)
     bike.set(on)
+    if(!on)park('bike',garage.bike)
+    else {bike.rest=1;bike.seat.set(.047,.56,-.001)}
     tricks.tools.classList.toggle('riding',on)
     bikeKey.setAttribute('aria-pressed',String(on))
     bikeKey.title=on?'Turun (Q)':'Sepeda (Q)'
@@ -257,9 +306,13 @@ export function createWorld(opt, callbacks) {
   addEventListener('keyup',e=>{if(e.code==='KeyX')brake(false)})
   addEventListener('blur',()=>brake(false))
   let crossing=null,stepHeight=null
-  const activities = [stop, mini, ...games, ...tokoSpots]
+  const activities = [stop, mini, metroGame, ...games, ...tokoSpots]
   const markers = gameMarkers(actors, cam, prompt, [...activities,...visits.filter(o=>o.id==='ketapel')])
   const snow = snowfall(scene, actors, sky.lanterns)
+  const mirror=wetRoads(actors,renderer)
+  atlas.anisotropy=renderer.capabilities.getMaxAnisotropy()
+  atlas.needsUpdate=true
+  sharpen(scene,renderer)
   const pass = createPass(renderer, scene, cam, actors, () => quality)
   // Reusable studio scene for 360-degree Wardrobe preview (avoids per-drag GPU allocations)
   const studio = new T.Scene()
@@ -339,24 +392,6 @@ export function createWorld(opt, callbacks) {
 
   const rig = cameraRig(cam, hud, opt, solids, callbacks.save, onPhoto)
 
-  // Lightweight Zone Compass (#compass) — tap to cycle destination
-  const compassEl = $('#compass')
-  const compassTargets = [
-    null,
-    { id: 'field', title: ['Lapangan', 'Playing Field'], x: 0, z: 13 },
-    { id: 'fair', title: ['Pasar Malam', 'Night Market'], x: 0, z: 27.5 },
-    { id: 'shop', title: ['Warung Bu Sari', 'Corner Store'], x: 14, z: 1.5 },
-    { id: 'post', title: ['Pos Ronda', 'Watch Post'], x: -14, z: 1.5 },
-    { id: 'school', title: ['SD Tunas Jaya', 'Primary School'], x: -14, z: 14.5 },
-    { id: 'toys', title: ['Toko Mainan', 'Toy Store'], x: 14, z: 14.5 },
-    { id: 'rice', title: ['Sawah', 'Rice Fields'], x: 28, z: 16 },
-    { id: 'bridge', title: ['Tepi Kali', 'Riverside'], x: 25, z: 7.2 },
-  ]
-  let compassIdx = 0
-  compassEl.onclick = (ev) => {
-    ev.stopPropagation()
-    compassIdx = (compassIdx + 1) % compassTargets.length
-  }
   const points = [...activities, ...gear.items, ...gear.strays, ...toys.items,...visits]
   let x,
     z,
@@ -378,7 +413,7 @@ export function createWorld(opt, callbacks) {
     frames = [],
     paused = false,
     curNight = 0
-  const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save(), props: toys.save() })
+  const pos = () => ({ x, z, yaw, cameraYaw: rig.az, zone: zone?.id, gear: gear.save(), props: toys.save(),rides:remember() })
   let selected = null,
     translate
   const controls = input(hud, () => {
@@ -389,12 +424,13 @@ export function createWorld(opt, callbacks) {
   })
   addEventListener('keydown', (e) => {
     if (!running || preview || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
-    if(e.code==='KeyQ'){mount(!bike.mounted);return}
+    if(e.code==='KeyB'){requestRide('board');return}
+    if(e.code==='KeyQ'){requestRide('bike');return}
     if(e.code==='KeyK'){bell();return}
     if(e.code==='KeyX'){brake(true);return}
-    if(bike.mounted&&['KeyB','KeyJ','KeyH','KeyV'].includes(e.code))return
-    if(['KeyB','KeyJ','KeyH','KeyV'].includes(e.code)&&!gear.held&&!toys.held&&!flock.held&&!crossing)
-      tricks.act(({KeyB:'board',KeyJ:'jump',KeyH:'wave',KeyV:'cheer'})[e.code],player)
+    if(bike.mounted&&['KeyJ','KeyH'].includes(e.code))return
+    if(['KeyJ','KeyH'].includes(e.code)&&!gear.held&&!toys.held&&!flock.held&&!crossing)
+      tricks.act(({KeyJ:'jump',KeyH:'wave'})[e.code],player)
     if(e.code==='KeyF'&&tricks.seated)tricks.act('sit',player)
     if(e.code==='KeyF'&&flock.held)toggle(flock.held)
     if (e.code === 'KeyF' && toys.held) toggle(toys.held)
@@ -405,9 +441,10 @@ export function createWorld(opt, callbacks) {
   })
   let oldW = 0,
     oldH = 0
-  function resize() {
+  function resize(force=false) {
+    const {width:innerWidth,height:innerHeight}=viewport()
     controls.reset()
-    if (oldW === innerWidth && oldH === innerHeight && quality === opt.quality) return
+    if (force!==true && oldW === innerWidth && oldH === innerHeight && quality === opt.quality) return
     oldW = innerWidth
     oldH = innerHeight
     const a = innerWidth / innerHeight,
@@ -422,7 +459,8 @@ export function createWorld(opt, callbacks) {
         Math.sqrt([.80e6, 1.66e6, 4e6][q] / (innerWidth * innerHeight)),
       ),
     )
-    renderer.setSize(innerWidth, innerHeight)
+    renderer.setSize(innerWidth, innerHeight,false)
+    renderer.setViewport(0,0,innerWidth,innerHeight)
     if (quality !== opt.quality) {
       quality = opt.quality
       renderer.shadowMap.enabled = q !== 0
@@ -437,7 +475,8 @@ export function createWorld(opt, callbacks) {
       detail.forEach((o) => (o.visible = q > 0))
     }
   }
-  addEventListener('resize', resize)
+  const recover=()=>resize(true)
+  addEventListener('melati-layout', recover)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
@@ -446,7 +485,7 @@ export function createWorld(opt, callbacks) {
     if(o.unreachable || o.kind==='wild'&&distance(o)>1.22)return false
     if ((gear.held||flock.held) && o.kind) return false
     if ((o.kind==='cat'||o.kind==='pet') && gear.busy) return false
-    if ((o.kind === 'cat' || o.kind === 'pet') && distance(o)>1.48) return false
+    if ((o.kind === 'cat' || o.kind === 'pet') && distance(o)>.82) return false
     if (o.kind === 'prop' && o.type === 'seat' && z < o.z - 0.09) return false
     if (o.kind && o.active) return false
     if (!o.kind && !o.name) return canPlayAt(o, x, z, street.free)
@@ -486,7 +525,7 @@ export function createWorld(opt, callbacks) {
   }
   const beach={id:'beach',title:['Area Pantai','Beach']}
   function focus() {
-    const next = x< -20.62?beach:[...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
+    const next = x< -20.62?beach:z>20.6&&x<7.5?zones.find(a=>a.id==='fair'):[...zones, ...landmarks].reduce((best, v) => (distance(v) < distance(best) ? v : best))
     if (zone === next && !near && !selected && [...points,...flock.animals].every((o) => reach(o, x, z) > 2.14)) return
     const label = translate
     if (zone !== next) {
@@ -529,7 +568,8 @@ export function createWorld(opt, callbacks) {
     if(crossing)return
     if(b?.dataset.emote){
       if(gear.held||flock.held||toys.held){hint.textContent='Lepaskan dulu untuk bergerak bebas ×';hint.hidden=false;return}
-      if(b.dataset.emote==='bike')return mount(!bike.mounted)
+      if(b.dataset.emote==='board')return requestRide('board')
+      if(b.dataset.emote==='bike')return requestRide('bike')
       if(b.dataset.emote==='cycleBell')return bell()
       if(b.dataset.emote==='brake')return
       if(!bike.mounted)tricks.act(b.dataset.emote,player)
@@ -595,24 +635,48 @@ export function createWorld(opt, callbacks) {
        c.u=Math.min(1,c.u+dt*.85)
        const k=T.MathUtils.smoothstep(c.u,0,.86)
        x=0;z=-2.54+k*1.93;yaw=0
-       set.leaf.rotation.y=1.48*(1-T.MathUtils.smoothstep(c.u,.26,.94))
+       set.leaf.rotation.y=-1.48*(1-T.MathUtils.smoothstep(c.u,.26,.94))
        player.root.position.set(x,set.floorY(x,z),z)
        player.animate(t,dt,c.u>.86?0:1.58,0,{})
        stepHeight=player.root.position.y;fx=x;fz=z
        if(c.u===1)crossing=null
        return
       }
-      c.u=Math.min(1,c.u+dt*.58)
+      c.u=Math.min(1,c.u+dt*.81)
       const phase=T.MathUtils.smoothstep(c.u,0,.63)
       x=c.x*(1-phase);z=T.MathUtils.lerp(c.z,-1.94,phase)-.66*T.MathUtils.smoothstep(c.u,.69,1)
       yaw=Math.PI
-      set.leaf.rotation.y=1.48*T.MathUtils.smoothstep(c.u,.43,.84)
+      set.leaf.rotation.y=-1.48*T.MathUtils.smoothstep(c.u,.24,.62)
       player.root.position.set(x,set.floorY(x,z),z)
       player.animate(t,dt,1.34,yaw,{item:c.u>.46&&c.u<.77})
       fx=x;fz=z
       if(c.u===1){
         crossing=null;x=0;z=-1.74;set.leaf.rotation.y=0
         callbacks.use(c.door)
+      }
+      return
+    }
+    if(pickup&&!path.length){
+      const p=garage[pickup]
+      if(Math.hypot(x-p.x,z-p.z)<.92){
+        stepOn={k:pickup,p,ox:x,oz:z,u:0,turn:Math.atan2(Math.sin(p.yaw-yaw),Math.cos(p.yaw-yaw))}
+        velX=velZ=0
+      }
+      pickup=null;hint.hidden=true
+    }
+    if(stepOn){
+      const s=stepOn,p=s.p
+      s.u=Math.min(1,s.u+dt/.51)
+      const f=T.MathUtils.smoothstep(s.u,0,1),lift=Math.sin(Math.PI*f)
+      x=T.MathUtils.lerp(s.ox,p.x,f);z=T.MathUtils.lerp(s.oz,p.z,f)
+      yaw=p.yaw-(1-f)*s.turn
+      player.root.position.set(x,set.floorY(x,z)+lift*(s.k==='board'?.136:.183),z)
+      player.animate(t,dt,1.41*lift,yaw,{press:lift*.66})
+      fx+=.2*(x-fx);fz+=.2*(z-fz)
+      if(s.u>=1){
+        stepOn=null
+        if(s.k==='bike')mount(true)
+        else {tricks.act('board',player);player.root.rotation.y=yaw}
       }
       return
     }
@@ -624,6 +688,7 @@ export function createWorld(opt, callbacks) {
       dz = b * ca - a * sa
     if ((a || b || path.length) && toys.held?.type === 'seat') toggle(toys.held)
     if (a || b) {
+      pickup=null
       path = []
       hint.hidden = true
       selected = null
@@ -688,6 +753,7 @@ export function createWorld(opt, callbacks) {
     player.root.position.y=stepHeight
     let facing=yaw
     if(bike.mounted){
+      bike.settle(dt)
       bike.place(x,z,yaw,curNight)
       state.cycle=bike
     }else facing=tricks.step(dt,player,yaw,d/dt,state,a||b||auto)
@@ -706,11 +772,6 @@ export function createWorld(opt, callbacks) {
      const f=T.MathUtils.smoothstep(entry,0,1.55)
      cam.position.y+=5.3*f;cam.position.x-=3.5*f;cam.position.z+=3*f
      cam.lookAt(fx,1+f,fz)
-    }
-    if(tricks.seated?.seat){
-     const {x:u,z:v}=tricks.seated
-     cam.position.set(u-3.85,1.54,v+2.39)
-     cam.lookAt(u,.94,v)
     }
     if(preview==='phone'&&selfie){
      const a=player.root.rotation.y
@@ -758,7 +819,7 @@ export function createWorld(opt, callbacks) {
 
     const curSeason = opt.season || 'spring'
     foliageCtrl.setSeason(curSeason)
-    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason)
+    const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason,opt.renderMode==="cinema")
     curNight = night
     set.update(t,night)
     snow.update(curSeason === 'winter', t, cam, quality, night, renderer.getPixelRatio())
@@ -771,8 +832,10 @@ export function createWorld(opt, callbacks) {
             ? 'evening'
             : 'morning'
     const cloud=climate.update(t,x,z,activePeriod)
+    mirror(t,opt,x,z)
     coastFrame(t,activePeriod,x,z,cloud,opt.weather)
     callbacks.setTime?.(activePeriod)
+    callbacks.soundscape?.(x,z,rig.az,night,t)
     if (heroPoseTimer > 0) {
       heroPoseTimer = Math.max(0, heroPoseTimer - dt)
       heroPoseSprite.visible = true
@@ -780,22 +843,6 @@ export function createWorld(opt, callbacks) {
       heroPoseSprite.position.y = 1.75 + Math.sin(t * 5) * 0.08
     } else {
       heroPoseSprite.visible = false
-    }
-    const ct = compassTargets[compassIdx]
-    let nextCompassHtml
-    if (!ct) {
-      nextCompassHtml = icon('explore') + (opt.lang === 'en' ? 'Guide' : 'Arah')
-    } else {
-      const dx = ct.x - x, dz = ct.z - z
-      const distM = Math.round(Math.hypot(dx, dz))
-      const ang = Math.atan2(dx, dz) - rig.az
-      const deg = Math.round(((-ang + Math.PI) * 180) / Math.PI / 5) * 5
-      const label = opt.lang === 'en' ? ct.title[1] : ct.title[0]
-      nextCompassHtml = '<span class="c-arr" style="transform:rotate(' + deg + 'deg)">▲</span> ' + label + ' · ' + distM + 'm'
-    }
-    if (nextCompassHtml !== compassEl.dataset.prev) {
-      compassEl.dataset.prev = nextCompassHtml
-      compassEl.innerHTML = nextCompassHtml
     }
     focus()
     if(near?.seat)prompt.textContent=tricks.seated?'Berdiri':'Duduk Santai'
@@ -815,12 +862,13 @@ export function createWorld(opt, callbacks) {
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         height:player.root.position.y,ground:set.floorY(x,z),board:tricks.skating,jump:tricks.jumping,seated:!!tricks.seated,door:crossing?.u,
+        pickup:pickup||stepOn?.k,parking:remember(),skate:tricks.skating?{contact:tricks.board.contact,error:[...tricks.board.errors]}:null,
         bike:bike.mounted?bike.stats():null, residents: 0, timeMode:opt.timeOfDay, period:activePeriod, clock:sky.clock,
-        insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
+        renderMode:opt.renderMode,aspect:cam.aspect,insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
         flakes: snow.count(),
-        cats: gear.all.map(o => ({id:o.id, coat:o.coat || 'cat-orange', x:o.x,z:o.z,held:o.active,heart:o.heart.visible,clip:o.rig.mode})),
+        cats: gear.all.map(o => ({id:o.id, coat:o.coat || 'cat-orange', x:o.x,z:o.z,held:o.active,clip:o.rig.mode})),
         companions: gear.strays.length + gear.items.length,
-        markers: activities.length,
+        markers: activities.length+1,
         camera: opt.camera,
         fov: cam.fov,
         eye: cam.position.toArray(),
@@ -857,7 +905,7 @@ export function createWorld(opt, callbacks) {
   }
   function pause() {
     brake(false)
-    preview='';climate.mute()
+    preview=''
     running = false
     cancelAnimationFrame(raf)
     rig.enable(false)
@@ -897,6 +945,7 @@ export function createWorld(opt, callbacks) {
   return {
     pause,
     resume,
+    refreshView(){resize(true);renderer.shadowMap.needsUpdate=true},
     preview(kind){
       if(!running)resume()
       if(kind==='phone'||kind==='portal')mount(false)
@@ -1022,6 +1071,10 @@ export function createWorld(opt, callbacks) {
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
       entry=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
+      for(const k of ['board','bike']){
+        const place=p.rides?.[k]
+        park(k,valid(place)&&street.free(place.x,place.z)?place:garage[k])
+      }
       gear.restore(p.gear)
       toys.restore(p.props)
       x = fx = p.x
@@ -1077,7 +1130,7 @@ export function createWorld(opt, callbacks) {
       sky.dispose?.()
       pass.dispose()
       renderer.dispose()
-      removeEventListener('resize', resize)
+      removeEventListener('melati-layout', recover)
       polaroidModal.remove()
       hud.remove()
       canvas.remove()

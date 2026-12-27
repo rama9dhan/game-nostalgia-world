@@ -73,7 +73,7 @@ export function cabinet(id,done,rules,buttons){
  }
  listen(window,'keydown',e=>{
   if(e.code==='Enter'&&!e.repeat&&!ui.active){e.preventDefault();start()}
-  if(['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)){
+  if(['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','ShiftLeft'].includes(e.code)){
    if(ui.active){e.preventDefault();keys.add(e.code)}
   }
  })

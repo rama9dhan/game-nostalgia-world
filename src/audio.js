@@ -1,223 +1,136 @@
-export function audio(opt) {
-  let ctx,
-    bus,
-    wind,
-    beat = 0,
-    clock,
-    zone = 'home',
-    period = 'morning',
-    lastMeow = 0
-
-  function note(freq, end, len, gain, type = 'sine', delay = 0) {
-    if (!ctx || !clock || !gain || !freq) return
-    const o = ctx.createOscillator(),
-      a = ctx.createGain(),
-      now = ctx.currentTime + delay
-    o.type = type
-    o.connect(a).connect(bus)
-    o.frequency.setValueAtTime(Math.max(40, freq), now)
-    o.frequency.exponentialRampToValueAtTime(Math.max(40, end), now + len)
-    a.gain.setValueAtTime(0.0001, now)
-    a.gain.linearRampToValueAtTime(gain, now + Math.min(0.025, len * 0.25))
-    a.gain.exponentialRampToValueAtTime(0.0001, now + len)
-    o.start(now)
-    o.stop(now + len + 0.04)
+// All voices share the game's master bus, including weather and transients.
+// The instrumental beds are locally bundled so the village also plays offline.
+export function audio(opt){
+ let ctx,bus,music,ambient,fx,hiss,active=false,period='morning',zone='home'
+ let last=-1,lastCall=-30,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0,storm=-1
+ const beds=[],wind={},clamp=x=>Math.min(1,Math.max(0,x))
+ const smooth=(p,n,t=.12)=>p.setTargetAtTime(n,ctx.currentTime,t)
+ function gain(to,level=0){
+  const g=ctx.createGain();g.gain.value=level;g.connect(to);return g
+ }
+ function filter(freq,q=.6,type='bandpass'){
+  const f=ctx.createBiquadFilter();f.frequency.value=freq;f.Q.value=q;f.type=type;return f
+ }
+ function spatial(to,pan){
+  const p=ctx.createStereoPanner();p.pan.value=pan;p.connect(to);return p
+ }
+ function layer(id,hz,q){
+  const s=ctx.createBufferSource(),p=spatial(ambient,0),g=gain(p)
+  s.buffer=hiss;s.loop=true;s.connect(filter(hz,q)).connect(g)
+  s.start(0,Math.random()*3);wind[id]={g,p}
+ }
+ function sync(){
+  if(!ctx)return
+  smooth(bus.gain,active?opt.master:0,.045)
+  smooth(music.gain,opt.music*.66)
+  smooth(ambient.gain,opt.ambient)
+  smooth(fx.gain,opt.effects)
+ }
+ function blend(){
+  const mode=period==='night'?2:period==='evening'?1:0
+  if(!beds[mode])return
+  beds.forEach((b,i)=>smooth(b.gain,i===mode?1:0,.85))
+ }
+ async function bed(i){
+  const mod=await [()=>import('./bed0.js'),()=>import('./bed1.js'),()=>import('./bed2.js')][i]()
+  const data=Uint8Array.from(atob(mod.default),c=>c.charCodeAt(0)).buffer
+  const source=ctx.createBufferSource()
+  source.buffer=await ctx.decodeAudioData(data)
+  source.loop=true;beds[i]=gain(music)
+  source.connect(beds[i]);source.start()
+  blend()
+ }
+ function start(){
+  if(!window.AudioContext)return
+  if(!ctx){
+   ctx=new AudioContext()
+   bus=gain(ctx.destination);ambient=gain(bus);music=gain(bus);fx=gain(bus)
+   hiss=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate)
+   const a=hiss.getChannelData(0)
+   for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+   layer('surf',480,.54);layer('swell',108,.78);layer('fair',630,2.7)
+   layer('gust',360,1.1);layer('rain',3100,.45);layer('mist',790,.52)
+   for(let i=0;i<3;i++)bed(i).catch(e=>console.warn('Musik tidak tersedia',e.message))
   }
-
-  // Time-of-day musical melodies (MIDI notes)
-  const daySeq = [
-    60, 64, 67, 69, 0, 67, 64, 0, 57, 60, 64, 67, 0, 64, 0, 0,
-    53, 57, 60, 62, 64, 0, 60, 0, 55, 59, 62, 67, 0, 62, 0, 0,
-  ]
-  const eveSeq = [
-    64, 0, 62, 60, 0, 57, 0, 60, 62, 0, 64, 0, 60, 0, 55, 0,
-    57, 0, 60, 64, 0, 62, 0, 60, 57, 0, 55, 0, 57, 0, 0, 0,
-  ]
-  const nightSeq = [
-    60, 0, 0, 64, 0, 0, 67, 0, 0, 64, 0, 0, 57, 0, 0, 60,
-    0, 0, 62, 0, 0, 55, 0, 0, 57, 0, 0, 60, 0, 0, 0, 0,
-  ]
-
-  function tick() {
-    bus.gain.value = opt.master
-    const windBase = period === 'evening' ? 0.044 : period === 'night' ? 0.024 : 0.032
-    wind.gain.value = windBase * opt.ambient
-
-    // 1. Time-of-day adaptive nostalgic music
-    const seq = period === 'night' ? nightSeq : period === 'evening' ? eveSeq : daySeq
-    const midi = seq[beat % seq.length]
-    if (midi) {
-      const f = 440 * 2 ** ((midi - 69) / 12)
-      const isNight = period === 'night'
-      const isEve = period === 'evening'
-      note(
-        f,
-        f,
-        isNight ? 1.35 : isEve ? 0.95 : 0.68,
-        opt.music * (isNight ? 0.085 : isEve ? 0.095 : 0.105),
-        isNight ? 'sine' : 'triangle',
-      )
-      if (isEve && beat % 4 === 0) note(f * 0.5, f * 0.5, 1.5, opt.music * 0.06, 'sine')
-      if (isNight && beat % 6 === 0) note(f * 0.5, f * 0.5, 2.1, opt.music * 0.055, 'sine')
-    }
-    if (period !== 'night' && beat % 8 === 0) {
-      const bMidi = seq[beat % seq.length] || 60
-      const bf = 440 * 2 ** ((bMidi - 81) / 12)
-      note(bf, bf, 1.6, opt.music * 0.09, 'sine')
-    }
-
-    // 2. Dynamic Ambient Soundscape by Time of Day & Zone
-    const amb = opt.ambient
-    if (amb > 0.01) {
-      // Morning: bright birdsong trills + distant rooster crow
-      if (period === 'morning') {
-        if (beat % 11 === 2) {
-          for (let i = 0; i < 3; i++)
-            note(1780 + i * 190, 2680 - i * 140, 0.12, amb * 0.042, 'sine', i * 0.14)
-        }
-        if (beat % 23 === 7) {
-          note(2100, 2950, 0.11, amb * 0.034, 'sine', 0)
-          note(2950, 2320, 0.14, amb * 0.032, 'sine', 0.13)
-        }
-        // Soft distant kampung rooster crow (kukuruyuk)
-        if (beat % 97 === 14) {
-          note(620, 740, 0.14, amb * 0.032, 'triangle', 0)
-          note(760, 880, 0.15, amb * 0.034, 'triangle', 0.16)
-          note(860, 990, 0.18, amb * 0.036, 'triangle', 0.34)
-          note(980, 640, 0.56, amb * 0.038, 'triangle', 0.54)
-        }
-      } else if (period === 'noon') {
-        // Noon: occasional gentle birdsong
-        if (beat % 19 === 4) {
-          note(1920, 2480, 0.13, amb * 0.03, 'sine', 0)
-          note(2480, 2120, 0.15, amb * 0.026, 'sine', 0.15)
-        }
-      } else if (period === 'evening') {
-        // Sunset: warm evening cicadas (tonggeret) shimmer
-        if (beat % 9 === 1) {
-          for (let i = 0; i < 4; i++)
-            note(3420 + (i % 2) * 180, 3540, 0.09, amb * 0.017, 'sine', i * 0.09)
-        }
-      } else if (period === 'night') {
-        // Night: rhythmic cozy crickets (jangkrik)
-        if (beat % 6 === 0 || beat % 6 === 1) {
-          for (let i = 0; i < 3; i++)
-            note(4180, 4290, 0.055, amb * 0.022, 'sine', i * 0.075)
-        }
-        // Frogs (katak sawah) near rice fields, garden, or river
-        if (['rice', 'garden', 'bridge', 'field'].includes(zone) && beat % 15 === 5) {
-          note(220, 165, 0.16, amb * 0.035, 'triangle', 0)
-          note(245, 175, 0.19, amb * 0.032, 'triangle', 0.22)
-        }
-      }
-
-      // River & Bridge: gentle flowing water babble (gemericik kali)
-      if (zone === 'bridge' || zone === 'rice') {
-        if (beat % 2 === 0) {
-          const baseHz = 420 + Math.random() * 480
-          note(baseHz, baseHz * 1.45, 0.085, amb * (zone === 'bridge' ? 0.032 : 0.016), 'sine', Math.random() * 0.12)
-        }
-      }
-
-      // Pasar Malam warm festive chime + nostalgic bakso bowl 'ting-ting' in evening/night
-      if (zone === 'fair' && beat % 6 === 2) {
-        note(780, 820, 0.72, amb * 0.024, 'sine')
-      }
-      if ((zone === 'fair' || zone === 'shop') && (period === 'evening' || period === 'night') && beat % 29 === 9) {
-        note(2480, 2460, 0.09, amb * 0.032, 'sine', 0)
-        note(2520, 2490, 0.11, amb * 0.030, 'sine', 0.16)
-        note(2480, 2440, 0.13, amb * 0.026, 'sine', 0.34)
-      }
-      // Subtle distant school bell chime near SD Tunas Jaya in the morning
-      if (zone === 'school' && period === 'morning' && beat % 47 === 12) {
-        note(1318, 1310, 0.42, amb * 0.028, 'triangle', 0)
-        note(1318, 1310, 0.52, amb * 0.024, 'triangle', 0.36)
-      }
-    }
-    beat++
+  active=true;ctx.resume().catch(()=>{});sync()
+ }
+ function voice(hz,end,len,volume,delay=0,pan=0,wave='sine',to=ambient){
+  const t=ctx.currentTime+delay,g=gain(spatial(to,pan))
+  const s=wave==='noise'?ctx.createBufferSource():ctx.createOscillator()
+  if(wave==='noise'){
+   s.buffer=hiss;s.connect(filter(hz,end)).connect(g)
+  }else{
+   s.type=wave;s.frequency.setValueAtTime(hz,t)
+   s.frequency.exponentialRampToValueAtTime(end,t+len*.74);s.connect(g)
   }
-
-  function sync() {
-    if (!ctx || !bus || !wind) return
-    bus.gain.value = opt.master
-    const windBase = period === 'evening' ? 0.044 : period === 'night' ? 0.024 : 0.032
-    wind.gain.value = windBase * opt.ambient
+  g.gain.setValueAtTime(0,t).linearRampToValueAtTime(volume,t+Math.min(.023,len*.15))
+   .exponentialRampToValueAtTime(.00001,t+len)
+  s.start(t);s.stop(t+len+.02)
+ }
+ function position(x,z,az,night,t){
+  if(!ctx||!active||ctx.currentTime-last<.045)return
+  last=ctx.currentTime
+  const dir=(a,b)=>((a-x)*Math.cos(az)-(b-z)*Math.sin(az))/(Math.hypot(a-x,b-z)+3)
+  const shore=clamp((-x-8)/17)**2,waves=(.55+.31*Math.sin(t*1.39)+.14*Math.sin(t*2.97))
+  const market=clamp(1-Math.hypot(x+3,z-26)/17),farm=clamp(1-Math.hypot(x-25,z-11)/15)
+  const rain=opt.weather==='storm'?1:opt.weather==='rain'?.59:0
+  function level(k,v,p=0){smooth(wind[k].g.gain,v);smooth(wind[k].p.pan,p)}
+  level('surf',shore*waves*.54,dir(-29,z+4))
+  level('swell',shore*(.21+.43*waves),dir(-30,z-6))
+  level('fair',market*(.082+.025*Math.sin(t*5)),dir(-5,26))
+  level('gust',(opt.season==='winter'?.13:.034)*(1+.36*Math.sin(t)),Math.sin(t*.47)*.43)
+  level('rain',rain*.17,.24);level('mist',rain*.25,-.23)
+  if(rain&&last>nextDrop){
+   nextDrop=last+.04+Math.random()*.14
+   voice(1600+Math.random()*2900,3,.11,.058*rain,0,Math.random()*2-1,'noise')
   }
-
-  return {
-    sync,
-    setZone(v) {
-      if (v) zone = v
-    },
-    setTime(p) {
-      if (p) period = p
-    },
-    start() {
-      if (!window.AudioContext && !window.webkitAudioContext) return
-      if (!ctx) {
-        ctx = new (window.AudioContext || window.webkitAudioContext)()
-        bus = ctx.createGain()
-        bus.connect(ctx.destination)
-        const b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate)
-        const a = b.getChannelData(0)
-        for (let i = 1; i < a.length; i++) a[i] = 0.987 * a[i - 1] + 0.035 * (Math.random() * 2 - 1)
-        const src = ctx.createBufferSource()
-        src.buffer = b
-        src.loop = true
-        wind = ctx.createGain()
-        src.connect(wind).connect(bus)
-        src.start()
-      }
-      if (!clock) {
-        ctx.resume().catch(() => {})
-        clock = setInterval(tick, 358)
-        tick()
-      }
-    },
-    stop() {
-      clearInterval(clock)
-      clock = null
-      ctx?.suspend().catch(() => {})
-    },
-    effect(type) {
-      if(type==='cycleBell'){
-        for(const t of [0,.129]){
-          note(1620,1618,.57,opt.effects*.16,'sine',t)
-          note(2467,2460,.32,opt.effects*.062,'sine',t)
-          note(3960,3920,.12,opt.effects*.036,'sine',t)
-        }
-        return
-      }
-      const f = { horn: 391, bell: 1270, kick: 109, switch: 590, shutter: 880 }[type] || 520
-      note(
-        f,
-        f * (type === 'kick' ? 0.43 : type === 'shutter' ? 0.35 : 1),
-        type === 'bell' ? 1.35 : type === 'shutter' ? 0.08 : 0.17,
-        opt.effects * 0.18,
-        type === 'horn' ? 'sawtooth' : 'sine',
-      )
-      if (type === 'horn' || type === 'bell')
-        note(f * 1.49, f * 1.48, 0.28, opt.effects * 0.084, 'triangle', 0.09)
-    },
-    meow() {
-      if (!ctx || !clock || opt.effects <= 0.01) return
-      const now = performance.now()
-      if (now - lastMeow < 1600) return
-      lastMeow = now
-      const g = opt.effects * 0.11
-      // Cute gentle rising-then-falling meow
-      note(560, 790, 0.14, g, 'sine', 0)
-      note(790, 490, 0.24, g * 0.85, 'sine', 0.13)
-      note(1120, 980, 0.22, g * 0.28, 'triangle', 0.08)
-    },
-    step(surface = 'road') {
-      if (surface === 'wood') {
-        note(235, 118, 0.09, opt.effects * 0.16, 'triangle')
-      } else if (surface === 'grass') {
-        note(112, 54, 0.11, opt.effects * 0.11, 'sine')
-      } else {
-        note(152, 66, 0.10, opt.effects * 0.145, 'triangle')
-      }
-    },
+  const flash=Math.floor((t+1)/9)
+  if(opt.weather==='storm'&&storm>=0&&storm!==flash){
+   const p=Math.random()-.5
+   voice(237,.71,1.4,.74,.31,p,'noise')
+   for(let i=0;i<5;i++)voice(90-i*7,.87,2.7,1.16-i*.15,.42+i*.29,p-i*.083,'noise')
   }
+  storm=flash
+  if(period==='morning'&&last-lastCall>39){
+   lastCall=last
+   for(const [a,b,l,d] of [[525,720,.25,0],[590,840,.24,.19],[670,870,.23,.36],[807,527,.97,.53]])
+    for(const h of [1,2,3])voice(a*h,b*h,l,.046/h,d,dir(2,1),'triangle')
+  }
+  if(last>nextSong){
+   nextSong=last+1+Math.random()*2.3
+   const p=Math.random()*1.6-.8
+   for(let i=0;i<4;i++){
+    if(night>.15||farm>.1)voice(4150,4020,.075,.012*Math.max(night,farm),.083*i,p)
+    else voice(1980+Math.random()*420,3490,.145,.014,i*.174,p)
+    if(market>.1)voice(245+i*66,200,.34,.012*market,i*.14,dir(-2,26),'triangle')
+   }
+  }
+  if(last>nextFrog&&farm+night>.62){
+   nextFrog=last+2+Math.random()*4
+   for(let i=0;i<3;i++)voice(316,165,.22,.031*(farm+night*.34),i*.148,dir(25,11),'triangle')
+  }
+  if(location.search.includes('stats'))window.soundStats={period,shore,rain,zone,loaded:beds.filter(Boolean).length,playing:ctx.state}
+ }
+ function effect(k){
+  if(!active||!ctx)return
+  const hit=(a,b,l,v,d=0,w='sine')=>voice(a,b,l,v,d,0,w,fx)
+  if(k==='cycleBell'||k==='bell'){
+   for(const d of k==='bell'?[0]:[0,.16]){
+    hit(1395,1389,1.4,.14,d);hit(2234,2228,.64,.064,d);hit(3817,3817,.24,.025,d)
+    hit(4600,1,.048,.096,d,'noise')
+   }
+  }else if(k==='horn'){
+   for(const h of [324,407]){hit(h*.94,h,.48,.106,0,'triangle');hit(h*2,h*2,.32,.025)}
+  }else if(k==='kick'||k==='step'){
+   hit(133,62,.14,k==='kick'?.29:.07);hit(675,.7,.13,.098,0,'noise')
+  }else{hit(870,364,.058,.05);hit(2350,1,.047,.058,0,'noise')}
+ }
+ document.addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))effect('click')},true)
+ return {start,sync,position,effect,stop(){active=false;sync()},
+  setZone(v){zone=v},setTime(p){if(period!==p){period=p;blend()}},
+  step(){effect('step')},meow(){
+   if(!active||ctx.currentTime-lastMeow<1.4)return
+   lastMeow=ctx.currentTime
+   voice(570,908,.21,.094,0,.12,'triangle',fx);voice(898,443,.59,.087,.13,.12,'triangle',fx)
+  }}
 }

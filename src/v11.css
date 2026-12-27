@@ -22,7 +22,7 @@
 @media(max-height:560px){.gestures{top:84px;grid-template-columns:repeat(3,35px)}#hud .gestures button{width:34px;height:34px}}
 @media(max-width:560px){.gestures{left:9px;grid-template-columns:repeat(2,34px)}#hud .gestures button{width:33px;height:33px;font-size:15px}.shortcuts button{padding:5px;font-size:12px}}
 
-#inside>canvas,.roomStick,.warnet canvas{touch-action:none}
+#inside>canvas,.roomStick{touch-action:none}
 .roomStick{width:85px;height:85px;position:absolute;left:2.5vw;bottom:12%;display:grid;place-items:center;border:2px solid #fff8dcaa;border-radius:50%;background:#41271e39}
 .roomStick i{width:34px;height:34px;border-radius:50%;background:#ffe9ab;box-shadow:0 3px 0 #41271e96}
 #inside .roomCtl:not([hidden]){bottom:2%;flex-wrap:wrap;gap:5px}#inside .roomCtl button{font-size:14px;padding:6px 10px;min-height:34px}
@@ -31,21 +31,15 @@
 #inside #computer header strong{color:white;background:none;border:0}
 #inside #computer button{border-radius:4px;box-shadow:none;color:#1d3849;font:bold 14px Tahoma, sans-serif;border:2px outset #eee9cd;background:#eeeada;padding:5px 11px;min-height:31px}
 #inside #computer nav{padding:7px;background:#d9d5c8}
-#inside #computer .warnet{padding:0;text-align:center}
-#inside #computer .warnet>div{padding:3px;display:flex;align-items:center;justify-content:space-between}
-#inside #computer .warnet canvas{display:block;margin:4px auto;width:min(100%,106dvh);height:auto}
 #inside #computer .arcSelect{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
 .arcSelect canvas{display:block;width:100%;margin:6px 0}.arcSelect small{display:block;padding:6px}
 #readable{position:absolute;inset:auto 6% 6% auto;background:#ffedc7;border:5px double #804423;max-width:min(92%,440px);padding:20px;box-shadow:2px 6px 0 #68241566;transform:rotate(-2deg)}
 #readable p{font:700 18px/1.5 Nunito}
-@media(max-height:540px),(max-width:590px){#inside #computer{inset:1vh 1vw}#inside #computer header{padding:0 8px}#inside #computer header strong{padding:2px}#inside #computer nav{gap:2px;padding:3px}#inside #computer button{font-size:12px;padding:3px;min-height:26px}#inside #computer>div{padding:5px}#inside #computer .warnet canvas{width:min(100%,111dvh)}.roomStick{bottom:21%}}
+@media(max-height:540px),(max-width:590px){#inside #computer{inset:1vh 1vw}#inside #computer header{padding:0 8px}#inside #computer header strong{padding:2px}#inside #computer nav{gap:2px;padding:3px}#inside #computer button{font-size:12px;padding:3px;min-height:26px}#inside #computer>div{padding:5px}.roomStick{bottom:21%}}
 
 body{font-variant-emoji:text}
 #inside #computer nav{flex-flow:row wrap;align-items:center;justify-content:center;margin:0;min-height:0}
 #inside #computer button[data-current]{background:#315689;color:#fff;border-style:inset}
-#inside #computer:has(.warnet)>div{padding:3px 10px}
-#inside #computer .warnet canvas{width:min(100%,calc(170dvh - 318px))}
-@media(max-height:520px){#inside #computer:has(.warnet) nav{display:none}#inside #computer .warnet canvas{width:min(100%,calc(170dvh - 196px))}#inside #computer .warnet small{display:none}}
 
 .shortcuts{margin:12px 0}
 

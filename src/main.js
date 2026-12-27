@@ -1,12 +1,12 @@
 import {symbol} from './vectors.js'
 import './v11.css'
+import './v13.css'
+import './viewport.js'
 import './adventures/speedboat/style.css'
 import {portalMenu,portalGames} from './portal-games.js'
 import {phone} from './smartphone.js'
 import './v10.css'
-import { mini, bajajGame, activities } from './registry.js'
-import { openPencil } from './pencil/session.js'
-import { adventure as openBajaj } from './adventures/bajaj/session.js'
+import { mini, bajajGame, quickGames as activities } from './registry.js'
 import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
@@ -35,7 +35,7 @@ const defaults = {
   camera: 'wide',
   sensitivity: 0.5,
   lang: 'id',
-  quality: 'mid',
+  quality: 'mid', renderMode:'melati',
   timeOfDay: 'auto',
   season: 'summer', weather:'clear',
   master: 0.75,
@@ -52,6 +52,7 @@ try {
 const opt = { ...defaults }
 for (const k in defaults) {
   if(k==='timeOfDay')continue
+  if(k==='renderMode'){if(data.options?.renderMode==='cinema')opt.renderMode='cinema';continue}
   const v = data.options?.[k]
   if (
     k === 'lang'
@@ -124,7 +125,7 @@ const renderAvatar = () => {
 }
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
-  if(active&&!playing()&&!document.hidden&&['phone','pause','portal'].includes(screen()))world.preview(screen())
+  if(active&&!playing()&&!document.hidden&&['phone','pause','portal','settings'].includes(screen()))world.preview(screen())
   else if (go) world.resume()
   else if (!active) world?.hide()
   else world?.pause()
@@ -182,6 +183,7 @@ function refresh() {
       html+='<div id="postcard"><article><strong>KAMPUNG MELATI</strong><div class="view"></div><h2>Memasuki kampung…</h2><div class="trail"><i><svg viewBox="0 0 56 35"><path fill="#e78528" d="M18 17 Q3 18 6 4 Q4 0 2 5 Q-3 19 15 22"/><ellipse fill="#e58b2a" cx="27" cy="20" rx="16" ry="9"/><path fill="#f39a34" d="M32 17 L33 1 L40 7 L47 6 L53 1 L54 16 Q48 28 34 21"/><path stroke="#573321" stroke-width="2.6" d="M41 12v3M50 12v3"/><path stroke="#d87b21" stroke-width="5" d="M18 24l-5 7M35 24l6 7"/></svg></i></div><small>0%</small><p id="tip">Temui si oren di depan Rumahku.</p></article></div>'
       break
   }
+  app.classList.toggle('lookAtWorld',active&&screen()==='settings')
   app.innerHTML = html
   if (screen() === 'avatar') renderAvatar()
   if (screen() === 'quick') {
@@ -256,7 +258,7 @@ function irisWipe(cb) {
     setTimeout(() => irisEl.classList.remove('on'), 120)
   }, 190)
 }
-function startGame(id) {
+async function startGame(id) {
   if (playing()) return
   if (id === mini.id || id === bajajGame.id) {
     save()
@@ -279,16 +281,20 @@ function startGame(id) {
           ])
       }
     }
+    pendingLegacy=true;sync()
+    try{
     const raceOpt = { ...opt, fromTitle: !active }
     if (id === bajajGame.id) {
       markPlayed()
       world?.pause?.()
       sound.stop()
+      const {adventure:openBajaj}=await import('./adventures/bajaj/session.js')
       ride = openBajaj(world, raceOpt, onDone)
     } else {
+      const {openPencil}=await import('./pencil/session.js')
       ride = openPencil(raceOpt, markPlayed, onDone)
     }
-    sync()
+    }catch(e){console.error(e);open('error')}finally{pendingLegacy=false;sync()}
     return
   }
   // Pause before the iris animation, even if a key or joystick is still held.
@@ -360,6 +366,7 @@ app.onchange = (e) => {
   if (!k || !(k in defaults)) return
   opt[k] = typeof opt[k] === 'string' ? e.target.value : Number(e.target.value)
   sound.sync?.()
+  world?.refreshView()
   save()
   if (k === 'lang') refresh()
 }
@@ -378,7 +385,7 @@ app.oninput = (e) => {
 // Free 360-degree drag-to-rotate + vertical tilt + wheel zoom on avatar preview
 app.addEventListener('pointerdown', (e) => {
   const id = e.target.closest('[data-game]')?.dataset.game
-  if (id && id!==mini.id) warm(id)
+  if(id&&!activities.find(a=>a.id===id)?.native) warm(id)
   if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
     draggingAvatar = true
     dragX = e.clientX
@@ -428,7 +435,7 @@ app.addEventListener('dblclick', (e) => {
 })
 app.onpointerover = app.onfocusin = (e) => {
   const id = e.target.closest('[data-game]')?.dataset.game
-  if (id && id!==mini.id) warm(id)
+  if(id&&!activities.find(a=>a.id===id)?.native) warm(id)
 }
 app.onclick = (e) => {
   const b = e.target.closest('button')
@@ -438,6 +445,11 @@ app.onclick = (e) => {
    opt[k]=b.dataset[k];save()
    app.querySelectorAll('[data-'+k+']').forEach(el=>el.setAttribute('aria-pressed',el===b))
    return
+  }
+  if(b.dataset.render){
+   opt.renderMode=b.dataset.render
+   app.querySelectorAll('[data-render]').forEach(el=>el.setAttribute('aria-pressed',el===b))
+   save();world?.refreshView();return
   }
   if(b.dataset.side){if(active)stack=['world'];else stack=['title'];refresh();return special(b.dataset.side)}
   if(b.dataset.portal){
@@ -545,6 +557,7 @@ async function special(id){
  save();pendingLegacy=true;sync()
  try{
   const side=['metro','ketapel'].includes(id)
+  if(side||id==='speedboat')data.recent=[id,...data.recent.filter(g=>g!==id)].slice(0,activities.length)
   const mod=await (side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
    if(id==='bedroom'&&active)world.leaveRoom()
@@ -552,7 +565,8 @@ async function special(id){
    if(won&&!data.won.includes(id))data.won.push(id)
    save();sync()
   }
-  ride=side?await mod.start(id,opt,done):id==='speedboat'?mod.speedboat(opt,done):await mod.bedroom(data,save,done)
+  const sceneOpt=active?{...opt,timeOfDay:world.period()}:opt
+  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done)
  }catch(e){console.error(e);open('error')}
  finally{pendingLegacy=false;sync()}
 }
@@ -579,7 +593,7 @@ async function begin(k) {
       use(o) {
         if(playing())return
         if(o.id==='portal')return open('portal')
-        if(o.kind==='visit')return special(o.id)
+        if(o.side||o.kind==='visit')return special(o.id)
         startGame(o.id)
       },
       visit(id) {
@@ -590,7 +604,7 @@ async function begin(k) {
       save,
       step: sound.step,
       effect: sound.effect,
-      setTime: sound.setTime,
+      setTime: sound.setTime, soundscape:sound.position,
       meow: sound.meow,
     })
     progress(100)

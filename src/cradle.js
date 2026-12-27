@@ -66,7 +66,8 @@ export function cradle(root,joints) {
   const endpoint=new Vector3(),offset=new Vector3(),orientation=new Quaternion(),basis=new Quaternion()
   const measured=new Vector3(),check=new Vector3()
   function placeLimb(chain,last,contact,pin,bendDir,q,errors,index){
-    pin.getWorldPosition(endpoint)
+    if(pin.isVector3)endpoint.copy(pin)
+    else pin.getWorldPosition(endpoint)
     target.copy(endpoint).sub(contact)
     chain(target,bendDir,1)
     last.quaternion.copy(last.parent.getWorldQuaternion(delta).invert().multiply(q))
@@ -83,7 +84,7 @@ export function cradle(root,joints) {
     root.updateMatrixWorld(true)
     bike.seatError=hips.getWorldPosition(check).distanceTo(point)
     const weight=bike.powering?Math.min(1,speed*.32):0
-    pitch(bone('Spine'),.46+.034*weight+.012*Math.sin(crankAngle*2)*weight)
+    pitch(bone('Spine'),.46-.24*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
     pitch(bone('Neck'),-.31)
     pitch(bone('Head'),-.054)
     const back=bone('Spine2')
@@ -95,12 +96,54 @@ export function cradle(root,joints) {
       orientation.copy(basis).multiply(side.shoeRest)
       offset.copy(side.sole).applyQuaternion(basis)
       pole.set(.185*s,0,1).applyQuaternion(basis)
-      placeLimb(side.leg,side.foot,offset,pedals[i],pole,orientation,errors,i)
+      let pin=pedals[i]
+      if(!i&&bike.rest>0){
+        const r=bike.rest
+        pin=pedals[i].getWorldPosition(side.pin).lerp(bike.ground,r)
+        pin.y+=.055*Math.sin(Math.PI*r)
+        check.set(.075*Math.sin(Math.PI*r),0,0).applyQuaternion(basis)
+        pin.add(check)
+        turn.setFromAxisAngle(up,frame.rotation.y)
+        turn.slerp(basis,1-r)
+        orientation.copy(turn).multiply(side.shoeRest)
+        offset.copy(side.sole).applyQuaternion(turn)
+      }
+      placeLimb(side.leg,side.foot,offset,pin,pole,orientation,errors,i)
       fork.getWorldQuaternion(orientation).multiply(side.handRest)
       offset.copy(side.grip).applyQuaternion(orientation)
       pole.set(.95*s,-.83,-.54).applyQuaternion(basis)
       placeLimb(side.arm,side.hand,offset,grips[i],pole,orientation,errors,i+2)
     }
+  }
+  const up=new Vector3(0,1,0)
+  function skate(board){
+    const {deck,phase:p,push,errors}=board
+    // Contact phase is the middle of the stride. Recover above the rear truck.
+    const press=M.smoothstep(p,0,.22)*(1-M.smoothstep(p,.69,.99))*push
+    const sweep=M.smoothstep(p,.21,.7)
+    const stride=.17-.39*sweep
+    deck.getWorldQuaternion(basis)
+    root.quaternion.copy(basis).multiply(turn.setFromAxisAngle(up,.84-.47*press))
+    root.updateMatrixWorld(true)
+    deck.localToWorld(point.set(.006+.04*press,.675-.143*press,.008))
+    root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
+    root.updateMatrixWorld(true)
+    for(const [i,side] of arms.entries()){
+      for(const joint of side.segments.slice(3))save(joint)
+      const foot=side.pin
+      if(i)foot.set(-.023,.123,.16)
+      else{
+        foot.set(.02+.206*press,.123-.12*press+.056*Math.sin(Math.PI*press),M.lerp(-.16,stride,press))
+        if(p>.7)foot.y+=.061*push*Math.sin(Math.PI*(p-.7)/.3)
+      }
+      deck.localToWorld(foot)
+      turn.copy(basis).multiply(delta.setFromAxisAngle(up,i?.42:1.24-1.19*press))
+      offset.set(.005*side.sign,-.082,.021).applyQuaternion(turn)
+      orientation.copy(turn).multiply(side.shoeRest)
+      pole.set(i?.17:.61,0,1).applyQuaternion(basis)
+      placeLimb(side.leg,side.foot,offset,foot,pole,orientation,errors,i)
+    }
+    board.contact=press
   }
   const device=new Group()
   root.add(device)
@@ -120,6 +163,11 @@ export function cradle(root,joints) {
       loaded=false
     },
     update(state,dt,speed){
+      if(state.board){
+        device.visible=false;phone=0;loaded=true;hipPos.copy(hips.position)
+        skate(state.board)
+        return
+      }
       if(state.cycle){
         phone=0;device.visible=false;loaded=true
         hipPos.copy(hips.position)

@@ -35,36 +35,11 @@ export function companions(parent, street, onMeow, floorY) {
     }
   })
 
-  // Cute floating pink heart emote sprite texture for cats when petted/approached!
-  const heartTex = paint(64, 64, (c) => {
-    c.clearRect(0, 0, 64, 64)
-    c.fillStyle = 'rgba(255,250,240,0.92)'
-    c.beginPath()
-    c.arc(32, 30, 22, 0, Math.PI * 2)
-    c.fill()
-    c.strokeStyle = '#d96b8a'
-    c.lineWidth = 3
-    c.stroke()
-    c.fillStyle = '#e84a76'
-    c.font = 'bold 28px sans-serif'
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.beginPath();c.moveTo(32,43);c.bezierCurveTo(3,24,25,13,32,24);c.bezierCurveTo(39,13,61,24,32,43);c.fill()
-  })
-  function makeHeart(rootObj) {
-    const sp = new T.Sprite(new T.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false, opacity: 0 }))
-    sp.scale.set(0.34, 0.34, 1)
-    sp.position.set(0, 1.05, 0)
-    sp.visible = false
-    rootObj.add(sp)
-    return sp
-  }
   const all = [cat, ...strays]
   const { sin, cos, hypot, atan2 } = Math
   let petted, held, transfer, petTime = 0
   for (const o of all) {
     o.home = o.start || o.pts[0]
-    o.heart = makeHeart(o.rig.root)
   }
   function restore(data) {
     held = transfer = null
@@ -240,10 +215,6 @@ export function companions(parent, street, onMeow, floorY) {
       if(!o.from)root.rotation.y+=atan2(sin(angle),cos(angle))*(1-Math.exp(-dt*17))
       o.rig.shade.visible=!o.active && !o.from
       o.love=Math.max(0,o.love-dt)
-      o.heart.visible=!clean && o.love>0
-      o.heart.position.x=o===petted&&petTime>0?.24:0
-      o.heart.position.y=.54+.04*sin(t*4)+(1-Math.min(1,o.love))*.13
-      o.heart.material.opacity=Math.min(1,o.love*2)
       o.rig.animate(dt,pace>0,contact,pace,dist<19 || o===cat || o.active,o.love)
     }
   }
@@ -253,8 +224,7 @@ export function companions(parent, street, onMeow, floorY) {
     get petting(){return petTime>.06},
     get busy(){return transfer && transfer.age<.7},
     dispose(){
-      for(const o of all){o.rig.dispose();o.heart.material.dispose()}
-      heartTex.dispose()
+      for(const o of all){o.rig.dispose()}
     },
   }
 }

@@ -25,3 +25,9 @@
 #arc11 .charge11 i{display:block;height:100%;background:var(--gold)}
 @media(max-width:720px){#arc11 b span{display:none}#arc11 strong{padding:10px 8px}#arc11 .a11-top{gap:4px}#arc11 .a11-hint{top:32%}}
 @media(max-height:450px){#arc11 article p{font-size:13px;margin:9px auto 12px}#arc11 .track11{width:105px}}
+
+@media(orientation:portrait){
+ #arc11.ketapel{inset:0 auto auto 100%;width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg)}
+ #arc11.ketapel article{width:min(480px,84dvh);max-height:94vw;padding:14px}
+ #arc11.ketapel article p{font-size:13px;margin:7px auto}
+}

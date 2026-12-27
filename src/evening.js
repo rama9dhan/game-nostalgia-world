@@ -29,7 +29,11 @@ import {
 } from './art.js'
 
 export function evening(scene, renderer) {
+  const panorama=new T.TextureLoader().load('/awan.webp')
+  panorama.colorSpace=T.SRGBColorSpace
+  panorama.wrapS=T.RepeatWrapping
   const skyUniforms = {
+    uSky:{value:panorama},uCinema:{value:0},uNight:{value:0},
     uDay: { value: hillsDay },
     uEve: { value: hills },
     uMix: { value: 0.0 },
@@ -51,7 +55,7 @@ export function evening(scene, renderer) {
       }`,
       fragmentShader: `uniform sampler2D uDay;varying float west;
       uniform sampler2D uEve;
-      uniform float uMix;
+      uniform float uMix,uCinema,uNight;uniform sampler2D uSky;
       uniform vec3 uTint,uClouds;
       float vapour(vec2 uv) {
         vec2 p=floor(uv), f=fract(uv);
@@ -68,6 +72,20 @@ export function evening(scene, renderer) {
         vec3 seasky=mix(vec3(.69,.884,.96),vec3(.12,.54,.91),smoothstep(.17,.49,vUv.y))*uTint;
         seasky+=vec3(.34)*smoothstep(.59,.82,vapour(vUv*vec2(58.,21.)+uClouds.y*.015))*smoothstep(.19,.31,vUv.y)*uTint;
         col=mix(col,seasky,smoothstep(.21,.67,west));
+        vec3 island=texture2D(uSky,vec2(vUv.x*2.+uClouds.y*.0008,clamp(.15+1.67*(vUv.y-.17),.01,.99))).rgb;
+        vec3 sunset=island*vec3(1.22,.62,.57)+vec3(.34,.078,.018)*(1.-smoothstep(.17,.48,vUv.y));
+        col=mix(col,mix(island,sunset,uMix)*(.98-uClouds.x*.34),(.22+.78*uCinema)*(1.-smoothstep(.19,.91,uNight)));
+        if(uNight>.3){
+          float night=smoothstep(.3,.91,uNight);
+          vec2 stars=vUv*vec2(1600.,360.);
+          vec2 dotUV=fract(stars)-.5;
+          float roll=fract(sin(dot(floor(stars),vec2(127.1,311.7)))*42151.);
+          float star=smoothstep(.977,1.,roll)*(1.-smoothstep(0.,.23,length(dotUV)));
+          float twinkle=.62+.38*sin(1.27*uClouds.y+roll*884.);
+          vec3 blue=mix(vec3(.088,.123,.246),vec3(.006,.012,.055),smoothstep(.17,.48,vUv.y));
+          blue+=island*vec3(.026,.033,.056);
+          col=mix(col,blue+vec3(.86,.94,1.)*star*twinkle*smoothstep(.218,.33,vUv.y),night*.91);
+        }
         if(uClouds.x>0.) {
           vec2 uv=vec2(vUv.x*23.,vUv.y*12.)+vec2(uClouds.y*.084,0.);
           float vapor=.59*vapour(uv)+.28*vapour(uv*2.5)+.13*vapour(uv*6.);
@@ -874,7 +892,7 @@ export function evening(scene, renderer) {
       return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')
     },
     lanterns,
-    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring') {
+    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring', film=false) {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
       const first = lastT === null
       const dt = lastT === null ? 1.0 : Math.min(0.1, Math.max(0.001, t - lastT))
@@ -989,6 +1007,8 @@ export function evening(scene, renderer) {
       scene.userData.night = k
 
       skyUniforms.uMix.value = curMix
+      skyUniforms.uCinema.value=film?1:0
+      skyUniforms.uNight.value=k
       skyUniforms.uTint.value.copy(curSkyTint)
       scene.userData.clouds=skyUniforms.uClouds.value
       scene.userData.skyTint=skyUniforms.uTint.value
@@ -999,13 +1019,13 @@ export function evening(scene, renderer) {
       scene.fog.density = curFogD
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-      hemi.intensity = curHemiI
+      hemi.intensity = curHemiI*(film?1.06:1)
       sun.color.copy(curSunCol)
-      sun.intensity = curSunI
+      sun.intensity = curSunI*(film?1.19:1.07)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       scene.environment = probes[k<.13?0:k<.63?1:2].texture
-      scene.environmentIntensity = .265 - .17*k
+      scene.environmentIntensity = .36 - .24*k
       if (lastSeason!==season || (Math.abs(lastShade-k)>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k

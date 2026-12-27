@@ -16,7 +16,10 @@ export function fauna(actors,street,floorY){
    animals.push({x,z,home:[x,z],id:bird?'bird'+i:'hen'+i,kind:'wild',bird,rig,
     title:bird?['Pegang burung','Hold bird']:['Gendong ayam','Hold chicken']})
   }
-  for(const [i,x] of [2.6,16.8,-16.5,-10.3,6.1,23].entries())wings.push({...spawn('butterfly',x,2,.17),x,z:[2.78,2.78,2.9,15.3,12,22][i]})
+  const beds=[[-17,2.7],[-12,2.5],[-8,2],[-3,2],[3,2.6],[8,2.4],[15.8,2.64],[19,2],[24,3],[33,2.2],
+    [-18,15],[-12,15.8],[-6.6,11.5],[6,12],[9,15],[18,15.5],[23,12],[34,14.2],[25,21.5],[32,24],
+    [-18,20],[-10,19.7],[-3,20.4],[8,21],[19,20.2],[23,28],[-23,8],[-22.6,24]]
+  beds.forEach(([x,z],i)=>wings.push({...spawn('butterfly',x,z,.125+.026*(i%3)),x,z}))
  })
  return {
   animals,get count(){return wings.length},get held(){return held},
@@ -39,7 +42,9 @@ export function fauna(actors,street,floorY){
   },
   update(t,dt,hero,anchor,camera){
    wings.forEach(({root,x,z,animate,scale},i)=>{
-    root.position.set(x+sin(t+i),.72+.25*cos(t*2+i),z+.46*cos(t+i))
+    if(hypot(x-hero.position.x,z-hero.position.z)>18){root.visible=false;return}
+    const a=t*(.59+.13*(i%5))+i*2.17
+    root.position.set(x+1.38*sin(a),.81+.37*cos(2.1*a)+.123*sin(a*3.8),z+.79*cos(a*.81))
     // Ease out insects crossing the lens, especially in telephoto mode.
     const span=2*root.position.distanceTo(camera.position)*Math.tan(camera.fov*PI/360)
     const visible=T.MathUtils.smoothstep(span,.8,3.65)

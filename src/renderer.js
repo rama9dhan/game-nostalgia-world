@@ -70,7 +70,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           // Gentle atmospheric edge-only DOF so hero, houses & trees stay crisp and lush
           float topBlur = smoothstep(0.80, 0.99, vUv.y);
           float botBlur = (1.0 - smoothstep(0.01, 0.18, vUv.y));
-          float coc = max(topBlur * 0.55, botBlur * 0.38) * uStrength;
+          float coc = max(topBlur * 0.11, botBlur * 0.07) * uStrength;
 
           // 8-tap soft bokeh + dreamy storybook highlight bloom
           vec3 blurSum = center;
@@ -265,7 +265,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
   )
   quad.frustumCulled = false
   quad.renderOrder = -1000
-  quad.layers.set(1)
+  quad.layers.set(2)
   scene.add(quad)
   let dirty = true,
     lastCalls = 0,
@@ -296,6 +296,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         dirty = false
       }
       cam.layers.set(1)
+      cam.layers.enable(2)
       renderer.render(scene, cam)
       renderer.info.render.calls += lastCalls
       return last

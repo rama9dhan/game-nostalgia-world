@@ -10,7 +10,7 @@ import { fields, landmarks } from '../src/sawah.js'
 import { garden } from '../src/land.js'
 import { details } from '../src/details.js'
 import { places } from '../src/places.js'
-import { mini, games, bajajGame as stop, tokoSpots } from '../src/registry.js'
+import { mini, games, bajajGame as stop, metroGame,tokoSpots } from '../src/registry.js'
 import { Scene } from 'three'
 import assert from 'node:assert/strict'
 const scene = new Scene(),
@@ -43,14 +43,14 @@ for (const { file } of JSON.parse(await readFile(new URL('manifest.json', dir)))
 assert.equal(models.size, 12)
 const ground=assemble(scene, s, () => {}, models)
 playthings(scene, s, () => {})
-for (const item of [stop, mini, ...tokoSpots]) assert(!s.free(item.x, item.z))
+for (const item of [stop, mini, metroGame, ...tokoSpots]) assert(!s.free(item.x, item.z))
 const {visits,activityBounds}=await import('../src/coast.js')
 activityBounds(s)
 const {coastline}=await import('../src/shore.js')
 coastline(scene,scene,s)
 s.block(0,8.13,1.85,.58)
 for(const [x,z] of [[-24.25,1],[-22.15,8.7],[-24,13.5],[-23.4,23],[-24,28]])s.block(x,z,.46,.46)
-const destinations = [...visits,mini, ...games, ...landmarks, stop, ...tokoSpots]
+const destinations = [...visits,mini, ...games, ...landmarks, stop, metroGame, ...tokoSpots]
 const conflicts=[]
 for(const [i,a] of footprints.entries()){
  if(a.x< -26||a.x>37||a.z< -6||a.z>33)continue

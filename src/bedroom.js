@@ -1,5 +1,5 @@
 import {decor} from './decor.js'
-import {warnet} from './warnet-games.js'
+import {album,links} from './personal.js'
 import * as T from 'three'
 import {prepare,interior,model,slab,mesh,tex,disposeScene} from './village.js'
 import {playerActor} from './player.js'
@@ -101,7 +101,10 @@ export async function bedroom(data,save,done){
  }
  model(scene,'Houseplant_3',-.2,0,-1.81,.45,.65,.42)
  const room=decor(scene)
- let stopArc,notice=0
+ let chosen=0,notice=0
+ const photos=album(room.frames,r.domElement,cam,i=>{
+  if(phase==='walk'){chosen=i;near='poster';use()}
+ })
  const hero=playerActor(scene,opt.avatar)
  hero.contact.visible=false
  let phase='walk',dest=null,t=0,prev=performance.now(),raf,time=0,closed=false
@@ -116,7 +119,7 @@ export async function bedroom(data,save,done){
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
  const targets={sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[1.87,.49],poster:[-.88,.79]}
- const names={sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Lihat poster'}
+ const names={sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
  function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){
   q('header strong').textContent='Rumahku　•　Hari '+data.day
@@ -132,19 +135,19 @@ export async function bedroom(data,save,done){
    phase='inspect';ctl.hidden=true
    const panel=document.createElement('aside')
    panel.id='readable'
-   panel.innerHTML=(near==='comics'?'<small>KOMIK KAMPUNG · EDISI 03</small><h2>Si Oren ikut lomba</h2><p>Bel berbunyi. Bima mengayuh sekuat tenaga, tetapi si oren sudah duduk di garis finis. Rupanya ada jalan pintas di bawah pagar!</p>':'<small>ARSIP KAMAR · JULI 2004</small><h2>Tiket konser pertama</h2><p>Poster Nada Kita ini kudapat dari majalah musik bekas. Di baliknya ada jadwal turnamen bola antarkelas dan gambar mobil Mini 4WD impianku.</p>')+'<button data-dismiss>Tutup</button>'
+   if(near==='poster') photos.edit(panel,chosen)
+   else panel.innerHTML='<small>KOMIK KAMPUNG · EDISI 03</small><h2>Si Oren ikut lomba</h2><p>Bel berbunyi. Bima mengayuh sekuat tenaga, tetapi si oren sudah duduk di garis finis. Rupanya ada jalan pintas di bawah pagar!</p>'+'<button data-dismiss>Tutup</button>'
    el.append(panel);return
   }
   phase=near;ctl.hidden=true
  }
  function desktop(tab='Kabar'){
-  stopArc?.();stopArc=null
   pc.hidden=false
-  const tabs=['Kabar','Game Warnet','Cuaca','Permainan','Galeri','Catatan']
+  const tabs=['Kabar','Buka Tautan','Cuaca','Permainan','Galeri','Catatan']
   pc.innerHTML='<header><strong>MelatiNet / '+tab+'</strong><button data-return>Tutup</button></header><nav>'+tabs.map(s=>'<button data-app="'+s+'">'+s+'</button>').join('')+'</nav><div></div>'
   pc.querySelectorAll('[data-app]').forEach(b=>b.toggleAttribute('data-current',b.dataset.app===tab))
   const body=pc.querySelector('div')
-  if(tab==='Game Warnet')stopArc=warnet(body,opt)
+  if(tab==='Buka Tautan')links(body)
   if(tab==='Kabar')body.innerHTML='<h2>Selamat datang di MelatiNet</h2><p>Hari '+data.day+' • Kabar dari dermaga</p><p>Balap dua putaran Teluk Melati dibuka! Pilih Dermaga di peta, lalu cari pelampung jingga.</p><p>Kucing abu-abu terlihat di depan SD Tunas Jaya.</p>'
   if(tab==='Cuaca')body.textContent='Cuaca hari ini • '+({clear:'Cerah',rain:'Hujan',storm:'Badai petir',cloud:'Mendung suram'})[opt.weather]+' • Besok pagi diperkirakan sama.'
   if(tab==='Permainan'){
@@ -165,7 +168,6 @@ export async function bedroom(data,save,done){
   }
  }
  function stand(){
-  stopArc?.();stopArc=null
   pc.hidden=true;pc.replaceChildren();phase='walk';ctl.hidden=false
   hero.root.rotation.set(0,0,0);pos.set(.68,0,.57);hero.root.scale.setScalar(1)
   toolbar()
@@ -228,7 +230,7 @@ export async function bedroom(data,save,done){
  }
  function finish(){
   if(closed)return
-  closed=true;stopArc?.();controller.abort();cancelAnimationFrame(raf);hero.dispose()
+  closed=true;photos.close();controller.abort();cancelAnimationFrame(raf);hero.dispose()
   disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(false)
  }
  function back(){if(phase==='inspect'){q('#readable')?.remove();phase='walk';ctl.hidden=false}else if(phase==='pc')stand();else if(phase==='walk')finish()}
@@ -243,6 +245,7 @@ export async function bedroom(data,save,done){
   if('exit'in d||'dismiss'in d)return back()
   if('return'in d)return stand()
   if(d.app)return desktop(d.app)
+  if(d.walk==='poster'){near='poster';return use()}
   if(d.walk)dest=d.walk
   if('use'in d)use()
  }

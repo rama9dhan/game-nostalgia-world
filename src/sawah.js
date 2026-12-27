@@ -269,7 +269,7 @@ export function fields(scene, block, detail) {
   // Tidy clumps of grass strictly lining the road edges (zero in river, bridges, or cross-streets)
   const bladeSpots = []
   const badBlade = (bx, bz) =>
-    (bz > 24.15 && bz < 31.85 && Math.abs(bx) < 19) ||
+    (bz > 23.77 && bz < 32.44 && Math.abs(bx) < 20.25) ||
     (bx > 8.2 && bz > 6.16 && bz < 8.32) ||
     (bz > 5.5 && bz < 8.9 && [16, 25, 35].some((x) => Math.abs(bx - x) < 1.55)) ||
     Math.abs(Math.abs(bx) - 7) < 1.48 ||
@@ -291,7 +291,7 @@ export function fields(scene, block, detail) {
       for (const side of [-1, 1]) {
         const bx = lx + side * (1.38 + rnd() * 0.18)
         const bz = z + rnd() * 0.24
-        if (bx > 8.2 && bz > 6.16 && bz < 8.32) continue
+        if (badBlade(bx,bz)) continue
         bladeSpots.push([bx, bz, 0.14 + rnd() * 0.26, rnd() * 6])
       }
     }

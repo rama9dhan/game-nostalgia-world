@@ -16,7 +16,8 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
   panel.hidden = true
   hud.append(panel)
   const hint = hud.querySelector('#hint')
-  const mode = () => modes[opt.camera] || modes.wide
+  let roll=0,lastAz=0
+  const mode = () => opt.renderMode==='cinema' ? [3.94,.054,.89,57] : modes[opt.camera] || modes.wide
   let clean = false,
     az = 0,
     pitch = 0,
@@ -187,7 +188,10 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         range = ease(range, (cycling ? m[0]*.91 : m[0]) * zoom)
         tilt = ease(tilt, clamp(m[1] + pitch, 0.035, 1.13))
         height = ease(height, cycling ? .76 : m[2])
-        fov = ease(fov, m[3])
+        const film=opt.renderMode==='cinema',motion=Math.min(1,(hero.userData.speed||0)/6)
+        fov = ease(fov, m[3]+(film?5*motion:0))
+        roll=damp(roll,film?clamp(wrap(az-lastAz)/Math.max(dt,.01)*.024,-.06,.06)*motion:0,5,dt)
+        lastAz=az
         cam.fov = fov + portrait * 29
         if (!drifting) { leadX=ease(leadX,0); leadZ=ease(leadZ,0) }
         drifting=false
@@ -203,6 +207,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         arm = Math.max(1.83,Math.min(safe,ease(arm,safe)))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.lookAt(origin)
+        cam.rotateZ(roll)
         hero.visible = true
       cam.updateProjectionMatrix()
     },

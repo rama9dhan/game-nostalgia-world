@@ -166,6 +166,17 @@ export function terrain(scene) {
       vec3 patches=texture2D(grit,vec2(.006,.506)+abs(fract(uv*.19)-.5)*.966).rgb;
       diffuseColor.rgb *= (.62 + fine*0.85)*(.82+patches.rrr*0.36);
       vec2 shore=shoreXZ;
+      if(shore.x>-19.4&&shore.x<19.8&&shore.y>24.2&&shore.y<31.92){
+        vec2 b=(shore-vec2(-19.9,24.2))/vec2(.482,.239);
+        b.x+=.5*mod(floor(b.y),2.);
+        vec2 f=fract(b),uvEdge=min(f,1.-f);
+        float edge=min(uvEdge.x*2.,uvEdge.y),aa=min(.056,.47*length(fwidth(b)));
+        float r=fract(sin(dot(floor(b),vec2(23.19,91.7)))*7654.26);
+        vec3 fired=mix(vec3(.249,.105,.052),vec3(.535,.264,.144),r);
+        float bevel=(1.-smoothstep(.041,.107,edge))*(.56-f.y);
+        vec3 brick=fired*(.7+.51*fine.g+.34*patches.r+bevel*.53);
+        diffuseColor.rgb=mix(vec3(.121,.068,.041),brick,smoothstep(.039-aa,.057+aa,edge));
+      }
       float bay=shore.x+26.61-.39*sin(.48*shore.y)-.17*cos(1.38*shore.y);
       float sand=1.-smoothstep(3.42,5.38,bay+.24*sin(shore.y*.9)+.48*(fine.r-.42));
       float grain=fract(52.982*fract(dot(shore*86.,vec2(.067,.006))));
@@ -178,7 +189,7 @@ export function terrain(scene) {
   const v=ground.attributes.position
   for(let i=0;i<v.count;i++){
     const x=v.getX(i)+12,z=13-v.getY(i)
-    const q=x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z)
+    const q=Math.min(x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z),37-z+1.05*Math.sin(x*.36)+.54*Math.cos(x))
     v.setZ(i,-.18*(1-T.MathUtils.smoothstep(q,-.48,.85))-.59*(1-T.MathUtils.smoothstep(q,-2.9,-.42)))
   }
   ground.computeVertexNormals()
@@ -187,6 +198,7 @@ export function terrain(scene) {
   m.position.set(12,0,13)
   tex.repeat.x=84/96;tex.offset.x=12/96
   scene.add(m)
+  m.name="VillageGround"
   m.userData.snow = 1
   m.receiveShadow = true
 }
@@ -545,14 +557,6 @@ export function garden(scene, block, hide, detail) {
     [5.4, 9.2, 1.12],
     [-5.2, 15.3, 1.18],
     [5.65, 15.3, 1.06],
-    [35.6, 2.29, 1.01],
-    [35.8, 16.5, 1.22],
-    [20.23,19.66,1.11],
-    [20.2, 26.2, 1.32],
-    [6.7, 23.6, 1.18],
-    [35.0, 29.0, 1.34],
-    [-13.0, 33.4, 1.1],
-    [-19.5, 26.0, 1.22],
   ]) {
     palm(palmsGroup, x, z, s)
     block(x, z, 0.38, 0.38)
@@ -604,7 +608,6 @@ export function garden(scene, block, hide, detail) {
   // Keep yards and walkways tidy without random ground leaf clutter
   leaves.finish()
   seasonalTrees.finish()
-  bananaGroves(scene,block)
   lushUndergrowth(scene)
   let activeSeason = null
   return {
@@ -690,6 +693,9 @@ function lushUndergrowth(scene) {
     if ([25, 35].some((bx) => Math.abs(x - bx) < 1.65)) continue
     fernSpots.push([x + rnd() * 0.35, 8.38 + rnd() * 0.18, 0.68 + rnd() * 0.34, rnd() * 6.28])
   }
+  const paved=(x,z)=>x>=-19.8&&x<20.25&&z>23.8&&z<32.35
+  const outside=list=>{for(let i=list.length-1;i>=0;i--)if(paved(...list[i]))list.splice(i,1)}
+  outside(fernSpots)
   const ferns = new T.InstancedMesh(fGeo, fMat, fernSpots.length)
   const o = new T.Object3D()
   fernSpots.forEach(([x, z, sc, ry], i) => {
@@ -753,6 +759,7 @@ function lushUndergrowth(scene) {
       }
     }
   }
+  outside(dSpots)
   const daisies = new T.InstancedMesh(dGeo, dMat, dSpots.length)
   const flowerTints = [0xffffff, 0xfff8dc, 0xffe482, 0xdceeff, 0xffd6e6]
   dSpots.forEach(([x, z, sc, ry], i) => {
@@ -791,57 +798,3 @@ function lushUndergrowth(scene) {
   bake(stones)
 }
 const inkColor = 0x302b29
-
-// Curved banana leaves sharing a common mesh. The midrib arches above the
-// edges, the ends droop, and some lobes separate towards the tip.
-function bananaGroves(scene,block) {
-  const verts = [],
-    colors = [],
-    index = []
-  for (let n = 0; n < 11; n++) {
-    const a = 2.4 * n,
-      dx = Math.cos(a),
-      dz = Math.sin(a),
-      upright = n % 4 === 0
-    const radius = upright ? 0.72 : 1.4 + 0.28 * Math.sin(n * 4.31)
-    for (let j = 0; j <= 15; j++) {
-      const u = j / 15,
-        h = 2.03 + Math.sin(n * 3.3) * 0.18 + (upright ? 1.59 * u : 2.73 * u - 2.83 * u * u)
-      const r = radius * u
-      for (let side = -1; side <= 1; side++) {
-        const width = side * (0.015 + 0.34 * Math.sin(pi * u) ** 0.65) * ((n + j) % 6 === 0 ? 0.56 : 1)
-        const k = verts.length / 3
-        verts.push(dx * r - dz * width, h - 0.47 * Math.abs(width), dz * r + dx * width)
-        const hue = new T.Color(side === 0 ? 0x96a644 : side > 0 ? 0x607e35 : 0x487536).multiplyScalar(
-          0.7 + u * 0.41,
-        )
-        colors.push(hue.r, hue.g, hue.b)
-        if (j && side > -1) index.push(k - 4, k - 1, k, k - 4, k, k - 3)
-      }
-    }
-  }
-  const geometry = new T.BufferGeometry()
-  geometry.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
-  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  geometry.setIndex(index)
-  geometry.computeVertexNormals()
-  // Keep banana groves strictly outside Sakura & Maple zones and away from roofs
-  const groves = [[32.5,16.2,1.04],[37,3,.97],[37.1,20,1.09],[21.9,28.05,.92],[26.1,29.17,1.06],[26.72,26.73,1.06],[4.83,-2.2,.92],[-4.94,-2.5,.86],[19.8,-1.57,.81],[24.98,1.35,.79]]
-  const leaves = new T.InstancedMesh(geometry, leafMat, groves.length)
-  const g = group(scene),
-    obj = new T.Object3D()
-  groves.forEach(([x, z, s], i) => {
-    block(x,z,.27,.27)
-    obj.position.set(x, 0, z)
-    obj.rotation.y = i * 2.37
-    obj.scale.setScalar(s)
-    obj.updateMatrix()
-    leaves.setMatrixAt(i, obj.matrix)
-    cyl(g, 0x788046, x, s, z, 0.217 * s, 2.09 * s, 0.68, 8)
-    for (let j = 0; j < 5; j++) cyl(g, 0x84704b, x, (0.19 + j * 0.27) * s, z, 0.259 * s, 0.29 * s, 0.73, 7)
-  })
-  leaves.userData.snow=5
-  leaves.receiveShadow = leaves.castShadow = true
-  scene.add(leaves)
-  bake(g)
-}

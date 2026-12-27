@@ -1,3 +1,5 @@
+import {touchDrive} from './touch-drive.js'
+import {traffic} from './traffic.js'
 import * as T from 'three'
 import {minibus} from './rides.js'
 import {circuit} from './circuit.js'
@@ -7,8 +9,8 @@ import {disposeScene} from './village.js'
 const {clamp,damp}=T.MathUtils
 export function trail(id,opt,done){
  if(id==='ketapel')return sling(opt,done)
- const rules='Turunan Senen ke Blok M. Gas dengan W, arahkan dengan A dan D. Tahan Spasi saat belok untuk drift, lepas saat meter terisi untuk melesat. S mengerem.'
- const ui=cabinet(id,done,rules,[['KeyA','@left'],['KeyD','@right'],['KeyS','Rem'],['Space','Drift'],['KeyW','Gas']])
+ const rules='Turunan Senen ke Blok M. Gas dengan W, arahkan dengan A dan D. Tahan Spasi saat belok untuk drift, lepas saat meter terisi untuk melesat. S mengerem. Di HP, gas otomatis. Sentuh sisi kiri atau kanan untuk belok. Boost dengan Shift.'
+ const ui=cabinet(id,done,rules,[['KeyA','@left'],['KeyD','@right'],['KeyS','Rem'],['Space','Drift'],['KeyW','Gas'],['ShiftLeft','Boost']])
  ui.volume=opt.master
  const gl=new T.WebGLRenderer({canvas:ui.view,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.09,370)
@@ -24,7 +26,7 @@ export function trail(id,opt,done){
  scene.add(sun,new T.HemisphereLight(0xbbcaff,0xac629c,1.53))
  const track=circuit(scene),{point,place,L,side}=track
  const racers=Array.from({length:4},(_,i)=>minibus(scene,i))
- const me=racers[0],limit=side-(1.32),length=L*(1),timeKey='gnw:time:'+id+':1'
+ const me=racers[0],solve=traffic(racers,side),length=L*(1),timeKey='gnw:time:'+id+':1'
  const map=document.createElement('canvas')
  map.className='track11';map.width=304;map.height=230;ui.view.parentElement.appendChild(map)
  const a=map.getContext('2d')
@@ -54,8 +56,10 @@ export function trail(id,opt,done){
   a.strokeStyle='#ffffff79';a.lineWidth=10;a.stroke()
   for(let i=3;i>=0;i--){const r=racers[i];a.beginPath();a.arc(...small(Math.min(r.s,length),r.d),i?8:12,0,6.29);a.fillStyle=i?'#fd7c60':'#ffe05d';a.fill();a.strokeStyle='#fff';a.lineWidth=3;a.stroke()}
  }
+ const pad=touchDrive(ui.view.parentElement,ui.keys,()=>ui.active,ui.listen)
  let time,sideV,turn,drift,boost,points,cd,trail
  ui.reset=()=>{
+  pad.reset()
   time=sideV=turn=drift=boost=points=cd=trail=0
   racers.forEach((r,i)=>Object.assign(r,{d:(i-1.5)*(3.32),s:i*(2.7),v:0,y:0}))
  }
@@ -67,9 +71,10 @@ export function trail(id,opt,done){
    gl.domElement.dataset.ready='1';gl.setPixelRatio(Math.min(devicePixelRatio,opt.quality==='low'?1:1.52))
    gl.setSize(width,height,false);cam.aspect=width/height;cam.updateProjectionMatrix()
   }
-  const go=key('KeyW','ArrowUp'),brake=key('KeyS','ArrowDown'),tap=key('Space')
-  const steer=Number(key('KeyD','ArrowRight'))-Number(key('KeyA','ArrowLeft'))
-  time+=dt;boost=Math.max(0,boost-dt);cd=Math.max(0,cd-dt)
+  pad.tick(dt)
+  const go=pad.auto||key('KeyW','ArrowUp'),brake=key('KeyS','ArrowDown'),tap=key('Space')
+  const steer=pad.steer||Number(key('KeyD','ArrowRight'))-Number(key('KeyA','ArrowLeft'))
+  time+=dt;boost=Math.max(pad.boost,boost-dt);cd=Math.max(0,cd-dt)
   const slide=tap&&me.v>9
   turn=damp(turn,steer,6,dt)
   if(slide&&steer)drift=Math.min(1,drift+dt*.68)
@@ -82,21 +87,23 @@ export function trail(id,opt,done){
   // and release a charged drift on corner exit.
   const a1=point(me.s+1).yaw-point(me.s).yaw
   const curve=Math.atan2(Math.sin(a1),Math.cos(a1))
-  me.d+=dt*(sideV+(curve*me.v*me.v*(slide?.079:.044)))
-  if(Math.abs(me.d)>limit){me.d=clamp(me.d,-limit,limit);sideV*=-.37;if(cd===0&&me.v>2){me.v*=.72;cd=.41;ui.beep(92)}}
   const prev=me.s
-  me.s+=me.v*dt
+  const count=Math.max(1,Math.ceil(dt*100))
+  for(let j=0;j<count;j++){
+   racers.forEach((r,i)=>{
+    r.lean=i?Math.cos(time*.94+i)*.22:turn
+    r.angle=-r.lean*(slide&&!i?.52:.105)
+    if(i){
+     r.v=Math.min(time*10,28.2+1.28*Math.sin(time*.92+i)+i*.55)
+     r.dx=((i-2)*4.6+Math.sin(time*.94+i)*1.42-r.d)*2.36
+    }else r.dx=sideV+curve*me.v*me.v*(slide?.079:.044)
+   })
+   const impact=solve(dt/count)
+   if(impact&&!cd&&me.v>2){sideV*=-.37;me.v*=.79;cd=.41;ui.beep(impact===1?92:125)}
+  }
   track.update(me.s,time,dt)
   racers.forEach((r,i)=>{
-   if(i){
-    r.v=Math.min(time*(10),(28.2)+(1.28)*Math.sin(time*.92+i)+i*(.55))
-    r.s+=dt*r.v
-    r.d=damp(r.d,(i-2)*(4.6)+Math.sin(time*.94+i)*(1.42),2.36,dt)
-    if(!cd&&Math.abs(r.s-me.s)<(5.3)&&Math.abs(r.d-me.d)<(2.42)){
-     sideV=(me.d>r.d?1:-1)*(8);me.v*=.79;r.s+=1.66;cd=.56;ui.beep(125)
-    }
-   }
-   const lean=i?Math.cos(time*.94+i)*.22:turn
+   const lean=r.lean
    place(r.root,r.s,r.d,r.y+.032)
    const slope=point(r.s+1).y-point(r.s).y
    r.root.rotateX(-Math.atan(slope))
@@ -128,7 +135,7 @@ export function trail(id,opt,done){
   const rank=1+racers.slice(1).filter(r=>r.s>me.s).length
   const km=Math.round((me.s-prev)/Math.max(.0001,dt)*3.6)
   const progress=Math.min(100,Math.floor(100*me.s/L))+'%'
-  ui.stats(rank+'/4   ·   '+progress+'   ·   '+km+' km/j   ·   '+time.toFixed(1)+' dtk',{s:me.s,y:me.y,rank,drift,boost,points,time})
+  ui.stats(rank+'/4   ·   '+progress+'   ·   '+km+' km/j   ·   '+time.toFixed(1)+' dtk',{s:me.s,y:me.y,rank,drift,boost,points,time,steer,auto:pad.auto,racers:racers.map(({s,d,width,length,limit})=>({s,d,width,length,limit}))})
   bar.firstChild.style.width=100*Math.min(1,Math.max(drift,boost/2.2))+'%'
   minimap()
   if(me.s>=length&&ui.active){

@@ -27,7 +27,7 @@ import {
   Footprints,
   ArrowLeft,
 } from 'lucide'
-import { activities as games, gameAreas as zones } from './registry.js'
+import { quickGames as games, gameAreas as zones } from './registry.js'
 import { labels } from './labels.js'
 export const icons = {
   cat: Cat,
@@ -77,6 +77,10 @@ export function menu(opt) {
     settings: () =>
       panel(
         'settings',
+        '<div class="renderName">'+t(['Gaya render','Rendering style'])+'</div><div class="render-tabs" role="group" aria-label="Render">'+
+        ['melati','cinema'].map((k,i)=>'<button data-render="'+k+'" aria-pressed="'+(opt.renderMode===k)+'">'+
+        '<i></i><strong>'+(i?t(['Sinematik','Cinematic']):'Melati')+'</strong><small>'+
+        (i?t(['Kamera rendah · Pantulan','Low angle · Reflections']):t(['Natural · Hangat','Natural · Warm']))+'</small></button>').join('')+'</div>'+
         select('lang', [
           ['id', 'Indonesia'],
           ['en', 'English'],
@@ -104,7 +108,7 @@ export function menu(opt) {
       const clearLbl = t(['Hapus pencarian', 'Clear search'])
       return panel(
         'quick',
-        `<div class="shortcuts">${[['metro','Metro Mini Drift'],['ketapel','Ketapel Buah']].map(([k,n])=>'<button data-side="'+k+'">'+symbol(k)+n+'</button>').join('')}</div><div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
+        `<div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
       )
     },
     cards: (q, filter, recent = []) => {
@@ -125,7 +129,7 @@ export function menu(opt) {
       return list
         .map(
           (g) =>
-            `<button data-game="${g.id}">${['mini4wd', 'bajaj'].includes(g.id) ? '<em class="badge-3d">3D</em>' : ''}<img alt="" src="${g.img}"><span>${t(g.title)}</span></button>`,
+            `<button data-game="${g.id}" ${g.side?'data-side="'+g.id+'"':''}>${g.native ? '<em class="badge-3d">3D</em>' : ''}<img alt="" src="${g.img}"><span>${t(g.title)}</span></button>`,
         )
         .join('')
     },

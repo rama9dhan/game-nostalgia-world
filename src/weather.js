@@ -9,27 +9,8 @@ export function weather(scene,actors,sky,opt){
  splash.frustumCulled=streams.frustumCulled=false
  actors.add(streams,splash)
  const matrix=new T.Matrix4(),seed=Array.from({length:p.length/2},()=>Math.random())
- let ctx,source,gain,prev=0
- function wind(){
-  if(ctx||!window.AudioContext)return
-  ctx=new AudioContext()
-  const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),a=buf.getChannelData(0)
-  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-  source=ctx.createBufferSource();source.buffer=buf;source.loop=true
-  gain=ctx.createGain();gain.gain.value=0
-  const lp=ctx.createBiquadFilter();lp.frequency.value=2200
-  source.connect(lp).connect(gain).connect(ctx.destination);source.start()
- }
- function thunder(){
-  const lp=ctx.createBiquadFilter(),g=ctx.createGain(),t=ctx.currentTime+.34
-  lp.frequency.value=140;g.gain.value=0
-  g.gain.setValueAtTime(0,t).linearRampToValueAtTime(1.3*opt.master*opt.effects,t+.09).exponentialRampToValueAtTime(.001,t+2.4)
-  source.connect(lp).connect(g).connect(ctx.destination)
-  setTimeout(()=>{source.disconnect(lp);lp.disconnect();g.disconnect()},3100)
- }
  const road=scene.children.find(m=>m.userData.snow===1)
  return {
-  mute(){if(gain)gain.gain.setTargetAtTime(0,ctx.currentTime,.06)},
   update(t,x,z,period){
    const storm=opt.weather==='storm',wet=storm||opt.weather==='rain',dim=opt.weather==='cloud'
    const a=storm?.86:dim?.74:wet?.46:0
@@ -47,10 +28,6 @@ export function weather(scene,actors,sky,opt){
     road.material.color.setHex(wet?0x99abc1:0xffffff)
    }
    streams.visible=splash.visible=wet
-   if(wet)wind()
-   if(gain)gain.gain.setTargetAtTime(wet?opt.master*opt.ambient*(storm?.36:.21):0,ctx.currentTime,.13)
-   if(storm&&ctx&&phase<prev)thunder()
-   prev=phase
    if(!wet)return a
    const count=storm?1100:470
    rain.setDrawRange(0,count*2)

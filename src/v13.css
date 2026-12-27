@@ -1,0 +1,51 @@
+html,body,#game,#hud,#app{height:100dvh;height:var(--app-height,100dvh)!important}
+#game,#hud{width:100%!important;position:fixed;inset:0}
+#hud #stick{width:clamp(140px,22vmin,192px);height:auto;aspect-ratio:1;display:grid;place-items:center;touch-action:none}
+#hud #stick i{width:42%;height:42%;margin:0;position:static;align-self:center;justify-self:center}
+#hud .gestures{top:clamp(80px,12vh,108px)}
+#app .render-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:5px 0 15px}
+#app .render-tabs button{padding:7px;display:flex;flex-direction:column;align-items:stretch;gap:3px;font:900 16px Nunito,system-ui;background:#fffaf1;border-radius:15px;box-shadow:none;border:2px solid #c7ad82;color:#433426;overflow:hidden;min-width:0}
+#app .render-tabs button[aria-pressed=true]{background:#075950;border-color:#075950;color:#fff}
+#app .render-tabs i{display:block;height:clamp(42px,9vh,82px);background:center 53%/cover url(/gaya-melati.webp);border-radius:8px}
+#app .render-tabs [data-render=cinema] i{background-image:url(/gaya-cinema.webp)}
+#app .render-tabs small{font:700 11px/1.3 Nunito,system-ui;white-space:normal}
+body:has(#hud:not([hidden])) #app .shade:has(.settings){justify-items:end;place-content:center end;background:linear-gradient(90deg,transparent 10%,#1c151623 64%,#1c151656);backdrop-filter:none}
+#app .settings{overflow:auto;max-height:88dvh}
+@media(max-height:500px){
+ #hud #stick{width:clamp(104px,32vmin,144px)}
+ #hud .gestures{top:67px}
+}
+@media(max-width:540px){
+ body:has(#hud:not([hidden])) #app .shade:has(.settings){place-content:end center}
+ body:has(#hud:not([hidden])) #app article.settings{max-height:46dvh}
+}
+#hud.clean #stick{display:none}
+
+#inside #readable{max-height:84dvh;overflow:auto}
+#readable button[aria-pressed=true]{background:#105c55;color:white}
+#inside #webAddress{display:flex;gap:8px}
+#webAddress input{min-width:0;flex:1;padding:8px;font-size:16px;color:#102d31;border:1px solid #739fa5;border-radius:6px}
+#computer iframe{display:block;width:100%;height:47dvh;background:white;border:0;margin-top:9px}
+#computer a{color:#064f69;text-decoration:underline}
+
+#arc11.metro,#regatta{touch-action:none}
+#regatta .gas [data-key=ShiftLeft],#arc11.metro [data-key=ShiftLeft]{background:#ffba49;color:#16243c}
+@media(pointer:coarse),(max-width:610px){
+ #regatta .gas [data-key=KeyW],#arc11.metro [data-key=KeyW]{display:none}
+ #regatta .gas button,#arc11.metro footer button{width:clamp(44px,14vw,66px);padding:3px}
+}
+
+#app .renderName{font-weight:900;letter-spacing:.02em;color:#594a33}
+#app.lookAtWorld .shade{background:linear-gradient(90deg,transparent 48%,#0b20262a);backdrop-filter:none;justify-items:end}
+#app.lookAtWorld .settings{width:min(400px,41vw);max-height:94%}
+#app.lookAtWorld .render-tabs i{height:clamp(34px,6vh,54px)}
+@media(max-width:810px) and (orientation:portrait){
+ #app.lookAtWorld .shade{align-items:end;justify-items:center;background:transparent}
+ #app.lookAtWorld .settings{width:100%;max-height:39dvh;padding:10px 14px}
+ #app.lookAtWorld .renderName{display:none}
+ #app.lookAtWorld .render-tabs{margin:6px 0}
+}
+@media(max-width:850px) and (orientation:landscape){
+ #app.lookAtWorld .settings{padding:10px 13px;width:43vw}
+ #app .render-tabs small{font-size:10px}
+}

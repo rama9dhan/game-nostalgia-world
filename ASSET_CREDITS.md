@@ -27,3 +27,7 @@ The supplied Master Prompt v02 takes precedence over the older pack. Visual insp
 Inspected C03, C08, D02, D05 and D08 for hanging goods, red and white uniforms, an open neighborhood watch post, marbles played on bare earth, and stall lighting. The uploaded portrait MP4 was sampled around 0, 3, 6 and 9 seconds. It informed the thumb zones and proximity affordance. The world retains its own high fixed camera. These references are studies only. A02 did not yield a usable screenshot in this inspection. Additional external pages and full linked video playthroughs were not relied upon or exhaustively reviewed.
 
 Visual review led to a shorter porch canopy, moving the trees by the fair, smaller vegetation clusters, angled power lines, a ginger kitten, painted ground, sidewalk drains, period furniture and an old motorbike. Limits include repeated building structure, blocky palm fronds, simple facial animation and occasional intersecting canopies. The title illustration has more detail than the in-engine world.
+
+## Kampung Melati V13
+
+Tiga poster untuk Main Langsung berasal dari paket revisi V13 yang diberikan pengguna. Langit dan genangan dibuat khusus untuk proyek ini. Gambar tab render berasal dari tampilan WebGL kampung. Musik instrumental dibuat untuk kampung ini dengan Sound. Modul bed0, bed1 dan bed2 berisi data MP3 untuk tiga bagian waktu. Efek spasial dibuat saat bermain dengan Web Audio. Semua model GLB berasal dari proyek V12. Video referensi dan foto pribadi pemain tidak disertakan.

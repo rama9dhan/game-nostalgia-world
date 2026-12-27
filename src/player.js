@@ -116,23 +116,13 @@ function gestures(model) {
       }
       if(state.skate){
         const f=state.skate, push=state.kickOff
-        tilt('Spine',.094*f,0,.062*state.carve)
+        tilt('Spine',(.17+.19*push)*f,-.23*f,.058*state.carve)
+        tilt('Neck',-.12*f,-.19*f,0)
         for(const side of ['Left','Right']){
           const k=side==='Left'?1:-1
-          tilt(side+'Arm',-.18*f,0,k*(1.04+.19*Math.sin(state.carve))*f)
-          tilt(side+'UpLeg',(-.38-k*.31+(k<0?.48*push:0))*f,0,-k*.176*f)
-          tilt(side+'Leg',(.48+.2*k)*f,0,0)
-          tilt(side+'Foot',-.09*f,k*1.05*f,0)
+          tilt(side+'Arm',(-.045+k*.28*push)*f,0,k*(.105+.115*push+.05*Math.sin(state.carve))*f)
+          tilt(side+'ForeArm',-.19*f,0,k*.055*f)
         }
-      }else if(state.motion){
-        const f=state.pulse
-        for(const side of ['Left','Right']){
-          const k=side==='Left'?1:-1
-          tilt(side+'Arm',-.18*f,0,k*f*(state.motion==='cheer'?2.28:1.34))
-          tilt(side+'ForeArm',-.29*f,0,k*f*.32)
-        }
-        tilt('Spine',-.16*f,.13*f,0)
-        tilt('Head',-.18*f,0,0)
       }
       if(state.air||state.press){
         const flex=state.air*.47+state.press*.33
@@ -178,6 +168,7 @@ export function playerActor(parent, config) {
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
       }
       root.userData.riding = !!state.cycle
+      root.userData.speed=speed
       const pace = state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
       support.restore()
       pose.restore()

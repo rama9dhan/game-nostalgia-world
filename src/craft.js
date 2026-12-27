@@ -111,8 +111,12 @@ export function activities(scene){
  }
  box(sling,0x4f362a,0,1.052,.2,.169,.123,.042,.043)
  sign(tree,'KETAPEL',0,1.43,.201,1.23,.265,0x13664b)
- model(g,'mini-skate__skateboard',3.05,.056,10.69,.32,.12,.89,-.81)
- model(g,'mini-arcade__arcade-machine',8.55,0,25.24,null,1.73,null,.45)
+ // Toy shop display. The full-sized board is parked separately by the rider.
+ const display=model(g,'mini-skate__skateboard',13.98,1.9,11.47,.25,.084,.74,0)
+ display.rotation.set(1.57,0,.61,'ZXY')
+ box(g,0x753d28,13.98,1.90,11.28,.85,1.14,.089)
+ box(g,0xffdb80,13.98,1.90,11.34,.765,1.056,.038)
+ model(g,'mini-arcade__arcade-machine',8.4,0,25.21,null,1.61,null,.17)
  model(g,'mini-arcade__air-hockey',15,.04,26,1.65,.57,.89)
  bake(g)
 }

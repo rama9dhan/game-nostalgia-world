@@ -1,6 +1,7 @@
 import {jet} from './hull.js'
 import {playerActor,preloadPlayer} from '../../player.js'
 import {symbol} from '../../vectors.js'
+import {touchDrive} from '../../touch-drive.js'
 import * as T from 'three'
 import {disposeScene,mesh,tex} from '../../village.js'
 import {sea,swell} from './ocean.js'
@@ -104,8 +105,10 @@ export function speedboat(opt,done){
   fleet.forEach((o,i)=>{
    Object.assign(o,{x:64+(i-1.5)*2.85,z:-6-i%2*3,v:0,a:0,count:0,roll:0,vy:0,y:0,air:0})
   })
-  clock=-3;zoom=0;keys.clear()
+  clock=-3;zoom=0;keys.clear();pad.reset()
  }
+ const ctl=new AbortController(),listen=(event,fn)=>addEventListener(event,fn,{signal:ctl.signal})
+ const pad=touchDrive(el,keys,()=>mode==='race'&&clock>=0,(o,k,fn)=>o.addEventListener(k,fn,{signal:ctl.signal}))
  function menu(){
   mode='menu';lights()
   const picks=(list,key,v)=>list.map(([id,l])=>'<button data-'+key+'="'+id+'" aria-pressed="'+(id===v)+'" >'+symbol(key==='sky'?id:'waves')+l+'</button>').join('')
@@ -113,13 +116,13 @@ export function speedboat(opt,done){
   <nav>${picks([['morning','Pagi'],['evening','Sore'],['night','Malam']],'sky',time)}</nav>
   <nav>${picks([[.64,'Klasik'],[1.35,'Sedang'],[2.55,'Ombak besar']],'wave',k)}</nav>
   <button data-drops aria-pressed="${drops}">Tetes di lensa · ${drops?'Ya':'Tidak'}</button>
-  <p>W / ↑ Gas　 A D / ← → Belok　 S / ↓ Rem</p>
+  <p>W / ↑ Gas　 A D / ← → Belok　 S / ↓ Rem · Shift Boost · HP gas otomatis, sentuh sisi layar untuk belok</p>
   <button data-go class="raceGo" ${ready?'':'disabled'}>${ready?'Mulai balapan':'Menyiapkan kapal…'}</button><button data-exit>Kembali</button></article>`
  }
  function race(){
   mode='race'
   panel.innerHTML=`<div class="splash"></div><div class="raceHead"><b></b><button data-pause aria-label="Jeda">${symbol('pause')}</button></div><strong class="turn"></strong><div class="mapboat"><canvas width="210" height="170"></canvas></div><div class="knots"></div>
-  <div class="gas"><button data-key="KeyA" aria-label="Kiri">${symbol('left')}</button><button data-key="KeyD" aria-label="Kanan">${symbol('right')}</button><i></i><button data-key="KeyS">Rem</button><button data-key="KeyW">Gas</button></div>`
+  <div class="gas"><button data-key="KeyA" aria-label="Kiri">${symbol('left')}</button><button data-key="KeyD" aria-label="Kanan">${symbol('right')}</button><i></i><button data-key="KeyS">Rem</button><button data-key="KeyW">Gas</button><button data-key="ShiftLeft">Boost</button></div>`
   if(drops)for(let i=0;i<14;i++){
     const drop=document.createElement('i')
     drop.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*90+'%;animation-delay:-'+i*.3+'s;width:'+(6+Math.random()*17)+'px'
@@ -146,8 +149,8 @@ export function speedboat(opt,done){
   const key=(a,b)=>+(keys.has(a)||keys.has(b))
   let steer=i?clamp(diff*1.9,-1,1):key('KeyD','ArrowRight')-key('KeyA','ArrowLeft')
   // +Z forward means screen right is -X.
-  if(!i)steer=-steer
-  const target=i?Math.max(4,16.4+i*1.7-Math.abs(diff)*11): key('KeyS','ArrowDown')?-5:key('KeyW','ArrowUp')?32:0
+  if(!i)steer=-(pad.steer||steer)
+  const target=i?Math.max(4,16.4+i*1.7-Math.abs(diff)*11): key('KeyS','ArrowDown')?-5:pad.boost?45:pad.auto||key('KeyW','ArrowUp')?32:0
   o.v=T.MathUtils.damp(o.v,target,target<o.v?1.3:.69,dt)
   o.a+=steer*dt*(.72+Math.min(1,Math.abs(o.v)/11)*.78)
   o.roll=T.MathUtils.damp(o.roll,-steer*.32,6,dt)
@@ -178,6 +181,7 @@ export function speedboat(opt,done){
   const dt=Math.min(.08,(now-last)/1000);last=now
   if(mode!=='pause')t+=dt
   if(mode==='race')clock+=dt
+  pad.tick(dt)
   const hero=fleet[0]
   water(t,time,k)
   for(const [i,o] of fleet.entries()){
@@ -220,14 +224,14 @@ export function speedboat(opt,done){
    if(hero.count>=36)end(rank)
   }
   renderer.render(scene,cam)
-  if(location.search.includes('stats'))window.boatStats={mode,k,time,clock,boats:fleet.length,riders:socket.children.length,...Object.fromEntries(['x','z','a','count','v'].map(p=>[p,hero[p]])),gate:path[hero.count%18]}
+  if(location.search.includes('stats'))window.boatStats={steer:pad.steer,boost:pad.boost,auto:pad.auto,mode,k,time,clock,boats:fleet.length,riders:socket.children.length,...Object.fromEntries(['x','z','a','count','v'].map(p=>[p,hero[p]])),gate:path[hero.count%18]}
   frame=requestAnimationFrame(loop)
  }
  function resize(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.85));renderer.setSize(innerWidth,innerHeight)
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
  }
- const ctl=new AbortController(),listen=(event,fn)=>addEventListener(event,fn,{signal:ctl.signal})
+
  listen('resize',resize);listen('blur',pause)
  listen('keydown',e=>{if(mode==='race')keys.add(e.code)})
  listen('keyup',e=>keys.delete(e.code))
@@ -240,6 +244,7 @@ export function speedboat(opt,done){
   const b=e.target.closest('button')
   if(!b)return
   const d=b.dataset
+  if(d.key)return
   if('exit'in d)return finish()
   if('pause'in d)return pause()
   if('go'in d){reset();return race()}

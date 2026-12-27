@@ -48,7 +48,7 @@ try{
   await zoom()
   const w=await stat()
   console.log('home',w.x,w.z,w.timeMode,w.clock,w.fauna,w.clips)
-  assert.deepEqual([w.residents,w.companions,w.insects,w.markers,w.timeMode,w.clock],[0,7,6,28,'auto','08.00'])
+  assert.deepEqual([w.residents,w.companions,w.insects,w.markers,w.timeMode,w.clock],[0,7,28,29,'auto','08.00'])
   assert.deepEqual(w.fauna.map(f=>f[0]),['hen0','hen1','hen2','bird3','bird4','bird5'])
   await snap('ayam')
   console.log(await page.locator('#prompt').textContent())
