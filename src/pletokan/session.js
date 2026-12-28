@@ -105,7 +105,7 @@ export async function start(id,opt,done){
    const t=sim.time,me=sim.me
    if(type==='heal'){
     fx.burst(a.p,0)
-    if(!a.i){ui.note('+'+Math.round(b)+' HP',t);audio.cue('spawn',me,me)}
+    if(!a.i){ui.note('+'+Math.round(b)+' HP',t);audio.cue('pickup',me,me)}
     return
    }
    if(type==='impact'){fx.burst(a,b?0:n==='karet_gun'?1:4);return}
@@ -123,7 +123,7 @@ export async function start(id,opt,done){
    if(type==='out'){fx.burst(a.p,2);ui.out(a,b,n,t)}
    if(type==='dash'||type==='spawn')fx.burst(a.p,3)
    if(!a.i){
-    if(type==='spawn'){kind=a.kind;c.yaw=a.yaw;c.pitch=a.pitch}
+    if(type==='spawn'){ui.note((kind!==a.kind?'Senjata baru · ':'Kembali · ')+arsenal[a.kind].short,t);kind=a.kind;c.yaw=a.yaw;c.pitch=a.pitch}
     if(type==='fire')ctrl.fired()
     const skill=['dash','shield','vortex'].indexOf(type)
     if(skill>=0)ui.note(skills[skill],t)
@@ -227,7 +227,7 @@ export async function start(id,opt,done){
    }
    if(stats){
     const a=sim?.me
-    window.clashStats=Object.assign(stats,{mode,kind,auto:c.auto,aim:prefs.aim,aspect:camera.aspect,next:sim?.nextKind,meds:sim?.pickups.map(p=>p.wait),counters,audio:audio.status(),time:sim?.time,score:sim?.score,hp:a?.hp,ammo:a?.ammo,kills:a?.kills,damage:a?.damage,cd:a?.cd,shots:sim?.shots.length,units:sim?.units.length,angle:[c.yaw,c.pitch],p:a?.p.toArray(),speed:a?.v.length(),lock:c.lock,storms:sim?.storms.length,shields:sim?.walls.length,calls:renderer.info.render.calls,tri:renderer.info.render.triangles})
+    window.clashStats=Object.assign(stats,{mode,kind,auto:c.auto,aim:prefs.aim,aspect:camera.aspect,next:sim?.nextKind,meds:sim?.pickups.map(p=>p.wait),counters,audio:audio.status(),time:sim?.time,score:sim?.score,grounded:a?.grounded,hp:a?.hp,ammo:a?.ammo,kills:a?.kills,damage:a?.damage,cd:a?.cd,shots:sim?.shots.length,units:sim?.units.length,angle:[c.yaw,c.pitch],p:a?.p.toArray(),speed:a?.v.length(),lock:c.lock,storms:sim?.storms.length,shields:sim?.walls.length,calls:renderer.info.render.calls,tri:renderer.info.render.triangles})
    }
    frame=requestAnimationFrame(loop)
   }

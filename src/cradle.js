@@ -170,6 +170,19 @@ export function cradle(root,joints) {
       loaded=false
     },
     update(state,dt,speed){
+      if(state.plantWeight>.001||state.water==='boat'){
+        phone=0;device.visible=false;loaded=true;hipPos.copy(hips.position)
+        for(const side of arms){
+          if(state.plant&&side.sign>0)continue
+          const s=side.sign
+          for(const part of side.segments.slice(0,3))save(part)
+          if(state.plant)target.copy(state.plant)
+          else root.localToWorld(target.set(.23*s,.926,.34))
+          pole.set(s*.61,-.65,-.36).applyQuaternion(root.quaternion)
+          side.arm(target,pole,state.plant?state.plantWeight:1)
+        }
+        return
+      }
       if(state.board){
         device.visible=false;phone=0;loaded=true;hipPos.copy(hips.position)
         skate(state.board)
@@ -220,21 +233,25 @@ export function cradle(root,joints) {
         shoulders.z+.211+.014*bend+.006*energy*Math.cos(phase))
       if(state.wild==='hen')anchor.set(shoulders.x*.35,shoulders.y-.213+.16*(delay-shoulders.y)-.117*bend,shoulders.z+.229+.005*Math.cos(phase)*energy)
       if(state.wild==='bird')anchor.set(-.194,.935,.294)
+      if(state.catCam)anchor.set(.116,shoulders.y-.114+.004*Math.sin(phase),shoulders.z+.244)
       if(device.visible){
        device.position.set(-.14*(1-phone),.55+.366*phone,.119+.166*phone+.055*Math.sin(phone*Math.PI))
        device.rotation.set(-.13,.21*(1-phone),-.54*(1-phone))
-       anchor.copy(device.position)
+       if(!state.catCam)anchor.copy(device.position)
       }
       root.localToWorld(anchor)
       for (const side of arms) {
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
-        if((state.selfie||state.pet||state.wild==='bird')&&s>0)continue
-        target.set(s*.091,-.033+(s>0?.009:0),.034-s*.006)
+        if((state.selfie&&!state.catCam||state.pet||state.wild==='bird')&&s>0)continue
+        target.set(s*.121,-.059+(s>0?.009:0),.034-s*.006)
         if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)
         if(device.visible)target.set(s*.107,-.033,-.046)
         target.applyQuaternion(root.quaternion).add(anchor)
+        if(state.catCam&&s>0)root.localToWorld(target.set(.141,shoulders.y-.168,.315))
+        if(state.selfie&&s<0)root.localToWorld(target.set(-.57,shoulders.y-.059,.59))
+        else if(state.catCam&&s<0)root.localToWorld(target.set(-.161,.95,.309))
         if(state.drive){
           target.set(s*.219,.926,.316+s*.047*state.drive.turn)
           root.localToWorld(target)
@@ -252,6 +269,7 @@ export function cradle(root,joints) {
         hand.parent.getWorldQuaternion(wristSpace).invert()
         fingers.set(-s*.094,.955,.282).normalize().applyQuaternion(hand.quaternion)
         palm.set(-s*.98,.074,.36)
+        if(state.selfie&&s<0)palm.set(-.9,.04,.51)
         if(state.wild==='hen')palm.set(-s*.94,-.185,.62)
         if(device.visible)palm.set(-s*.64,.24,.68)
         if(state.drive||state.pat||state.wild==='bird')palm.set(.09,state.pat?-.39:.16,1)

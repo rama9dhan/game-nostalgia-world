@@ -25,7 +25,7 @@ import { plant, updateFoliage } from './land.js'
 
 export const landmarks = [
   { id: 'bridge', x: 25, z: 5.94, title: ['Jembatan Bambu', 'Bamboo Bridge'] },
-  { id: 'rice', x: 29, z: 16.3, title: ['Pematang Sawah', 'Rice Fields'] },
+  { id: 'rice', x: 29, z: 16.3, title: ['Tepi Sungai', 'Riverbank'] },
   { id: 'garden', x: 25, z: 20.1, title: ['Kebun Cabai', 'Chilli Garden'] },
 ]
 export function fields(scene, block, detail) {
@@ -87,6 +87,18 @@ export function fields(scene, block, detail) {
   // Neat stone culvert headwall where the canal begins cleanly east of Toko Mainan
   box(g, 0x747768, 19.12, 0.16, 7.24, 0.36, 0.36, 2.08, 0.04)
   box(g, 0x454d48, 19.26, 0.09, 7.24, 0.12, 0.18, 1.12, 0.02)
+  // Staggered retaining wall across the culvert, with continuous abutments.
+  const stone=(x,y,z,w,h,d,i)=>{
+    const m=box(g,[0x615f4e,0x82775d,0x878573,0x667054,0x958365][i%5],x,y,z,w,h,d,.075)
+    m.rotation.y=.18*Math.sin(13*i)
+    m.rotation.z=.062*Math.sin(4*i)
+  }
+  for(const x of [19.32,36.56])for(let j=0;j<3;j++)for(let i=0;i<6;i++)
+   stone(x,.048+j*.162,6.36+i*.335+.094*(j%2),.4,.217,.397,i+3*j)
+  for(const x of [25,35])for(const s of [-1,1]){
+   box(g,0x67513a,x,.094,7.24+s*.87,2.33,.28,.38,.06)
+   for(let i=0;i<8;i++)stone(x-1.058+.302*i,.17,7.24+s*.716,.37,.31+.055*Math.sin(i),.29,i)
+  }
   const glints = group(scene)
   for (let i = 0; i < 140; i++)
     box(
@@ -190,19 +202,6 @@ export function fields(scene, block, detail) {
     rice.userData.snow = 4
     scene.add(rice)
   }
-  // Indonesian scarecrow (orang-orangan sawah) with bamboo caping hat inside the already-blocked plot
-  const sc = group(g, 30.2, 0, 12.4)
-  sc.rotation.y = -0.55
-  pole(sc, wood, [0, 0, 0], [0, 1.92, 0], 0.065)
-  pole(sc, wood, [-0.68, 1.38, 0], [0.68, 1.38, 0], 0.05)
-  box(sc, red, 0, 1.24, 0, 0.52, 0.58, 0.24, 0.05) // faded flannel shirt
-  box(sc, white, 0, 1.24, 0.125, 0.44, 0.07, 0.02)
-  for (const s of [-1, 1]) box(sc, red, s * 0.44, 1.36, 0, 0.38, 0.16, 0.16, 0.04)
-  ball(sc, 0xd8b482, 0, 1.72, 0, 0.26, 0.28, 0.26, 8) // burlap head
-  cyl(sc, 0xc9a055, 0, 1.94, 0, 0.66, 0.24, 0.08, 10) // iconic woven bamboo caping hat
-  for (const s of [-1, 1]) {
-    box(sc, yellow, s * 0.58, 1.18, 0, 0.1, 0.34, 0.04).rotation.z = s * 0.18 // dangling cloth strips
-  }
   // Bird-scarer bamboo stakes & string with colorful fluttering plastic pennants across the rice field
   const scarerLines = [
     [[26.8, 1.65, 9.2], [33.4, 1.65, 15.2]],
@@ -244,11 +243,6 @@ export function fields(scene, block, detail) {
         ).rotation.z = j * 0.47
     }
   }
-  const marker = group(g, 26.85, 0, 8.25)
-  cyl(marker, wood, 0, 0.64, 0, 0.077, 1.28)
-  sign(marker, 'SAWAH  →', 0, 1.17, 0.095, 1.65, 0.38, 0x614934)
-  marker.rotation.y = -0.35
-  block(26.85, 8.25, 0.12, 0.43)
   for(const [x1,z1,x2,z2] of islandRails){
     const count=Math.ceil(Math.hypot(x2-x1,z2-z1)/1.84)
     for(const h of [.32,.69])pole(g,wood,[x1,h,z1],[x2,h,z2],.077)
@@ -256,7 +250,7 @@ export function fields(scene, block, detail) {
       const x=x1+(x2-x1)*i/count,z=z1+(z2-z1)*i/count
       const gate=!i||i===count
       cyl(g,dark,x,gate?.55:.43,z,gate?.17:.116,gate?1.1:.91)
-      if(gate)cyl(g,0xeab879,x,1.04,z,.18,.12)
+      if(gate)cyl(g,0xeab879,x,1.15,z,.184,.124)
     }
   }
   bakeCells(g)

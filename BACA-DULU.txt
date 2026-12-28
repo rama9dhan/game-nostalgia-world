@@ -1,4 +1,4 @@
-KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V15
+KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V16
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -11,7 +11,7 @@ KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V15
 Pletokan Clash
 • Pilih Karet Gelang atau Pletokan Bambu. Tim biru melawan tim jingga.
   Raih 15 eliminasi atau unggul saat waktu 3 menit 30 detik habis.
-• WASD untuk bergerak, Spasi naik, Shift atau Ctrl turun. Gerakkan mouse
+• WASD untuk bergerak, Spasi melompat, Shift berlari. Gerakkan mouse
   untuk membidik dan klik kiri untuk menembak. Klik pertama mengunci
   penunjuk di browser yang mendukung. R mengisi ulang. P menjeda.
 • Q melesat, E memasang perisai, F meluncurkan pusaran.
@@ -26,6 +26,19 @@ Pletokan Clash
   mulai ulang. Tembak otomatis tersedia di layar sentuh.
 
 Menjelajahi pulau
+• Berjalanlah ke laut dengan tangan kosong. Pemain berenang otomatis di
+  air dalam dan mengapung saat diam. Pelampung jingga menandai batas.
+  Untuk kembali, arahkan ke pantai berpasir. Hewan menunggu di darat.
+• Papan selancar berada di air sebelah utara dermaga. Di tengah dermaga,
+  dekati sisi utara dan pilih Speedboat keliling pulau. Tekan E atau
+  tombol gelombang atau kapal untuk naik dan turun. Kemudikan dengan
+  stik atau WASD. Balapan tetap tersedia di ujung dermaga.
+• Tombol bulat kanan bawah berubah sesuai benda terdekat. Bila panah
+  tampil, gunakan untuk melompat atau melewati pagar kayu di tepi pulau.
+  Tembok SD dan bangunan tetap solid. Gimbot dan Gelang Air ada di Toko Mainan.
+• Untuk selfie bersama kucing, gendong dulu lalu buka Hape, Kamera dan
+  balik lensa. Pilih Nostalgia, atur zoom atau rekam video. Hapus berkas
+  melalui Galeri di Hape atau PC. Keduanya memakai album lokal yang sama.
 • Jalan menembus celah pagar untuk mencapai pantai di empat penjuru.
   Di dermaga, coba lihat laut pada 16.45 dan 19.30.
 • Di Jeda → Pengaturan, nyalakan Efek Habis Hujan (Pantulan Basah).
@@ -62,14 +75,14 @@ Keliling kampung
 • Masuk kamar dari pintu Rumahku. Di MelatiNet, buka Catatan untuk
   menulis rencana sendiri, atau Galeri untuk melihat foto.
 
-• Ketuk bingkai poster atau pilih Poster. Pilih nomor lalu Pilih foto.
+• Dekati lemari untuk berganti pakaian, atau poster untuk memasang foto.
   Foto pribadi disimpan setempat dan bisa dihapus dengan Foto awal.
 • Gunakan Buka Tautan di komputer untuk situs HTTP atau HTTPS.
   Beberapa situs hanya mendukung tab baru. Situs internet memerlukan koneksi.
 • Metro Mini Drift dan Speedboat memakai gas otomatis di layar sentuh.
   Tahan sisi kiri atau kanan untuk belok, gunakan Rem dan Boost bila perlu.
   Di komputer, gunakan WASD, Shift untuk Boost dan Spasi untuk drift bus.
-• Ketapel Buah bisa dimainkan dengan mengetuk buah atau menarik ketapel.
+• Tarik ketapel, arahkan sendiri, lalu lepaskan untuk menembak.
   Putar ponsel mendatar. Kumpulkan 8 buah dalam 60 detik.
 
 Progres tersimpan di browser. Gunakan profil, alamat dan port yang sama

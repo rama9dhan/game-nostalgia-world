@@ -12,7 +12,14 @@ try{
   if(id==='ketapel'){
    const {fruit}=await stat()
    await page.mouse.click(fruit.x,fruit.y)
-   await page.waitForFunction(()=>trailStats.score>0)
+   await wait(790)
+   assert.equal((await stat()).hits,0)
+   const {width:w,height:h}=page.viewportSize()
+   const target=(await stat()).fruit
+   await page.mouse.move(w*.5,h*.58);await page.mouse.down()
+   await page.mouse.move(w*.5+(w*.5-target.x)/2.8,h*.58+(h*.59-target.y)/1.9,{steps:4})
+   await page.mouse.up()
+   await page.waitForFunction(()=>trailStats.score>0,null,{timeout:14000})
    await snap(id)
   }else{
    await page.keyboard.down('KeyW')

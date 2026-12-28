@@ -114,12 +114,21 @@ export function bicycle(parent,floorY,free){
    const decel=bike.brake?12.5:effort?6.3:1.74
    bike.speed+=clamp(target-bike.speed,-decel*dt,4.6*dt)
    const u=sin(heading),v=cos(heading),step=bike.speed*dt
-   const a=x+u*step,b=z+v*step
-   if(!free(a,b)||!free(a+u*.39,b+v*.39)||!free(a-u*.39,b-v*.39)){
-    bike.speed=0
-    return [x,z,heading]
+   let a=x+u*step,b=z+v*step
+   const clear=(h,k)=>free(h,k)&&free(h+u*.39,k+v*.39)&&free(h-u*.39,k-v*.39)
+   if(!clear(a,b)){
+    // Slide along an obstacle. If the rear wheel was parked against it,
+    // allow a slow roll away while the bars pivot.
+    if(clear(a,z))b=z
+    else if(clear(x,b))a=x
+    else if(effort&&!bike.brake&&!clear(x,z)){
+     const n=Math.min(1.56,effort)*dt/effort
+     a=x+dx*n;b=z+dz*n
+     if(!free(a,b)||!free(a+dx*.16/effort,b+dz*.16/effort)){a=x;b=z}
+    }else {a=x;b=z}
+    bike.speed=Math.min(bike.speed,hypot(a-x,b-z)/dt)
    }
-   const distance=hypot(step,floorY(a,b)-floorY(x,z))
+   const distance=hypot(a-x,b-z,floorY(a,b)-floorY(x,z))
    bike.travel+=distance
    bike.roll+=distance/R
    if(bike.powering){bike.driven+=distance;bike.crankAngle+=distance/R}

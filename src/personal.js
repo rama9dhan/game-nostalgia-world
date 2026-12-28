@@ -86,7 +86,7 @@ export function links(body){
   const raw=form.elements[0].value.trim()
   let url
   try{
-   url=new URL(/^[a-z][\w+.-]*:/i.test(raw)?raw:'https://'+raw)
+   url=new URL(/^[a-z][\w+.-]*:\/\//i.test(raw)?raw:'https://'+raw)
    if(!/^https?:$/.test(url.protocol)||url.username||url.password)throw Error()
   }catch{note.textContent='Masukkan alamat HTTP atau HTTPS yang valid.';return}
   body.querySelector('iframe')?.remove()
@@ -94,7 +94,13 @@ export function links(body){
   frame.title=url.hostname;frame.referrerPolicy='no-referrer'
   frame.setAttribute('sandbox','allow-forms allow-scripts')
   frame.src=a.href=url.href;a.hidden=false
-  note.textContent='Jika situs memblokir pratinjau, gunakan tab baru.'
+  form.elements[0].value=url.href
+  note.textContent='Memuat '+url.hostname+'…'
+  a.className='openWeb';a.textContent='Buka '+url.hostname+' di tab baru ↗'
+  const fallback=()=>{if(frame.isConnected)note.textContent='Pratinjau belum tersedia. Gunakan Buka di tab baru jika situs membatasi tampilan di MelatiNet.'}
+  const timer=setTimeout(fallback,5200)
+  frame.onerror=fallback
+  frame.onload=()=>{clearTimeout(timer);note.textContent='Jika layar kosong atau situs menolak pratinjau, gunakan tombol tab baru.'}
   body.append(frame)
  }
 }

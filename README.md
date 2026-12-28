@@ -1,50 +1,15 @@
-# Kampung Melati V15 · Suasana Pulau
+# Kampung Melati V16
 
-Ekstrak ZIP dan jalankan [MULAI.cmd](MULAI.cmd) di Windows. Gunakan alamat dan profil browser yang sama untuk membaca simpanan lama.
+Ekstrak seluruh ZIP. Di Windows, jalankan [MULAI.cmd](MULAI.cmd) dengan Node.js 22.12+ atau 24. Pertahankan profil browser, alamat dan port versi lama untuk membuka simpanan yang sama.
 
-Coba berjalan ke dermaga saat sore. Ketuk jam untuk memilih malam dan lihat aurora. Di **Jeda → Pengaturan**, nyalakan **Efek Habis Hujan (Pantulan Basah)**. Buka ikon hape, pilih Kamera dan balik lensa untuk berfoto. Coba juga kamar di Rumahku.
+Coba berenang ke arah pelampung, naik papan selancar di utara dermaga, dan ambil selfie bersama si oren. Untuk mencoba cahaya sore dan pantulan, ketuk jam sampai Sore dan aktifkan Efek Habis Hujan lewat Pengaturan. Pletokan Clash sekarang dimainkan di lantai dan balkon.
 
-Untuk **Pletokan Clash 14.1**, pilih Main Langsung, Pintu Ajaib atau stand di SD Tunas Jaya. Ambil bola pemulih di kedua balkon dan atur bidikan di menu jeda.
+- [Petunjuk dan kontrol](BACA-DULU.txt)
+- [Daftar revisi dan cara mengujinya](CATATAN-V16.md)
+- [Daftar model GLB](MODEL-V16.md)
+- [Sumber aset](ASSET_CREDITS.md)
+- [Penerapan prinsip animasi](ANIMASI.md)
 
-- [Petunjuk bermain](BACA-DULU.txt)
-- [Catatan perubahan dan pemeriksaan V15](CATATAN-V15.md)
-- [Ukuran seluruh GLB](MODEL-V15.md)
-- [Kredit aset](ASSET_CREDITS.md)
+## Pengembangan
 
-## Menjalankan dari kode sumber
-
-Gunakan Node.js 22.12+ atau 24 dan npm.
-
-```sh
-npm ci
-npm run build
-node play.mjs --open
-```
-
-Server lokal memakai http://127.0.0.1:4173/. Untuk pengembangan gunakan `npm run dev`. Vite membuat folder `dist` saat build. Gunakan profil browser dan port penyimpanan sebelumnya untuk melanjutkan permainan.
-
-## Pengujian
-
-Dari direktori sumber setelah npm ci, jalankan pengujian geometri dan simulasi berikut.
-
-```sh
-node tools/check.mjs
-node tests/placement.mjs
-node tests/routes.mjs
-node tests/lens.mjs
-node tests/arena-physics.mjs
-```
-
-Dengan server produksi tetap berjalan pada port 4173, gunakan terminal kedua untuk pengujian Chrome atau Edge. Setel CHROMIUM_PATH jika peramban berada di luar lokasi standar. Gunakan URL bila port berbeda.
-
-```sh
-node tests/arena15.mjs
-node tests/arena-touch.mjs
-node tests/clash.mjs
-node tests/phone15.mjs
-node tests/island15.mjs
-node tests/ride.mjs
-node tests/cats.mjs
-```
-
-CAPTURES dapat menunjuk ke folder keluaran untuk menyimpan tangkapan layar. Tes dan dokumen versi terdahulu merupakan arsip pengembangan.
+Jalankan `npm ci`, `node tools/check.mjs`, `npm run build`, lalu `node play.mjs`. Tes browser otomatis membutuhkan Chrome atau Edge. Jalankan skrip dari direktori ini. Tes browser menggunakan port 4173 atau variabel lingkungan URL.

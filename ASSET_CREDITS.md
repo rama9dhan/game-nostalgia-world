@@ -1,3 +1,9 @@
+# Tambahan V16
+
+- [Red Dirt Mud 01](https://polyhaven.com/a/red_dirt_mud_01) oleh Rob Tuytel, Poly Haven. Peta warna, normal OpenGL dan AO/roughness/metalness dikemas sebagai earth, relief dan soil.
+- [Stretch Poplin](https://polyhaven.com/a/stretch_poplin), Poly Haven. Peta normal OpenGL dan AO/roughness/metalness dikemas sebagai cotton dan weave.
+- Kedua aset menggunakan [CC0](https://polyhaven.com/license). Versi WebP 384–512 px dimuat dari public/surface dan diulang dalam shader. Semua GLB, gambar katalog dan rekaman musik berasal dari basis V15.
+
 # Suasana Pulau · V15
 
 Keempat gambar referensi pengguna menjadi acuan kamar, suasana pantai, antarmuka hape dan pose. Langit, aurora, garis pantai, jejak, perabot dan interaksi baru dibuat dengan Three.js, shader, Canvas dan CSS. Semua 36 GLB berasal dari V14. Musik arena dipindahkan dari modul JavaScript proyek itu ke berkas MP3. Efek suara lingkungan menggunakan Web Audio.

@@ -25,9 +25,9 @@ export default defineConfig({
  }}}})
 
 function binaryAudio(server){
- server.middlewares.use('/audio/pletokan-bgm',async (req,res)=>{
+ for(const song of ['pletokan-bgm','kampung-0','kampung-1','kampung-2'])server.middlewares.use('/audio/'+song,async (req,res)=>{
   const fs=await import('node:fs')
   res.setHeader('Content-Type','audio/mpeg')
-  fs.createReadStream(new URL('./public/audio/pletokan-bgm.mp3',import.meta.url)).pipe(res)
+  fs.createReadStream(new URL('./public/audio/'+song+'.mp3',import.meta.url)).pipe(res)
  })
 }

@@ -33,7 +33,7 @@ try{
   }
   sample()
  })
- await press('K');await page.keyboard.down('KeyD')
+ await press('K');await page.keyboard.down('KeyS');await waitFor(()=>worldStats.z>4);await page.keyboard.up('KeyS');await page.keyboard.down('KeyD')
  await waitFor(()=>worldStats.bike.speed>2.5);await snap('kayuh')
  await page.keyboard.up('KeyD')
  await waitFor(()=>worldStats.bike&&!worldStats.bike.power)

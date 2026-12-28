@@ -101,7 +101,7 @@ export function decor(scene){
   slab(comic,0xffedbd,0,0,.201,.304,.028,.018,.005)
  }
  // Fan sound is deliberately visual only. Its speed coasts down after switch-off.
- let spin=7,angle=.344,pitch=.317,joystick=[0,0],pointer
+ let spin=7,angle=.094,pitch=.317,joystick=[0,0],pointer
  const pad=document.createElement('div');pad.className='roomStick';pad.innerHTML='<i></i>';document.getElementById('inside').append(pad)
  function stick(e){
   if(e.pointerId!==pointer)return

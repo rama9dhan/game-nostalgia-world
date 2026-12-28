@@ -1,14 +1,16 @@
+import {outfits,appearance} from './wardrobe.js'
+import {createElement,Bed,Monitor,DoorOpen,Shirt,BookOpen,Fan,Image as Photo,Footprints} from 'lucide'
 import {decor} from './decor.js'
 import {album,links} from './personal.js'
 import * as T from 'three'
 import {prepare,interior,model,slab,mesh,tex,disposeScene} from './village.js'
 import {playerActor} from './player.js'
 import {gallery} from './smartphone.js'
-export async function bedroom(data,save,done){
+export async function bedroom(data,save,done,wear=()=>{}){
  await prepare(interior)
  const opt=data.options
  const el=document.createElement('section')
- el.id='inside';el.innerHTML='<header><strong></strong><button data-exit>Ke kampung</button></header><div class="roomCtl"></div><div id="computer" hidden></div><div class="curtain"></div>'
+ el.id='inside';el.innerHTML='<header><strong></strong></header><div class="roomCtl"></div><div id="computer" hidden></div><div class="curtain"></div>'
  document.body.append(el)
  const q=s=>el.querySelector(s),ctl=q('.roomCtl'),pc=q('#computer')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,38)
@@ -29,9 +31,9 @@ export async function bedroom(data,save,done){
  function light(){
   const night=opt.timeOfDay==='night',gold=opt.timeOfDay==='evening'
   scene.background=new T.Color(night?0x1c253e:gold?0x8a5244:0xeab673)
-  hemi.intensity=night?.56:1.52;sun.intensity=night?.36:gold?1.36:2.05
+  hemi.intensity=night?.56:1.52;sun.intensity=night?.36:gold?1.25:1.68
   sun.color.setHex(night?0x7ba9ff:gold?0xffa05c:0xffe1a6)
-  lamp.intensity=night?4.8:1.28;warm.intensity=night?1.6:gold?34:21
+  lamp.intensity=night?4.8:1.28;warm.intensity=night?1.6:gold?18:11.8
  }
  light()
  const tile=tex((c,w,h)=>{
@@ -169,15 +171,46 @@ export async function bedroom(data,save,done){
   mesh(scene,new T.CylinderGeometry(.111,.027,.247,12),0xefad2b,x,2.143,-1.83)
  }
  model(scene,'Houseplant_3',-.2,0,-1.81,.45,.65,.42)
+ const sideWall=new T.Group(),frontWall=new T.Group(),doorway=new T.Group(),leaf=new T.Group()
+ scene.add(sideWall,frontWall,doorway)
+ slab(sideWall,cream,3,1.67,-.82,.13,3.34,3.16)
+ slab(sideWall,cream,3,1.67,2.17,.13,3.34,.46)
+ slab(sideWall,cream,3,2.82,1.35,.13,1.05,1.24)
+ slab(frontWall,cream,0,1.68,2.43,6,3.36,.11)
+ for(let j=0;j<2;j++){
+  const parent=j?frontWall:sideWall
+  for(let i=0;i<5;i++){
+   const a=new T.Group();parent.add(a)
+   a.position.set(j?-2.3+i*1.14:2.902,1.8+.24*Math.sin(i*2),j?2.33:-1.94+i*.56)
+   a.rotation.y=j?Math.PI:-Math.PI/2
+   const w=j?.88:.44
+   slab(a,dark,0,0,0,w,1.07,.06)
+   slab(a,0xffedcb,0,0,.04,w-.054,.98,.04)
+   slab(a,[0x3d88ab,0xe7753d,0x347467,0x975343,0xf4b755][i],0,.09,.073,w-.11,.66,.03)
+   mesh(a,new T.CircleGeometry(w*.215,18),0xffce75,.012,.14,.094)
+   for(let y=0;y<2;y++)slab(a,dark,0,-.318-y*.067,.08,w*(.65-.14*y),.02,.021)
+  }
+ }
+ doorway.position.set(2.91,0,1.34);doorway.rotation.y=-Math.PI/2
+ slab(doorway,0x080505,0,1.16,0,1.24,2.32,.072)
+ for(const s of [-1,1])slab(doorway,dark,s*.629,1.16,.048,.114,2.34,.158)
+ slab(doorway,dark,0,2.31,.064,1.38,.127,.16)
+ doorway.add(leaf);leaf.position.set(.576,0,.106)
+ slab(leaf,wood,-.575,1.122,0,1.15,2.244,.085)
+ for(const y of [.553,1.652]){
+  slab(leaf,dark,-.57,y,.052,.928,.925,.027)
+  slab(leaf,0xbd7340,-.57,y,.073,.843,.84,.032)
+ }
+ mesh(leaf,new T.SphereGeometry(.069,14,9),0xf4c060,-1.018,1.043,.108)
  const room=decor(scene)
  let chosen=0,notice=0
  const photos=album(room.frames,r.domElement,cam,i=>{
   if(phase==='walk'){chosen=i;near='poster';use()}
  })
- const hero=playerActor(scene,opt.avatar)
+ let hero=playerActor(scene,opt.avatar)
  hero.contact.visible=false
  let phase='walk',dest=null,t=0,prev=performance.now(),raf,time=0,closed=false
- const pad=new Set(),pos=hero.root.position
+ const pad=new Set();let pos=hero.root.position
  pos.set(0,0,1.92);hero.root.rotation.y=Math.PI
  function resize(){
   r.setPixelRatio(Math.min(devicePixelRatio,1.55));r.setSize(innerWidth,innerHeight)
@@ -187,12 +220,12 @@ export async function bedroom(data,save,done){
  }
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
- const targets={sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
- const names={sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
+ const targets={exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
+ const names={exit:'Ke kampung',closet:'Ganti outfit',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
  function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){
   q('header strong').textContent='Rumahku　•　Hari '+data.day
-  ctl.innerHTML='<button data-walk="sleep">Kasur</button><button data-walk="poster">Poster</button><button data-use></button><button data-walk="comics">Komik</button><button data-walk="fan">Kipas</button><button data-walk="pc">Komputer</button>'
+  ctl.innerHTML='<span></span><button data-use></button>'
  }
  toolbar()
  let near=null
@@ -206,6 +239,14 @@ export async function bedroom(data,save,done){
    panel.id='readable'
    if(near==='poster') photos.edit(panel,chosen)
    else panel.innerHTML='<small>KOMIK KAMPUNG · EDISI 03</small><h2>Si Oren ikut lomba</h2><p>Bel berbunyi. Bima mengayuh sekuat tenaga, tetapi si oren sudah duduk di garis finis. Rupanya ada jalan pintas di bawah pagar!</p>'+'<button data-dismiss>Tutup</button>'
+   el.append(panel);return
+  }
+  if(near==='closet'){
+   phase='inspect';ctl.hidden=true
+   const panel=document.createElement('aside')
+   panel.id='readable'
+   const labels=['Melati','Merah putih','Rimba','Langit','Jeruk','Mawar']
+   panel.innerHTML='<h2>Lemari pakaian</h2><div class="looks">'+outfits.map((colors,i)=>'<button data-look="'+i+'" aria-pressed="'+(opt.avatar.suit===i)+'"><i style="background:linear-gradient(145deg,'+colors.map(v=>'#'+v.toString(16).padStart(6,'0')).join(',')+')">'+createElement(Shirt).outerHTML+'</i>'+labels[i]+'</button>').join('')+'</div><button data-dismiss>Selesai</button>'
    el.append(panel);return
   }
   phase=near;ctl.hidden=true
@@ -254,8 +295,10 @@ export async function bedroom(data,save,done){
     ;[x,z]=[x*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-x*Math.sin(a)]
     if(t<.58&&!x&&!z)z=-1
    }
+   if(dest==='exit'&&pos.x>1.6&&pos.z<.9)pos.x=Math.min(pos.x,1.73)
    if(dest){
     x=targets[dest][0]-pos.x;z=targets[dest][1]-pos.z
+    if(dest==='exit'&&pos.z<1.02)x=Math.min(x,1.68-pos.x)
     if(dest==='comics'&&pos.z>-.36){x=1.786-pos.x;if(pos.x<1.61)z=.019-pos.z}
     if(dest!=='comics'&&pos.x>1.92&&pos.z<-.16)z=0
     if(pos.z<-.17&&pos.x<.54&&targets[dest][0]>.54)z=.01-pos.z
@@ -271,9 +314,22 @@ export async function bedroom(data,save,done){
    }
    hero.animate(t,dt,d>.06?2:0,d>.06?Math.atan2(x,z):hero.root.rotation.y)
    near=dest&&d<.088?dest:Object.keys(targets).sort((a,b)=>Math.hypot(pos.x-targets[a][0],pos.z-targets[a][1])-Math.hypot(pos.x-targets[b][0],pos.z-targets[b][1])).find(k=>Math.hypot(pos.x-targets[k][0],pos.z-targets[k][1])<.49)
-   q('[data-use]').hidden=!near
-   q('[data-use]').textContent=names[near]||''
+   const action=q('[data-use]')
+   if(action.dataset.target!==(near||'walk')){
+    action.dataset.target=near||'walk'
+    action.innerHTML=createElement(({exit:DoorOpen,closet:Shirt,sleep:Bed,pc:Monitor,comics:BookOpen,fan:Fan,poster:Photo})[near]||Footprints).outerHTML
+    action.setAttribute('aria-label',names[near]||'Dekati perabot')
+    ctl.firstChild.textContent=names[near]||''
+    action.disabled=!near
+   }
    if(dest&&d<.08)use()
+  }else if(phase==='exit'){
+   const k=T.MathUtils.smoothstep(time,.18,1.12)
+   leaf.rotation.y=1.42*T.MathUtils.smoothstep(time,0,.66)
+   pos.set(2.37+k*.55,0,1.34)
+   hero.animate(t,dt,time<.27?0:1.28,Math.PI/2)
+   q('.curtain').style.opacity=T.MathUtils.smoothstep(time,.58,.96)
+   if(time>1.31){finish();return}
   }else if(phase==='pc'){
    pos.set(1.05,-.117,-.605);hero.animate(t,dt,0,Math.PI,{sit:true,item:true})
    if(pc.hidden&&time>.62)desktop()
@@ -294,7 +350,11 @@ export async function bedroom(data,save,done){
   }
   windowMat.color.setHex(opt.timeOfDay==='night'?0x385279:opt.timeOfDay==='evening'?0xffaf78:0xffffff)
   room.update(cam,dt,pos,phase)
-  if(location.search.includes('stats'))window.roomStats={phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
+  const side=Math.sin(room.angle),front=Math.cos(room.angle)
+  sideWall.visible=side<.01
+  doorway.visible=side<.72||phase==='exit'
+  frontWall.visible=front<.03
+  if(location.search.includes('stats'))window.roomStats={near,suit:opt.avatar.suit,phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
   halo.visible=patch.visible=opt.timeOfDay!=='night';r.render(scene,cam);raf=requestAnimationFrame(loop)
  }
  function finish(){
@@ -302,7 +362,7 @@ export async function bedroom(data,save,done){
   closed=true;photos.close();controller.abort();cancelAnimationFrame(raf);hero.dispose()
   disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(false)
  }
- function back(){if(phase==='inspect'){q('#readable')?.remove();phase='walk';ctl.hidden=false}else if(phase==='pc')stand();else if(phase==='walk')finish()}
+ function back(){if(phase==='inspect'){q('#readable')?.remove();phase='walk';ctl.hidden=false}else if(phase==='pc')stand();else if(phase==='walk'){dest='exit';if(pos.x>2.22&&pos.z>1.12){near='exit';use()}}}
  on('keydown',e=>{if(phase!=='walk')return
   if(e.code==='KeyE'||e.code==='Space')use()
   if(/^(Key[WASD]|Arrow)/.test(e.code)){dest=null;pad.add(e.code)}
@@ -313,6 +373,15 @@ export async function bedroom(data,save,done){
   const d=b.dataset
   if('exit'in d||'dismiss'in d)return back()
   if('return'in d)return stand()
+  if('look'in d){
+   const i=Number(d.look)
+   opt.avatar=appearance({...opt.avatar,suit:i,tint:[...outfits[i]]})
+   const where=pos.clone(),a=hero.root.rotation.y
+   hero.dispose();hero.root.removeFromParent()
+   hero=playerActor(scene,opt.avatar);hero.contact.visible=false;hero.root.rotation.y=a
+   pos=hero.root.position;pos.copy(where)
+   save();wear(opt.avatar);back();say('Pakaian diganti');return
+  }
   if(d.app)return desktop(d.app)
   if(d.walk==='poster'){near='poster';return use()}
   if(d.walk)dest=d.walk

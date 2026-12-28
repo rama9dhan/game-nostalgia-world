@@ -1,3 +1,22 @@
+# V16 · Dua belas prinsip animasi dalam gerak karakter
+
+Rig asli digerakkan oleh klip dasar dan lapisan pose prosedural di `player.js`, `playerWardrobe.js`, `cradle.js`, `world.js` dan `tides.js`. Pose sebelumnya dipulihkan sebelum sampel baru untuk membatasi pergeseran sendi.
+
+| Prinsip | Penerapan |
+| --- | --- |
+| Squash and stretch | Pinggul merendah saat kompresi dan melurus ketika mendorong. Kucing bereaksi saat terangkat. |
+| Anticipation | Lutut siap dan tangan menjangkau pagar sebelum tolakan. |
+| Staging | Lensa selfie memberi tempat pada wajah dan kucing, tangan kamera menjulur ke sisi bingkai. |
+| Straight ahead dan pose to pose | Waktu kayuhan renang terus terintegrasi. Tumpuan pagar, puncak, dan pendaratan memiliki fase pose terpisah. |
+| Follow through dan overlapping action | Rambut merespons perubahan kecepatan, pergelangan tangan menyusul siku, badan mengikuti bahu. |
+| Slow in dan slow out | Transisi lari, masuk air, mengapung serta mengangkat kucing memakai interpolasi halus. |
+| Arcs | Lengan menyapu air, tubuh melengkung melewati pagar, dan kucing terangkat lewat lintasan busur. |
+| Secondary action | Kedipan dengan selang bervariasi, pipi, napas, gerak kepala dan ayunan tangan. |
+| Timing | Tendangan berfrekuensi dua kali ayunan lengan. Gerakan melambat saat berhenti. |
+| Exaggeration | Aksen pada dorongan, angkatan lutut, senyum dan gerak ambil napas. |
+| Solid drawing | Rangka tiga dimensi, sumbu engsel, tumpuan tangan dan IK menjaga proporsi. |
+| Appeal | Ekspresi berubah halus saat diam, penasaran, memegang kucing, selfie, selancar dan mengambil napas. |
+
 # Gerak pemain dan kucing
 
 Coba aktifkan Salju, lalu cari kucing abu-abu polos dekat SD Tunas Jaya. Elus untuk melihat reaksi hati. Gendong, berjalan, lalu tahan Shift. Putar kamera ke depan untuk melihat posisi kedua tangan. Si oren tetap mengejar pemain. Tekan F untuk melihat gerakan menurunkan kucing.

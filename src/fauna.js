@@ -10,9 +10,26 @@ export function fauna(actors,street,floorY){
    root.traverse(m=>m.layers.mask=actors.layers.mask)
    return {root,scale:root.scale.x,animate:motion(root)}
   }
-  for(const [i,[x,z]] of [[10.1,2],[-7.24,5.33],[16,15],[-4.1,2.56],[9.87,2.56],[-10.1,15.56]].entries()){
+  for(const [i,[x,z]] of [[10.1,2],[-7.24,5.33],[-1.95,2.67],[-4.1,2.56],[9.87,2.56],[-10.1,15.56]].entries()){
    const bird=i>2
    const rig=spawn(bird?'bird':'Chicken',x,z,bird?.19:null)
+   if(!bird&&i)rig.root.traverse(m=>{
+    if(!m.isMesh)return
+    const mat=m.material=m.material.clone()
+    mat.customProgramCacheKey=()=>'plumage-'+i
+    mat.onBeforeCompile=shader=>{
+     shader.uniforms.charcoal={value:i===2?1:0}
+     shader.fragmentShader='uniform float charcoal;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec3 feather=diffuseColor.rgb;
+      float value=dot(feather,vec3(.27,.63,.10));
+      float comb=smoothstep(.32,.64,feather.r-2.65*feather.g);
+      float mask=(1.-comb)*smoothstep(.004,.032,value);
+      vec3 cream=vec3(1.,.87,.67)*(.28+.92*sqrt(value));
+      vec3 dark=vec3(.075,.126,.15)*(.11+value*1.15);
+      diffuseColor.rgb=mix(feather,mix(cream,dark,charcoal),mask*.94);`)
+    }
+   })
    animals.push({x,z,home:[x,z],id:bird?'bird'+i:'hen'+i,kind:'wild',bird,rig,
     title:bird?['Pegang burung','Hold bird']:['Gendong ayam','Hold chicken']})
   }
@@ -42,12 +59,13 @@ export function fauna(actors,street,floorY){
   },
   update(t,dt,hero,anchor,camera){
    wings.forEach(({root,x,z,animate,scale},i)=>{
-    if(hypot(x-hero.position.x,z-hero.position.z)>18){root.visible=false;return}
+    const falloff=1-T.MathUtils.smoothstep(hypot(x-hero.position.x,z-hero.position.z),14,22)
+    if(!falloff){root.visible=false;return}
     const a=t*(.59+.13*(i%5))+i*2.17
     root.position.set(x+1.38*sin(a),.81+.37*cos(2.1*a)+.123*sin(a*3.8),z+.79*cos(a*.81))
     // Ease out insects crossing the lens, especially in telephoto mode.
     const span=2*root.position.distanceTo(camera.position)*Math.tan(camera.fov*PI/360)
-    const visible=T.MathUtils.smoothstep(span,.8,3.65)
+    const visible=falloff*T.MathUtils.smoothstep(span,.8,3.65)
     root.visible=visible>.015
     root.scale.setScalar(scale*Math.max(.01,visible))
     root.rotation.set(.3*sin(t*2),t+i,.24*cos(t*2));animate('Flying',dt,1.7)

@@ -110,6 +110,8 @@ export function assemble(scene, street, obstacle, templates = assets) {
     if(id===1 && x===0){
       solid(x,z-.91,7.43,size.y*.87,4.24)
       for (const post of [-3.3,-1.08,1.1,3.3]) street.block(post,-1.28,.1,.15)
+    } else if(id===5){
+     solid(x,z,size.x*.999,size.y*.9,size.z*.998)
     } else {
      const terrace=Math.max(0,...bounds.rows.map(r=>{
       const first=r.findIndex(h=>h>.06)
@@ -199,15 +201,23 @@ export function assemble(scene, street, obstacle, templates = assets) {
     const top=ray.intersectObject(bridges[0],true)[0]?.point.y
     deck.push(Math.max(0,top??0))
   }
-  // The house already contains its door. Only mask the recessed doorway during entry.
-  const opening=new T.Mesh(new T.PlaneGeometry(1.15,1.88),new T.MeshBasicMaterial({color:0x030202,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
-  opening.visible=false;opening.position.set(0,1.21,-2.784);scene.add(opening)
-  function doorway(u){
-    opening.visible=u>0
-    opening.material.opacity=u
-    opening.scale.x=.08+.92*u
-    opening.position.x=.575*(u-1)
+  // Recessed doorway. Its shadow stays fixed while the panel turns about its left jamb.
+  const opening=new T.Mesh(new T.PlaneGeometry(1.15,1.88),new T.MeshBasicMaterial({color:0x020101}))
+  opening.position.set(0,1.21,-2.784);scene.add(opening)
+  const jamb=group(scene,-.569,.27,-2.731)
+  box(jamb,0x915133,.567,.938,0,1.137,1.876,.078,.014)
+  for(const y of [.468,1.397]){
+   box(jamb,0x683222,.567,y,.044,.963,.761,.024,.016)
+   for(let k=0;k<6;k++)box(jamb,k%2?0xa76940:0x9f6035,.192+k*.15,y,.065,.141,.67,.027,.006)
   }
+  box(jamb,0xb37a40,.987,.939,.051,.075,.2,.035)
+  box(jamb,0xeeb35f,.946,.971,.107,.174,.038,.054,.012)
+  bake(jamb)
+  function doorway(u){
+    opening.visible=jamb.visible=u>0
+    jamb.rotation.y=-1.48*u
+  }
+  doorway(0)
   function floorY(x,z) {
     if(x< -20.1||x>37||z< -7||z>33)return terrainY(x,z)
     if(Math.abs(x)<.95 && z<-.66 && z>-2.95){
@@ -227,8 +237,26 @@ export function assemble(scene, street, obstacle, templates = assets) {
   }
   const paintwork = []
   const miniCars = []
+  // Stadium lanes, tangent-continuous at all four joins. Sample the tabletop
+  // once, including its banked red overpass, never raycast during animation.
+  const lanes=[]
+  function raceLine(table,x,z){
+   table.updateMatrixWorld(true)
+   const c=.825,r=.545,l=2*c,h=Math.PI*r,total=2*(l+h),pts=[]
+   const probe=new T.Raycaster()
+   for(let i=0;i<176;i++){
+    const u=i*total/176,a=(u-l)/r,b=(u-2*l-h)/r
+    const [dx,dz]=u<l?[u-c,r]:u<l+h?[c+r*Math.sin(a),r*Math.cos(a)]:
+     u<2*l+h?[c-(u-l-h),-r]:[-c-r*Math.sin(b),-r*Math.cos(b)]
+    probe.set(new T.Vector3(x+dx,1.27,z+dz),new T.Vector3(0,-1,0))
+    const y=probe.intersectObject(table,true)[0]?.point.y||.852
+    pts.push(new T.Vector3(dx,Math.max(.845,y)+.007,dz))
+   }
+   const filtered=pts.map((v,i)=>new T.Vector3(x+v.x,(v.y*2+pts[(i+1)%176].y+pts[(i+175)%176].y)/4,z+v.z))
+   return new T.CatmullRomCurve3(filtered,true)
+  }
   for(const {x,z} of [mini,tokoSpots[0]]) {
-    model(9,x,z,0,.95,1,.93)
+    lanes.push(raceLine(model(9,x,z,0,.95,1,.93),x,z))
     solid(x,z,3.24,1,.97*1.8)
     for(const s of [-1,1]){
       pole(props,dark,[x+1.44*s,0,z-.73],[x+1.44*s,2.14,z-.73],.072)
@@ -237,7 +265,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
       lamps.push([x+1.2*s,1.94,z,.085])
     }
     sign(props,'MINI 4WD',x,1.96,z-.69,2.93,.4,teal)
-    miniCars.push(model(8,x,z,pi/2,1.48))
+    miniCars.push(model(8,x,z,pi/2,1.23))
   }
   {
     const {x,z}=metroGame
@@ -307,10 +335,9 @@ export function assemble(scene, street, obstacle, templates = assets) {
     for(const [m,factor] of lit) m.emissiveIntensity=k*factor
     bulbs.material.color.setScalar(.7+k*5.4)
     for(const [i,car] of miniCars.entries()){
-      const spot=i?tokoSpots[0]:mini
-      const a=1.22*t+i
-      car.position.set(spot.x+1.14*Math.sin(a),.934,spot.z+.516*Math.cos(a))
-      car.rotation.y=Math.atan2(1.14*Math.cos(a),-.516*Math.sin(a))
+      const f=(t*.229+i*.41)%1,tan=lanes[i].getTangentAt(f)
+      car.position.copy(lanes[i].getPointAt(f))
+      car.rotation.set(-Math.asin(tan.y),Math.atan2(tan.x,tan.z),0,'YXZ')
     }
   }
   return {floorY, update,doorway, parked:{apply,door:new T.Group()}}

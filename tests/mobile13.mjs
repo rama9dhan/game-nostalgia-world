@@ -43,7 +43,12 @@ try{
  await click('[data-start]');await wait(500)
  for(let i=0;i<8;i++){
   const {x,y}=await page.evaluate(()=>trailStats.fruit)
-  await fingers('Start',{x,y,id:1});await fingers('End')
+  const q=page.viewportSize(),portrait=q.width<q.height
+  const [w,h,a,b]=portrait?[q.height,q.width,y,q.width-x]:[q.width,q.height,x,y]
+  const touch=(u,v)=>portrait?{x:h-v,y:u,id:1}:{x:u,y:v,id:1}
+  await fingers('Start',touch(w*.5,h*.56))
+  await fingers('Move',touch(w*.5+(w*.5-a)/2.8,h*.56+(h*.59-b)/1.9))
+  await fingers('End')
   await page.waitForFunction(n=>trailStats.hits>n,i,{timeout:12000})
   if(!i){await snap('portrait');await page.setViewportSize({width:960,height:540});await wait(630);await snap('ketapel')}
  }

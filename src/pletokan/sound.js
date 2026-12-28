@@ -72,6 +72,7 @@ export function sound(opt){
    case 'hit':tap('sine',1120,1515,.12,.19);break
    case 'hurt':tap('noise',530,245,.28,.56);tap('sine',102,75,.23,.26);break
    case 'out':tap('noise',1500,100,.76,.61);tap('sine',327,52,.51,.28);break
+   case 'pickup':tap('sine',670,1050,.14,.17);tap('sine',980,1610,.26,.13,.085);break
    case 'spawn':tap('sine',318,912,.29,.16);break
   }
  }

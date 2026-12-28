@@ -61,3 +61,13 @@
 .shade article.pause .column,.climate,.pausefoot{width:100%}
 #phone button{flex:0 1 auto;width:auto}
 #phone article{display:block}
+
+#inside .roomCtl:not([hidden]){position:absolute;display:flex;top:auto;left:auto;right:max(4%,env(safe-area-inset-right));bottom:max(6%,env(safe-area-inset-bottom));align-items:center;gap:9px;z-index:4}
+#inside .roomCtl span:not(:empty){background:#362319ed;color:#fff2c7;border-radius:14px;padding:8px 13px;font-weight:900}
+#inside .roomCtl button[data-use]{border-radius:50%;width:74px;height:74px;display:grid;place-items:center;color:#482817;border:3px solid #fff4b6;box-shadow:0 4px #98531f}
+#inside .roomCtl button:disabled{opacity:.44}
+#inside .roomCtl svg{width:32px;height:32px}
+#inside .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+#inside .looks button[aria-pressed=true]{outline:3px solid #318379}
+#inside .looks i{display:block;border-radius:12px;color:white;padding:9px}
+#computer .openWeb{display:inline-block;background:#114d9b;color:white;padding:8px 13px;margin-bottom:6px}

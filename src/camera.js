@@ -16,6 +16,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
   panel.hidden = true
   hud.append(panel)
   const hint = hud.querySelector('#hint')
+  let spin=0,lift=0,stamp=0
   let roll=0,lastAz=0
   const mode = () => modes[opt.camera] || modes.wide
   let clean = false,
@@ -36,7 +37,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     hit = new T.Vector3()
   const ray = new T.Ray(origin, dir)
   function align(yaw) {
-    az = wrap(yaw - Math.PI)
+    spin=lift=0;az = wrap(yaw - Math.PI)
     pitch = 0
     zoom = 1
     ;[range, tilt, height, fov] = mode()
@@ -123,7 +124,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     if (!active || e.target !== hud) return
     panel.hidden = true
     if (!touches.size) dragging = false
-    touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    stamp=e.timeStamp;spin=lift=0;touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     hud.setPointerCapture(e.pointerId)
   }
   hud.onpointermove = (e) => {
@@ -139,8 +140,12 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     if (d) adjust(d / Math.max(1, pinch()))
     else {
       const factor = ((0.45 + opt.sensitivity * 1.3) * 3.7) / Math.min(970, innerWidth)
+      const sec=clamp((e.timeStamp-stamp)*.001,.009,.07)
+      stamp=e.timeStamp
+      spin=.55*spin-.45*clamp(dx*factor/sec,-4,4)
+      lift=.55*lift+.45*clamp(dy*factor*.63/sec,-2.1,2.1)
       az = wrap(az - dx * factor)
-      pitch = clamp(pitch + dy * factor * 0.63, 0.04 - mode()[1], 1.13 - mode()[1])
+      pitch = clamp(pitch + dy * factor * 0.63, -.137 - mode()[1], 1.37 - mode()[1])
     }
   }
   hud.onlostpointercapture = hud.onpointercancel = hud.onpointerup = (e) => touches.delete(e.pointerId)
@@ -187,9 +192,15 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         const m = mode(),
           portrait = clamp(1 - cam.aspect, 0, 0.62)
         const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, 10, dt))
+        if(!touches.size){
+          const decay=Math.exp(-dt*9.6)
+          az=wrap(az+spin*(1-decay)/9.6)
+          pitch=clamp(pitch+lift*(1-decay)/9.6,-.137-m[1],1.37-m[1])
+          spin*=decay;lift*=decay
+        }else if(performance.now()-stamp>92)spin=lift=0
         const cycling = hero.userData.riding
         range = ease(range, (cycling ? m[0]*.91 : m[0]) * zoom)
-        tilt = ease(tilt, clamp(m[1] + pitch, 0.035, 1.13))
+        tilt = ease(tilt, clamp(m[1] + pitch, -.137, 1.37))
         height = ease(height, cycling ? .76 : m[2])
         const motion=Math.min(1,(hero.userData.speed||0)/6)
         fov = ease(fov, m[3]+2.5*motion)
@@ -198,7 +209,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         cam.fov = fov + portrait * 29
         if (!drifting) { leadX=ease(leadX,0); leadZ=ease(leadZ,0) }
         drifting=false
-        origin.set(x+leadX, height+hero.position.y, z+leadZ)
+        origin.set(x+leadX, Math.max(.21,height+hero.position.y), z+leadZ)
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
         const reach = range + portrait * .8
         let safe = reach
@@ -207,8 +218,9 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
           if (ray.intersectBox(box,hit)) safe = Math.min(safe,hit.distanceTo(origin)-.32)
         }
         // Collapse immediately on collision, ease out only after clearing it.
-        arm = Math.max(.46,Math.min(safe,ease(arm,safe)))
+        arm = Math.max(cycling?1.15:.78,Math.min(safe,ease(arm,safe)))
         cam.position.copy(origin).addScaledVector(dir, arm)
+        cam.position.y=Math.max(.158,cam.position.y)
         cam.lookAt(origin)
         cam.rotateZ(roll)
         hero.visible = true

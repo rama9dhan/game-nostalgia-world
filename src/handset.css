@@ -52,3 +52,15 @@
  #phone.handset .aimModes{bottom:4%}
  #phone.handset [data-close]{top:29px}
 }
+
+#phone.handset[data-page=live]{background:transparent;backdrop-filter:none}
+#phone.handset[data-page=live] .glass{background:transparent;box-shadow:0 0 0 2px #adb8be,0 0 0 5px #263340,0 0 0 110vmax #08141dcc}
+#phone.handset .optics{display:flex;align-items:center;justify-content:center;gap:9px;position:absolute;top:47px;left:50%;translate:-50% 0;background:#0c162895;padding:3px 10px 3px 3px;border-radius:30px}
+#phone.handset .optics button{min-height:30px;padding:0 10px;font-size:12px}
+#phone.handset .optics [aria-pressed=true]{background:#ffd683;color:#472819}
+#phone.handset .optics label{display:flex;align-items:center;font-size:12px;gap:4px}
+#phone.handset .optics input{width:clamp(48px,16vw,122px);accent-color:#ffcc71}
+#phone.handset .recClock{top:88px}
+#phone.handset [data-erase],#computer [data-erase]{background:#992f31;color:white}
+#phone.handset[data-page=gallery] nav{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+@media(max-width:380px){#phone.handset .optics{top:89px}#phone.handset .recClock{top:130px}}

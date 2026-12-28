@@ -46,14 +46,16 @@ export function wetRoads(parent,renderer){
     void main(){
      float crossroad=abs(p.y-clamp(floor((p.y+1.75)/13.),0.,2.)*13.-4.75);
      float lane=min(abs(abs(p.x)-7.),crossroad);
-     if(lane>1.44||p.x< -21.||p.y>32.||p.y< -6.)discard;
+     float margin=min(min(p.x+21.,36.95-p.x),min(32.-p.y,p.y+6.));
+     float feather=smoothstep(.03,1.36,margin+.78*(noise(p*1.76)-.5));
+     if(lane>1.45||feather<.001)discard;
      float wetness=.64*noise(p*.87)+.24*noise(p*3.4)+.12*noise(p*15.);
      float pool=smoothstep(.32,.43,wetness)*(1.-smoothstep(.92,1.42,lane));
      vec2 uv=tex.xy/tex.w;
      uv.y+=.002*(noise(p*28.+tick*.23)-.5)+.0009*sin(32.*p.x+24.*p.y+tick);
      vec3 light=texture2D(tDiffuse,uv).rgb;
      float fresnel=smoothstep(1.,6.,distance(cameraPosition.xz,p));
-     gl_FragColor=vec4(light*vec3(.97,1.,1.04),wet*(.06+pool*(.56+.28*fresnel)));
+     gl_FragColor=vec4(light*vec3(.97,1.,1.04),wet*feather*(1.-smoothstep(1.13,1.45,lane))*(.025+pool*(.56+.28*fresnel)));
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
     }`
@@ -71,7 +73,7 @@ export function wetRoads(parent,renderer){
  parent.add(puddle)
  return (t,opt,x,z)=>{
   const after=opt.wet
-  puddle.visible=opt.season!=='winter' && (after||['rain','storm'].includes(opt.weather)) && x> -25 && z<36
+  puddle.visible=opt.season!=='winter' && (after||['rain','storm'].includes(opt.weather))
   if(!puddle.visible)return
   const w=opt.quality==='low'?384:opt.quality==='high'?896:640
   if(target.width!==w)target.setSize(w,Math.round(w*.61))

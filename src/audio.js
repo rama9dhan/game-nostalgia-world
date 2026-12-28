@@ -33,8 +33,11 @@ export function audio(opt){
   beds.forEach((b,i)=>smooth(b.gain,i===mode?1:0,.85))
  }
  async function bed(i){
-  const mod=await [()=>import('./bed0.js'),()=>import('./bed1.js'),()=>import('./bed2.js')][i]()
-  const data=Uint8Array.from(atob(mod.default),c=>c.charCodeAt(0)).buffer
+  const url='/audio/kampung-'+i
+  const r=await fetch(url+'.mp3',{signal:AbortSignal.timeout(2300)}).catch(()=>null)
+  const asset=r?.ok&&r.status!==204?r:await fetch(url)
+  if(!asset.ok)return
+  const data=await asset.arrayBuffer()
   const source=ctx.createBufferSource()
   source.buffer=await ctx.decodeAudioData(data)
   source.loop=true;beds[i]=gain(music)
@@ -49,7 +52,7 @@ export function audio(opt){
    hiss=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate)
    const a=hiss.getChannelData(0)
    for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-   layer('surf',480,.54);layer('swell',108,.78);layer('fair',630,2.7)
+   layer('motor',128,5.3);layer('jet',680,1.6);layer('surf',480,.54);layer('swell',108,.78);layer('fair',630,2.7)
    layer('gust',360,1.1);layer('rain',3100,.45);layer('mist',790,.52)
    for(let i=0;i<3;i++)bed(i).catch(e=>console.warn('Musik tidak tersedia',e.message))
   }
@@ -61,7 +64,13 @@ export function audio(opt){
   if(wave==='noise'){
    s.buffer=hiss;s.connect(filter(hz,end)).connect(g)
   }else{
-   s.type=wave;s.frequency.setValueAtTime(hz,t)
+   const organic=to===ambient
+   const variance=organic?.945+Math.random()*.11:1
+   s.type=wave;s.frequency.setValueAtTime(hz*variance,t)
+   if(organic){
+    for(let i=1;i<=8;i++)s.detune.linearRampToValueAtTime(21*Math.sin(i*1.8)+Math.random()*16,t+i*len/8)
+    s.frequency.exponentialRampToValueAtTime(hz*variance*1.094,t+len*.22)
+   }
    s.frequency.exponentialRampToValueAtTime(end,t+len*.74);s.connect(g)
   }
   g.gain.setValueAtTime(0,t).linearRampToValueAtTime(volume,t+Math.min(.023,len*.15))
@@ -69,7 +78,7 @@ export function audio(opt){
   s.start(t);s.stop(t+len+.02)
  }
  let nextGull=0,nextCat=0,nextHen=0,catPan=0
- function position(x,z,az,night,t,cats=[],flock=[]){
+ function position(x,z,az,night,t,cats=[],flock=[],rpm=0){
   if(!ctx||!active||ctx.currentTime-last<.045)return
   last=ctx.currentTime
   const dir=(a,b)=>((a-x)*Math.cos(az)-(b-z)*Math.sin(az))/(Math.hypot(a-x,b-z)+3)
@@ -82,6 +91,8 @@ export function audio(opt){
   const market=clamp(1-Math.hypot(x+3,z-26)/17),farm=clamp(1-Math.hypot(x-25,z-11)/15)
   const rain=opt.weather==='storm'?1:opt.weather==='rain'?.59:0
   function level(k,v,p=0){smooth(wind[k].g.gain,v);smooth(wind[k].p.pan,p)}
+  level('motor',Math.sqrt(rpm)*.084*(.91+.09*Math.sin(t*63)))
+  level('jet',rpm*.031)
   level('surf',shore*waves*.54,dir(sx,sz))
   level('swell',shore*(.21+.43*waves),dir(sx+2,sz-2))
   level('fair',market*(.082+.025*Math.sin(t*5)),dir(-5,26))
@@ -139,7 +150,9 @@ export function audio(opt){
  function effect(k){
   if(!active||!ctx)return
   const hit=(a,b,l,v,d=0,w='sine')=>voice(a,b,l,v,d,0,w,fx)
-  if(k==='cycleBell'||k==='bell'){
+  if(k==='splash'){
+   hit(1560,1.4,.23,.13,0,'noise');hit(493,180,.14,.07,.015);hit(2350,1,.15,.09,.07,'noise')
+  }else if(k==='cycleBell'||k==='bell'){
    for(const d of k==='bell'?[0]:[0,.16]){
     hit(1395,1389,1.4,.14,d);hit(2234,2228,.64,.064,d);hit(3817,3817,.24,.025,d)
     hit(4600,1,.048,.096,d,'noise')

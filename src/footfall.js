@@ -32,13 +32,15 @@ export function contactFX(parent){
   s.fragmentShader='varying float vSole;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','diffuseColor.a*=vSole;\n#include <alphatest_fragment>')
  }
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
- const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xb1e6ff,opacity:.86})
- const pool=[],stats={snow:0,mud:0,water:0}
+ const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
+ const pool=[],stats={snow:0,mud:0,water:0,soil:0}
+ const pigment={snow:new T.Color(0x7688aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
   d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
  }
- function tick(t,x,y,z,yaw,opt,walking){
+ function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0){
+  if(wheels){x-=.39*Math.sin(yaw);z-=.39*Math.cos(yaw)}
   const snow=opt.season==='winter',wet=opt.wet||['rain','storm'].includes(opt.weather)
   const mode=snow?'snow':wet?'wet':'dry'
   if(prev?.mode!==mode)pool.length=0
@@ -46,16 +48,18 @@ export function contactFX(parent){
   if(walking&&travel<.76)dist+=travel
   else dist=0
   prev={x,z,mode}
-  if(dist>.365&&mode!=='dry'){
+  if(dist>(wheels?.28:.365)){
    dist=0;step=-step
    const px=x+step*.087*Math.cos(yaw),pz=z-step*.087*Math.sin(yaw)
    const lane=Math.min(Math.abs(Math.abs(px)-7),Math.abs(pz-4.75-13*T.MathUtils.clamp(Math.round((pz-4.75)/13),0,2)))
    const road=lane<1.41&&px> -21&&px<37&&pz<32&&pz> -6
-   const tide=beach(px,pz)<.61
+   const pier=px< -25.3&&Math.abs(pz-17.75)<1.56
+   const tide=beach(px,pz)<.61&&!pier
+   const hard=pier||y>.05||px>-19.4&&px<19.8&&pz>24.2&&pz<31.92
    const poolLevel=.64*noise(px*.87,pz*.87)+.24*noise(px*3.4,pz*3.4)+.12*noise(px*15,pz*15)
-   const kind=snow?'snow':(tide||road&&poolLevel>.33)?'water':!road?'mud':null
+   const kind=tide?'water':snow&&!wheels?'snow':wet&&road&&poolLevel>.33&&!pier?'water':hard||road?null:wet&&!wheels?'mud':speed>2.2?'soil':null
    if(kind){
-    pool.push({x:px,z:pz,y:y+(snow?.046:.024),yaw:Math.PI+yaw+.075*step,t,kind})
+    pool.push({x:px,z:pz,y:y+(snow?.046:.024),yaw:Math.PI+yaw+.075*step,t,kind,wheels})
     if(pool.length>64)pool.shift()
     stats[kind]++
    }
@@ -65,18 +69,20 @@ export function contactFX(parent){
   for(const f of pool){
    const a=t-f.t
    d.rotation.set(0,f.yaw,0)
-   if(f.kind==='water'){
+   if(f.kind==='water'||f.kind==='soil'){
     if(a>.62||waves.count>=16)continue
     const r=.056+a*.55
-    d.position.set(f.x,f.y,f.z);put(waves,r,1,r)
+    if(f.kind==='water'){d.position.set(f.x,f.y,f.z);put(waves,r,1,r)}
     if(a<.35)for(let j=0;j<7;j++){
-     const s=1-a/.35,b=j*2.399+f.yaw
-     d.position.set(f.x+a*.7*Math.cos(b),f.y+(2+j*.19)*a*s,f.z+a*.75*Math.sin(b));put(drops,s,s*1.7,s)
+     if(drops.count>=112)break
+     const s=(1-a/.35)*(f.kind==='soil'?.69:1),b=j*2.399+f.yaw,trail=f.wheels?a*1.21:0
+     drops.setColorAt(drops.count,pigment[f.kind])
+     d.position.set(f.x+a*.7*Math.cos(b)+trail*Math.sin(f.yaw),f.y+(2+j*.19)*a*s,f.z+a*.75*Math.sin(b)+trail*Math.cos(f.yaw));put(drops,s,s*1.7,s)
     }
    }else{
     const s=1-T.MathUtils.smoothstep(a,3.4,8.9)
     d.position.set(f.x,f.y,f.z)
-    marks.setColorAt(marks.count,new T.Color(f.kind==='snow'?0x7688aa:0x4f301c))
+    marks.setColorAt(marks.count,pigment[f.kind])
     fades.setX(marks.count,s)
     put(marks,1,1,1)
    }

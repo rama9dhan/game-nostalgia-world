@@ -2,7 +2,7 @@ import {createElement,Camera,Video,Images,Map,Settings,SwitchCamera,X,House,Sign
 import './handset.css'
 const glyph=name=>createElement(name).outerHTML
 import {publishMedia,platforms,download} from './social-share.js'
-const memory=[]
+const memory=[], keys=new WeakMap()
 function database(){
  return new Promise((ok,fail)=>{
   const r=indexedDB.open('melati-foto',1)
@@ -17,10 +17,24 @@ async function album(file){
    const tx=db.transaction('album','readwrite'),store=tx.objectStore('album')
    if(file)store.add(file)
    const all=store.getAll()
-   tx.oncomplete=()=>{ok([...all.result,...memory].reverse());db.close()}
+   const ids=store.getAllKeys()
+   tx.oncomplete=()=>{all.result.forEach((f,i)=>keys.set(f,ids.result[i]));ok([...all.result,...memory].reverse());db.close()}
    tx.onabort=()=>fail(tx.error)
   })
  }catch{if(file)memory.push(file);return [...memory].reverse()}
+}
+async function erase(file){
+ if(!file)return
+ const key=keys.get(file)
+ if(key===undefined){const i=memory.indexOf(file);if(i>=0)memory.splice(i,1);return}
+ const db=await database()
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('album','readwrite')
+   tx.objectStore('album').delete(key)
+   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)
+  })
+ }finally{db.close()}
 }
 export async function gallery(container){
  const files=await album()
@@ -30,7 +44,14 @@ export async function gallery(container){
   const media=document.createElement(file.type.startsWith('video')?'video':'img')
   media.controls=true;media.src=URL.createObjectURL(file);media.style.maxWidth='100%'
   media.onload=media.onloadeddata=()=>URL.revokeObjectURL(media.src)
-  container.append(media,btn)
+  const remove=document.createElement('button')
+  remove.textContent='Hapus';remove.dataset.erase=''
+  remove.onclick=async()=>{
+   if(!confirm('Hapus berkas ini dari galeri?'))return
+   await erase(file);media.remove();btn.remove();remove.remove()
+   if(!container.childElementCount)container.textContent='Album kosong.'
+  }
+  container.append(media,btn,remove)
  }
 }
 export function phone(canvas,exit,effect,lens,open){
@@ -43,7 +64,11 @@ export function phone(canvas,exit,effect,lens,open){
  let video=false,raf,url,rec,stream,start,files=[],i=0,closed=false,front=false,drag=null,joy=null
  const tick=()=>el.querySelector('header strong').textContent=lens.clock.replace('.',':')
  const clock=setInterval(tick,500);tick()
+ let retro=false,zoom=1,surface=null,copy=null
+ const tint=()=>retro?'sepia(.38) contrast(1.09) saturate(.84) brightness(1.06)':'none'
  function reset(){
+  lens.drive(0,0);lens.capture=null;canvas.style.filter='';lens.zoom=1
+  surface=null;copy=null
   cancelAnimationFrame(raf);if(url)URL.revokeObjectURL(url);url=null
   if(!closed)lens.open(front,false)
   drag=joy=null;area.replaceChildren()
@@ -55,27 +80,35 @@ export function phone(canvas,exit,effect,lens,open){
  }
  function live(){
   reset();el.dataset.page='live';lens.open(front,true)
-  area.innerHTML=`<canvas></canvas><span class="meter"></span><small class="recClock"></small>
+  area.innerHTML=`<div class="optics"><button data-retro aria-pressed="${retro}">Nostalgia</button><label><output>${zoom.toFixed(1)}×</output><input type="range" min="1" max="2.5" step="0.1" value="${zoom}" aria-label="Zoom"></label></div><span class="meter"></span><small class="recClock"></small>
   <div class="aimModes"><button data-mode class="${video?'':'active'}">Foto</button><button data-mode="video" class="${video?'active':''}">Video</button></div>
   <div data-pad><i></i></div><nav><button data-library aria-label="Galeri">${glyph(Images)}</button><button data-capture aria-label="${video?'Rekam video':'Ambil foto'}" class="${video?'video':''}"><i></i></button><button data-view aria-label="Balik kamera">${glyph(SwitchCamera)}</button></nav>`
-  const c=q('canvas'),ctx=c.getContext('2d',{alpha:false,willReadFrequently:true})
-  const fit=()=>{
-   const k=Math.min(1,(video?960:1440)/Math.max(canvas.width,canvas.height))
-   const w=Math.max(2,Math.round(canvas.width*k)&~1),h=Math.max(2,Math.round(canvas.height*k)&~1)
-   if(!rec&&(w!==c.width||h!==c.height)){c.width=w;c.height=h}
-   const s=Math.max(c.width/canvas.width,c.height/canvas.height)
-   ctx.drawImage(canvas,(c.width-s*canvas.width)/2,(c.height-s*canvas.height)/2,s*canvas.width,s*canvas.height)
+  canvas.style.filter=tint();lens.zoom=zoom
+  q('.optics input').oninput=e=>{
+   zoom=lens.zoom=+e.target.value;q('output').textContent=zoom.toFixed(1)+'×'
   }
-  function draw(){
-   fit()
-   if(rec){
-    stream?.getVideoTracks()[0]?.requestFrame?.()
-    const seconds=Math.floor((performance.now()-start)/1000)
-    q('small').textContent='REC  '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+  // The live lens sees the native WebGL surface. Only encode requested frames.
+  let last=-Infinity
+  copy=()=>{
+   if(!surface){
+    surface=document.createElement('canvas')
+    const k=Math.min(1,(video?960:1800)/Math.max(canvas.width,canvas.height))
+    surface.width=Math.max(2,Math.round(canvas.width*k)&~1)
+    surface.height=Math.max(2,Math.round(canvas.height*k)&~1)
    }
-   raf=requestAnimationFrame(draw)
+   const ctx=surface.getContext('2d',{alpha:false})
+   const s=Math.max(surface.width/canvas.width,surface.height/canvas.height)
+   ctx.filter=tint()
+   ctx.drawImage(canvas,(surface.width-s*canvas.width)/2,(surface.height-s*canvas.height)/2,s*canvas.width,s*canvas.height)
+   return surface
   }
-  draw()
+  lens.capture=()=>{
+   const now=performance.now()
+   if(!rec||now-last<1000/25)return
+   last=now;copy();stream.getVideoTracks()[0]?.requestFrame?.()
+   const sec=Math.floor((now-start)/1000)
+   q('small').textContent='REC  '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
+  }
  }
  function move(e){
   if(joy===e.pointerId){
@@ -88,7 +121,7 @@ export function phone(canvas,exit,effect,lens,open){
   }
  }
  el.onpointerdown=e=>{
-  if(!lens.live||e.target.closest('button'))return
+  if(!lens.live||e.target.closest('button,.optics'))return
   if(e.target.closest('[data-pad]'))joy=e.pointerId
   else drag={id:e.pointerId,x:e.clientX,y:e.clientY}
   el.setPointerCapture(e.pointerId);move(e)
@@ -104,7 +137,7 @@ export function phone(canvas,exit,effect,lens,open){
   if(!file){area.innerHTML='<p>Belum ada foto atau video.</p><button data-live>Kamera</button>';return}
   url=URL.createObjectURL(file)
   area.innerHTML=(file.type.startsWith('video')?'<video autoplay muted controls playsinline preload="auto" src="'+url+'"></video>':'<img src="'+url+'">')+
-   '<nav><button data-prev>‹</button><small>'+(i+1)+' / '+files.length+'</small><button data-next>›</button><button data-save>Unduh</button><button data-live>Kamera</button></nav>'+
+   '<nav><button data-prev>‹</button><small>'+(i+1)+' / '+files.length+'</small><button data-next>›</button><button data-save>Unduh</button><button data-erase>Hapus</button><button data-live>Kamera</button></nav>'+
    '<h3>Bagikan ke Sosial Media</h3><div class="shareTo">'+Object.entries(platforms).map(([name,[,color]])=>'<button style="background:'+color+'" data-to="'+name+'">'+name+'</button>').join('')+'</div><p></p>'
  }
  async function add(blob){
@@ -121,7 +154,7 @@ export function phone(canvas,exit,effect,lens,open){
   if(!canvas.captureStream||!window.MediaRecorder){q('small').textContent='Video tidak didukung';return}
   try{
    const type=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
-   stream=q('canvas').captureStream(24)
+   stream=copy().captureStream(24)
    rec=new MediaRecorder(stream,type?{mimeType:type}:{})
    const chunks=[]
    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
@@ -141,20 +174,27 @@ export function phone(canvas,exit,effect,lens,open){
   if('close'in d)return exit()
   if('capture'in d){
    if(video)return record()
-   effect?.('shutter');q('canvas').toBlob(add,'image/jpeg',.96)
+   effect?.('shutter')
+   const original=lens.capture
+   lens.capture=()=>{lens.capture=original;copy().toBlob(add,'image/jpeg',.96)}
    el.animate([{background:'white'},{background:'transparent'}],230)
    return
   }
+  if('view'in d){front=!front;lens.open(front,true);return}
+  if('retro'in d){retro=!retro;canvas.style.filter=tint();b.setAttribute('aria-pressed',retro);return}
   if(rec)return
   if('home'in d)return home()
   if('settings'in d||'map'in d)return open('map'in d?'map':'settings')
   if('video'in d){video=true;return live()}
-  if('view'in d){front=!front;lens.open(front,true);return}
   if('live'in d)video=false
   if('mode'in d)video=d.mode==='video'
   if('mode'in d||'live'in d)return live()
   if('library'in d){files=await album();if(!closed){i=0;return show()}return}
   if('next'in d||'prev'in d){i=(i+files.length+('next'in d?1:-1))%files.length;return show()}
+  if('erase'in d){
+   if(!confirm('Hapus berkas ini dari galeri?'))return
+   await erase(files[i]);files.splice(i,1);i=Math.max(0,Math.min(i,files.length-1));if(!closed)show();return
+  }
   if('save'in d)return download(files[i])
   if('copy'in d){try{await navigator.clipboard.writeText(caption);b.textContent='Tersalin'}catch{q('p').textContent=caption}}
   if(d.to){

@@ -78,27 +78,6 @@ export function details(scene, block) {
       }
       bake(g)
     }
-  for (const z of [4.75, 17.75, 30.75]) {
-    const g = group(scene, 0, 0, z)
-    for (let i = 0; i < 78; i++) {
-      const x = rnd() * 40 - 20,
-        v = (rnd() - 0.5) * 2.72
-      ball(g, i % 2 ? 0x98785d : 0xbdad7d, x, 0.019, v, 0.041 + rnd() * 0.129, 0.018, 0.062, 6)
-    }
-    bake(g, false)
-  }
-  const bench = group(scene, -4.3, 0, 11)
-  for (let i = 0; i < 3; i++) box(bench, light, 0, 0.499, i * 0.203, 1.98, 0.101, 0.181)
-  for (const i of [-1, 1]) box(bench, dark, i * 0.741, 0.23, 0.201, 0.169, 0.48, 0.486)
-  box(bench, wood, 0, 0.881, -0.053, 1.979, 0.278, 0.079)
-  for (const s of [-1, 1]) {
-    pole(bench, dark, [0.74 * s, 0.113, -0.024], [0.74 * s, 1.086, -0.104], 0.128)
-    for (const y of [0.806, 0.974]) ball(bench, ink, s * 0.746, y, -0.013, 0.039)
-    pole(bench, wood, [s * 0.74, 0.26, 0.184], [s * 0.35, 0.49, 0.184], 0.092)
-  }
-  bake(bench)
-  block(-4.3, 11.2, 2.01, 0.66)
-
   // Restrained warm dusk motes / tropical fireflies near market foliage & sawah edges
   const moteTex = paint(32, 32, (c) => {
     const g = c.createRadialGradient(16, 16, 0, 16, 16, 16)

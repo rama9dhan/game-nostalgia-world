@@ -36,6 +36,28 @@ export function companions(parent, street, onMeow, floorY) {
   })
 
   const all = [cat, ...strays]
+  const circuit=[[-22.3,4.75],[-7,4.75],[7,4.75],[29,4.75],[7,4.75],[7,17.75],[23.8,17.75],[37.9,17.75],[7,17.75],[7,30.75],[23,30.75],[-7,30.75],[-22.4,30.75],[-7,30.75],[-7,17.75],[-22.4,17.75],[-7,17.75],[-7,4.75]]
+  for(const o of strays){
+   const nodes=o.strayIndex%2?[...circuit].reverse():circuit
+   const start=nodes.findIndex(p=>p[1]>(o.z-1)&&p[1]<(o.z+1)&&Math.abs(p[0]-o.x)<14)
+   o.pts=[o.pts[0],...nodes.slice(start),...nodes.slice(0,start)]
+  }
+  let planAt=0
+  function roam(o,tx,tz,dt,t){
+    if(o.route?.length){
+     const [a,b]=o.route[0]
+     const rate=step(o,a,b,dt,o.speed||4.6)
+     if(hypot(a-o.x,b-o.z)<.077)o.route.shift()
+     else if(!rate)o.route=null
+     return rate||.01
+    }
+    const rate=step(o,tx,tz,dt,o.speed||4.6)
+    if(rate||hypot(o.x-tx,o.z-tz)<.18)return rate
+    if(t<planAt)return .01
+    planAt=t+.61
+    o.route=street.route(o.x,o.z,{x:tx,z:tz,parking:true})
+    return o.route.length?.01:0
+  }
   const { sin, cos, hypot, atan2 } = Math
   let petted, held, transfer, petTime = 0
   for (const o of all) {
@@ -52,6 +74,7 @@ export function companions(parent, street, onMeow, floorY) {
       o.yaw = use ? p.yaw : 0
       o.active = !held && !!p?.active
       if (o.active) held = o
+      o.route=null
       o.from = null
       o.pause = use ? .6 : 0
       o.love = 0
@@ -98,10 +121,7 @@ export function companions(parent, street, onMeow, floorY) {
     o.from = transfer
     o.active = !o.active
     held = o.active ? o : null
-    if(!held && o.pts && hypot(o.x-o.home[0],o.z-o.home[1])>10) {
-      o.pts=[[o.x,o.z],[o.x+1.5,o.z],[o.x,o.z+1],[o.x-1.5,o.z]].filter(([a,b])=>street.free(a,b))
-      o.wp=0
-    }
+    if(!held)o.route=null
     o.pause = 1.9
     o.love = 1.65
     petTime = 0
@@ -164,9 +184,15 @@ export function companions(parent, street, onMeow, floorY) {
         root.position.copy(anchor)
       } else {
         if (o===cat) {
-          if (!o.from && (dist>5.8 || !street.free(o.x,o.z))) {
+          if (!o.from && !street.free(o.x,o.z)) {
             place(o,x,z,yaw,1.04)
-            o.pause=.4
+          } else if(dist>4.2&&!o.from){
+            if(o.route?.length&&t>(o.repath||0)){o.route=null;o.repath=t+1.5}
+            pace=roam(o,x,z,dt,t)
+            if(pace>0&&dist>5.1){
+             const next=o.route?.[0]||[x,z]
+             pace=step(o,...next,dt,Math.min(8,dist))
+            }
           } else if(hero.userData.riding){
             const u=sin(yaw),v=cos(yaw)
             const side=(o.x-x)*v-(o.z-z)*u>=0?1:-1
@@ -176,15 +202,10 @@ export function companions(parent, street, onMeow, floorY) {
           } else if (!o.pause) o.yaw=atan2(x-o.x,z-o.z)
         } else if (!o.pause) {
           const [tx,tz]=o.pts[o.wp]
-          pace=step(o,tx,tz,dt,o.speed)
+          pace=roam(o,tx,tz,dt,t)
           if (!pace || hypot(tx-o.x,tz-o.z)<.16) {
             o.wp=(o.wp+1)%o.pts.length
-            o.pause=1.1+.4*o.wp
-            // A stray released across town walks to a reachable point locally.
-            if (!pace && hypot(tx-o.x,tz-o.z)>2) {
-              o.pts=[[o.x,o.z],[o.x+1.5,o.z],[o.x,o.z+1],[o.x-1.5,o.z]].filter(([a,b])=>street.free(a,b))
-              o.wp=0
-            }
+            o.pause=.63+.39*(o.wp%5);o.route=null
           }
         }
         root.position.set(o.x,floorY(o.x,o.z),o.z)
@@ -215,7 +236,7 @@ export function companions(parent, street, onMeow, floorY) {
       if(!o.from)root.rotation.y+=atan2(sin(angle),cos(angle))*(1-Math.exp(-dt*17))
       o.rig.shade.visible=!o.active && !o.from
       o.love=Math.max(0,o.love-dt)
-      o.rig.animate(dt,pace>0,contact,pace,dist<19 || o===cat || o.active,o.love)
+      o.rig.animate(dt,pace>0,contact,pace,true,o.love)
     }
   }
   return {items,strays,cat,all,save,restore,update,toggle,petStray,poseBeside,

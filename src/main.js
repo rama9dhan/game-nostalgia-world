@@ -12,6 +12,7 @@ import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
 import './melati.css'
 import './album.css'
+import './portal.css'
 import { menu } from './menu.js'
 import { wardrobe, appearance, outfits, randomAppearance } from './wardrobe.js'
 import { launch, leave, playing as legacyPlaying, warm } from './launcher.js'
@@ -571,7 +572,7 @@ async function special(id){
    save();sync()
   }
   const sceneOpt=active?{...opt,timeOfDay:world.period()}:opt
-  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done)
+  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done,config=>world?.customize(config))
  }catch(e){console.error(e);open('error')}
  finally{
   pendingLegacy=false;sync()
@@ -585,13 +586,20 @@ async function begin(k) {
   refresh()
   sound.start()
   try {
-    const progress=n=>{
-     const box=app.querySelector('#postcard')
-     if(!box)return
-     box.querySelector('.trail i').style.width=n+'%'
-     box.querySelector('small').textContent=n+'%'
-     if(n>50)box.querySelector('p').textContent='Pilih Dermaga di peta untuk balap speedboat.'
+    let shown=0,goal=0,stamp=performance.now()
+    const box=app.querySelector('#postcard')
+    const progress=n=>{goal=Math.max(goal,Math.min(100,n))}
+    const drawBar=now=>{
+     if(!box.isConnected)return
+     const delta=Math.min(.09,(now-stamp)*.001);stamp=now
+     shown=Math.min(goal,shown+delta*Math.max(32,(goal-shown)*4))
+     if(goal===100&&shown>99.4)shown=100
+     box.querySelector('.trail i').style.width=shown+'%'
+     box.querySelector('small').textContent=Math.floor(shown)+'%'
+     if(shown>50)box.querySelector('p').textContent='Cari papan seluncur di pantai barat.'
+     if(shown<100)requestAnimationFrame(drawBar)
     }
+    requestAnimationFrame(drawBar)
     await new Promise(requestAnimationFrame)
     const mod=await core()
     progress(12)
@@ -616,6 +624,7 @@ async function begin(k) {
       meow: sound.meow,
     })
     progress(100)
+    while(shown<100&&box.isConnected)await new Promise(requestAnimationFrame)
     await new Promise(r=>setTimeout(r,150))
     if(screen()!=='loading')return
     active = true

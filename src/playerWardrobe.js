@@ -1,3 +1,4 @@
+import {layers} from './surfaces.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { appearance, outfits, complexions, hairColors } from './wardrobe.js'
@@ -13,6 +14,8 @@ function tint(material, style) {
   const sway=material.userData.sway={value:new T.Vector3()}
   const face=material.userData.face={value:new T.Vector3()}
   material.onBeforeCompile = shader => {
+    shader.uniforms.cottonTex={value:layers.cotton}
+    shader.uniforms.threadTex={value:layers.weave}
     shader.uniforms.emotion=face;shader.uniforms.tuft=sway
     for (const [key, value] of Object.entries({ shirt, trim, denim, skin, hair }))
       shader.uniforms[key] = { value }
@@ -20,6 +23,7 @@ function tint(material, style) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint = position; transformed+=tuft*smoothstep(1.203,1.386,position.y)*(.68+.32*sin(35.*position.x+18.*position.z));')
     shader.fragmentShader = `
       varying vec3 restPoint;
+      uniform sampler2D cottonTex,threadTex;
       uniform vec3 emotion; uniform vec3 shirt, trim, denim, skin, hair;
       vec3 dyeCloth(vec3 base, vec3 dye, float intensity) {
         if (dye.r < 0.0) return base;
@@ -29,6 +33,8 @@ function tint(material, style) {
       .replace('#include <map_fragment>', `
         #include <map_fragment>
         vec3 c = diffuseColor.rgb;
+
+        float skinArea=smoothstep(.24,.56,c.r)*smoothstep(.055,.23,c.r-c.g)*(1.-smoothstep(.75,1.08,c.b/max(.001,c.r)));
         float h = restPoint.y;
         float w = abs(restPoint.x);
         bool isHair = h > 1.015 && (h > 1.205 || w > 0.113 || restPoint.z < 0.073);
@@ -46,6 +52,8 @@ function tint(material, style) {
         vec3 flesh=skin.r<0.?vec3(.79,.371,.17):skin;
         if (restPoint.z>.077 && h>1.02){
           vec2 eye=vec2((w-.060)/.034,(h-1.151)/.026);
+          float eyelid=(1.-smoothstep(.032,.149,abs(eye.y-.705+.32*eye.x*eye.x)))*(1.-smoothstep(.73,.97,abs(eye.x)));
+          c=mix(c,vec3(.041,.018,.012),.72*eyelid*(1.-emotion.x));
           if(length(eye)<1.12 && emotion.x>.01){
             float lash=1.-smoothstep(.075,.164,abs(eye.y-.055+.26*eye.x*eye.x));
             c=mix(c,mix(flesh,vec3(.053,.025,.016),lash),emotion.x*(1.-smoothstep(.94,1.12,length(eye))));
@@ -55,9 +63,42 @@ function tint(material, style) {
           float lower=1.-smoothstep(.008,.017,abs(smile));
           c=mix(c,flesh,lower*emotion.y*(1.-smoothstep(.027,.042,w))*.66);
           c=mix(c,vec3(.255,.044,.016),lip*emotion.y*.92);
+          float mouth=1.-smoothstep(.69,1.,length(vec2(w/.021,(h-1.075)/.0085)));
+          c=mix(c,vec3(.148,.041,.022),mouth*emotion.z*.76);
           c+=vec3(.058,.009,.003)*emotion.y*(1.-smoothstep(.0,.03,length(vec2(w-.083,h-1.111))));
         }
         diffuseColor.rgb = c;
+      `)
+      .replace('#include <roughnessmap_fragment>', `
+        #include <roughnessmap_fragment>
+        float fabric=smoothstep(.32,.47,restPoint.y)*(1.-smoothstep(.88,1.01,restPoint.y))*(1.-skinArea);
+        vec2 garmentUV=vMapUv*9.;
+        vec2 woven=texture2D(threadTex,garmentUV).rg;
+        float threads=sin(restPoint.x*1300.)*sin(restPoint.y*1520.);
+        roughnessFactor=mix(roughnessFactor,.37+.46*woven.g+.025*threads,fabric*.86);
+        roughnessFactor=mix(roughnessFactor,.58,skinArea*.71);
+      `)
+      .replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        vec2 weave=texture2D(cottonTex,garmentUV).xy*2.-1.;
+        normal=normalize(normal+vec3(weave*.39*fabric,0.));`)
+      .replace('#include <aomap_fragment>',`
+        #include <aomap_fragment>
+        reflectedLight.indirectDiffuse*=mix(1.,woven.r,fabric*.71);
+        // Real-time skin approximation: wrap the terminator and scatter warm backlight
+        // through thinner regions such as the ear rim. Keep eye whites and hair intact.
+        #if NUM_DIR_LIGHTS > 0
+         vec3 keyDir=directionalLights[0].direction;
+         float scatter=clamp((.41-dot(normal,keyDir))*.81,0.,1.);
+         float ear=smoothstep(.094,.149,abs(restPoint.x))*smoothstep(1.,1.09,restPoint.y);
+         float transmission=pow(max(0.,dot(normalize(vViewPosition),-keyDir)),3.);
+         float thickness=.043+(.067+.157*ear)*transmission;
+         reflectedLight.indirectDiffuse+=min(vec3(2.),directionalLights[0].color)*diffuseColor.rgb*vec3(1.,.418,.242)*skinArea*scatter*thickness;
+        #endif`)
+      .replace('#include <opaque_fragment>', `
+        float contour=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
+        outgoingLight+=vec3(.079,.052,.034)*contour*smoothstep(.28,1.22,restPoint.y);
+        #include <opaque_fragment>
       `)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;')
   }
@@ -215,6 +256,7 @@ export function dress(model, config) {
   material.map.anisotropy = 12
   tint(material, settings)
   const velocity=new T.Vector3(),goal=new T.Vector3()
+  let blinkAge=0,nextBlink=2.12,blinks=0,breathing=0
   let prevYaw=0,prevAir=0
   const head=model.getObjectByName('mixamorigHead')
   const gear = accessories(model, settings)
@@ -236,10 +278,18 @@ export function dress(model, config) {
        tuft.addScaledVector(velocity,delta).clampLength(0,.041)
       }
       const u=material.userData.face.value
-      const phase=t%3.68
-      u.x=1-T.MathUtils.smoothstep(Math.abs(phase-2.3),.018,.119)
-      u.y=T.MathUtils.damp(u.y,state.pet||state.grip||pace>3.2||state.phone||state.mood==='happy'?1:0,9,dt)
-      u.z=T.MathUtils.damp(u.z,pace>3.2||state.mood==='curious'?1:0,7,dt)
+      blinkAge+=dt
+      if(blinkAge>nextBlink+.17){
+       blinkAge=0;blinks++
+       nextBlink=blinks%7===0?.29:2.35+1.68*(.5+.5*Math.sin(blinks*1.93))
+      }
+      const blink=T.MathUtils.smoothstep(blinkAge,nextBlink-.072,nextBlink)*(1-T.MathUtils.smoothstep(blinkAge,nextBlink+.019,nextBlink+.161))
+      breathing+=dt*(2.19+.42*Math.min(4,pace))
+      const breath=state.inhale||0
+      const grin=state.selfie||state.pet?.98:state.grip?.78:state.water==='surf'||state.vault?.86:state.water==='swim'?.46:state.mood==='curious'?.35:.27
+      u.x=Math.max(blink,.086*breath)
+      u.y=T.MathUtils.damp(u.y,grin+.069*Math.sin(1.39*t)+.09*Math.sin(.69*t),5.6,dt)
+      u.z=T.MathUtils.damp(u.z,Math.max(breath,((pace>3.2||state.selfie)?.38:.054)*(.5+.5*Math.sin(breathing))),8,dt)
     },
     light(night) { material.emissiveIntensity = .025 + .145 * night },
     dispose() {

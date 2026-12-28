@@ -1,8 +1,8 @@
 import {activities} from './craft.js'
 import {coastline,seats,flag} from './shore.js'
-import {jet} from './adventures/speedboat/hull.js'
+
 import * as T from 'three'
-import {sea,swell} from './adventures/speedboat/ocean.js'
+import {sea} from './adventures/speedboat/ocean.js'
 import {mesh,tex} from './village.js'
 import {group,bake,box,pole,cyl,sign,ball} from './art.js'
 import {palm} from './land.js'
@@ -27,17 +27,13 @@ export function coast(scene,actors,street){
    cyl(shore,0xf7d489,x,.72,17.75+s*1.39,.208,.11)
   }
  }
- for(const [x,z,s] of [[-24.25,1,.82],[-22.15,8.7,.76],[-24,13.5,.82],[-23.4,23,.9],[-24,28,1]]){
+ for(const [x,z,s] of [[-24.25,1,.82],[-24.7,9.5,.73],[-24,13.5,.82],[-23.4,23,.9],[-24,28,1]]){
   const tree=group(scene);palm(tree,x,z,s)
 
   street.block(x,z,.46,.46)
  }
  for(const [x,z,s] of [[-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,26,.8],[38,35,.85],[29,36,.76],[20,35,.87],[10,36,1.04],[2,35,.8],[-10,36,.84],[-18,35,.93]]){
   const tree=group(scene);palm(tree,x,z,s);street.block(x,z,.42,.42)
- }
- for(let i=0;i<68;i++){
-  const z=-4+(i*.618%1)*36
-  if(Math.abs(z-17.75)>2)ball(shore,i%2?0xfaf3d1:0xc88c65,-25.98+Math.sin(i)*.51,.04,z,.154,.095,.1)
  }
  const lamp=new T.MeshBasicMaterial({color:0xffecd3})
  for(const x of [-26.4,-32.12]){
@@ -49,9 +45,6 @@ export function coast(scene,actors,street){
  board.rotation.y=1.19
  board.translateZ(.203)
  sign(board,'TELUK MELATI',0,0,0,2.17,.38,0x0a6469)
- const moored=group(actors,-32.2,0,15.3)
- jet(moored,0x1a8399).rotation.y=Math.PI/2
- moored.scale.setScalar(.84)
   const door=group(shore,0,0,8.13)
  for(const s of [-1,1]){
   box(door,0xcc536a,s*.85,1.39,0,.19,2.78,.32,.09)
@@ -61,6 +54,25 @@ export function coast(scene,actors,street){
  ball(door,0xffc44e,0,2.86,0,.55,.46,.29)
  for(let i=0;i<2;i++)box(door,0xa67c70,0,.06+i*.089,.14,2.17-i*.18,.123,.92-i*.29,.06)
  street.block(0,8.13,1.85,.58)
+ const hinge=group(actors,-.744,.17,8.221)
+ box(hinge,0xe7648e,.749,1.207,0,1.486,2.416,.139,.057)
+ for(const side of [-1,1]){
+  for(const [y,h] of [[.55,.674],[1.68,1.103]]){
+   box(hinge,0xb93d6f,.749,y,side*.067,1.192,h,.055,.035)
+   box(hinge,0xfa95b7,.749,y,side*.094,1.115,h-.083,.046,.035)
+   for(const q of [-1,1])box(hinge,0xffb6cc,.749+q*.607,y,side*.09,.042,h+.018,.044)
+  }
+  for(let i=0;i<19;i++){
+   const x=.231+.057*i
+   box(hinge,i%2?0xf581a3:0xf289ae,x,1.63+.14*Math.sin(i*3),side*.118,.006,.33+.26*Math.sin(i*1.8),.004)
+  }
+  box(hinge,0x993052,1.315,1.08,side*.089,.169,.315,.082,.044)
+  ball(hinge,0xe79a2b,1.315,1.086,side*.139,.213,.224,.12)
+  const knob=mesh(hinge,new T.SphereGeometry(.104,24,14),new T.MeshStandardMaterial({color:0xffc344,metalness:.59,roughness:.21,emissive:0x462209}),1.315,1.087,side*.22)
+  knob.castShadow=true
+ }
+ for(const y of [.28,1.21,2.12])cyl(hinge,0xf6c266,0,y,0,.046,.206,1,12)
+ bake(hinge)
  const gate=mesh(actors,new T.PlaneGeometry(1.55,2.44),new T.ShaderMaterial({
   uniforms:{t:{value:0},nearby:{value:0}},side:2,
   vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -79,9 +91,8 @@ export function coast(scene,actors,street){
  return (t,period,x,z,cloud,weather)=>{
   birds(t);flags.forEach(fn=>fn(t,weather))
   animate(t,period,.068,cloud,scene.userData)
-  moored.position.y=-.21+swell(-31,15.3,t,.17)
-  moored.rotation.z=.05*Math.cos(t*1.7)
   const f=1-T.MathUtils.smoothstep(Math.hypot(x,z-8.13),1.3,5)
+  hinge.rotation.y=-1.48*T.MathUtils.smoothstep(f,.42,1)
   gate.material.uniforms.t.value=t;gate.material.uniforms.nearby.value=f
   stars.forEach((o,i)=>{
    o.position.set(Math.cos(i*4+t)*(.53+.67*f),.2+(i*.71+t*.55)%2.9,8.2+Math.sin(i*4+t)*.52)

@@ -8,12 +8,13 @@ export function software(gl) {
 
 export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid') {
   const gl = renderer.getContext()
-  if (!software(gl)) {
+  if (!software(gl)||new URLSearchParams(location.search).has('cinema')) {
     // GPU WebGL: Single-pass tilt shift, bloom and vignette.
     const target = new T.WebGLRenderTarget(1, 1, {
       minFilter: T.LinearFilter,
       magFilter: T.LinearFilter,
       type: T.HalfFloatType,
+      depthTexture:new T.DepthTexture(1,1),
       samples: 0,
     })
     // On a stationary camera, reuse the last scenery pass for up to two
@@ -49,6 +50,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     const postMat = new T.ShaderMaterial({
       uniforms: {
         tDiffuse: { value: target.texture },
+        sceneDepth:{value:target.depthTexture},clipRange:{value:new T.Vector2(cam.near,cam.far)},
         uTexel: { value: new T.Vector2(1 / 1280, 1 / 720) },
         uStrength: { value: 1.0 },
       },
@@ -60,7 +62,12 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           gl_Position = vec4(position.xy, 0.0, 1.0);
         }`,
       fragmentShader: `varying vec2 vUv;
-        uniform sampler2D tDiffuse;
+        uniform sampler2D tDiffuse,sceneDepth;
+        uniform vec2 clipRange;
+        float eyeDepth(vec2 p){
+          float z=texture2D(sceneDepth,p).r;
+          return clipRange.x*clipRange.y/mix(clipRange.y,clipRange.x,z);
+        }
         uniform vec2 uTexel;
         uniform float uStrength;
 
@@ -113,7 +120,22 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           col += bloomSum;
           }
 
-          // Clean realistic Cozy 3D color balance + ultra-subtle edge vignette
+          // Paired depth taps reject planar slopes and distant silhouettes.
+          float depth=eyeDepth(vUv);
+          if(depth<34.&&uStrength>.7){
+            float radius=clamp(63./max(.5,depth),2.,13.);
+            float ao=0.;
+            for(int i=0;i<4;i++){
+              float a=.785398*float(i)+.19;
+              vec2 offset=vec2(cos(a),sin(a))*uTexel*radius*(.54+.15*float(i));
+              float l=depth-eyeDepth(vUv-offset),r=depth-eyeDepth(vUv+offset);
+              float concavity=max(0.,l+r-.002*depth);
+              ao+=smoothstep(.003,.13,concavity)*(1.-smoothstep(.18,.45,max(abs(l),abs(r))));
+            }
+            col*=1.-.064*ao*(1.-smoothstep(19.,34.,depth));
+          }
+          float lightness=dot(col,vec3(.2126,.7152,.0722));
+          col*=mix(vec3(.959,.988,1.043),vec3(1.042,1.003,.961),smoothstep(.055,.83,lightness));
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
           col = mix(vec3(luma), col, 1.05);
           vec2 d = (vUv - 0.5) * vec2(1.05, 1.0);
@@ -194,6 +216,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           target.setSize(w, h)
           postMat.uniforms.uTexel.value.set(1 / w, 1 / h)
         }
+        postMat.uniforms.clipRange.value.set(cam.near,cam.far)
         postMat.uniforms.uStrength.value = q === 'high' ? 1.0 : scale < .78 ? .68 : .78
         const still = q==='mid' && cam.position.distanceToSquared(backgroundCam.position)<1e-8 &&
           cam.quaternion.angleTo(backgroundCam.quaternion)<.00005 && Math.abs(cam.fov-backgroundCam.fov)<.001

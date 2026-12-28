@@ -5,7 +5,7 @@ import {mesh,slab} from './village.js'
 
 export const gates=[4.75,17.75,30.15]
 export const rails=[[-7.2,2.98],[6.52,15.91],[19.59,28.47],[31.83,33.48]]
-export const seats=[[-24,6.98],[-24,11],[-24.12,25.6]]
+export const seats=[[-24,6.98],[-24.55,11.45],[-24.12,25.6]]
 export const tideLine=z=>-26.61+.39*Math.sin(.48*z)+.17*Math.cos(z*1.38)
 export function terrainY(x,z){
  const pier=Math.abs(z-17.75)<1.49&&x< -25.27
@@ -28,7 +28,7 @@ export function coastline(scene,actors,street){
    box(timber,[0xb27c4d,0xc78f56,0xd29a62,0xcf9257][i%4],-21.06,h/2,z,.105,h,.159,.045)
    if(i===0||i===count||i%9===0){
     cyl(timber,0x875333,-21.06,.54,z,.173,1.09,.92,9)
-    cyl(timber,0xe5c089,-21.06,1.06,z,.193,.097,1,9)
+    cyl(timber,0xe5c089,-21.06,1.123,z,.193,.097,1,9)
    }
   }
  }

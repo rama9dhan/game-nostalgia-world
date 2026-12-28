@@ -54,7 +54,7 @@ for (const g of destinations) {
   console.log(g.routeId || g.id, path.length, path.at(-1))
 }
 assert.equal(s.free(0, -4), false)
-assert.equal(s.free(-2, -1), false)
+assert.equal(s.free(-2, -1), true)
 assert.equal(s.free(7, 5), true)
 assert.equal(s.free(-21, 0), false) // beach extension
 assert.equal(s.free(-27, 0), false)
@@ -63,6 +63,7 @@ assert.equal(s.free(-34,17.75),false)
 assert.equal(s.free(1, 34), true) // south beach
 assert.equal(s.free(1, 43), false)
 assert.equal(s.free(3.14, 3), false)
+for(const g of games.filter(g=>['air','gimbot'].includes(g.id)))assert(!s.free(g.x,g.z))
 for (const g of destinations)
   for (const other of destinations) {
     const [x, z] = paths.get(g)

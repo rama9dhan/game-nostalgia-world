@@ -274,9 +274,9 @@ export function evening(scene, renderer) {
     // Lapangan outer corners (never in field center)
     [-6.6, 11.2], [6.6, 11.2],
     // South perimeter fence (z = 31.85)
-    [-17.5, 31.85], [-11.5, 31.85], [22.8, 31.85], [28.8, 31.85], [34.5, 31.85],
+    [-17.5, 31.85], [-11.5, 31.85], [21.1, 31.85], [28.8, 31.85], [34.5, 31.85],
     // Sawah & Kebun Cabai bund edges (outside walkable path centers)
-    [29.8, 10.2], [31.8, 22.4], [20.8, 21.8], [26.8, 6.15],
+    [29.8, 10.2], [31.8, 22.4], [22.2, 19.45], [26.8, 6.15],
   ]
   for (const [lx, lz] of extraPosts) {
     pole(lamp, dark, [lx, 0, lz], [lx, 2.55, lz], 0.045)
@@ -814,7 +814,7 @@ export function evening(scene, renderer) {
       return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')
     },
     lanterns,
-    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring') {
+    update(cam, z, override, quality = 'mid', t = 0, timeOfDay = 'auto', heroPos = null, season = 'spring', weather='clear') {
       const q = quality === 'low' ? 0 : quality === 'high' ? 2 : 1
       const first = lastT === null
       const dt = lastT === null ? 1.0 : Math.min(0.1, Math.max(0.001, t - lastT))
@@ -941,13 +941,13 @@ export function evening(scene, renderer) {
       scene.fog.density = curFogD
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-      hemi.intensity = curHemiI*(.99-.18*k)
+      hemi.intensity = curHemiI*(.926-.135*k)
       sun.color.copy(curSunCol)
-      sun.intensity = curSunI*(1.07+.072*curMix-.16*k)
+      sun.intensity = curSunI*(1.125+.089*curMix-.16*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-      scene.environmentIntensity = .36 - .24*k
+      scene.environmentIntensity = .415 - .263*k
       if (lastSeason!==season || (Math.abs(lastShade-k)>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k
@@ -1058,9 +1058,9 @@ export function evening(scene, renderer) {
       }
 
       // Animate soft drifting daytime cloud shadows
-      cloudMesh.visible = q > 0 && k < 0.45
+      cloudMesh.visible = weather==='cloud' && q > 0 && k < 0.45
       if (cloudMesh.visible) {
-        cloudMat.opacity = (1 - k * 2.2) * 0.52
+        cloudMat.opacity = (1 - k * 2.2) * .092
         for (let i = 0; i < cloudCount; i++) {
           const cx = ((t * 0.65 + i * 14.5) % 84) - 34
           const cz = -2 + (i * 6.4) % 34

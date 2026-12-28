@@ -5,7 +5,7 @@ import {mesh,slab,disposeScene} from './village.js'
 import {bake,group,ball,pole,box} from './art.js'
 
 export function sling(opt,done){
- const ui=cabinet('ketapel',done,'Petik 8 buah dalam 60 detik. Ketuk sasaran atau tarik kantong ketapel ke belakang lalu lepas. Hindari kaca dan sarang tawon. Setiap tembakan tepat menambah kombo.',[])
+ const ui=cabinet('ketapel',done,'Petik 8 buah dalam 60 detik. Seret untuk membidik dengan lintasan titik lalu lepas. Hindari kaca dan sarang tawon. Setiap tembakan tepat menambah kombo.',[])
  ui.volume=opt.master*opt.effects
  const gl=new T.WebGLRenderer({canvas:ui.view,antialias:true})
  gl.toneMapping=T.ACESFilmicToneMapping
@@ -156,12 +156,6 @@ export function sling(opt,done){
   const a=pull?width*.5-dx*2.8:x,b=pull?height*.59-dy*1.9:y
   dir.set(2*a/width-1,1-2*b/height,.2).unproject(cam).sub(cam.position).normalize()
   goal.copy(cam.position).addScaledVector(dir,-cam.position.z/dir.z)
-  let best=.54
-  for(const o of targets){
-   if(o.dead)continue
-   const d=dir.clone().cross(o.g.position.clone().sub(cam.position)).length()
-   if(d<best){best=d;goal.copy(o.g.position)}
-  }
   pocket.copy(start);pocket.z+=.72*drag.pull;pocket.x+=clamp(dx/height,-.31,.31);pocket.y+=clamp(-dy/height,-.34,.34)
  }
  ui.listen(ui.view,'pointerdown',e=>{
@@ -173,7 +167,7 @@ export function sling(opt,done){
  ui.listen(ui.view,'pointercancel',()=>drag=null)
  ui.listen(ui.view,'pointerup',e=>{
   if(!ui.active||drag?.id!==e.pointerId)return
-  aim(e);drag=null;shot={p:pocket.clone(),t:0};ui.beep(204,.095)
+  aim(e);const release=drag.pull>.1;drag=null;if(!release)return;shot={p:pocket.clone(),t:0};ui.beep(204,.095)
  })
  function arc(out,from,u){
   out.lerpVectors(from,goal,u)
@@ -216,7 +210,7 @@ export function sling(opt,done){
   if(shot){
    const n=Math.max(1,Math.ceil(dt*120))
    for(let j=0;j<n&&shot;j++){
-    shot.t+=dt/.54;arc(stone.position,shot.p,shot.t)
+    shot.t+=dt/(n*.54);arc(stone.position,shot.p,shot.t)
     const o=targets.find(o=>!o.dead&&o.g.position.distanceTo(stone.position)<o.r)
     if(o||shot.t>1.12){shot=null;hit(o)}
    }
