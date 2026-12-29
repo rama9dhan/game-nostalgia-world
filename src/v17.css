@@ -47,3 +47,13 @@
 #inside #readable.printBook p:empty{display:none}
 #inside #readable.printBook>button{font-size:14px;padding:6px 11px}
 @media(max-width:445px){#inside #readable.printBook{inset:auto 5vw 5vh;padding:12px}#inside #readable.printBook>button{font-size:12px;padding:6px 7px}}
+
+.tempMedia{display:block;padding:6px 10px;border-radius:10px;background:#ffdd97;color:#59270a;font:800 13px Nunito,sans-serif}
+#hud #torch17 button{max-width:100%}
+#hud .gestures.riding button{min-width:40px;min-height:40px}
+
+#hud.onWheel>:not(#gondola){display:none!important}
+#gondola:not([hidden]){position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding-bottom:max(22px,env(safe-area-inset-bottom));touch-action:none;pointer-events:auto;cursor:grab}
+#gondola button{display:flex;gap:9px;align-items:center;padding:12px 18px;min-height:46px;color:#fff8dc;background:#0e5959;border:2px solid #ffedbd;border-radius:28px;box-shadow:0 3px 0 #44302288;font:900 15px Nunito,sans-serif}
+#gondola [data-land]{color:#502b1c;background:#ffca62}
+#gondola svg{width:21px;height:21px}

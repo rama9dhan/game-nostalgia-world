@@ -50,7 +50,7 @@ export function bicycle(parent,floorY,free){
   pole(fork,leather,[s*.132,.914,-.123],[s*.251,.914,-.123],.034)
   pole(fork,gold,[s*.132,.914,-.123],[s*.143,.914,-.123],.037)
   pole(fork,steel,[s*.148,.902,-.085],[s*.148,.914,-.123],.023)
-  grips.push(group(fork,s*.188,.914,-.123))
+  grips.push(group(fork,s*.199,.914,-.123))
   pole(body,dark,[-.056,R+s*.039,-half],[-.056,crankY+s*.079,-.034],.009)
   pole(drive,steel,[s*.072,0,0],[s*.083,s*throwRadius,0],.019)
   pole(drive,dark,[s*.08,s*throwRadius,0],[s*.154,s*throwRadius,0],.018)

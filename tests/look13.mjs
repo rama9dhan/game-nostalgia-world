@@ -23,7 +23,7 @@ try{
  await page.addInitScript(()=>window.top===window&&localStorage.setItem('gnw:world:1',JSON.stringify({version:1,position:{x:-8.88,z:4.75,yaw:-1.53,cameraYaw:1.61},options:{master:.08,quality:'high',season:'summer',camera:'third'}})))
  await page.reload();await click('[data-act=continue]');await page.waitForFunction(()=>window.worldStats)
  await wait(3300);await shot('melati')
- await click('[data-action=pause]');await click('[data-act=settings]');await click('[data-wet]')
+ await click('[data-action=pause]');await click('[data-wet]');await click('[data-act=settings]')
  await page.waitForFunction(()=>worldStats.wet)
  await wait(700);await shot('wet')
  await page.selectOption('[data-opt=timeOfDay]','evening');await page.waitForFunction(()=>worldStats.period==='evening')

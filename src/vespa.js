@@ -19,7 +19,7 @@ export function vespa(parent,floorY,free){
  const frame=group(parent),fork=group(frame,0,0,.51),rear=group(frame,0,.196,-.51),front=group(fork,0,.196,0)
  const grips=[],pedals=[]
  for(const s of [1,-1]){
-  grips.push(group(fork,s*.195,.957,-.308))
+  grips.push(group(fork,s*.217,.957,-.308))
   pedals.push(group(frame,s*.125,.213,.104))
  }
  const bike=chassis(parent,floorY,free,{frame,fork,grips,pedals,rear,front,R:.196,half:.51,motor:true})
@@ -33,6 +33,9 @@ export function vespa(parent,floorY,free){
   }else frame.add(fit(model))
   frame.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.layers.mask=frame.layers.mask}})
  }
- new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/models/vespa_biru.glb').then(install).catch(()=>install(enamel()))
+ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/models/vespa_biru.glb').then(g => {
+  install(g.scene)
+  bike.model='glb'
+ }).catch(()=>{install(enamel());bike.model='fallback'})
  return bike
 }

@@ -1,4 +1,5 @@
 import './stub.mjs'
+import { coastPaths } from '../src/evacuation.js'
 import { readFile } from 'node:fs/promises'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -77,3 +78,20 @@ for(const [x,z] of [[-26,4.75],[42.3,17.75],[-7,-12],[6.6,38]]){
  assert(s.route(0,1.6,{parking:true,x,z}).length>0)
 }
 console.log('Coast and entrances OK')
+
+const exits=coastPaths(s),timings=[]
+while(!exits.ready){
+ const t=performance.now()
+ exits.step()
+ timings.push(performance.now()-t)
+}
+timings.sort((a,b)=>a-b)
+const spawns=[[1.45,1.9],[-6.5,4.6],[10.5,4.4],[-17.5,4.6],[-5,17.6],[-17.2,17.6],[-4.5,30.4],[10.1,2],[-7.24,5.33],[-1.95,2.67]]
+for(const [x,z] of spawns){
+ const steps=exits.path(x,z)
+ assert(steps.length>0,'Missing evacuation route from '+[x,z])
+ assert.equal(steps.at(-1)[0],-22.5)
+ for(const step of steps)assert(s.free(...step))
+}
+assert.deepEqual(exits.path(0,NaN),[])
+console.log('Evacuation routes:',spawns.length,'slices:',timings.length,'p95 ms:',timings[Math.floor(.95*timings.length)].toFixed(2))

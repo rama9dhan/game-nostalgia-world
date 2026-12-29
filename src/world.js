@@ -1,3 +1,5 @@
+import {gate,passenger} from './wheel-ride.js'
+import {words,ignite} from './actions18.js'
 import { lampBounds } from './lamps.js'
 import { rails as beachRails } from './shore.js'
 import { islandRails as otherRails } from './island.js'
@@ -33,7 +35,7 @@ export const loadArt = (progress=()=>{}) => {
 }
 import { details } from './details.js'
 import { places } from './places.js'
-import { loadCats } from './cat-models.js'
+import { loadCats,lightCats } from './cat-models.js'
 import { snowfall } from './snow.js'
 import { companions } from './companions.js'
 import { warm } from './launcher.js'
@@ -58,7 +60,7 @@ export function createWorld(opt, callbacks) {
   // Draw nearby opaque surfaces first, so occluded stalls skip fragment work.
   renderer.setOpaqueSort((a,b) => a.groupOrder-b.groupOrder || a.renderOrder-b.renderOrder || a.z-b.z || a.id-b.id)
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.03
+  renderer.toneMappingExposure = 1.067
   renderer.outputColorSpace = T.SRGBColorSpace
   const canvas = renderer.domElement
   canvas.id = 'game'
@@ -105,10 +107,16 @@ export function createWorld(opt, callbacks) {
   const sky = evening(scene, renderer),
     sun = sky.sun
   const ao=groundContact(street)
-  const sites=[]
-  street.fuel=(name,x,z,w,d,h)=>sites.push({id:'fuel'+sites.length,kind:'fuel',title:['Sulut '+name,'Ignite '+name],name,x,z,w,d,h})
+  const sites=[],say=k=>words(opt,k)
+  street.fuel=(name,x,z,w,d,h)=>sites.push({id:'fuel'+sites.length,kind:'fuel',title:ignite(name),name,x,z,w,d,h})
+  const block=street.block
+  street.block=(x,z,w,d)=>{
+    block(x,z,w,d)
+    if(w>0&&d>0&&w<5.3&&d<5.3&&!sites.some(o=>Math.hypot(o.x-x,o.z-z)<.23))
+     street.fuel('properti',x,z,Math.max(.27,w),Math.max(.27,d),Math.min(2.1,Math.max(.81,w,d)))
+  }
   const landscaping=(x,z,w,d,type,height)=>{
-   street.block(x,z,w,d)
+   block(x,z,w,d)
    if(type)street.fuel(type,x,z,w,d,height)
   }
   terrain(scene,ao.map)
@@ -156,6 +164,7 @@ export function createWorld(opt, callbacks) {
   }
   // Thin objects should steer the lens horizontally instead of zooming
   // through the player's head. Tall, wide obstacles still shorten the boom.
+  obstacle(15.84,1.67,.75,1.25,.7)
   const poles=[]
   lampBounds({block:(u,v)=>poles.push([u,v,.24])})
   for(const o of sites)if(o.name==='pohon')poles.push([o.x,o.z,.4])
@@ -171,7 +180,7 @@ export function createWorld(opt, callbacks) {
   hud.append(loads)
   const gearButtons = () => {
     loads.innerHTML=!gear.held&&!flock.held&&!toys.held&&['pet','cat'].includes(near?.kind)?
-     '<button data-cat-extra="1">'+symbol(near.kind==='cat'?'wave':'cat')+(near.kind==='cat'?'Elus':'Gendong')+'</button>':''
+     '<button data-cat-extra="1">'+symbol(near.kind==='cat'?'wave':'cat')+(say(near.kind==='cat'?'pet':'cat'))+'</button>':''
   }
   const toggle = (o) => {
     if (!o) return
@@ -224,10 +233,10 @@ export function createWorld(opt, callbacks) {
   let heroPoseTimer = 0
 
   const tricks=actions(actors,hud)
-  function space(u,v,except){
-   for(const k in garage){
+  function space(u,v,except,spots=garage){
+   for(const k in spots){
     if(k===except)continue
-    const p=garage[k],a=u-p.x,b=v-p.z
+    const p=spots[k],a=u-p.x,b=v-p.z
     if(Math.abs(a)>1.1||Math.abs(b)>1.1)continue
     const s=Math.sin(p.yaw),c=Math.cos(p.yaw)
     const end=k==='board'?.24:.478
@@ -252,35 +261,74 @@ export function createWorld(opt, callbacks) {
   }
   function park(k,at){
     const p=garage[k]=at
+    const fuel=sites.find(o=>o.parking===k)
+    if(fuel&&!fuel.lit){fuel.x=p.x;fuel.z=p.z}
     if(cycles[k])cycles[k].park(p)
     else tricks.park(p,set.floorY(p.x,p.z))
   }
-  function beside(p){
-    for(const a of [1.57,-1.57,2.3,-2.3,0,3.14]){
-      const x=p.x+.56*Math.sin(p.yaw+a),z=p.z+.56*Math.cos(p.yaw+a)
-      if(street.free(x,z)&&street.free((p.x+x)/2,(p.z+z)/2))return {x,z,parking:true}
+  // Test the complete snapshot, never yesterday's garage.
+  function restoreGarage(rides){
+    const next={}
+    const keys=Object.keys(garage).sort((a,b)=>Number(!!rides?.[b])-Number(!!rides?.[a]))
+    function fits(id,p){
+      if(!valid(p)||!street.free(p.x,p.z))return false
+      for(const f of [-1,0,1]){
+        const r=f*(id==='board'?.235:.47)
+        if(!space(p.x+Math.sin(p.yaw)*r,p.z+Math.cos(p.yaw)*r,id,next))return false
+      }
+      return true
     }
-    return {...p,parking:true}
+    for(const k of keys){
+      let p=rides?.[k]||homeGarage[k]
+      if(fits(k,p))next[k]=p
+    }
+    for(const k of keys)if(!next[k]){
+      const p=valid(rides?.[k])?rides[k]:homeGarage[k]
+      search:for(const center of [p,homeGarage[k]])for(let i=0;i<=16;i++)for(let j=0;j<16;j++){
+        const q={x:center.x+i*.25*Math.sin(j*Math.PI/8),z:center.z+i*.25*Math.cos(j*Math.PI/8),yaw:center.yaw}
+        if(fits(k,q)){next[k]=q;break search}
+      }
+    }
+    for(const k of keys)park(k,next[k]||homeGarage[k])
+  }
+  const walkable=(u,v)=>street.free(u,v)&&space(u,v,'')
+  const route=dest=>street.route(x,z,dest,walkable)
+  function beside(p){
+    for(const r of [.64,.79,1.06])for(const a of [1.57,-1.57,2.3,-2.3,0,3.14]){
+      const x=p.x+r*Math.sin(p.yaw+a),z=p.z+r*Math.cos(p.yaw+a)
+      if(walkable(x,z)&&street.free((p.x+x)/2,(p.z+z)/2))return {x,z,parking:true}
+    }
+    return null
   }
   function requestRide(k){
     if(sea.active||vault||crossing||tricks.jumping||gear.busy||gear.petting||gear.held||toys.held||flock.held||stepOn)return
     const riding=bike.mounted?bike.id:tricks.skating?'board':null
     if(riding){
-      mount(false)
-      if(k===riding){
-        const p=beside(garage[k])
-        path=[[p.x,p.z]]
-        return
-      }
+      if(!dismount())return
+      if(k===riding)return
     }
     if(pickup===k){pickup=null;path=[];hint.hidden=true;return}
     tricks.reset();selected=null;stepHeight=null
-    path=street.route(x,z,beside(garage[k]))
-    if(!path.length)path=street.route(x,z,{...garage[k],parking:true})
-    if(!path.length){hint.hidden=false;hint.textContent='Jalan terhalang';return}
+    const stand=beside(garage[k])
+    path=stand?route(stand):[]
+    if(path.length&&Math.hypot(path.at(-1)[0]-garage[k].x,path.at(-1)[1]-garage[k].z)>.92)path=[]
+    if(!path.length){hint.hidden=false;hint.textContent=say('blocked');return}
     pickup=k
-    hint.textContent=k==='vespa'?'Menuju Vespa…':k==='bike'?'Menuju sepeda…':'Menuju skateboard…'
+    hint.textContent=opt.lang==='en'?('Walking to '+(k==='board'?'skateboard':k==='vespa'?'Vespa':'bike')+'…'):k==='vespa'?'Menuju Vespa…':k==='bike'?'Menuju sepeda…':'Menuju skateboard…'
     hint.hidden=false
+  }
+  function dismount(){
+    if(!bike.mounted&&!tricks.skating)return true
+    const k=tricks.skating?'board':bike.id,old=garage[k]
+    garage[k]={x,z,yaw}
+    const spot=beside(garage[k])
+    garage[k]=old
+    if(!spot){hint.textContent=say('blocked');hint.hidden=false;return false}
+    mount(false);tricks.reset()
+    x=spot.x;z=spot.z;stepHeight=null
+    player.root.position.set(x,set.floorY(x,z),z)
+    path=[];velX=velZ=0
+    return true
   }
   function mount(on){
     if(!on){
@@ -302,9 +350,9 @@ export function createWorld(opt, callbacks) {
     else if(!bike.motor){bike.rest=1;bike.seat.set(.036,.621,-.001)}
     tricks.tools.classList.toggle('riding',on)
     const bikeKey=tricks.tools.querySelector('[data-emote='+bike.id+']')
-    bikeKey.setAttribute('aria-pressed',String(on))
-    bikeKey.title=bike.motor?(on?'Turun (V)':'Vespa (V)'):on?'Turun (Q)':'Sepeda (Q)'
-    bikeKey.setAttribute('aria-label',bikeKey.title)
+    bikeKey?.setAttribute('aria-pressed',String(on))
+    if(bikeKey)bikeKey.title=bike.motor?(on?'Turun (V)':'Vespa (V)'):on?'Turun (Q)':'Sepeda (Q)'
+    bikeKey?.setAttribute('aria-label',bikeKey.title)
     hint.hidden=true
   }
   function bell(){
@@ -337,6 +385,18 @@ export function createWorld(opt, callbacks) {
     const f=(j+.5)/sections
     street.fuel('pagar',u+(a-u)*f,v+(b-v)*f,Math.abs(a-u)/sections+.11,Math.abs(b-v)/sections+.11,1.02)
    }
+  }
+  for(const [u,v,r] of poles)if(!sites.some(o=>Math.hypot(o.x-u,o.z-v)<.25))street.fuel('lampu',u,v,r,r,3)
+  for(const u of [16,25,35])street.fuel('jembatan',u,7.24,2,3.4,.9)
+  for(const u of [-26.7,-29.5,-32.3])street.fuel('dermaga',u,17.75,2.8,2.65,.76)
+  for(const o of [...activities,...visits,...toys.items]){
+    if(!Number.isFinite(o.x+o.z)||sites.some(b=>Math.hypot(b.x-o.x,b.z-o.z)<.35))continue
+    street.fuel(o.id==='portal'?'pintu':o.seat?'bangku':o.kind==='prop'?'properti':'meja',o.x,o.z,1.15,.81,1.04)
+  }
+  for(const k in garage){
+    street.fuel('kendaraan',garage[k].x,garage[k].z,.82,1.36,1)
+    sites.at(-1).parking=k
+    sites.at(-1).follow=()=>k===bike.id&&bike.mounted||k==='board'&&tricks.skating?{x,z}:garage[k]
   }
   const fire=bonfire(scene,actors,hud,street,sites,()=>[...gear.all,...flock.animals])
   function torchReady(){return fire.on&&!sea.active&&!bike.mounted&&!tricks.skating&&!tricks.seated&&!gear.held&&!gear.busy&&!toys.held&&!flock.held&&!preview&&!stepOn}
@@ -423,7 +483,7 @@ export function createWorld(opt, callbacks) {
 
   const rig = cameraRig(cam, hud, opt, solids, callbacks.save, onPhoto,set.floorY)
 
-  const points = [...activities, ...gear.items, ...gear.strays, ...toys.items,...visits]
+  const points = [gate,...activities, ...gear.items, ...gear.strays, ...toys.items,...visits]
   let x,
     z,
     yaw,
@@ -444,6 +504,18 @@ export function createWorld(opt, callbacks) {
     frames = [],
     paused = false,
     curNight = 0
+  const wheel=passenger(hud,cam,set.spin,say,getOff)
+  function getOff(){
+    if(!wheel.active)return
+    wheel.finish()
+    player.root.visible=player.contact.visible=true
+    player.root.position.set(x,set.floorY(x,z),z)
+    player.root.rotation.set(0,yaw,0)
+    player.animate(t,.48,0,yaw,{})
+    fx=x;fz=z;rig.enable(true);controls.enable(true);rig.align(yaw)
+    previous=null
+    canvas.animate([{opacity:.1},{opacity:1}],325)
+  }
   const pos = () => ({ x, z, yaw,...(sea.active?sea.lastLand:vault?{x:vault.x,z:vault.z}:{}), cameraYaw: rig.az, zone: zone?.id, gear: gear.save(), props: toys.save(),rides:remember() })
   let selected = null,
     translate
@@ -456,6 +528,11 @@ export function createWorld(opt, callbacks) {
   })
   addEventListener('keydown', (e) => {
     if (!running || preview || e.repeat || e.ctrlKey || e.metaKey || rig.filming) return
+    if(wheel.active){
+      if(e.code==='KeyC')wheel.switchView()
+      if(['KeyE','Space'].includes(e.code))getOff()
+      return
+    }
     if(e.code==='KeyB'){requestRide('board');return}
     if(e.code==='KeyJ')return jump()
     if(sea.active||vault)return
@@ -514,6 +591,7 @@ export function createWorld(opt, callbacks) {
   addEventListener('melati-layout', recover)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const eligible = (o) => {
+    if(o===gate)return !bike.mounted&&!tricks.skating&&!sea.active&&!gear.held&&!flock.held&&!toys.held&&!tricks.jumping&&distance(gate)<1.32
     if(o.kind==='sea')return sea.near(x,z)===o
     if(sea.active)return false
     if(o.kind==='vehicle')return !gear.held&&!toys.held&&!flock.held
@@ -551,6 +629,12 @@ export function createWorld(opt, callbacks) {
     if(!o){const held=gear.held||flock.held||toys.held;return held?toggle(held):jump()}
     if(o.kind==='fuel'){if(torchReady()&&fire.near(x,z)===o)fire.light(o);return}
     if(!eligible(o))return
+    if(o===gate){
+      rig.stop();rig.enable(false);controls.enable(false);entry=0
+      path=[];velX=velZ=0;selected=null;pickup=null;tricks.reset()
+      wheel.enter()
+      return
+    }
     if(o.kind==='sea'){
       path=[];pickup=selected=null;velX=velZ=0;stepHeight=null
       ;[x,z,yaw]=sea.use(o,x,z,yaw)
@@ -603,6 +687,7 @@ export function createWorld(opt, callbacks) {
      }
     }
     if(candidate)near=candidate
+    if(eligible(gate)&&!pickup&&!stepOn)near=gate
     if(!ride&&!gear.busy&&!gear.held&&!flock.held&&!toys.held&&!stepOn&&!tricks.jumping&&!tricks.seated){
       const launch=sea.near(x,z)
       if(launch)near=launch
@@ -611,7 +696,7 @@ export function createWorld(opt, callbacks) {
     if(holding&&!tricks.seated)near=null
     if(torchReady())near=fire.near(x,z)
     const context=near?.kind==='vehicle'
-    const labelRide=ride?'Turun':near?.id==='vespa'?'Naik Vespa':near?.id==='bike'?'Naik Sepeda':'Naik Skateboard'
+    const labelRide=say(ride?'down':near?.id)
     if (near !== previous || !!holding!==(action.dataset.holding==='1') || action.dataset.ride!==(context?labelRide:'')) {
       action.dataset.holding=holding?'1':'0'
       action.dataset.ride=context?labelRide:''
@@ -620,7 +705,7 @@ export function createWorld(opt, callbacks) {
       gearButtons()
       prompt.hidden = !near
       action.disabled = false
-      const key = context||near?.kind==='fuel'||near?.kind==='sea'?'play':['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
+      const key = context||near===gate||near?.kind==='fuel'||near?.kind==='sea'?'play':['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
       if(near?.seat&&tricks.seated)action.disabled=false
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
@@ -640,28 +725,29 @@ export function createWorld(opt, callbacks) {
       }
       if(near?.seat||near?.type==='seat'){action.innerHTML=symbol('sit');prompt.textContent='Duduk';action.setAttribute('aria-label','Duduk')}
       if(!near||near.kind==='sea'){
-       const caption=!near?(sea.active?'Berenang':'Lompat'):sea.riding?'Turun':near.label
+       const caption=!near?(say(sea.active?'swim':'jump')):say(sea.riding?'down':near.id)
        action.innerHTML=symbol(!near&&!sea.active?'jump':'waves')
        action.setAttribute('aria-label',caption)
        if(near)prompt.textContent=caption
        else if(sea.active){action.hidden=true}
       }
+      if(near===gate){action.innerHTML=symbol('wheel');action.setAttribute('aria-label',say('wheel'));prompt.textContent=say('wheel')}
       if(near?.id==='portal'||near?.id==='bedroom')action.innerHTML=symbol('door')
       if(near?.kind==='wild')action.innerHTML=symbol('bird')
       if(near?.kind==='cat'||near?.kind==='pet')action.innerHTML=symbol('cat')
       if(near?.id==='boat'||near?.id==='speedboat')action.innerHTML=symbol('boat')
       if(!near&&holding){
        action.innerHTML=symbol(gear.held?'cat':flock.held?'bird':'wave')
-       action.setAttribute('aria-label','Turunkan')
+       action.setAttribute('aria-label',say('drop'))
       }
       if(near?.kind==='fuel'){
        action.innerHTML=symbol('fire');action.setAttribute('aria-label',label(near.title))
       }
       action.hidden=!!(!near&&sea.active)
       const labelText=action.getAttribute('aria-label')||''
-      action.dataset.label=near?.kind==='sea'&&!sea.riding?(near.id==='surf'?'Selancar':'Naik kapal'):near?.kind==='cat'?'Gendong':near?.kind==='pet'?'Elus':!near&&holding?'Turunkan':
-       !near?'':near.kind==='wild'?'Gendong':near.kind==='fuel'?labelText:near.kind==='vehicle'||near.kind==='sea'?labelText:
-       near.id==='portal'?'Pintu Ajaib':near.id==='bedroom'?'Masuk':near.seat?'Duduk':labelText.length<=16?labelText:'Main'
+      action.dataset.label=!near?(holding?say('drop'):''):near.kind==='wild'?say('cat'):
+       ['cat','pet'].includes(near.kind)?say(near.kind):['bedroom','portal','wheel'].includes(near.id)?say(near.id):
+       near.seat?say('seat'):near.kind==='fuel'||context||near.kind==='sea'||labelText.length<=16?labelText:say('play')
       action.classList.remove('arrive')
       if(near||holding){void action.offsetWidth;action.classList.add('arrive')}
       prompt.dataset.id = near?.id || ''
@@ -737,6 +823,7 @@ export function createWorld(opt, callbacks) {
   }
   hud.oncontextmenu = (e) => e.preventDefault()
   function move(dt) {
+    if(wheel.active)return
     if(vault){
       const v=vault,ss=T.MathUtils.smoothstep
       const u=v.u=Math.min(1,v.u+dt/1.07)
@@ -842,9 +929,28 @@ export function createWorld(opt, callbacks) {
       const allowOcean=!auto&&!tricks.skating&&!tricks.seated&&!tricks.jumping&&!gear.held&&!flock.held&&!toys.held&&!gear.busy
       const pass=(u,v)=>street.free(u,v)||allowOcean&&sea.open(u,v)&&!(px< -25.27&&Math.abs(pz-17.75)<1.52)
       const vehicle=tricks.skating?'board':''
-      const validStep=(a,b)=>pass(a,b)&&(auto||space(a,b,vehicle)||!space(x,z,vehicle))
+      const validStep=(a,b)=>pass(a,b)&&(space(a,b,vehicle)||!space(x,z,vehicle))
+      if(tricks.skating&&!(px< -25.27&&Math.abs(pz-17.75)<1.52)){
+        // Remove only the inward normal component, keeping motion along the strand.
+        const dist=beachDistance(x,z)
+        if(dist<.74){
+          const nx=beachDistance(x+.03,z)-beachDistance(x-.03,z)
+          const nz=beachDistance(x,z+.03)-beachDistance(x,z-.03)
+          const len=Math.hypot(nx,nz)||1
+          const inward=Math.min(0,(nx*velX+nz*velZ)/len)
+          const coast=1-T.MathUtils.smoothstep(dist,.17,.74)
+          const f=coast*inward/len
+          velX-=f*nx;velZ-=f*nz
+          // A head-on push brakes in the soft sand. Diagonal input still glides.
+          const pressure=-inward/Math.max(.001,Math.hypot(dx,dz))
+          const drag=Math.exp(-dt*6.2*coast*T.MathUtils.smoothstep(pressure,.08,.24))
+          velX*=drag;velZ*=drag
+        }
+      }
       if (validStep(x + velX * dt, z)) x += velX * dt
+      else velX=0
       if (validStep(x, z + velZ * dt)) z += velZ * dt
+      else velZ=0
       if (auto && !path.length) velX = velZ = 0
     }
     const d=Math.hypot(x-px,z-pz)
@@ -917,10 +1023,10 @@ export function createWorld(opt, callbacks) {
      cam.lookAt(-19.83+(cam.aspect>1.1?1.21:0),1.34,.24);cam.updateProjectionMatrix()
     }
     if(preview==='phone'&&lensLive){
-     cam.fov=((selfie?(gear.held?55:41):62)+Math.max(0,1-cam.aspect)*24)/lens.zoom
+     cam.fov=((selfie?(gear.held?50:41):62)+Math.max(0,1-cam.aspect)*24)/lens.zoom
      const y=player.root.position.y,dx=Math.sin(lensAngle),dz=Math.cos(lensAngle)
      if(selfie){
-      const reach=cam.aspect<1?1.28:gear.held?1.025:.889,offset=gear.held?-.048:cam.aspect<1?.015:.093
+      const reach=cam.aspect<1?1.18:gear.held?.986:.883,offset=gear.held?.047:cam.aspect<1?.015:.072
       const target=new T.Vector3(x+offset*dz,y+(gear.held?1.039:1.124),z-offset*dx)
       const dir=new T.Vector3(dx,Math.tan(lensPitch),dz).normalize()
       const ray=new T.Ray(target,dir),hit=new T.Vector3()
@@ -934,6 +1040,7 @@ export function createWorld(opt, callbacks) {
      cam.updateProjectionMatrix()
     }
     flock.update(t,preview&&!lensLive?0:dt,player.root,player.anchor,cam)
+    player.root.userData.selfie=preview==='phone'&&selfie
     gear.update(t, sea.active&&sea.lastLand?{position:sea.lastLand,rotation:{y:sea.lastLand.yaw},userData:{}}:player.root, preview&&!lensLive?0:dt, !!preview || rig.clean || rig.filming,player.anchor)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
@@ -955,9 +1062,11 @@ export function createWorld(opt, callbacks) {
     const curSeason = opt.season || 'spring'
     foliageCtrl.setSeason(curSeason)
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason,opt.weather)
-    fire.tick(t,player.root,torchReady(),opt.weather)
+    fire.tick(t,player,torchReady(),opt.weather,!!preview&&!lensLive)
+    lightCats(night)
     curNight = night
     set.update(t,night)
+    if(wheel.active)wheel.update(t,dt,player,night)
     snow.update(curSeason === 'winter', t, cam, quality, night, renderer.getPixelRatio())
     const activePeriod =
       opt.timeOfDay && opt.timeOfDay !== 'auto'
@@ -983,7 +1092,7 @@ export function createWorld(opt, callbacks) {
     }
     hud.classList.toggle('entering',!!crossing)
     focus()
-    if(near?.seat){prompt.textContent=tricks.seated?'Berdiri':'Duduk';action.dataset.label=prompt.textContent;action.setAttribute('aria-label',prompt.textContent)}
+    if(near?.seat){prompt.textContent=say(tricks.seated?'stand':'seat');action.dataset.label=prompt.textContent;action.setAttribute('aria-label',prompt.textContent)}
     if(placeEl.dataset.time!==sky.clock||placeEl.dataset.period!==activePeriod||placeEl.dataset.mode!==opt.timeOfDay){
       placeEl.dataset.time=sky.clock
       placeEl.dataset.period=activePeriod
@@ -991,19 +1100,19 @@ export function createWorld(opt, callbacks) {
       placeEl.title=(opt.timeOfDay==='auto'?translate('auto')+' · ':'')+translate(activePeriod).split(' · ')[0]+' · '+sky.clock
       placeEl.setAttribute('aria-label',placeEl.title)
     }
-    tricks.display(!preview&&!rig.clean&&!rig.filming)
+    tricks.display(!sea.active&&!preview&&!rig.clean&&!rig.filming)
     markers.update(t, x, z, near, !!preview || rig.clean || rig.filming, translate)
-    const scenery = pass.render(dt === 0.001||fire.changed()) || 0
+    const scenery = pass.render(wheel.active||dt === 0.001||fire.changed()) || 0
     if(lensLive)lens.capture?.()
     if (location.search.includes('stats'))
       window.worldStats = {
-        fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
+        dolphins:sea.dolphins(),wheel:wheel.stats(),fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         height:player.root.position.y,ground:set.floorY(x,z),board:tricks.skating,jump:tricks.jumping,seated:!!tricks.seated,door:crossing?.u,
         pickup:pickup||stepOn?.k,parking:remember(),skate:tricks.skating?{contact:tricks.board.contact,error:[...tricks.board.errors]}:null,
-        bike:bike.mounted?bike.stats():null, residents: 0, timeMode:opt.timeOfDay, period:activePeriod, clock:sky.clock,
-        tracks:stepsFX.stats,wet:opt.wet,nightLevel:night,dusk:scene.userData.dusk,aspect:cam.aspect,insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
+        vespaSource:cycles.vespa.model,bike:bike.mounted?bike.stats():null, residents: 0, timeMode:opt.timeOfDay, period:activePeriod, clock:sky.clock,
+        handContact:player.root.userData.handContact.slice(),shore:beachDistance(x,z),tracks:stepsFX.stats,wet:opt.wet,nightLevel:night,dusk:scene.userData.dusk,aspect:cam.aspect,insects:flock.count, clips:flock.animals.map(o=>o.clip), held:flock.held?.id,
         flakes: snow.count(),
         cats: gear.all.map(o => ({id:o.id, coat:o.coat || 'cat-orange', x:o.x,z:o.z,held:o.active,clip:o.rig.mode})),
         companions: gear.strays.length + gear.items.length,
@@ -1030,7 +1139,7 @@ export function createWorld(opt, callbacks) {
     const elapsed = now - then,
       dt = Math.max(0.001, Math.min(0.085, elapsed * 0.001))
     then = now
-    t += dt
+    if(!preview||preview==='phone'&&lensLive)t += dt
     if (elapsed > 0) {
       frames.push(elapsed)
       if (frames.length > 90) frames.shift()
@@ -1060,10 +1169,11 @@ export function createWorld(opt, callbacks) {
     zone = undefined
     previous = null
     hud.hidden = canvas.hidden = false
-    controls.enable(true)
-    rig.enable(true)
+    controls.enable(!wheel.active)
+    rig.enable(!wheel.active)
     const { t: label } = menu(opt)
     translate = label
+    fire.localize(say)
     gearButtons()
     hud
       .querySelectorAll('[data-action]')
@@ -1088,12 +1198,18 @@ export function createWorld(opt, callbacks) {
     refreshView(){resize(true);renderer.shadowMap.needsUpdate=true},
     preview(kind){
       if(!running)resume()
-      if(kind==='portal'||kind==='phone'&&preview!=='phone'){mount(false);tricks.reset();path=[];velX=velZ=0}
+      if(kind==='portal'||kind==='phone'&&preview!=='phone'){
+        if(stepOn){x=stepOn.ox;z=stepOn.oz;stepOn=null}
+        pickup=null;path=[];velX=velZ=0
+        dismount()
+        if(!bike.mounted&&!tricks.skating)tricks.reset()
+      }
       preview=kind;entry=0;hud.hidden=true;controls.enable(kind==='phone'&&lensLive);rig.enable(false)
     },
     lens,visits:[...visits],
     station:stop,
     adventure,renderer, parked,
+    get inWater(){return sea.active},
     board(progress){
       mount(false)
       // Only the display transform moves. The simulation stays at the safe approach.
@@ -1173,8 +1289,9 @@ export function createWorld(opt, callbacks) {
       for (const o of [player, memory]) o.root.traverse((m) => (m.layers.mask = actors.layers.mask))
     },
     position: pos,
-    trace: (dest) => street.route(x, z, dest),
+    trace: route,
     escape() {
+      if(wheel.active){getOff();return true}
       if (!polaroidModal.hidden) {
         polaroidModal.hidden = true
         return true
@@ -1188,6 +1305,7 @@ export function createWorld(opt, callbacks) {
     },
     leaveRoom(){crossing={exit:true,u:0};path=[];tricks.reset()},
     start(p) {
+      if(wheel.active)getOff()
       fire.reset()
       vault=null;sea.depth=0;sea.riding=sea.lastLand=null;action.hidden=false
       set.doorway(0)
@@ -1214,16 +1332,21 @@ export function createWorld(opt, callbacks) {
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
       entry=p!==spawn||matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
-      for(const k of ['board','bike','vespa']){
-        const saved=p.rides?.[k]
-        park(k,valid(saved)&&street.free(saved.x,saved.z)&&space(saved.x,saved.z,k)?saved:homeGarage[k])
-      }
+      restoreGarage(p.rides)
       gear.restore(p.gear)
       toys.restore(p.props)
       if(!space(p.x,p.z,'')){
         const k=Object.keys(garage).sort((a,b)=>Math.hypot(garage[a].x-p.x,garage[a].z-p.z)-Math.hypot(garage[b].x-p.x,garage[b].z-p.z))[0]
-        const stand=beside(garage[k])
-        if(Math.hypot(garage[k].x-p.x,garage[k].z-p.z)<.15)p={...p,x:stand.x,z:stand.z}
+        const spot=garage[k]
+        if(Math.hypot(spot.x-p.x,spot.z-p.z)<.18){
+          const stand=beside(spot)
+          if(stand)p={...p,x:stand.x,z:stand.z}
+        }else{
+          search:for(let i=1;i<18;i++)for(let j=0;j<24;j++){
+            const x=p.x+Math.cos(j*Math.PI/12)*i*.056,z=p.z+Math.sin(j*Math.PI/12)*i*.056
+            if(walkable(x,z)){p={...p,x,z};break search}
+          }
+        }
       }
       x = fx = p.x
       z = fz = p.z
@@ -1241,7 +1364,8 @@ export function createWorld(opt, callbacks) {
       if (dest.kind === 'prop' && gear.held) return false
       if (dest.menu) warm(dest.id)
       if (toys.held?.type === 'seat') toggle(toys.held)
-      mount(false);tricks.reset();stepHeight=null;entry=0;path = street.route(x, z, dest)
+      if(!dismount())return false
+      mount(false);tricks.reset();stepHeight=null;entry=0;path = route(dest)
       hint.hidden = true
       if (!path.length) return false
       selected = dest===stop || dest.native || dest.menu || dest.kind ? dest : null

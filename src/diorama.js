@@ -1,3 +1,4 @@
+import {cabin} from './wheel-ride.js'
 import {samplePorch} from './walkable.js'
 import {terrainY} from './shore.js'
 import {slab,mesh,tex} from './village.js'
@@ -36,7 +37,7 @@ export function loadSet() {
          }
          g.setIndex(keep)
         }
-        o.material.map.anisotropy = i===1?12:6
+        if(o.material.map){o.material.map.anisotropy=16;o.material.map.generateMipmaps=true;o.material.map.minFilter=T.LinearMipmapLinearFilter}
         o.material.envMapIntensity = i === 6 || i === 7 ? 1.25 : .62
       })
       assets.set(i+1, scene)
@@ -50,14 +51,31 @@ export const carts = [[-18.25,26.1],[-4.5,22.8],[0,22.8],[4.5,22.8]]
 // The axle and suspension points are measured in the normalized GLB's local space.
 function ferris(model) {
   const frame = model.getObjectByName('10_mini_bianglala')
+  // Narrow the stationary A-frame only. Leave the animated hub and ribbon
+  // of eight gondolas in their authored scale.
+  if(frame.isMesh){
+    const g=frame.geometry,a=g.attributes.position
+    const p=new T.Vector3(),dst=new Float32Array(a.count*3)
+    frame.updateWorldMatrix(true,false)
+    const inv=frame.matrixWorld.clone().invert()
+    for(let i=0;i<a.count;i++){
+      p.fromBufferAttribute(a,i).applyMatrix4(frame.matrixWorld)
+      if(p.z>-.24)p.z=-.24+(p.z+.24)*.445
+      p.applyMatrix4(inv).toArray(dst,i*3)
+    }
+    const trimmed=new T.BufferGeometry()
+    for(const [k,v] of Object.entries(g.attributes))trimmed.setAttribute(k,v)
+    trimmed.setAttribute('position',new T.BufferAttribute(dst,3));trimmed.setIndex(g.index)
+    frame.geometry=trimmed
+  }
   const axle = group(frame,-.036,5.15,-.24)
   const rim = model.getObjectByName('Wheel')
   axle.attach(rim)
-  const baskets = []
+  const baskets = [],cabs=[]
   for (let i=0; i<8; i++) {
     const a = pi*i/4
     const hinge = group(axle,3.22*Math.cos(a),3.22*Math.sin(a),0)
-    hinge.attach(model.getObjectByName('Car'+i))
+    cabs.push(cabin(hinge,model.getObjectByName('Car'+i),i))
     baskets.push(hinge)
   }
   const bulb = new T.MeshBasicMaterial({color:0xffbd55})
@@ -77,11 +95,20 @@ function ferris(model) {
   }
   bake(spokes,false)
   axle.add(lamps)
-  return (time,k) => {
-    axle.rotation.z = time*.127
+  let phase=0,last=0
+  const spin=(time,k)=>{
+    last=time
+    axle.rotation.z = time*.161+phase
     for(const hinge of baskets) hinge.rotation.z = -axle.rotation.z
     bulb.color.setHex(0xffb749).multiplyScalar(1+9*k)
   }
+  spin.cabs=cabs
+  spin.lowest=()=>{
+    const n=Math.round((Math.PI*1.5-axle.rotation.z)/(pi/4))
+    phase=Math.PI*1.5-n*pi/4-last*.161
+    return cabs[(n%8+8)%8]
+  }
+  return spin
 }
 
 export function assemble(scene, street, obstacle, templates = assets) {
@@ -184,6 +211,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
    c.fillStyle='#fff1cb';c.fillText('WARUNG BU SARI',w/2,139,w-92)
   },1152,204)
   const snacks=tex((c,w,h)=>{
+   c.scale(w/960,h/884)
    for(let i=0;i<6;i++)for(let j=0;j<4;j++){
     c.save();c.translate(80+160*i,114+221*j)
     c.fillStyle=['#cf3426','#e5a51c','#406dba','#cc4117','#64a52e','#a34c93'][i]
@@ -196,7 +224,19 @@ export function assemble(scene, street, obstacle, templates = assets) {
     for(let k=0;k<4;k++){c.fillStyle=k%2?'#ffb443':'#ffe295';c.beginPath();c.ellipse(19*Math.sin(k*6.8),21+k*11,31,15,k*.3,0,6.29);c.fill()}
     c.restore()
    }
-  },960,884)
+  },1024,1024)
+  // Recessed shelves cover the low-density baked counter detail.
+  const glass=new T.MeshPhysicalMaterial({color:0xe1fbfb,roughness:.13,clearcoat:.9,transparent:true,opacity:.22,depthWrite:false})
+  const lid=new T.MeshStandardMaterial({color:0xde4930,metalness:.29,roughness:.27})
+  const treats=new T.InstancedMesh(new T.TorusGeometry(.036,.013,5,9),new T.MeshStandardMaterial({roughness:.82}),2*2*3*44)
+  const crumb=new T.Object3D()
+  let snackCount=0
+  scene.add(treats)
+  const label=tex((c,w,h)=>{
+   c.fillStyle='#176456';c.fillRect(0,0,w,h);c.strokeStyle='#ffd591';c.lineWidth=11;c.strokeRect(7,7,w-14,h-14)
+   c.fillStyle='#fff1bd';c.font='900 63px Nunito';c.textAlign='center';c.fillText('KERUPUK',w/2,87)
+  },384,120)
+  const print=new T.MeshStandardMaterial({map:label})
   for(const [x,dy,dz] of [[14,0,0],[34,-.2,-.18]]){
    slab(scene,wood,x,2.683+dy,-.927+dz,3.61,.657,.1)
    mesh(scene,new T.PlaneGeometry(3.55,.61),new T.MeshStandardMaterial({map:marquee}),x,2.68+dy,-.866+dz)
@@ -205,6 +245,29 @@ export function assemble(scene, street, obstacle, templates = assets) {
    for(const s of [-1,1]){
     const hang=mesh(scene,new T.PlaneGeometry(.92,.881),bunch,x+s*1.55,1.833+dy,-.913+dz)
     hang.rotation.y=-s*.116
+    const px=x+s*1.566,pz=-.82+dz
+    const rack=mesh(scene,new T.PlaneGeometry(.758,.919),bunch,x+s*2.391,1.87+dy,pz)
+    rack.rotation.y=-s*.048
+    pole(props,dark,[x+s*2.391-.413,2.34+dy,pz],[x+s*2.391+.413,2.34+dy,pz],.051)
+    box(props,0x75432b,px,.416+dy*.5,pz-.131,1.854,.831+dy,.38,.03)
+    box(props,0xe4a45e,px,.84+dy,pz-.102,1.89,.068,.521,.039)
+    box(props,0x543527,px,1.154+dy,pz-.243,1.854,.58,.046)
+    for(let j=-1;j<=1;j++){
+      const u=px+j*.466,v=.874+dy,z=pz-.011
+      mesh(scene,new T.CylinderGeometry(.164,.17,.418,20),glass,u,v+.222,z).castShadow=false
+      mesh(scene,new T.CylinderGeometry(.171,.173,.049,24),lid,u,v+.447,z)
+      cyl(props,0xffd58a,u,v+.485,z,.088,.033)
+      cyl(props,0xb4ad8c,u,v+.016,z,.328,.032)
+      mesh(scene,new T.PlaneGeometry(.235,.072),print,u,v+.183,z+.176)
+      for(let k=0;k<44;k++){
+       const a=k*2.4,r=.112*Math.sqrt((k*17%43)/43)
+       crumb.position.set(u+Math.cos(a)*r,v+.054+.325*k/44,z+Math.sin(a)*r)
+       crumb.rotation.set(k*.77,k*.159,a)
+       crumb.updateMatrix()
+       treats.setMatrixAt(snackCount,crumb.matrix)
+       treats.setColorAt(snackCount++,new T.Color([0xffdf96,0xffebab,0xe4a358,0xffcb77][(k+1+j)%4]))
+      }
+    }
     pole(props,wood,[x+s*1.05,2.276+dy,-.915+dz],[x+s*2.08,2.276+dy,-.915+dz],.037)
    }
   }
@@ -233,6 +296,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     solid(x,z-.33,2.81,2.83,1.96)
     sign(props,['MANCING BOTOL','LEMPAR GELANG','LEMPAR KALENG','PING PONG'][i],x,2.42,z+.7,2.14,.4,colors[i])
   }
+  street.fuel?.("bianglala",-12.66,21.77,7.48,3.6,8.3)
   const wheel=model(10,-12.66,21.77)
   solid(-12.66,21.77,7.5,8.3,4.18)
   const spin=ferris(wheel)
@@ -416,5 +480,5 @@ export function assemble(scene, street, obstacle, templates = assets) {
       car.rotation.set(-Math.asin(tan.y),Math.atan2(tan.x,tan.z),0,'YXZ')
     }
   }
-  return {floorY, update,doorway, parked:{apply,door:new T.Group()}}
+  return {spin,floorY, update,doorway, parked:{apply,door:new T.Group()}}
 }

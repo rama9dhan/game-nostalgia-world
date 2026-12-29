@@ -49,9 +49,35 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     let age=3,stationary=0, lastQuality
     const postScene = new T.Scene()
     const postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    // Threshold in linear space before filtering to keep dark foliage and
+    // nearby faces sharp. A quarter-resolution pyramid provides wide halos.
+    const bloomTarget=new T.WebGLRenderTarget(1,1,{
+      type:colorType,depthBuffer:false,generateMipmaps:true,
+      minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter
+    })
+    const bright=new T.ShaderMaterial({
+      uniforms:{source:{value:target.texture},pixel:{value:new T.Vector2()},threshold:{value:1}},
+      depthTest:false,depthWrite:false,toneMapped:false,
+      vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:`varying vec2 v;
+        uniform sampler2D source;
+        uniform vec2 pixel;
+        uniform float threshold;
+        vec3 brightPart(vec2 uv){
+          vec3 c=max(texture2D(source,uv).rgb,vec3(0.));
+          float lum=dot(c,vec3(.244,.67,.086));
+          float shine=smoothstep(threshold*.57,threshold*1.72,lum);
+          return min(vec3(5.),c)*shine;
+        }
+        void main(){
+          vec2 d=pixel*vec2(1.,-1.);
+          gl_FragColor=vec4(.25*(brightPart(v+pixel)+brightPart(v-pixel)+brightPart(v+d)+brightPart(v-d)),1.);
+        }`
+    })
     const postMat = new T.ShaderMaterial({
       uniforms: {
         tDiffuse: { value: target.texture },
+        radiant:{value:bloomTarget.texture},hour:{value:new T.Vector2()},
         sceneDepth:{value:target.depthTexture},clipRange:{value:new T.Vector2(cam.near,cam.far)},
         uTexel: { value: new T.Vector2(1 / 1280, 1 / 720) },
         uStrength: { value: 1.0 },
@@ -64,7 +90,8 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           gl_Position = vec4(position.xy, 0.0, 1.0);
         }`,
       fragmentShader: `varying vec2 vUv;
-        uniform sampler2D tDiffuse,sceneDepth;
+        uniform sampler2D tDiffuse,sceneDepth,radiant;
+        uniform vec2 hour;
         uniform vec2 clipRange;
         float eyeDepth(vec2 p){
           float z=texture2D(sceneDepth,p).r;
@@ -83,7 +110,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
 
           // 8-tap soft bokeh + dreamy storybook highlight bloom
           vec3 blurSum = center;
-          vec3 bloomSum = vec3(0.0);
+
           if (coc > 0.002) {
           float rad = 1.0 + coc * 2.6;
           vec2 o1 = vec2(1.0, 0.0) * uTexel * rad;
@@ -106,20 +133,16 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
             blurSum = (center + s1 + s2 + s3 + s4) * 0.2;
           }
           }
-          vec3 col = mix(center, blurSum, clamp(coc * 0.88, 0.0, 0.88));
+          vec3 col = mix(center, blurSum, clamp(coc * 0.59, 0.0, 0.63));
 
-          // Subtle HDR bloom only on bright lamps, lanterns & warm sun highlights
+          float night=hour.x;
+          float sunset=hour.y*(1.-night);
           if (uStrength > .7) {
-          vec2 bRad = uTexel * 4.8;
-          vec3 b1 = texture2D(tDiffuse, vUv + vec2(bRad.x, 0.0)).rgb;
-          vec3 b2 = texture2D(tDiffuse, vUv - vec2(bRad.x, 0.0)).rgb;
-          vec3 b3 = texture2D(tDiffuse, vUv + vec2(0.0, bRad.y)).rgb;
-          vec3 b4 = texture2D(tDiffuse, vUv - vec2(0.0, bRad.y)).rgb;
-          vec3 bAvg = (center + b1 + b2 + b3 + b4) * 0.2;
-          float lum = dot(bAvg, vec3(0.299, 0.587, 0.114));
-          float hi = smoothstep(1.15, 2.25, lum);
-          bloomSum = bAvg * hi * vec3(1.0, 0.97, 0.92) * 0.12 * uStrength;
-          col += bloomSum;
+            vec3 inner=textureLod(radiant,vUv,.65).rgb;
+            vec3 outer=textureLod(radiant,vUv,2.3).rgb;
+            vec3 veil=mix(inner,outer,.42);
+            if(uStrength>.9)veil=mix(veil,textureLod(radiant,vUv,3.95).rgb,.17);
+            col+=veil*vec3(1.04,1.,.955)*(.072+.068*sunset+.15*night);
           }
 
           // Paired depth taps reject planar slopes and distant silhouettes.
@@ -137,12 +160,15 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
             col*=1.-.064*ao*(1.-smoothstep(19.,34.,depth));
           }
           float lightness=dot(col,vec3(.2126,.7152,.0722));
-          col*=mix(vec3(.959,.988,1.043),vec3(1.042,1.003,.961),smoothstep(.055,.83,lightness));
+          float key=smoothstep(.045,.76,lightness);
+          vec3 shade=mix(vec3(.968,1.006,1.068),vec3(.94,1.012,1.089),night);
+          col*=mix(shade,vec3(1.047,1.009,.965),key);
+          col+=vec3(.002,.003,.006)*night*(1.-key);
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
-          col = mix(vec3(luma), col, 1.05);
+          col = max(vec3(0.),mix(vec3(luma), col, 1.086-.027*night));
           vec2 d = (vUv - 0.5) * vec2(1.05, 1.0);
-          float vig = 1.0 - dot(d, d) * 0.06;
-          col *= clamp(vig, 0.95, 1.0);
+          float vig = 1.0 - dot(d, d) * 0.17;
+          col *= clamp(vig, 0.90, 1.0);
 
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
@@ -244,6 +270,17 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         renderer.setRenderTarget(target)
         renderer.render(scene, cam)
         const { calls, triangles } = renderer.info.render
+        const night=T.MathUtils.smoothstep(scene.userData.night||0,.22,1)
+        postMat.uniforms.hour.value.set(night,scene.userData.dusk||0)
+        if(postMat.uniforms.uStrength.value>.7){
+          bloomTarget.setSize(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4)))
+          bright.uniforms.pixel.value.set(1/w,1/h)
+          bright.uniforms.threshold.value=1.44-.58*night
+          postQuad.material=bright
+          renderer.setRenderTarget(bloomTarget)
+          renderer.render(postScene,postCam)
+          postQuad.material=postMat
+        }
         renderer.setRenderTarget(null)
         renderer.render(postScene, postCam)
         renderer.info.render.calls += calls + callsBG
@@ -257,6 +294,8 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         lowCopy.dispose()
         target.dispose()
         postQuad.geometry.dispose()
+        bright.dispose()
+        bloomTarget.dispose()
         postMat.dispose()
       },
     }

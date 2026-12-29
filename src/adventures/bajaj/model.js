@@ -1,3 +1,4 @@
+import {mesh} from '../../village.js'
 import {playerActor} from '../../player.js'
 import { complexions } from '../../wardrobe.js'
 import * as T from 'three'
@@ -465,12 +466,27 @@ export function raceBajaj(model, avatar, setup, index) {
 
   const rider=index===0?playerActor(body,avatar):null
   if(rider){
+    const rail=new T.Group()
+    if(bar){
+     // The painted levers share one mesh. Route a straight inner crossbar
+     // between them, turning with the fork, clear of the outer brake levers.
+     bar.add(rail)
+     rail.position.set(0,.008,.09);rail.rotation.y=Math.PI
+     const steel=new T.MeshStandardMaterial({color:0xb0bac5,metalness:.76,roughness:.29})
+     const wrap=new T.MeshStandardMaterial({color:0x382724,roughness:.8})
+     mesh(rail,new T.CylinderGeometry(.012,.012,.604,16),steel,0,0,0).rotation.z=Math.PI/2
+     for(const s of [-1,1]){
+       mesh(rail,new T.CylinderGeometry(.025,.025,.135,20),wrap,.226*s,0,0).rotation.z=Math.PI/2
+       mesh(rail,new T.CylinderGeometry(.012,.012,.101,12),steel,.298*s,0,.0505).rotation.x=Math.PI/2
+     }
+     rider.root.userData.handle=rail
+    }
     rider.root.name='Pengemudi'
     rider.contact.visible=false
     rider.root.scale.setScalar(.96)
     rider.root.rotation.y=Math.PI
-    rider.root.position.set(0,.182,-.251)
-    rider.animate(0,.65,0,Math.PI,{sit:true,drive:{turn:0}})
+    rider.root.position.set(0,.182,-.287)
+    rider.animate(0,.65,0,Math.PI,{sit:true,bajaj:true,handle:rider.root.userData.handle,drive:{turn:0}})
   }
   if(index>0){
     const rack=batch(body)
@@ -490,14 +506,14 @@ export function raceBajaj(model, avatar, setup, index) {
       if (pane) pane.visible = !active
     },
     update(ds, turn, brake, time, speed, reduced) {
-      if(rider){
-        rider.animate(time,.033,0,Math.PI,{sit:true,drive:{turn},lookAt:-turn*.72})
-        rider.root.rotation.z=turn*.065
-      }
       wheels[0].rotation.x -= ds / 0.239
       wheels[1].rotation.x -= ds / 0.215
       fork.rotation.y = -turn * 0.43
-      if (bar) bar.rotation.y = fork.rotation.y
+      if (bar) bar.rotation.y = -turn*.255
+      if(rider){
+        rider.root.rotation.z=turn*.065
+        rider.animate(time,.033,0,Math.PI,{sit:true,bajaj:true,handle:rider.root.userData.handle,drive:{turn},lookAt:-turn*.72})
+      }
       uniforms.brakeGlow.value = brake ? 2.4 : 0.22
       chassis.rotation.z = reduced ? 0 : turn * Math.min(.126,Math.abs(speed)*.006)
       chassis.rotation.x = !reduced && brake ? 0.023 : 0

@@ -6,7 +6,7 @@ export function swell(x,z,t,k=1){
  return k*(.31*Math.sin(.32*x+.23*z+t*1.5)+.19*Math.sin(.54*z-.17*x+2.1*t)+.09*Math.sin(x-.7*z+2.6*t))
 }
 export function sea(scene,coast=false){
- const uniforms={clock:{value:0},amplitude:{value:1},dusk:{value:0},night:{value:0},cloud:{value:0}}
+ const uniforms={keyAxis:{value:new T.Vector3(-.8,.56,-.25).normalize()},clock:{value:0},amplitude:{value:1},dusk:{value:0},night:{value:0},cloud:{value:0}}
  const mat=new T.ShaderMaterial({
   uniforms,side:T.DoubleSide,
   vertexShader:`uniform float clock, amplitude;varying vec3 P;
@@ -17,7 +17,7 @@ export function sea(scene,coast=false){
    ${coast?'p.y+=.038*sin(2.35*x-clock*1.36+.32*sin(z*.61))*smoothstep(-37.,-26.,x);':''}
    P=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;
   }`,
-  fragmentShader:`uniform float clock,amplitude,dusk,night,cloud;varying vec3 P;
+  fragmentShader:`uniform vec3 keyAxis;uniform float clock,amplitude,dusk,night,cloud;varying vec3 P;
   ${coast?islandGLSL+polarLight:''}
   float hash(vec2 p){return fract(sin(dot(p,vec2(41.23,289.3)))*4258.5);}
   float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
@@ -30,7 +30,7 @@ export function sea(scene,coast=false){
    vec2 s=vec2(n(q*vec2(1.7,3.)+t*.75),n(q.yx*2.-t*.64))-.5;
    N=normalize(N+vec3(s.x,0.,s.y)*.235);
    float f=pow(1.-max(0.,dot(eye,N)),3.);
-   vec3 light=normalize(vec3(-.8,.56-dusk*.32,-.25));
+   vec3 light=${coast?'keyAxis':'normalize(vec3(-.8,.56-dusk*.32,-.25))'};
    float spec=pow(max(0.,dot(reflect(-eye,N),light)),68.);
    vec3 sky=mix(vec3(.45,.78,.98),vec3(1.,.47,.18),dusk);
    sky=mix(sky,vec3(.035,.065,.16),night);
@@ -50,9 +50,18 @@ export function sea(scene,coast=false){
    twilight=mix(twilight,vec3(.018,.041,.086)+aurora*.75,night);
    c=mix(c,twilight,.075+.66*f);
    vec2 bearing=normalize(-eye.xz+vec2(.0001));
-   float angle=length(bearing-normalize(vec2(-1.,-.23)));
-   float glint=exp(-angle*13.)*(.155+1.72*smoothstep(-.07,.21,s.y+s.x*.47));
-   c+=vec3(1.8,.69,.182)*glint*dusk*(1.-night)*smoothstep(.02,.89,shore);
+   float angle=length(bearing-normalize(keyAxis.xz+vec2(.0001)));
+   float glint=exp(-angle*15.)*(.155+1.72*smoothstep(-.07,.21,s.y+s.x*.47));
+   float sunPath=1.-smoothstep(.23,.78,keyAxis.y);
+   float micro=n(q*vec2(4.5,11.)-vec2(.13,t*1.28));
+   float caustic=pow(max(0.,1.-5.*abs(micro+s.x*.35-.52)),3.);
+   float flecks=smoothstep(.63,.89,micro+s.y*.37);
+   float sparkle=pow(max(0.,dot(mirror,keyAxis)),168.);
+   vec3 beam=mix(mix(vec3(1.2,1.09,.86),vec3(1.88,.75,.219),dusk),vec3(.25,.54,.96),night);
+   c+=beam*(glint*sunPath*(1.-.64*night)+sparkle*(.55+2.2*flecks))*smoothstep(.03,.92,shore);
+   c+=vec3(.064,.194,.125)*shallow*(.33+.085*caustic)*smoothstep(.2,2.,shore)*(1.-night);
+   c+=vec3(.115,.23,.185)*caustic*(1.-smoothstep(1.,5.,shore))*(1.-night);
+   c+=vec3(.012,.044,.079)*night*shallow;
    sky=twilight;
    `:''}
    c=mix(c,vec3(.87,.97,1.)*(1.-.72*night),clamp(foam,0.,.96));
@@ -88,7 +97,7 @@ export function sea(scene,coast=false){
  }
  return (t,period,k=.17,cloud=0,light)=>{
   uniforms.clock.value=t;uniforms.amplitude.value=k;uniforms.cloud.value=cloud
-  if(light){uniforms.dusk.value=light.dusk;uniforms.night.value=T.MathUtils.smoothstep(light.night,.22,1);return}
+  if(light){if(light.keyAxis)uniforms.keyAxis.value.copy(light.keyAxis);uniforms.dusk.value=light.dusk;uniforms.night.value=T.MathUtils.smoothstep(light.night,.22,1);return}
   for(const [u,p] of [['dusk','evening'],['night','night']])uniforms[u].value+=(+(period===p)-uniforms[u].value)*(coast?.054:1)
  }
 }

@@ -1,12 +1,12 @@
-# Kampung Melati V17
+# Kampung Melati V18
 
 Ekstrak seluruh ZIP. Di Windows, jalankan [MULAI.cmd](MULAI.cmd) dengan Node.js 22.12+ atau 24. Pertahankan profil browser, alamat dan port versi lama untuk membuka simpanan yang sama.
 
-Coba V untuk menuju Vespa, buka Mode Obor dari Jeda, atau terbang bebas di Pletokan Clash dari Main Langsung.
+Di Pasar Malam, dekati gerbang bianglala dan tekan E. Tekan C untuk melihat kampung dari dalam kabin. Di pantai, perhatikan lumba-lumba yang melompat di luar dermaga.
 
 - [Petunjuk dan kontrol](BACA-DULU.txt)
-- [Daftar revisi dan cara mengujinya](CATATAN-V17.md)
-- [Daftar model GLB](MODEL-V17.md)
+- [Daftar revisi dan cara mengujinya](CATATAN-V18.md)
+- [Daftar model GLB](MODEL-V18.md)
 - [Sumber aset](ASSET_CREDITS.md)
 - [Penerapan prinsip animasi](ANIMASI.md)
 

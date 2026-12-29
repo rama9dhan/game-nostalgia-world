@@ -44,9 +44,11 @@ export function coastline(scene,actors,street){
    box(base,j%2?0xbd7441:0xd18b53,.31+j*.038,.517+j*.087,0,.08,.079,.92,.021).rotation.z=-.42
   }
   box(base,i===1?0xd65b45:0x198682,-.079,.49,0,.66,.057,.694,.041)
+  street.fuel?.('bangku',x,z,1.06,.81,1)
   street.block(x,z,1.06,.81)
   shadow(base,0,0,1.82,1.43,.025)
   if(i===0){
+   street.fuel?.('gazebo',x,z,2.58,2.77,3.3)
    for(const side of [-1,1])for(const s of [-1,1]){
     const a=x+side*1.22,b=z+s*1.38
     cyl(timber,0x865433,a,1.18,b,.149,2.36,1,9)
@@ -62,6 +64,7 @@ export function coastline(scene,actors,street){
    ball(timber,0x6b3921,x,3.36,z,.18,.31,.18)
   }else{
    cyl(timber,0xaa7447,x+.45,1.08,z-.81,.059,2.24)
+   street.fuel?.('payung',x+.45,z-.81,1.89,1.89,2.49)
    const parasol=new T.ConeGeometry(1.39,.61,12,3,true)
    parasol.clearGroups()
    for(let k=0;k<parasol.index.count;k+=3)parasol.addGroup(k,3,(parasol.index.getX(k+1)%13)%2)

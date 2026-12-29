@@ -67,6 +67,11 @@ export function evening(scene, renderer) {
   const radiance=blendProbes(renderer,probes)
   let shadowTime=-1, lastSeason, lastShade=-1
   // Soft warm follow-light around hero so characters & faces stay crisp and well-lit even at night
+  // The skydome, reflected glints and key light share one direction.
+  const keyAxis=skyUniforms.keyAxis.value
+  scene.userData.keyAxis=keyAxis
+  const forward=new T.Vector3(),honey=new T.Color(0xffd19c),blueShade=new T.Color(0xaccdfa)
+  const moonShade=new T.Color(0x9fbfff)
   const heroLight = new T.PointLight(0xfff8ee, 0, 8.5, 1.45)
   heroLight.castShadow = false
   scene.add(heroLight)
@@ -481,7 +486,7 @@ export function evening(scene, renderer) {
       hemiI: 1.38,
       sunCol: new T.Color(0xfff4dc),
       sunI: 2.78,
-      sunPos: [48, 28, 32],
+      sunPos: [48, 25, 30],
       nightAmt: 0.0,
     },
     noon: {
@@ -495,7 +500,7 @@ export function evening(scene, renderer) {
       hemiI: 1.50,
       sunCol: new T.Color(0xfffcf0),
       sunI: 3.05,
-      sunPos: [12, 62, 18],
+      sunPos: [18, 61, 27],
       nightAmt: 0.0,
     },
     evening: {
@@ -504,12 +509,12 @@ export function evening(scene, renderer) {
       bg: new T.Color(0xdf7c44),
       fog: new T.Color(0xf6b882),
       fogDensity: 0.011,
-      hemiSky: new T.Color(0xffdbb0),
+      hemiSky: new T.Color(0xffe6d9),
       hemiGround: new T.Color(0x986e54),
       hemiI: 1.18,
       sunCol: new T.Color(0xffb46b),
       sunI: 2.95,
-      sunPos: [-44, 19, 2],
+      sunPos: [-46, 13, 1],
       nightAmt: 0.22,
     },
     night: {
@@ -518,12 +523,12 @@ export function evening(scene, renderer) {
       bg: new T.Color(0x162238),
       fog: new T.Color(0x1a2748),
       fogDensity: 0.019,
-      hemiSky: new T.Color(0x90a9da),
-      hemiGround: new T.Color(0x303852),
+      hemiSky: new T.Color(0xa2c3ff),
+      hemiGround: new T.Color(0x565476),
       hemiI: 0.88,
-      sunCol: new T.Color(0x88b4ff),
-      sunI: 0.64,
-      sunPos: [-28, 36, 32],
+      sunCol: new T.Color(0xa3c6ff),
+      sunI: 0.93,
+      sunPos: [-41, 19, 40],
       nightAmt: 1.0,
     },
   }
@@ -916,7 +921,7 @@ export function evening(scene, renderer) {
 
       skyUniforms.uMix.value = curMix
       scene.userData.dusk=curMix
-      renderer.toneMappingExposure=1.026+.03*curMix-.125*k
+      renderer.toneMappingExposure=1.019+.042*curMix-.061*k
       skyUniforms.uNight.value=k
       skyUniforms.uTint.value.copy(curSkyTint)
       scene.userData.clouds=skyUniforms.uClouds.value
@@ -928,23 +933,32 @@ export function evening(scene, renderer) {
       scene.fog.density = curFogD
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-      hemi.intensity = curHemiI*(.926-.135*k)
+      hemi.intensity = curHemiI*(1.072-.135*k)
       sun.color.copy(curSunCol)
-      sun.intensity = curSunI*(1.125+.089*curMix-.16*k)
+      sun.intensity = curSunI*(1.126+.105*curMix-.123*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
+      keyAxis.subVectors(sun.position,sun.target.position).normalize()
+      cam.getWorldDirection(forward)
+      const haze=Math.pow(Math.max(0,forward.dot(keyAxis)),3)
+      const day=1-T.MathUtils.smoothstep(k,.22,1)
+      // Cool the open shade, keeping a warm mist only when looking into the light.
+      hemi.color.lerp(blueShade,(.175+.135*curMix)*day)
+      scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
+      scene.fog.density*=1+.21*haze*day
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-      scene.environmentIntensity = .461 - .296*k
-      if (lastSeason!==season || (Math.abs(lastShade-k)>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
+      scene.environmentIntensity = .54 - .295*k
+      if (lastSeason!==season || (Math.abs(lastShade-(k+curSunPos[0]*.006))>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
-        lastShade=k
+        lastShade=k+curSunPos[0]*.006
         lastSeason=season
         renderer.shadowMap.needsUpdate=true
       }
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
-        heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = .265 + k * .78
+        heroLight.position.set(heroPos.x-forward.x*1.05, heroPos.y+2.01, heroPos.z-forward.z*1.05)
+        heroLight.color.setHex(0xfff5de).lerp(moonShade,.31*k)
+        heroLight.intensity = .37 + k * 1.09
       } else {
         heroLight.intensity = 0
       }
@@ -961,8 +975,8 @@ export function evening(scene, renderer) {
         const strength=(1-T.MathUtils.smoothstep(e.d,23,130))*(1+.026*Math.sin(1.86*t+i))
         light.intensity=lampK*strength*(q||i<2?9.5:0)
       }
-      lights.material.opacity = 0.02 + lampK * 0.5
-      pools.material.opacity = q === 0 ? 0.015 + lampK * 0.12 : 0.03 + lampK * 0.17
+      lights.material.opacity = 0.018 + lampK * .62
+      pools.material.opacity = q === 0 ? 0.015 + lampK * 0.12 : 0.035 + lampK * 0.235
       glints.material.opacity = q === 0 ? 0.01 + 0.18 * k : 0.02 + 0.38 * k
       reflections.material.uniforms.night.value = k
       reflections.material.uniforms.uTime.value = t

@@ -28,7 +28,7 @@ export function streets() {
       !cells.get(Math.floor(x) * 128 + Math.floor(z))?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
     )
   }
-  function route(x, z, to) {
+  function route(x, z, to, clear=free) {
     const targetZ = to.z + (to.parking?0:approach(to))
     const k = (x, z) => Math.round(x * 4) * 512 + Math.round(z * 4)
     const todo = [k(x, z)],
@@ -37,27 +37,27 @@ export function streets() {
     for (let i = 0; i < todo.length; i++) {
       const key = todo[i],
         [a, b] = read(key)
-      if (Math.hypot(a - to.x, b - targetZ) < 0.22) {
+      if (Math.hypot(a - to.x, b - targetZ) < 0.22 && clear(a,b)) {
         const path = []
         for (let h = key; h !== null; h = prev.get(h)) path.push(read(h))
         return path.reverse()
       }
       for (const off of [1, -1, 512, -512]) {
         const n = key + off
-        if (!prev.has(n) && free(...read(n))) {
+        if (!prev.has(n) && clear(...read(n))) {
           todo.push(n)
           prev.set(n, key)
         }
       }
     }
     // A parked bike or stall can have a fence directly in front. Pick a reachable side.
-    if (to.kind) {
+    if (to.kind || clear!==free) {
       let best,
         distance = ['cat','pet'].includes(to.kind)?.82:1.85
       for (const key of todo) {
         const [a, b] = read(key)
         const d = Math.hypot(a - to.x, b - to.z)
-        if (d >= distance || d < (['cat','pet'].includes(to.kind)?.35:.82)) continue
+        if (!clear(a,b) || d >= distance || d < (['cat','pet'].includes(to.kind)?.35:.82)) continue
         if (!free((a * 3 + to.x) / 4, (b * 3 + to.z) / 4)) continue
         distance = d
         best = key

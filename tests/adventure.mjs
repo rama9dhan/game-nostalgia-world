@@ -13,7 +13,8 @@ const gear = async (k) => {
   await click('[data-action=map]')
   await page.locator('#jump').evaluate((el) => (el.checked = true))
   await click('[data-object=' + k + ']')
-  await page.waitForSelector('#prompt[data-id=' + k + ']')
+  await page.waitForFunction(id=>window.worldStats?.action===id&&!worldStats.preview,k,{timeout:80000})
+  await page.waitForSelector('#action:not([hidden])')
   await click('#action')
   await page.waitForSelector('[data-drop=' + k + ']')
 }

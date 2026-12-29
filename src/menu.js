@@ -77,7 +77,6 @@ export function menu(opt) {
     settings: () =>
       panel(
         'settings',
-        '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+t(['Efek Habis Hujan (Pantulan Basah)','Wet roads after rain'])+'</span><i></i></button>'+
         select('lang', [
           ['id', 'Indonesia'],
           ['en', 'English'],

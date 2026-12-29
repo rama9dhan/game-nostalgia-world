@@ -12,6 +12,8 @@ const files = {
   'cat-grey': 'cat_04_grey_tabby',
 }
 const models = new Map()
+const dusk={value:0}
+export function lightCats(night){dusk.value=T.MathUtils.clamp(night,0,1)}
 let loading
 export function loadCats() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -19,11 +21,33 @@ export function loadCats() {
     const gltf = await loader.loadAsync('/models/cats/' + file + '.glb')
     gltf.scene.traverse(o => {
       if (!o.isMesh) return
-      o.material.map.anisotropy = 4
-      o.material.side = T.FrontSide
-      o.material.emissiveMap = o.material.map
-      o.material.emissive.setScalar(.17)
-      o.material.envMapIntensity = .57
+      if(o.material.map)o.material.map.anisotropy=1
+      o.receiveShadow=false;o.castShadow=true
+      o.frustumCulled=false
+      // Evaluate a soft sky/key light per skinned vertex. This keeps the fine
+      // whiskers independent of shadow sampling and specular highlights.
+      const old=o.material
+      if(old.map)old.map.userData.fur=true
+      o.material=new T.MeshBasicMaterial({color:old.color,map:old.map,side:T.DoubleSide})
+      o.material.onBeforeCompile=s=>{
+        s.uniforms.dusk=dusk
+        s.vertexShader='varying vec3 furLight; uniform float dusk;\n'+s.vertexShader.replace('#include <defaultnormal_vertex>',`
+          #include <defaultnormal_vertex>
+          vec3 faceN=transformedNormal*inversesqrt(max(dot(transformedNormal,transformedNormal),.000001));
+          vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;
+          vec3 key=(viewMatrix*vec4(-.54,.72,.43,0.)).xyz;
+          float sky=clamp(dot(faceN,up)*.5+.5,0.,1.);
+          float sun=max(0.,dot(faceN,key));
+          float edge=1.-clamp(abs(faceN.z),0.,1.);
+          furLight=mix(vec3(.44,.395,.365),vec3(.94,.98,1.015),sky);
+          furLight+=vec3(.41,.336,.266)*sun+.052*edge*edge;
+          furLight*=mix(vec3(1.),vec3(.49,.46,.50),dusk);
+        `)
+        s.fragmentShader='varying vec3 furLight;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+          #include <map_fragment>
+          diffuseColor.rgb*=furLight;
+        `)
+      }
     })
     models.set(coat, gltf)
   })).catch(e => { loading = null; throw e })

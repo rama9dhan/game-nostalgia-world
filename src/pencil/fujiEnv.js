@@ -313,16 +313,18 @@ export function createFujiEnv(scene, renderer, tour) {
     const id = map?.id || 'melati'
     const base = tour && id === 'melati' ? BAJAJ_DEFAULT : THEMES[id] || THEMES.melati
     activeTheme = base
-    skyMat.color.set(base.skyTint)
+    const daylight=1-(base.night||0)
+    skyMat.color.set(base.skyTint).multiplyScalar(1+.069*daylight)
     capMat.color.set(base.zenith)
     sunDirVec.set(...base.sunDir).normalize()
     scene.background = new T.Color(base.fog)
-    scene.fog = new T.FogExp2(base.fog, base.fogDensity)
+    scene.fog = new T.FogExp2(base.fog, base.fogDensity*(1-.112*daylight))
     hemi.color.set(base.hemiSky)
     hemi.groundColor.set(base.hemiGround)
-    hemi.intensity = base.hemiIntensity
+    hemi.intensity = base.hemiIntensity*(1+daylight*.127)
     sun.color.set(base.sunColor)
-    sun.intensity = base.sunIntensity
+    sun.intensity = base.sunIntensity*(1+daylight*.076)
+    rim.position.set(-sunDirVec.x*60,22,-sunDirVec.z*60)
     rim.color.set(base.rimColor)
     rim.intensity = base.night > 0.5 ? 0.45 : base.rimIntensity
   }

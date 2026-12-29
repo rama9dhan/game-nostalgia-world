@@ -1,11 +1,12 @@
 import * as T from 'three'
 
-// Cinematic Fuji Drift-inspired filmic post-processing pass:
-// Universally safe 8-bit WebGLRenderTarget (works on all iOS Safari / Android / Desktop GPUs),
-// ACES Filmic tone mapping, soft highlight bloom, golden sunbeam lens glare,
-// vibrant atmospheric color grading, subtle vignette, and boost speed rush.
+// Tone-map after bloom so headlamps retain their colour. The fallback
+// render target is RGBA8 on devices with no filterable float buffer.
 export function paperPass(renderer, tour) {
+  const gl=renderer.getContext()
+  const hdr=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')
   const rt = new T.WebGLRenderTarget(1, 1, {
+    type:hdr&&!navigator.maxTouchPoints?T.HalfFloatType:T.UnsignedByteType,
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
   })
@@ -76,8 +77,8 @@ export function paperPass(renderer, tour) {
           vec3 s4 = texture2D(picture, uv + vec2(-o1.x, -o1.y)).rgb;
           vec3 avg = (s1 + s2 + s3 + s4) * 0.25;
           float lum = dot(avg, vec3(0.2126, 0.7152, 0.0722));
-          vec3 bloom = avg * smoothstep(0.64, 0.98, lum);
-          col += bloom * (night > 0.5 ? 0.50 : 0.28);
+          vec3 bloom = min(avg,vec3(3.2))*smoothstep(.68,1.31,lum);
+          col += bloom * (night > .5 ? .25 : .15);
         }
 
         // Warm golden sunbeam / atmospheric lens glare when facing the sun
@@ -99,14 +100,16 @@ export function paperPass(renderer, tour) {
         }
 
         // Filmic exposure & ACES tone mapping
-        col *= (night > 0.5 ? 1.12 : 1.08);
+        col = max(col,vec3(0.));
+        float fill=1.-smoothstep(.05,.41,dot(col,vec3(.21,.72,.07)));
+        col *= (night > 0.5 ? 1.13 : 1.065)*mix(vec3(1.),vec3(.995,1.055,1.135),fill);
         col = acesFilm(col);
 
         // Subtle atmospheric color grade (warm sunlight highlights + crisp saturation)
         vec3 grade = vec3(1.0 + warmth * 0.12, 1.0 + warmth * 0.03, 1.0 - warmth * 0.10);
         col *= grade;
         float luma = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(vec3(luma), col, 1.14);
+        col = max(vec3(0.),mix(vec3(luma), col, 1.128));
 
         // Gentle cinematic vignette
         float vig = 1.0 - smoothstep(0.50, 1.0, dist) * (0.18 + rush * 0.12);

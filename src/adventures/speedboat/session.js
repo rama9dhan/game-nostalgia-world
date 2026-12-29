@@ -193,13 +193,14 @@ export function speedboat(opt,done){
     if(o.y<=h||k<1){o.y=h;o.vy=clamp(slope*o.v*.58,-4,5.4)}
    }
    o.air=Math.max(0,o.y-h)
-   o.body.userData.bar.rotation.y=o.roll*.8
-   if(!i&&rider&&rider.root.parent){
-     rider.animate(t,dt,0,0,{sit:true,drive:{turn:-o.roll*2},night:time==='night'?1:0})
-     rider.root.rotation.set(.148+Math.min(.082,Math.abs(o.v)*.003)+.012*Math.sin(t*8),0,.41*o.roll)
-   }
+   o.body.userData.bar.rotation.z=o.roll*.76
    o.body.position.set(o.x,o.y-.19,o.z)
    o.body.rotation.set(-Math.atan(slope)*.67-.035,o.a,o.roll+.035*sin(t*4+i),'YXZ')
+   if(!i&&rider&&rider.root.parent){
+     rider.root.rotation.set(.05,0,0)
+     rider.animate(t,dt,0,0,{sit:true,handle:o.body.userData.bar,drive:{turn:-o.roll*2},night:time==='night'?1:0})
+
+   }
    if(mode!=='pause')o.wake(o,t,k)
   }
   for(const [i,{g,pointer}] of buoys.entries()){
@@ -268,11 +269,11 @@ export function speedboat(opt,done){
    body.userData.bar=hull.userData.handle
    if(!i){
     body.add(socket)
-    socket.position.set(0,.36,-.17)
+    socket.position.set(0,.045,-.336)
     rider=playerActor(socket,opt.avatar)
     rider.contact.visible=false
     rider.root.scale.setScalar(1.19)
-    rider.animate(0,.55,0,0,{sit:true,drive:{turn:0}})
+    rider.animate(0,.55,0,0,{sit:true,handle:hull.userData.handle,drive:{turn:0}})
    }
    fleet.push({body,wake:ribbon(scene)})
   })

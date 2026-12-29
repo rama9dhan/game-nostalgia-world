@@ -21,6 +21,9 @@ try{
  await start(.11,-.54,3.1)
  const light=async()=>{
   await click('[data-action=pause]');await click('[data-torch]');await until(()=>worldStats.action?.startsWith('fuel'))
+  const right=await page.evaluate(()=>worldStats.handContact[1])
+  console.log('torch contact error (m)',right)
+  assert.ok(Number.isFinite(right)&&right<.0005)
   await click('#action');await until(()=>worldStats.fire.count>0)
  }
  await light()

@@ -84,8 +84,8 @@ export function companions(parent, street, onMeow, floorY) {
     }
   }
   function save() {
-    return Object.fromEntries(all.map(o => [o.id, o.shelter?.start||{
-      x: o.x, z: o.z, yaw:o.yaw, active:o.active, wp:o.wp,
+    return Object.fromEntries(all.map(o => [o.id, {
+      ...(o.shelter?.start||{x:o.x,z:o.z,yaw:o.yaw}), active:o===held, wp:o.wp,
     }]))
   }
   function petStray(o, x, z) {
@@ -234,7 +234,7 @@ export function companions(parent, street, onMeow, floorY) {
         root.rotation.y=start+atan2(sin(da),cos(da))*ease(u,.04,.33)
       }
       if (contact) root.rotation.z=.027*sin(3.4*t)+.012*sin(t*11)
-      const angle=o.yaw-root.rotation.y
+      const angle=o.yaw-(hero.userData.selfie&&o.active?.43:0)-root.rotation.y
       if(!o.from)root.rotation.y+=atan2(sin(angle),cos(angle))*(1-Math.exp(-dt*17))
       o.rig.shade.visible=!o.active && !o.from
       o.love=Math.max(0,o.love-dt)

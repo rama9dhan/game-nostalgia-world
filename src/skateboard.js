@@ -28,7 +28,7 @@ export function actions(parent,hud){
  }
  const tools=document.createElement('div')
  tools.className='gestures'
- const acts={vespa:'Vespa (V)',bike:'Sepeda (Q)',cycleBell:'Bel (K)',brake:'Tahan untuk rem (X)',board:'Skateboard (B)',wave:'Lambaikan tangan',sit:'Duduk'}
+ const acts={bike:'Sepeda (Q)',cycleBell:'Bel (K)',brake:'Tahan untuk rem (X)',board:'Skateboard (B)',wave:'Lambaikan tangan',sit:'Duduk'}
  tools.innerHTML=Object.entries(acts).map(([k,title])=>'<button title="'+title+'" aria-label="'+title+'" data-emote="'+k+'">'+symbol(k)+'</button>').join('')
  hud.append(tools)
  let skate=false,hop=0,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false
@@ -73,9 +73,11 @@ export function actions(parent,hud){
   }else player.contact.visible=true
   hop=Math.max(0,hop-dt)
   const progress=1-hop/.824
-  const air=hop?Math.sin(T.MathUtils.clamp((progress-.14)/.73,0,1)*Math.PI):0
-  const press=hop?Math.sin(Math.PI*T.MathUtils.clamp(progress/.24,0,1))+.8*Math.sin(Math.PI*T.MathUtils.clamp((progress-.79)/.21,0,1)):0
-  root.position.y+=air*(skate?.61:.51)
+  const arc=T.MathUtils.clamp((progress-.16)/.66,0,1)
+  const air=4*arc*(1-arc)
+  if(hop&&!skate)state.jumpPhase=progress
+  const press=hop?Math.sin(Math.PI*T.MathUtils.clamp(progress/.18,0,1))+.8*Math.sin(Math.PI*T.MathUtils.clamp((progress-.78)/.22,0,1)):0
+  root.position.y+=air*(skate?.61:.605)-.019*press
   state.air=air;state.press=press
   root.scale.set(1+.027*press,1-.054*press+.018*air,1+.027*press)
   const d=yaw-prev;prev=yaw

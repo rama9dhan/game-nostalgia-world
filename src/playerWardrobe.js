@@ -1,3 +1,4 @@
+import { fittedHands } from './grasp.js'
 // Two virtual hinge zones on the original skin. Compute the displacement
 // in bind space once. The existing skeleton then carries it with each wrist.
 function bendFingers(mesh){
@@ -5,7 +6,8 @@ function bendFingers(mesh){
  if(g.getAttribute('grasp'))return
  const {position,skinIndex,skinWeight}=g.attributes
  const delta=new T.BufferAttribute(new Float32Array(3*position.count),3)
- const v=new T.Vector3(),u=new T.Vector3()
+ const tucked=new T.BufferAttribute(new Float32Array(3*position.count),3)
+ const v=new T.Vector3(),u=new T.Vector3(),compact=new T.Vector3()
  for(const sign of [1,-1]){
   const i=mesh.skeleton.bones.findIndex(b=>b.name.endsWith(sign===1?'LeftHand':'RightHand'))
   if(i<0)continue
@@ -13,6 +15,11 @@ function bendFingers(mesh){
   for(let j=0;j<position.count;j++)for(let k=0;k<4;k++){
    if(skinIndex.getComponent(j,k)!==i||skinWeight.getComponent(j,k)<.36)continue
    v.fromBufferAttribute(position,j).applyMatrix4(wrist)
+   // Keep the original skinned wrist and stow only the distal surface.
+   const blend=T.MathUtils.smoothstep(v.y,-.002,.020)
+   compact.set(v.x*.19,.013+.19*Math.max(0,v.y-.012),.002+v.z*.135)
+   compact.lerpVectors(v,compact,blend).applyMatrix4(back).sub(u.fromBufferAttribute(position,j))
+   tucked.setXYZ(j,compact.x,compact.y,compact.z)
    const thumb=T.MathUtils.smoothstep(-sign*v.x,.034,.058)
    const length=Math.max(0,v.y-.066+.033*thumb),r=.035
    const angle=Math.min(2.56,length/r)
@@ -25,6 +32,7 @@ function bendFingers(mesh){
   }
  }
  g.setAttribute('grasp',delta)
+ g.setAttribute('tucked',tucked)
 }
 
 import {layers} from './surfaces.js'
@@ -40,6 +48,7 @@ function tint(material, style) {
   const [shirt, trim, denim] = style.tint.map((value, i) => dye(value, outfits[0][i]))
   const skin = dye(complexions[style.skin], complexions[0])
   const hair = dye(hairColors[style.hairColor], hairColors[0])
+  const hard=material.userData.hard={value:new T.Vector2()}
   const close=material.userData.close={value:new T.Vector2()}
   const glance=material.userData.glance={value:0}
   const sway=material.userData.sway={value:new T.Vector3()}
@@ -47,11 +56,11 @@ function tint(material, style) {
   material.onBeforeCompile = shader => {
     shader.uniforms.cottonTex={value:layers.cotton}
     shader.uniforms.threadTex={value:layers.weave}
-    shader.uniforms.closeHand=close;shader.uniforms.glance=glance;shader.uniforms.emotion=face;shader.uniforms.tuft=sway
+    shader.uniforms.hardGrip=hard;shader.uniforms.closeHand=close;shader.uniforms.glance=glance;shader.uniforms.emotion=face;shader.uniforms.tuft=sway
     for (const [key, value] of Object.entries({ shirt, trim, denim, skin, hair }))
       shader.uniforms[key] = { value }
-    shader.vertexShader = 'attribute vec3 grasp;uniform vec2 closeHand;uniform vec3 tuft; varying vec3 restPoint;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint=position;transformed+=grasp*(position.x>0.?closeHand.x:closeHand.y); transformed+=tuft*smoothstep(1.203,1.386,position.y)*(.68+.32*sin(35.*position.x+18.*position.z));')
+    shader.vertexShader = 'attribute vec3 grasp,tucked;uniform vec2 closeHand,hardGrip;uniform vec3 tuft; varying vec3 restPoint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint=position;transformed+=mix(grasp*(position.x>0.?closeHand.x:closeHand.y),tucked,position.x>0.?hardGrip.x:hardGrip.y); transformed+=tuft*smoothstep(1.203,1.386,position.y)*(.68+.32*sin(35.*position.x+18.*position.z));')
     shader.fragmentShader = `
       varying vec3 restPoint;
       uniform sampler2D cottonTex,threadTex;
@@ -83,27 +92,9 @@ function tint(material, style) {
         vec3 flesh=skin.r<0.?vec3(.79,.371,.17):skin;
         if (restPoint.z>.077 && h>1.02){
           vec2 eye=vec2((w-.060)/.034,(h-1.151)/.026);
-          vec3 lashInk=vec3(.027,.012,.008);
-          float outline=length(vec2(eye.x,eye.y*1.15));
-          float lid=emotion.x;
-          vec2 iris=vec2(eye.x-sign(restPoint.x)*glance,eye.y-.033);
-          float dist=length(iris*vec2(1.22,1.));
-          vec3 sphere=mix(vec3(.078,.026,.009),vec3(.015,.008,.007),smoothstep(-.57,.42,iris.y));
-          sphere=mix(vec3(.009,.005,.003),sphere,smoothstep(.31,.38,dist));
-          sphere=mix(sphere,vec3(.99,.91,.76),1.-smoothstep(.088,.151,length(iris-vec2(sign(restPoint.x)*.13,.23))));
-          vec3 white=mix(sphere,vec3(.94,.88,.77),smoothstep(.59,.67,dist));
-          float edge=.681-.32*eye.x*eye.x;
-          float top=mix(edge,-.107+.21*eye.x*eye.x,lid);
-          float mask=(1.-smoothstep(.78,.93,outline))*(1.-smoothstep(top-.05,top+.04,eye.y))*(1.-lid);
-          c=mix(c,flesh,1.-smoothstep(.91,1.35,outline));
-          c=mix(c,white,mask);
-          float lash=(1.-smoothstep(.053,.141,abs(eye.y-top)))*(1.-smoothstep(.68,.97,abs(eye.x)));
-          c=mix(c,lashInk,lash);
-          float brow=eye.y-1.82+.29*eye.x*eye.x-.071*emotion.y;
-          if(eye.y>.91&&eye.y<2.71&&abs(eye.x)<1.36){
-           float zone=(1.-smoothstep(.92,1.36,abs(eye.x)))*smoothstep(.91,1.36,eye.y)*(1.-smoothstep(2.26,2.7,eye.y));
-           c=mix(c,flesh*(.94+.035*eye.y),zone);
-           c=mix(c,lashInk,(1.-smoothstep(.062,.153,abs(brow)))*(1.-smoothstep(.52,1.026,abs(eye.x))));
+          if(length(eye)<1.12 && emotion.x>.01){
+            float lash=1.-smoothstep(.075,.164,abs(eye.y-.055+.26*eye.x*eye.x));
+            c=mix(c,mix(flesh,vec3(.053,.025,.016),lash),emotion.x*(1.-smoothstep(.94,1.12,length(eye))));
           }
           float smile=(h-1.076)-w*w*5.55;
           float lip=(1.-smoothstep(.033,.04,w))*(1.-smoothstep(.001,.003+emotion.z*.003*(1.-smoothstep(.01,.035,w)),abs(smile)));
@@ -144,7 +135,12 @@ function tint(material, style) {
         #endif`)
       .replace('#include <opaque_fragment>', `
         float contour=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
-        outgoingLight+=vec3(.115,.077,.046)*contour*smoothstep(.28,1.22,restPoint.y);
+        vec3 outline=vec3(.056,.045,.033);
+        #if NUM_DIR_LIGHTS > 0
+          float graze=smoothstep(-.17,.72,dot(normal,directionalLights[0].direction));
+          outline+=min(vec3(1.9),directionalLights[0].color)*.107*graze;
+        #endif
+        outgoingLight+=outline*contour*smoothstep(.24,1.19,restPoint.y);
         #include <opaque_fragment>
       `)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;')
@@ -303,6 +299,7 @@ export function dress(model, config) {
   material.map.anisotropy = 12
   bendFingers(mesh)
   tint(material, settings)
+  const fitted=fittedHands(mesh,settings.skin?complexions[settings.skin]:0xea9c6a)
   const velocity=new T.Vector3(),goal=new T.Vector3()
   let blinkAge=0,nextBlink=2.12,blinks=0,breathing=0
   let prevYaw=0,prevAir=0
@@ -312,10 +309,11 @@ export function dress(model, config) {
     react(t,state,pace,dt){
       // Critically damped secondary motion in bind space. The crown mask
       // leaves eyebrows, ears and skin unaffected as the head turns.
-      const grip=state.cycle||state.water==='boat'||state.drive?1:state.grip?.54:state.phone?.68:0
+      const grip=state.wheel||state.cycle||state.water==='boat'||state.drive?1:state.wild==='bird'?.27:state.wild==='hen'?.44:state.catCam?.49:state.grip?.54:state.phone?.68:0
+      fitted.update(state,material.userData.hard.value)
       const hand=material.userData.close.value
       hand.x=T.MathUtils.damp(hand.x,grip,18,dt)
-      hand.y=T.MathUtils.damp(hand.y,state.torch?.97:grip,18,dt)
+      hand.y=T.MathUtils.damp(hand.y,state.torch?1:grip,18,dt)
       const gaze=state.selfie?0:Math.sin(t*1.27)*.065+Math.tanh(Math.sin(t*.94)*6)*.068
       material.userData.glance.value=T.MathUtils.damp(material.userData.glance.value,gaze,9,dt)
       const yaw=model.parent.rotation.y+head.rotation.y
@@ -347,6 +345,7 @@ export function dress(model, config) {
     },
     light(night) { material.emissiveIntensity = .025 + .145 * night },
     dispose() {
+      fitted.dispose()
       material.dispose()
       gear?.geometry.dispose()
       gear?.material.dispose()

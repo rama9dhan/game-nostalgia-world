@@ -1,3 +1,4 @@
+import {dolphins} from './dolphins.js'
 import * as T from 'three'
 import {beach,islandRails} from './island.js'
 import {rails} from './shore.js'
@@ -40,6 +41,7 @@ function deck(){
 const pier=(x,z,r=0)=>x< -25.27+r&&x> -34-r&&abs(z-17.75)<1.52+r
 const waterY=(x,z,t)=>-.108+swell(x,z,t,.068)+.022*sin(2.35*x-t*1.36+.32*sin(z*.61))
 export function shoreline(parent){
+ const pod=dolphins(parent,waterY)
  const boat=jet(parent,0x098c98),surf=deck()
  parent.add(surf);boat.scale.setScalar(.8)
  const spots=[
@@ -156,8 +158,15 @@ export function shoreline(parent){
    state.depth=d;state.lean=r?.lean||0
    const base=waterY(x,z,t)
    if(r){
-    player.root.position.y=base+(boat?-.149:.079)
-    if(boat){state.handle=r.model.userData.handle;state.handle.rotation.y=r.lean*.64;player.root.position.x-=sin(yaw)*.19;player.root.position.z-=cos(yaw)*.19}
+    player.root.position.y=base+(boat?-.089:.079)
+    if(boat){
+     r.model.position.set(x,base-.094,z)
+     r.model.rotation.set(.026*sin(1.93*t),yaw,.038*cos(2.36*t)+(r.lean||0),'YXZ')
+     state.handle=r.model.userData.handle
+     state.handle.rotation.z=r.lean*1.2
+     state.hull=r.model
+     player.root.position.set(0,.005,-.251).applyQuaternion(r.model.quaternion).add(r.model.position)
+    }
    }else player.root.position.y=T.MathUtils.lerp(player.root.position.y,base-.931+.041*sin(this.stroke*2-.25)+.162*this.effort+.041*state.inhale,d)
    state.waterLevel=base-player.root.position.y
    spent+=dt*(.21+speed)
@@ -170,7 +179,9 @@ export function shoreline(parent){
    }
    return yaw+(r&&!boat?1.15:0)
   },
+  dolphins:pod.stats,
   draw(t,dt){
+   pod.update(t)
    for(const o of spots){
     const {x,z,model}=o
     model.position.set(x,waterY(x,z,t)-(o.id==='boat'?.094:0),z)

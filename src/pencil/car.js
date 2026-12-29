@@ -387,9 +387,9 @@ export function buildCar(setup, model) {
   }
 
   // 6. Carbon FRP Bumpers, Precision Aluminum Guide Rollers (with O-rings) & Multi-Spoke Alloy Wheels!
-  const tireGeo = new T.TorusGeometry(0.245, 0.105, 14, 28)
+  const tireGeo = new T.TorusGeometry(0.237, 0.098, 14, 28) // .335 rolling radius matches axle and wheel spin
   tireGeo.rotateY(Math.PI / 2)
-  tireGeo.scale(1.68, 1, 1) // Realistic wide slick Mini 4WD racing tire profile!
+  tireGeo.scale(1.80, 1, 1)
   const rollerRingGeo = new T.TorusGeometry(0.145, 0.032, 10, 22)
   rollerRingGeo.rotateX(Math.PI / 2)
 

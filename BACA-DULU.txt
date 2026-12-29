@@ -1,4 +1,4 @@
-KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V17
+KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V18
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,9 +8,15 @@ KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V17
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Yang baru di V17
+Yang baru di V18
 
-• Tekan V atau ketuk ikon skuter. Vespa biru diparkir di Rumahku.
+• Di Pasar Malam, dekati gerbang bianglala dengan tangan kosong.
+  Ketuk Naik Bianglala atau tekan E. Seret layar untuk melihat sekeliling.
+  Kamera POV dan Sinematik bisa ditukar dengan C. Gunakan Turun atau E
+  untuk kembali ke pintu masuk.
+• Di pantai dekat dermaga, lihat ke arah laut untuk memotret empat lumba-lumba.
+• Di Jeda, pilih Efek Habis Hujan untuk melihat jalan memantulkan cahaya.
+• Dekati Vespa di Rumahku lalu ketuk Naik Vespa, atau tekan V.
   Gunakan WASD atau analog untuk mengemudi, K untuk klakson, X untuk rem.
 • Pilih Jeda → Mode Obor. Dekati rumah, pohon, pagar atau tenda dan tekan E
   atau tombol Sulut. Tinggalkan area untuk melihat api merambat.
@@ -56,13 +62,13 @@ Menjelajahi pulau
   melalui Galeri di Hape atau PC. Keduanya memakai album lokal yang sama.
 • Jalan menembus celah pagar untuk mencapai pantai di empat penjuru.
   Di dermaga, coba lihat laut pada 16.45 dan 19.30.
-• Di Jeda → Pengaturan, nyalakan Efek Habis Hujan (Pantulan Basah).
+• Di Jeda, nyalakan Efek Habis Hujan (Pantulan Basah).
   Hujan dan badai membuat jalan basah otomatis. Salju menutup genangan.
 • Ketuk ikon hape. Pilih Kamera atau Video, lalu seret untuk membidik.
   Gunakan WASD atau stik di layar untuk berjalan. Ketuk ikon putar
   untuk berswafoto. Tekan tombol rekam lagi untuk berhenti dan memutar
-  hasilnya. Foto dan video tersimpan di Galeri lokal. Gunakan Unduh
-  untuk menyalin berkas sebelum membersihkan data browser.
+  hasilnya. Bila muncul pesan penyimpanan sementara, gunakan Unduh segera.
+  Berkas sementara bisa hilang saat keluar atau memuat ulang.
 • Video merekam tampilan permainan tanpa suara. Format MP4 atau WebM
   bergantung pada dukungan MediaRecorder di browser.
 

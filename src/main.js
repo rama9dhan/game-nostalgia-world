@@ -1,3 +1,4 @@
+import {words} from './actions18.js'
 import {symbol} from './vectors.js'
 import './v11.css'
 import './v13.css'
@@ -135,9 +136,10 @@ function sync() {
 }
 let handset
 function pills(opt){
+ const l=(id,en)=>opt.lang==='en'?en:id
  const section=(k,label,set)=>'<div class="climate"><strong>'+label+'</strong><div>'+Object.entries(set).map(([v,[icon,text]])=>'<button data-'+k+'="'+v+'" aria-pressed="'+(opt[k]===v)+'"><i>'+icon+'</i>'+text+'</button>').join('')+'</div></div>'
- return section('season','Ubah Musim',{spring:[symbol('flower'),'Semi'],summer:[symbol('morning'),'Panas'],fall:[symbol('leaf'),'Gugur'],winter:[symbol('snow'),'Salju']})+
- section('weather','Ubah Cuaca',{clear:[symbol('clear'),'Cerah'],rain:[symbol('rain'),'Hujan'],storm:[symbol('storm'),'Badai Petir'],cloud:[symbol('cloud'),'Mendung Suram']})
+ return section('season',l('Ubah Musim','Season'),{spring:[symbol('flower'),l('Semi','Spring')],summer:[symbol('morning'),l('Panas','Summer')],fall:[symbol('leaf'),l('Gugur','Autumn')],winter:[symbol('snow'),l('Salju','Winter')]})+
+ section('weather',l('Ubah Cuaca','Weather'),{clear:[symbol('clear'),l('Cerah','Clear')],rain:[symbol('rain'),l('Hujan','Rain')],storm:[symbol('storm'),l('Badai Petir','Thunderstorm')],cloud:[symbol('cloud'),l('Mendung Suram','Cloudy')]})
 }
 function refresh() {
  if(handset){handset.close();handset=null}
@@ -168,7 +170,8 @@ function refresh() {
         'pause',
         '<div class="column">' +
           btn('avatar', 'wide') +pills(opt)+
-          '<button class="wide torchMode" data-torch="toggle">'+(world.fire.on?'Simpan obor':'Mode Obor · Bakar Pulau')+'</button>'+
+          '<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>'+
+          '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+words(opt,'wet')+'</span><i></i></button>'+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
           '</div>',
@@ -465,7 +468,7 @@ app.onclick = (e) => {
   if (b.dataset.route || b.dataset.object) {
     instant = document.querySelector('#jump').checked
     if (world.walk(b.dataset.route || b.dataset.object, instant)) back()
-    else b.textContent = menu(opt).t('blocked')
+    else b.textContent = world.inWater?words(opt,'shore'):menu(opt).t('blocked')
     return
   }
   if (b.dataset.game) return startGame(b.dataset.game)
@@ -553,7 +556,10 @@ refresh()
 let preload
 const core=()=>preload??=import('./world.js').catch(e=>{preload=null;throw e})
 const soon=()=>core().then(m=>m.loadArt()).catch(()=>{})
-if(!navigator.connection?.saveData)setTimeout(soon,350)
+if(!navigator.connection?.saveData){
+ const prime=e=>{if(e.target.closest?.('[data-act=explore],[data-act=continue]')&&!active)soon()}
+ for(const event of ['pointerdown','focusin'])app.addEventListener(event,prime)
+}
 async function special(id){
  save();pendingLegacy=true;sync()
  const curtain=id==='bedroom'?document.createElement('div'):null

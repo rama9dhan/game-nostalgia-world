@@ -81,6 +81,43 @@ export function audio(opt){
    .exponentialRampToValueAtTime(.00001,t+len)
   s.start(t);s.stop(t+len+.02)
  }
+ // Short, aperiodic calls. Shape a glottal pulse and breath noise with
+ // moving vocal resonances, then share the spatial bus with the landscape.
+ function call(kind,volume,pan,delay=0,to=ambient){
+  if(!ctx||volume<.0001)return
+  const [seconds,pitches,resonance,rasp]={
+    cat:[.695,[491,642,813,755,615,486,374],[980,1720,2810],.093],
+    gull:[.78,[800,1550,1342,1121,924,761,639],[1690,2620,3450],.16],
+    rooster:[1.51,[548,751,622,854,680,913,877,851,788,632,470],[1010,2080,3240],.19],
+    hen:[.152,[611,748,464,289],[924,1815,2790],.22],
+    cricket:[.064,[4361,4396,4259,4184],[4210,4700,6300],.056]
+  }[kind]
+  const sr=ctx.sampleRate,n=Math.ceil(seconds*sr),b=ctx.createBuffer(1,n,sr),out=b.getChannelData(0)
+  const pitch=.94+Math.random()*.105
+  let phase=0,last=0
+  for(let i=0;i<n;i++){
+    const f=i/n,u=f*(pitches.length-1),k=Math.floor(u),p=u-k
+    const hz=pitches[k]+(pitches[k+1]-pitches[k])*p*p*(3-2*p)
+    phase+=Math.PI*2*hz*pitch*(1+.016*Math.sin(i*42/sr)+.004*Math.random())/sr
+    const grain=Math.random()*2-1
+    const pulse=Math.sin(phase)+.45*Math.sin(phase*2+.51)+.21*Math.sin(phase*3+.7)+.085*Math.sin(phase*4)
+    const env=Math.min(1,f*16)*Math.pow(1-f,.46)*(kind==='rooster'&&f<.524?.29+.71*Math.sin(31*f)**2:1)
+    out[i]=(pulse*.59+rasp*(grain-last*.38))*env
+    last=grain
+  }
+  const src=ctx.createBufferSource(),start=ctx.currentTime+delay
+  src.buffer=b
+  const bus=gain(spatial(to,pan),volume)
+  src.connect(gain(bus,.39))
+  for(const [i,hz] of resonance.entries()){
+    const band=filter(hz,3+i)
+    band.frequency.setValueAtTime(hz*.86,start)
+    band.frequency.exponentialRampToValueAtTime(hz*1.13,start+seconds*.36)
+    band.frequency.exponentialRampToValueAtTime(hz*.79,start+seconds)
+    src.connect(band).connect(gain(bus,1.32/(1+i)))
+  }
+  src.start(start)
+ }
  let nextGull=0,nextCat=0,nextHen=0,catPan=0
  function position(x,z,az,night,t,cats=[],flock=[],rpm=0,scooter=-1,fire=null){
   if(!ctx||!active||ctx.currentTime-last<.045)return
@@ -120,34 +157,30 @@ export function audio(opt){
   storm=flash
   if(period==='morning'&&last-lastCall>39){
    lastCall=last
-   voice(1860,.7,.39,.06,.52,hen?.pan||0,'noise')
-   for(const [a,b,l,d] of [[525,720,.25,0],[590,840,.24,.19],[670,870,.23,.36],[807,527,.97,.53]])
-    for(const h of [1,2,3])voice(a*h,b*h,l,.046/h,d,hen?.pan||0,'triangle')
+   call('rooster',.068,hen?.pan||0)
   }
   if(cat?.dist<2.45&&last>nextCat&&last-lastMeow>2){
    nextCat=last+8+Math.random()*6;lastMeow=last
    const v=.087*(1-cat.dist/3.25)
-   voice(1030,1590,.31,v*.24,.02,catPan);voice(1560,.85,.19,v*.44,0,catPan,'noise');voice(546,882,.22,v,0,catPan,'triangle');voice(885,486,.42,v*.79,.17,catPan,'triangle')
+   call('cat',v,catPan)
   }
   if(hen?.dist<4&&last>nextHen){
    nextHen=last+3.6+Math.random()*5
-   for(let j=0;j<3;j++)voice(636+j*35,286,.088+j*.022,.067*(1-hen.dist/4.61),.14*j,hen.pan,'triangle')
+   for(let j=0;j<3;j++)call('hen',.067*(1-hen.dist/4.61),hen.pan,.153*j)
   }
   if(last>nextGull&&shore>.07){
    nextGull=last+5+Math.random()*6
    for(let i=0;i<2;i++){
     const side=(i?-.46:.46)+dir(sx,sz)*.46
     const v=shore*(1-.91*night)*.044
-    voice(2360,1720,.46,v*.34,i*1.2+.12,side);voice(2210,.52,.18,v*.61,i*1.2,side,'noise')
-    voice(1170-i*140,1520,.141,v,i*1.2,side,'triangle')
-    voice(1520,665-i*94,.64,v,i*1.2+.127,side,'triangle')
+    call('gull',v,side,i*1.2)
    }
   }
   if(last>nextSong){
    nextSong=last+1+Math.random()*2.3
    const p=Math.random()*1.6-.8
    for(let i=0;i<4;i++){
-    if(night>.15||farm>.1)voice(4150+Math.random()*260,3910+60*i,.057+.018*Math.random(),.012*Math.max(night,farm),(.078+Math.random()*.011)*i,p)
+    if(night>.15||farm>.1)call('cricket',.014*Math.max(night,farm),p,(.079+Math.random()*.008)*i)
     else voice(1980+Math.random()*420,3490,.145,.014,i*.174,p)
     if(market>.1)voice(245+i*66,200,.34,.012*market,i*.14,dir(-2,26),'triangle')
    }
@@ -182,7 +215,6 @@ export function audio(opt){
   step(){effect('step')},meow(){
    if(!active||ctx.currentTime-lastMeow<1.4)return
    lastMeow=ctx.currentTime
-   voice(1820,877,.47,.021,.17,catPan,'sine',fx);voice(1370,.81,.21,.04,0,catPan,'noise',fx)
-   voice(570,908,.21,.094,0,catPan,'triangle',fx);voice(898,443,.59,.087,.13,catPan,'triangle',fx)
+   call('cat',.11,catPan,0,fx)
   }}
 }

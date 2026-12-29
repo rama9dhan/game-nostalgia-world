@@ -14,14 +14,17 @@ function locomotion(model, clips) {
   const actions = ['Idle', 'Walking', 'Running'].map(name =>
     mixer.clipAction(T.AnimationClip.findByName(clips, name)))
   const [idle, walk, run] = actions
-  const from = [1, 0, 0]
+  const clip=clips.find(c=>/^jump$/i.test(c.name))
+  const jump=clip?mixer.clipAction(clip):null
+  if(jump){jump.setLoop(T.LoopOnce,1);jump.clampWhenFinished=true;actions.push(jump)}
+  const from = [1, 0, 0, 0]
   let current = idle, elapsed = FADE_SECONDS
   idle.play()
   mixer.update(0)
   return {
-    update(speed, dt) {
+    update(speed, dt, phase) {
       // Hysteresis avoids repeatedly changing gait near the joystick boundary.
-      const next = speed < (current === idle ? .18 : .10) ? idle :
+      const next = jump&&phase!=null ? jump : speed < (current === idle ? .18 : .10) ? idle :
         speed > (current === run ? 3.12 : 3.48) ? run : walk
       if (current !== next) {
         // Crossfade from the actual mix, even when the previous fade is interrupted
@@ -32,7 +35,7 @@ function locomotion(model, clips) {
         }
         if (!next.isRunning()) {
           next.reset()
-          if (current !== idle && next !== idle) {
+          if (current !== jump && next!==jump && current !== idle && next !== idle) {
             next.time = current.time / current.getClip().duration * next.getClip().duration
           }
           next.play()
@@ -52,6 +55,10 @@ function locomotion(model, clips) {
       }
       walk.timeScale = clamp(speed / 1.65, .53, 1.72)
       run.timeScale = clamp(speed / 3.3, .86, 1.58)
+      if(jump&&next===jump){
+        jump.timeScale=0
+        jump.time=clip.duration*Math.min(.997,phase)
+      }
       mixer.update(dt)
       return current.getClip().name
     },
@@ -163,7 +170,7 @@ function gestures(model) {
           tilt('Neck',(-.17-.42*effort)*f,-.23*roll+.35*breath,.095*roll)
           tilt('Head',(-.095-.16*effort-.12*breath)*f,.33*breath,.08*breath)
         }else{
-          tilt('Spine',.2,boat?0:-.51,state.lean)
+          tilt('Spine',.2,boat?0:-.51,boat?-.32*state.lean:state.lean)
           tilt('Neck',-.13,boat?0:-.44,0)
         }
         for(const s of [-1,1]){
@@ -187,11 +194,23 @@ function gestures(model) {
           }
         }
       }
-      if(state.air||state.press){
-        const flex=state.air*.47+state.press*.33
+      if(state.torch&&joints.RightShoulder)tilt('RightShoulder',-.075,.27,-.14)
+      if(!state.clipJump&&(state.air||state.press||state.jumpPhase!=null)){
+        const p=state.jumpPhase,air=state.air||0,press=state.press||0
+        const lead=p==null?0:Math.sin(Math.PI*smoothstep(p,.12,.85))
+        const spring=p==null?0:Math.sin(Math.PI*smoothstep(p,.14,.41))
+        const follow=p==null?0:Math.sin(Math.PI*smoothstep(p,.74,1))
+        tilt('Spine',.26*press-.09*spring+.11*follow,lead*.075,0)
+        tilt('Head',-.10*press-.08*spring,.04*lead,0)
         for(const side of ['Left','Right']){
-         tilt(side+'UpLeg',-flex,0,0);tilt(side+'Leg',flex*1.57,0,0)
-         if(!state.grip&&!state.skate)tilt(side+'Arm',-.47*state.air,0,(side==='Left'?1:-1)*flex)
+          const s=side==='Left'?1:-1,flex=air*.47+press*.46
+          tilt(side+'UpLeg',-flex-.31*lead*s,0,0)
+          tilt(side+'Leg',flex*1.64-.16*lead*s,0,0)
+          tilt(side+'Foot',.32*air-.25*press,0,0)
+          if(!state.grip&&!state.skate&&!state.torch){
+           tilt(side+'Arm',.57*press-.73*air-.4*spring+.16*follow,0,s*(.47*air+.11*press))
+           tilt(side+'ForeArm',-.31*lead-.15*follow,0,0)
+          }
         }
       }
       if (sit > .002) {
@@ -225,6 +244,7 @@ export function playerActor(parent, config) {
   parent.add(root)
   const model = clone(asset.scene)
   root.add(model)
+  model.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false})
   const contact = shadow(root, 0, 0, .74, .49, .019)
   const costume = dress(model, config)
   const pose = gestures(model)
@@ -236,8 +256,10 @@ export function playerActor(parent, config) {
     anchor: support.anchor,
     greet: pose.greet,
     animate(_t, dt, speed, yaw, state = {}) {
-      if(root.userData.riding&&!state.cycle)root.rotation.set(0,yaw,0,'YXZ')
-      if (!state.cycle&&Number.isFinite(yaw)) {
+      if(root.userData.riding&&!state.cycle||root.userData.inBoat&&!state.hull)root.rotation.set(0,yaw,0,'YXZ')
+      root.userData.inBoat=!!state.hull
+      if(state.hull)root.quaternion.copy(state.hull.quaternion)
+      else if (!state.cycle&&Number.isFinite(yaw)) {
         const turn = yaw - root.rotation.y
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
       }
@@ -246,7 +268,8 @@ export function playerActor(parent, config) {
       const pace = state.depth>.36 || state.water==='boat'||state.water==='surf'||state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
       support.restore()
       pose.restore()
-      root.userData.gait = gait.update(pace, dt)
+      root.userData.gait = gait.update(pace,dt,state.jumpPhase)
+      state.clipJump=root.userData.gait.toLowerCase()==='jump'
       if(!state.cycle) pose.apply(state, dt)
       support.update(state,dt,pace)
       costume.react(_t,state,pace,dt)

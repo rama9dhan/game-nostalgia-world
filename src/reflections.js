@@ -10,7 +10,7 @@ export function sharpen(scene, renderer) {
    seen.add(m)
    for(const key of ['map','normalMap','roughnessMap','aoMap','metalnessMap']){
     const tex=m[key]
-    if(tex&&!tex.isDataTexture&&!tex.isRenderTargetTexture&&tex.anisotropy!==max){
+    if(tex&&!tex.userData.fur&&!tex.isDataTexture&&!tex.isRenderTargetTexture&&tex.anisotropy!==max){
      tex.anisotropy=max
      tex.needsUpdate=true
     }
@@ -71,13 +71,17 @@ export function wetRoads(parent,renderer){
  puddle.position.set(7,.008,13)
  puddle.visible=false
  parent.add(puddle)
+ let fade=0,last=performance.now()
  return (t,opt,x,z)=>{
   const after=opt.wet
-  puddle.visible=opt.season!=='winter' && (after||['rain','storm'].includes(opt.weather))
+  const wet=opt.season!=='winter' && (after||['rain','storm'].includes(opt.weather))
+  const now=performance.now()
+  fade+=(Number(wet)-fade)*(1-Math.exp(-.007*Math.min(100,now-last)));last=now
+  puddle.visible=fade>.003
   if(!puddle.visible)return
   const w=opt.quality==='low'?384:opt.quality==='high'?896:640
   if(target.width!==w)target.setSize(w,Math.round(w*.61))
-  mat.uniforms.wet.value=after?.86:.97
+  mat.uniforms.wet.value=fade*(after?.932:.985)
   mat.uniforms.tick.value=t
  }
 }

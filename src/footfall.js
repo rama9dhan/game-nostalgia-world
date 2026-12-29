@@ -42,7 +42,7 @@ export function contactFX(parent){
  const tracks=[],last=new WeakMap()
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
  const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
- const pool=[],stats={paw:0,spray:0,snow:0,mud:0,water:0,soil:0}
+ const pool=[],stats={paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
  const pigment={snow:new T.Color(0x7688aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
@@ -81,13 +81,19 @@ export function contactFX(parent){
    const s=old?-old.s:1
    last.set(cat,{x:p.x,z:p.z,s})
    const shore=beach(p.x,p.z),sand=shore<5.15&&p.y<.065
-   if(!old||dist>.81||cat.active||cat.from||!(sand||snow||wet)||Math.hypot(p.x-x,p.z-z)>17)continue
+   if(!old||dist>.81||cat.active||cat.from||!(sand||snow||wet||p.y<.055&&shore>5.15)||Math.hypot(p.x-x,p.z-z)>17)continue
    const yaw=Math.atan2(dx,dz),u=p.x+.043*s*Math.cos(yaw),v=p.z-.043*s*Math.sin(yaw)
-   const kind=snow?'snow':wet?'mud':'soil'
+   const kind=snow?'snow':wet&&!sand?'mud':'soil'
+   const lane=Math.min(Math.abs(Math.abs(u)-7),Math.abs(v-4.75-13*T.MathUtils.clamp(Math.round((v-4.75)/13),0,2)))
+   const road=lane<1.41&&u> -21&&u<37&&v<32&&v> -6
+   const pier=u< -25.3&&Math.abs(v-17.75)<1.56
+   const poolLevel=.64*noise(u*.87,v*.87)+.24*noise(u*3.4,v*3.4)+.12*noise(u*15,v*15)
+   const splash=!pier&&(shore<.56||(!snow&&wet&&road&&poolLevel>.33))
+   if(splash)stats.catWater++
    tracks.push({x:u,y:p.y+(snow?.047:.024),z:v,t,yaw:Math.PI+yaw,kind})
    stats.paw++
    if(tracks.length>96)tracks.shift()
-   pool.push({x:u,z:v,y:p.y+.028,yaw,t,kind:wet||shore<.56?'water':'soil',cat:true})
+   pool.push({x:u,z:v,y:p.y+.028,yaw,t,kind:splash?'water':kind,cat:true})
    stats.spray++;if(pool.length>64)pool.shift()
   }
   marks.count=waves.count=drops.count=paws.count=0
@@ -101,7 +107,7 @@ export function contactFX(parent){
   for(const f of pool){
    const a=t-f.t
    d.rotation.set(0,f.yaw,0)
-   if(f.kind==='water'||f.kind==='soil'){
+   if(f.cat||f.kind==='water'||f.kind==='soil'){
     if(a>.62||waves.count>=16)continue
     const r=.056+a*.55
     if(f.kind==='water'){d.position.set(f.x,f.y,f.z);put(waves,r,1,r)}

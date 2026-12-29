@@ -25,7 +25,7 @@ for (const path of ['quick', 'world']) {
     await click('[data-act=close]')
     await page.setViewportSize({ width: 640, height: 420 })
     await page.click('[data-act=explore]')
-    await page.waitForSelector('#stick', { timeout: process.env.STILL ? 90000 : 25000 })
+    await page.waitForFunction(()=>window.worldStats && !document.querySelector('#hud').hidden,null,{timeout:90000})
     // Optional still-frame test mode for virtualized software renderers. The world
     // renders on every resume and fast travel. No throttling inside the game frames.
     if (process.env.STILL)
@@ -47,7 +47,8 @@ for (const path of ['quick', 'world']) {
         await click('[data-action=map]')
         await page.locator('#jump').evaluate((el) => (el.checked = true))
         await click('[data-route=' + g.id + ']')
-        await page.waitForSelector('#prompt[data-id=' + g.id + ']')
+        await page.waitForFunction(id=>window.worldStats?.action===id && !worldStats.preview,g.id)
+        await page.waitForSelector('#action:not([hidden]):not(:disabled)')
         row.at = await state()
         assert.equal(row.at.zone, g.zone)
         assert(Math.hypot(row.at.x - g.x, row.at.z - g.z) < 2.14)

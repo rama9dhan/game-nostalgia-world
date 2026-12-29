@@ -2,7 +2,7 @@ function confirmErase(parent){
  return new Promise(resolve=>{
   const wrap=document.createElement('div')
   wrap.className='confirm17';wrap.setAttribute('role','alertdialog')
-  wrap.innerHTML='Yakin hapus? <button data-yes>Ya</button><button data-no>Batal</button>'
+  wrap.innerHTML=document.documentElement.lang==='en'?'Delete this item? <button data-yes>Delete</button><button data-no>Cancel</button>':'Yakin hapus? <button data-yes>Ya</button><button data-no>Batal</button>'
   wrap.onclick=e=>{e.stopPropagation();if(e.target.tagName==='BUTTON'){wrap.remove();resolve(e.target.hasAttribute('data-yes'))}}
   parent.append(wrap);wrap.lastChild.focus()
  })
@@ -28,7 +28,7 @@ async function album(file){
    const all=store.getAll()
    const ids=store.getAllKeys()
    tx.oncomplete=()=>{all.result.forEach((f,i)=>keys.set(f,ids.result[i]));ok([...all.result,...memory].reverse());db.close()}
-   tx.onabort=()=>fail(tx.error)
+   tx.onabort=()=>{db.close();fail(tx.error)}
   })
  }catch{if(file)memory.push(file);return [...memory].reverse()}
 }
@@ -45,19 +45,35 @@ async function erase(file){
   })
  }finally{db.close()}
 }
+function notice(file){
+ if(!memory.includes(file))return ''
+ const en=document.documentElement.lang==='en',movie=file.type.startsWith('video')
+ return '<strong role="status" class="tempMedia">'+(en?'Temporary '+(movie?'video':'photo')+' — download before leaving':(movie?'Video':'Foto')+' sementara — unduh sebelum keluar')+'</strong>'
+}
 export async function gallery(container){
  const files=await album()
+ if(!container.isConnected)return
+ const resources=new globalThis.Map()
+ const clean=()=>{
+  for(const [el,src] of resources)if(!el.isConnected||!container.contains(el)||container.closest('[hidden]')){
+   URL.revokeObjectURL(src);resources.delete(el)
+  }
+  if(!resources.size)watch.disconnect()
+ }
+ const watch=new MutationObserver(clean)
+ if(files.length)watch.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})
  container.textContent=files.length?'':'Album masih kosong. Coba ambil foto lewat Hape.'
  for(const file of files){
   const btn=document.createElement('button');btn.textContent='Unduh '+file.name;btn.onclick=()=>download(file)
   const media=document.createElement(file.type.startsWith('video')?'video':'img')
   media.controls=true;media.src=URL.createObjectURL(file);media.style.maxWidth='100%'
-  media.onload=media.onloadeddata=()=>URL.revokeObjectURL(media.src)
+  resources.set(media,media.src)
+  if(notice(file))btn.insertAdjacentHTML('afterbegin',notice(file))
   const remove=document.createElement('button')
   remove.textContent='Hapus';remove.dataset.erase=''
   remove.onclick=async()=>{
    if(!await confirmErase(container))return
-   await erase(file);media.remove();btn.remove();remove.remove()
+   try{await erase(file)}catch{remove.textContent='Gagal menghapus';return}media.remove();btn.remove();remove.remove()
    if(!container.childElementCount)container.textContent='Album kosong.'
   }
   container.append(media,btn,remove)
@@ -150,7 +166,7 @@ export function phone(canvas,exit,effect,lens,open){
   if(!file){area.innerHTML='<p>Belum ada foto atau video.</p><button data-live>Kamera</button>';return}
   url=URL.createObjectURL(file)
   area.innerHTML=(file.type.startsWith('video')?'<video autoplay muted controls playsinline preload="auto" src="'+url+'"></video>':'<img src="'+url+'">')+
-   '<nav><button data-prev>‹</button><small>'+(i+1)+' / '+files.length+'</small><button data-next>›</button><button data-save>Unduh</button><button data-erase>Hapus</button><button data-live>Kamera</button></nav>'+
+   notice(file)+'<nav><button data-prev>‹</button><small>'+(i+1)+' / '+files.length+'</small><button data-next>›</button><button data-save>Unduh</button><button data-erase>Hapus</button><button data-live>Kamera</button></nav>'+
    '<h3>Bagikan ke Sosial Media</h3><div class="shareTo">'+Object.entries(platforms).map(([name,[,color]])=>'<button style="background:'+color+'" data-to="'+name+'">'+name+'</button>').join('')+'</div><p></p>'
  }
  async function add(blob){
@@ -205,7 +221,7 @@ export function phone(canvas,exit,effect,lens,open){
   if('next'in d||'prev'in d){i=(i+files.length+('next'in d?1:-1))%files.length;return show()}
   if('erase'in d){
    if(!await confirmErase(el))return
-   await erase(files[i]);files.splice(i,1);i=Math.max(0,Math.min(i,files.length-1));if(!closed)show();return
+   try{await erase(files[i])}catch{b.textContent='Gagal menghapus';return}files.splice(i,1);i=Math.max(0,Math.min(i,files.length-1));if(!closed)show();return
   }
   if('save'in d)return download(files[i])
   if('copy'in d){try{await navigator.clipboard.writeText(caption);b.textContent='Tersalin'}catch{q('p').textContent=caption}}

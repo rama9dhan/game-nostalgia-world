@@ -5,8 +5,9 @@ page.setDefaultTimeout(90000)
 const click = sel => page.locator(sel).evaluate(b => b.click())
 const arrive = async () => {
   await click('[data-act=continue]')
-  await page.waitForSelector('#prompt[data-id=bajaj]')
-  await click('#prompt')
+  await page.waitForFunction(id=>window.worldStats?.action===id&&!worldStats.preview,'bajaj',{timeout:80000})
+  await page.waitForSelector('#action:not([hidden])')
+  await click('#action')
   await page.waitForSelector('.bajaj-prix[data-phase=menu]')
 }
 try {

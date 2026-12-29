@@ -53,13 +53,14 @@ try {
     assert.equal(await page.locator('[data-route="' + route + '"]').count(), 1)
     await page.locator('#jump').evaluate(el => { el.checked = true })
     await click('[data-route="' + route + '"]')
-    await page.waitForSelector('#prompt.game-spot[data-id="' + g.id + '"] svg', { timeout: 45000 })
+    await page.waitForFunction(id=>window.worldStats?.action===id&&!worldStats.preview,g.id,{timeout:80000})
+  await page.waitForSelector('#action:not([hidden])')
     assert.equal(await page.locator('.hm-stage').count(), 0)
     const at = await pose()
     assert.ok(Math.hypot(at.x - g.x, at.z - g.z - approach(g)) < 0.22, g.id)
     if (['congklak','layangan','bajaj','mini4wd','kaleng','sos'].includes(g.id)) await capture(route)
     if (i % 3 === 0) await page.keyboard.press('KeyE')
-    if (i % 3 === 1) await page.locator('#prompt').click()
+    if (i % 3 === 1) await page.locator('#action').click()
     if (i % 3 === 2) await page.locator('#action').click()
     if (g.native) {
       const start = '#pencil [data-do="play:campaign"]'

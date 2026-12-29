@@ -1,6 +1,7 @@
 import {symbol} from './vectors.js'
 import './arcade.css'
 
+const temporaryBest=new Map()
 export function cabinet(id,done,rules,buttons){
  const host=document.createElement('section'),name={metro:'Metro Mini Drift',ketapel:'Ketapel Buah'}[id]
  host.id='arc11'
@@ -14,9 +15,20 @@ export function cabinet(id,done,rules,buttons){
  const listen=(o,e,f)=>o.addEventListener(e,f,{signal:abort.signal})
  let state='intro',frame,last=performance.now(),ttl=0,won=false,sound
  const key='gnw:best:'+id+':1'
- const best=()=>Number(localStorage.getItem(key))||0
+ let temporary=false
+ const best=()=>{
+   const cached=temporaryBest.get(key)||0
+   try{return Math.max(cached,Number(localStorage.getItem(key))||0)}
+   catch{temporary=true;return cached}
+ }
  function overlay(body){
   panel.innerHTML='<small>'+symbol(id)+' KAMPUNG MELATI</small><h2>'+(state==='intro'?name:state==='pause'?'Jeda':won?'Selesai!':'Coba lagi')+'</h2><p>'+body+'</p><div><button data-out>Keluar</button><button data-start>'+symbol('play')+(state==='intro'?'Mulai':state==='pause'?'Lanjut':'Ulangi')+'</button></div>'
+  if(temporary){
+    const note=document.createElement('small')
+    note.setAttribute('role','status')
+    note.textContent=document.documentElement.lang==='en'?'Session record only':'Rekor hanya tersimpan selama sesi ini'
+    panel.append(note)
+  }
   panel.hidden=false
   keys.clear()
  }
@@ -37,6 +49,7 @@ export function cabinet(id,done,rules,buttons){
   delete window.trailStats
   done(won)
  }
+ host.disposeArcade=()=>{if(state!=='closed'){state='closed';abort.abort();cancelAnimationFrame(frame);host.remove();sound?.close();ui.release?.()}}
  const ui={
   view:host.firstChild,keys,listen,back:pause,close,finish:close,
   get active(){return state==='play'},
@@ -52,7 +65,10 @@ export function cabinet(id,done,rules,buttons){
   },
   end(success,msg,score){
    state='over';won||=success
-   if(score>best())localStorage.setItem(key,String(score))
+   if(score>best()){
+    temporaryBest.set(key,score)
+    try{localStorage.setItem(key,String(score))}catch{temporary=true}
+   }
    overlay(msg+'<br>Skor '+score+' &nbsp; / &nbsp; Rekor '+best())
   },
   run(){
