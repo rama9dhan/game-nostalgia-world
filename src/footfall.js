@@ -31,15 +31,24 @@ export function contactFX(parent){
   s.vertexShader='attribute float soleAlpha; varying float vSole;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSole=soleAlpha;')
   s.fragmentShader='varying float vSole;\n'+s.fragmentShader.replace('#include <alphatest_fragment>','diffuseColor.a*=vSole;\n#include <alphatest_fragment>')
  }
+ const paw=document.createElement('canvas')
+ paw.width=paw.height=96
+ const toe=paw.getContext('2d')
+ toe.fillStyle='white'
+ for(const [x,y,w,h,a] of [[48,63,25,18,0],[38,71,16,12,0],[58,71,16,12,0],[18,38,9,12,-.45],[37,22,9,13,-.17],[59,22,9,13,.17],[78,38,9,12,.45]]){
+  toe.beginPath();toe.ellipse(x,y,w,h,a,0,6.284);toe.fill()
+ }
+ const paws=make(new T.PlaneGeometry(.117,.117).rotateX(-Math.PI/2),96,{map:new T.CanvasTexture(paw),opacity:.78})
+ const tracks=[],last=new WeakMap()
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
  const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
- const pool=[],stats={snow:0,mud:0,water:0,soil:0}
+ const pool=[],stats={paw:0,spray:0,snow:0,mud:0,water:0,soil:0}
  const pigment={snow:new T.Color(0x7688aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
   d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
  }
- function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0){
+ function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0,cats=[]){
   if(wheels){x-=.39*Math.sin(yaw);z-=.39*Math.cos(yaw)}
   const snow=opt.season==='winter',wet=opt.wet||['rain','storm'].includes(opt.weather)
   const mode=snow?'snow':wet?'wet':'dry'
@@ -64,7 +73,30 @@ export function contactFX(parent){
     stats[kind]++
    }
   }
-  marks.count=waves.count=drops.count=0
+  if(mode!==last.mode){tracks.length=0;last.mode=mode}
+  for(const cat of cats){
+   const p=cat.rig.root.position,old=last.get(cat)
+   const dx=p.x-(old?.x??p.x),dz=p.z-(old?.z??p.z),dist=Math.hypot(dx,dz)
+   if(old&&dist<.159)continue
+   const s=old?-old.s:1
+   last.set(cat,{x:p.x,z:p.z,s})
+   const shore=beach(p.x,p.z),sand=shore<5.15&&p.y<.065
+   if(!old||dist>.81||cat.active||cat.from||!(sand||snow||wet)||Math.hypot(p.x-x,p.z-z)>17)continue
+   const yaw=Math.atan2(dx,dz),u=p.x+.043*s*Math.cos(yaw),v=p.z-.043*s*Math.sin(yaw)
+   const kind=snow?'snow':wet?'mud':'soil'
+   tracks.push({x:u,y:p.y+(snow?.047:.024),z:v,t,yaw:Math.PI+yaw,kind})
+   stats.paw++
+   if(tracks.length>96)tracks.shift()
+   pool.push({x:u,z:v,y:p.y+.028,yaw,t,kind:wet||shore<.56?'water':'soil',cat:true})
+   stats.spray++;if(pool.length>64)pool.shift()
+  }
+  marks.count=waves.count=drops.count=paws.count=0
+  while(tracks.length&&t-tracks[0].t>8)tracks.shift()
+  for(const f of tracks){
+   const k=1-T.MathUtils.smoothstep(t-f.t,5,8)
+   d.position.set(f.x,f.y,f.z);d.rotation.set(0,f.yaw,0)
+   paws.setColorAt(paws.count,pigment[f.kind]);put(paws,k,1,k)
+  }
   while(pool.length&&t-pool[0].t>9)pool.shift()
   for(const f of pool){
    const a=t-f.t
@@ -75,7 +107,7 @@ export function contactFX(parent){
     if(f.kind==='water'){d.position.set(f.x,f.y,f.z);put(waves,r,1,r)}
     if(a<.35)for(let j=0;j<7;j++){
      if(drops.count>=112)break
-     const s=(1-a/.35)*(f.kind==='soil'?.69:1),b=j*2.399+f.yaw,trail=f.wheels?a*1.21:0
+     const s=(1-a/.35)*(f.cat?.58:1)*(f.kind==='soil'?.69:1),b=j*2.399+f.yaw,trail=f.wheels?a*1.21:0
      drops.setColorAt(drops.count,pigment[f.kind])
      d.position.set(f.x+a*.7*Math.cos(b)+trail*Math.sin(f.yaw),f.y+(2+j*.19)*a*s,f.z+a*.75*Math.sin(b)+trail*Math.cos(f.yaw));put(drops,s,s*1.7,s)
     }
@@ -88,7 +120,7 @@ export function contactFX(parent){
    }
   }
   if(marks.count)fades.needsUpdate=true
-  for(const m of [marks,waves,drops])if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+  for(const m of [marks,waves,drops,paws])if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
  }
  return {stats,tick}
 }

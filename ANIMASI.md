@@ -1,4 +1,4 @@
-# V16 · Dua belas prinsip animasi dalam gerak karakter
+# V17 · Dua belas prinsip animasi dalam gerak karakter
 
 Rig asli digerakkan oleh klip dasar dan lapisan pose prosedural di `player.js`, `playerWardrobe.js`, `cradle.js`, `world.js` dan `tides.js`. Pose sebelumnya dipulihkan sebelum sampel baru untuk membatasi pergeseran sendi.
 
@@ -54,3 +54,10 @@ V10 memakai kelima GLB dari paket Kucing-Meshy-GLB milik pengguna tanpa ekspor u
 - [companions.js](src/companions.js) mengatur rute, transisi mengangkat dan menurunkan, serta respons saat dielus.
 - [cat-models.js](src/cat-models.js) memadukan klip Idle, Walking dan Carry dari GLB.
 - [snow.js](src/snow.js) mengatur serpihan salju dan lapisan di permukaan. Shader memakai geometri lingkungan yang sama sepanjang tahun.
+
+## Gerakan baru
+
+- Jari mengikuti dua zona lengkung yang dihitung dari posisi setiap vertex di ruang lokal tulang tangan. Faktor genggam mengikuti aksi. Rig dasar dan bobot kulit tetap bisa dipakai dengan klip lama.
+- Di atas Vespa, target tangan mengikuti putaran setang. Kaki bertumpu pada dek dan pinggul mengikuti orientasi sadel. Di speedboat, target tangan memakai posisi kemudi dunia.
+- Saat berenang, arah kayuh bergantian dan siku naik pada fase pemulihan. Saat melambat, tangan kembali menyapu permukaan air. Membuka kamera menonaktifkan kayuhan.
+- Tendangan menyimpan waktu persiapan, ayun, kontak dan pemulihan. Gerak dada dan kepala menyeimbangkan ayunan kaki.

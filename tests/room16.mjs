@@ -24,7 +24,7 @@ async function walk(keys,to){
 }
 await walk('as','closet')
 await click('[data-use]');await page.waitForSelector('[data-look]');await snap('wardrobe')
-await click('[data-look="1"]');await until(()=>roomStats.suit===1)
+await click('[data-look="1"]');await until(()=>roomStats.suit===1);await click('[data-hair="2"]');await click('[data-skin="1"]');await until(()=>roomStats.skin===1&&roomStats.hair===2&&roomStats.posters===9);await click('[data-dismiss]')
 await walk('w','sleep')
 await click('[data-use]');await until(()=>roomStats.phase==='sleep');await until(()=>roomStats.phase==='walk')
 await walk('wd','pc');await click('[data-use]');await page.waitForSelector('[data-app]')

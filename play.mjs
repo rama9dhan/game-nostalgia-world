@@ -1,6 +1,6 @@
 // Local-only server for the bundled build. No external packages required.
 import { createServer } from 'node:http'
-import { createReadStream, statSync } from 'node:fs'
+import { createReadStream, statSync,readFileSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
@@ -23,6 +23,11 @@ const server=createServer((req,res)=>{
     if(/^\/audio\/(pletokan-bgm|kampung-[012])$/.test(pathname))pathname+='.mp3'
     const path=resolve(dir,'.'+pathname)
     if(!path.startsWith(resolve(dir)+sep)) return res.writeHead(403).end()
+    if(pathname==='/index.html'){
+      const text=readFileSync(path,'utf8').replace('<head>', '<head><meta name="melati-local" content="1">')
+      res.writeHead(200,{'Content-Type':types['.html'],'Cache-Control':'no-cache'})
+      return res.end(req.method==='HEAD'?undefined:text)
+    }
     const file=statSync(path)
     if(!file.isFile()) return res.writeHead(404).end()
     res.writeHead(200,{'Content-Type':types[extname(path).toLowerCase()] || 'application/octet-stream',

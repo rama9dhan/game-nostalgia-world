@@ -439,11 +439,11 @@ export function canopy(scene, dynamic = false) {
     finish() {
       if (!cards.length) return
       // Rounded clusters with irregular lobes. Retain the seasonal leaf mask and wind.
-      const crown=new T.SphereGeometry(.54,9,7)
+      const crown=new T.SphereGeometry(.536,16,12)
       const {position:p,uv}=crown.attributes
       for(let i=0;i<p.count;i++){
        const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-       const s=1+.11*Math.sin(13*x+2*y)*Math.cos(9*z)+.062*Math.sin(15*z+6*y)
+       const s=1+.074*Math.sin(9*x+2*y)*Math.cos(7*z)+.037*Math.sin(11*z+6*y)
        p.setXYZ(i,s*x,s*y,s*z)
        uv.setXY(i,uv.getX(i)*3,uv.getY(i)*2)
       }
@@ -566,7 +566,7 @@ export function garden(scene, block, hide, detail) {
   const trunks = group(scene)
   for (const [x, z, s] of trees) {
     mango(trunks, seasonalTrees, x, z, s)
-    block(x, z, 0.48 * s, 0.48 * s)
+    block(x, z, 0.48 * s, 0.48 * s,'pohon',4.55*s)
     hide({ position: { x, z } }, .51*s, 3.1*s)
     hide({ position: { x, z } }, 2.3*s, 6.9*s, 2.3*s)
   }
@@ -579,7 +579,7 @@ export function garden(scene, block, hide, detail) {
     [5.65, 15.3, 1.06],
   ]) {
     palm(palmsGroup, x, z, s)
-    block(x, z, 0.38, 0.38)
+    block(x, z, 0.38, 0.38,'pohon',4.25)
     hide({ position: { x, z } }, 0.23, 5)
   }
   batchScenery(trunks)
@@ -609,11 +609,11 @@ export function garden(scene, block, hide, detail) {
           leaves.add(a, 0.28, z + 2.34, 0.84, 0.73, rnd() * 3, 0.22)
           if (i % 2 === 0) plant(g, a, z + 2.84)
         }
-        block(X, z + 2.56, 2.33, 0.11)
+        block(X, z + 2.56, 2.33, 0.11,'pagar',.8)
       }
     }
     for (const x of [-19.6,-5.6,8.4,22.4,36.4]) {
-      const poleZ=x=>z===26?32.15:z===13?(x>21?16.24:x< -19?16.9:15.12):2.12
+      const poleZ=x=>z===26?32.15:z===13?(x>21?16.24:x< -19?16.9:15.12):x< -19?-3.51:2.12
       const b=poleZ(x)
       cyl(g, 0x544b43, x, 3, b, 0.147, 6, 0.76)
       box(g, dark, x, 5.64, b, 0.093, 0.097, 1.22)

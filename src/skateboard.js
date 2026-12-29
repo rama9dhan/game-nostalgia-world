@@ -28,7 +28,7 @@ export function actions(parent,hud){
  }
  const tools=document.createElement('div')
  tools.className='gestures'
- const acts={bike:'Sepeda (Q)',cycleBell:'Bel (K)',brake:'Tahan untuk rem (X)',board:'Skateboard (B)',wave:'Lambaikan tangan',sit:'Duduk'}
+ const acts={vespa:'Vespa (V)',bike:'Sepeda (Q)',cycleBell:'Bel (K)',brake:'Tahan untuk rem (X)',board:'Skateboard (B)',wave:'Lambaikan tangan',sit:'Duduk'}
  tools.innerHTML=Object.entries(acts).map(([k,title])=>'<button title="'+title+'" aria-label="'+title+'" data-emote="'+k+'">'+symbol(k)+'</button>').join('')
  hud.append(tools)
  let skate=false,hop=0,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false

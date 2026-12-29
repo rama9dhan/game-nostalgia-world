@@ -1,3 +1,4 @@
+import {extraPosts} from './lamps.js'
 import {horizon,blendProbes} from './horizon.js'
 import * as T from 'three'
 import { carts } from './diorama.js'
@@ -264,20 +265,6 @@ export function evening(scene, renderer) {
   for (const [x,z] of [[-14.4,26.1],[10.2,10.5]]) for(const d of [-1.2,1.2]) bulb(x+d,1.919,z,0xffe3a2,.81)
   for (const [x,z] of [[-10.2,26.1],[18.35,10.45]]) bulb(x-.31,.87,z+1.11,0xffc67a,1.55)
   // Roadside & map-perimeter streetlamps — strictly placed along grass/curb/fence borders (NEVER in road centers!)
-  const extraPosts = [
-    // Main northern lane curb edges (z = 3.05 north curb, z = 6.35 south curb)
-    [-18.8, 3.05], [-9.2, 3.05], [-5.2, 3.05], [5.2, 3.05], [9.2, 3.05], [19.2, 3.05],
-    [-16.5, 6.35], [-6.5, 6.35], [6.5, 6.35], [13.5, 6.35], [21.8, 6.15],
-    // Middle lane curb edges (SD Tunas Jaya / Lapangan / Toko Mainan: z = 16.05 & z = 19.35)
-    [-18.8, 16.05], [-9.2, 16.05], [9.2, 16.05], [18.8, 16.05],
-    [-16.5, 19.35], [-6.8, 19.35], [6.8, 19.35], [16.5, 19.35],
-    // Lapangan outer corners (never in field center)
-    [-6.6, 11.2], [6.6, 11.2],
-    // South perimeter fence (z = 31.85)
-    [-17.5, 31.85], [-11.5, 31.85], [21.1, 31.85], [28.8, 31.85], [34.5, 31.85],
-    // Sawah & Kebun Cabai bund edges (outside walkable path centers)
-    [29.8, 10.2], [31.8, 22.4], [22.2, 19.45], [26.8, 6.15],
-  ]
   for (const [lx, lz] of extraPosts) {
     pole(lamp, dark, [lx, 0, lz], [lx, 2.55, lz], 0.045)
     cyl(lamp, 0xffe6a8, lx, 2.58, lz, 0.18, 0.24, 0.18, 8)
@@ -947,7 +934,7 @@ export function evening(scene, renderer) {
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-      scene.environmentIntensity = .415 - .263*k
+      scene.environmentIntensity = .461 - .296*k
       if (lastSeason!==season || (Math.abs(lastShade-k)>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k
@@ -957,7 +944,7 @@ export function evening(scene, renderer) {
       // Hero follow fill-light keeps characters bright & readable in twilight/night
       if (heroPos) {
         heroLight.position.set(heroPos.x, heroPos.y + 2.15, heroPos.z + 0.9)
-        heroLight.intensity = .21 + k * .79
+        heroLight.intensity = .265 + k * .78
       } else {
         heroLight.intensity = 0
       }

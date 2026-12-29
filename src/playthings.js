@@ -24,7 +24,7 @@ const definitions = [
   ['football', 'kick', 1.96, 15.68, 'Tendang bola', 'Kick ball'],
   ['wind', 'spin', 11.1, 14.5, 'Putar kincir', 'Spin pinwheel'],
   ['chime', 'bell', -18.13, 13.68, 'Bunyikan bel', 'Ring school bell'],
-  ['kite', 'fly', 4.63, 10.75, 'Terbangkan layangan', 'Fly kite'],
+
   ['lamp', 'switch', 5.83, 27.56, 'Sakelar lampion', 'Switch lantern'],
 ]
 function build(parent, o) {
@@ -81,15 +81,6 @@ function build(parent, o) {
       bake(holder, false)
       o.bulb = holder
     }
-  }
-  if (type === 'fly') {
-    box(part, red, 0, 0, 0, 0.47, 0.47, 0.018).rotation.z = pi / 4
-    box(part, yellow, 0, 0.063, 0.011, 0.29, 0.29, 0.012).rotation.z = pi / 4
-    for (const s of [-1, 1]) pole(part, teal, [0, -0.29, 0], [s * 0.1, -0.57, 0], 0.032, 0.46)
-    pole(part, wood, [0, 0.36, 0.02], [0, -0.36, 0.02], 0.014)
-    o.string = group(g)
-    cyl(o.string, white, 0, 0.5, 0, 0.009, 1)
-    bake(o.string, false)
   }
   bake(part, false)
   bake(g, false)
@@ -152,9 +143,9 @@ export function playthings(parent, street, sound) {
       o.dir = Math.atan2(o.x - x, o.z - z)
       o.footX = o.x - 0.49 * Math.sin(o.dir) - 0.095 * Math.cos(o.dir)
       o.footZ = o.z - 0.49 * Math.cos(o.dir) + 0.095 * Math.sin(o.dir)
-      o.speed = 5.8
+      o.speed = 7.1;o.impact=true
     }
-    if (type === 'horn' || type === 'bell' || type === 'kick' || type === 'switch') sound(type)
+    if (type === 'horn' || type === 'bell' || type === 'switch') sound(type)
     pulse = o
     o.at = clock
     o.on = !o.on
@@ -171,11 +162,11 @@ export function playthings(parent, street, sound) {
     }
     if (pulse) {
       const u = t - pulse.at
-      if (u < 0.65) {
+      if (u < (pulse.type==='kick'?.97:.65)) {
         if (pulse.type === 'kick') {
-          state.kick = Math.sin((pi * u) / 0.65)
+          state.kickPhase = u/.97;state.kick=true
           if (street.free(pulse.footX, pulse.footZ)) {
-            const lunge = M.smoothstep(u, 0, 0.22) * (1 - M.smoothstep(u, 0.32, 0.65))
+            const lunge = M.smoothstep(u, .02, .29) * (1 - M.smoothstep(u, .69, .97))
             hero.position.x = M.lerp(hero.position.x, pulse.footX, lunge)
             hero.position.z = M.lerp(hero.position.z, pulse.footZ, lunge)
           }
@@ -190,7 +181,8 @@ export function playthings(parent, street, sound) {
     for (const o of items) {
       const { type, root, part } = o
       const age = t - o.at
-      if (type === 'kick' && age > 0.26 && o.speed > 0.01) {
+      if (type === 'kick' && age > 0.415 && o.speed > 0.01) {
+        if(o.impact){sound('kick');o.impact=false}
         const d = o.speed * dt
         const x = o.x + Math.sin(o.dir) * d,
           z = o.z + Math.cos(o.dir) * d
@@ -222,14 +214,6 @@ export function playthings(parent, street, sound) {
       if (type === 'spin') part.rotation.z -= dt * (0.42 + 22 * Math.exp(-1.2 * age))
       if (type === 'bell') part.rotation.z = 0.78 * Math.sin(age * 15) * Math.exp(-2.3 * age)
       if (type === 'switch') o.bulb.visible = o.on
-      if (type === 'fly') {
-        o.value = M.damp(o.value, +o.on, 3, dt)
-        part.position.y = 0.58 + o.value * (3.1 + 0.28 * Math.sin(t * 2))
-        part.position.x = o.value * Math.sin(t) * 0.91
-        part.rotation.z = 0.18 * Math.sin(t * 2)
-        o.string.scale.y = part.position.length()
-        o.string.rotation.z = -Math.atan2(part.position.x, part.position.y)
-      }
     }
   }
   return {

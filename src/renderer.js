@@ -8,12 +8,14 @@ export function software(gl) {
 
 export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid') {
   const gl = renderer.getContext()
+  const hdr = gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')
+  const colorType=hdr ? T.HalfFloatType : T.UnsignedByteType
   if (!software(gl)||new URLSearchParams(location.search).has('cinema')) {
     // GPU WebGL: Single-pass tilt shift, bloom and vignette.
     const target = new T.WebGLRenderTarget(1, 1, {
       minFilter: T.LinearFilter,
       magFilter: T.LinearFilter,
-      type: T.HalfFloatType,
+      type: colorType,
       depthTexture:new T.DepthTexture(1,1),
       samples: 0,
     })
@@ -21,7 +23,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     // frames on Medium. Cats, rings, snow, props and the player render every
     // frame and depth-test against the stored scene. Movement invalidates it.
     const backdrop = new T.WebGLRenderTarget(1,1,{
-      type:T.HalfFloatType, depthTexture:new T.DepthTexture(1,1),
+      type:colorType, depthTexture:new T.DepthTexture(1,1),
     })
     // Low uses a compact sRGB target only for a still camera. Dynamic objects
     // keep rendering directly to the screen with the original depth.
@@ -155,7 +157,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     // Keep the DOM controls and the final pass at display resolution. Only
     // adjust the scene texture on Medium, in steps to avoid reallocating each frame.
     let scale = .92, last = 0, samples = 0, weight = 0, stable = 0
-    const hdr = gl.getExtension('EXT_color_buffer_float')
+
     return {
       get scale() { return scale },
       render(invalidate) {

@@ -1,3 +1,4 @@
+import {flee} from './fire.js'
 import * as T from 'three'
 import { pi, paint } from './art.js'
 import { valid } from './motion.js'
@@ -83,7 +84,7 @@ export function companions(parent, street, onMeow, floorY) {
     }
   }
   function save() {
-    return Object.fromEntries(all.map(o => [o.id, {
+    return Object.fromEntries(all.map(o => [o.id, o.shelter?.start||{
       x: o.x, z: o.z, yaw:o.yaw, active:o.active, wp:o.wp,
     }]))
   }
@@ -183,7 +184,8 @@ export function companions(parent, street, onMeow, floorY) {
         o.x=x; o.z=z; o.yaw=yaw
         root.position.copy(anchor)
       } else {
-        if (o===cat) {
+        if(o.shelter)pace=flee(o,dt)
+        else if (o===cat) {
           if (!o.from && !street.free(o.x,o.z)) {
             place(o,x,z,yaw,1.04)
           } else if(dist>4.2&&!o.from){

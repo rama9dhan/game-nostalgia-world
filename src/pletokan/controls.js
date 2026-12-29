@@ -12,7 +12,7 @@ export function controls(root,canvas,on,playing,command,touch,prefs){
  }
  const release=()=>{
   pointers.clear();held.clear();x=z=0;click=false
-  stick.style.transform='';c.skills.length=0;c.jump=c.reload=c.fire=false
+  stick.style.transform='';c.skills.length=0;c.reload=c.fire=false
   if(document.pointerLockElement===canvas){locked=false;document.exitPointerLock()}
  }
  const keys=['KeyW','KeyS','KeyA','KeyD','Space','ShiftLeft','ShiftRight','ControlLeft','ControlRight','KeyR','KeyQ','KeyE','KeyF','KeyP','ArrowRight','ArrowLeft','ArrowUp','ArrowDown']
@@ -24,7 +24,6 @@ export function controls(root,canvas,on,playing,command,touch,prefs){
   if(e.repeat)return
   const s=['KeyQ','KeyE','KeyF'].indexOf(e.code)
   if(s>=0)c.skills.push(s)
-  if(e.code==='Space')c.jump=true
   if(e.code==='KeyR')c.reload=true
   if(e.code==='KeyP')command('pause')
  },true)
@@ -52,7 +51,6 @@ export function controls(root,canvas,on,playing,command,touch,prefs){
   const el=e.target.closest('[data-hold],[data-skill]')
   if(el?.hasAttribute('data-skill')){c.skills.push(+el.dataset.skill);return}
   const type=el?.dataset.hold||(finger?'aim':'fire')
-  if(type==='up'){c.jump=true;return}
   if(type==='reload'){c.reload=true;return}
   if(type==='fire'){
    click=true
@@ -94,7 +92,7 @@ export function controls(root,canvas,on,playing,command,touch,prefs){
  function read(dt){
   c.side=key('KeyD')-key('KeyA')+x
   c.forward=key('KeyW')-key('KeyS')+z
-  c.sprint=held.has('ShiftLeft')||held.has('ShiftRight')||has('down')
+  c.lift=Number(held.has('Space')||has('up'))-Number(held.has('ShiftLeft')||held.has('ShiftRight')||held.has('ControlLeft')||held.has('ControlRight')||has('down'))
   steer((key('ArrowRight')-key('ArrowLeft'))*dt*796,(key('ArrowDown')-key('ArrowUp'))*dt*706,false)
   c.fire=click||has('fire')
  }

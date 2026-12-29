@@ -20,7 +20,7 @@ export function sound(opt){
   abort.signal.addEventListener('abort',()=>attempt.abort(),{once:true})
   let response
   try{
-   response=await fetch('/audio/pletokan-bgm.mp3',{signal:attempt.signal})
+   response=await fetch(document.querySelector('meta[name=melati-local]')?'/audio/pletokan-bgm':'/audio/pletokan-bgm.mp3',{signal:attempt.signal})
   }catch(e){if(!attempt.signal.aborted)throw e}
   finally{clearTimeout(deadline)}
   if(!alive)return

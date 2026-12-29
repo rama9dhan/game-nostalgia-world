@@ -14,7 +14,7 @@ const best=()=>{try{return JSON.parse(localStorage.getItem(record))||{}}catch{re
 const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 const press=(act,text,symbol,m='')=>`<button class="${m}" data-go="${act}">${icon(symbol)}${text}</button>`
 const exit=press('exit','Kembali',ArrowLeft,'pc-exit')
-const help=`<div class="pc-help"><div class="pc-key"><b>WASD</b> Gerak &nbsp; <b>Spasi</b> Lompat &nbsp; <b>Shift</b> Lari<br><b>Mouse</b> Bidik &nbsp; <b>Klik kiri</b> Tembak &nbsp; <b>R</b> Isi ulang</div><div class="pc-touch">Geser kiri untuk bergerak, kanan untuk membidik. Atur tembakan otomatis di menu jeda.</div></div>`
+const help=`<div class="pc-help"><div class="pc-key"><b>WASD</b> Terbang &nbsp; <b>Spasi</b> Naik &nbsp; <b>Shift</b> Turun<br><b>Mouse</b> Bidik &nbsp; <b>Klik kiri</b> Tembak &nbsp; <b>R</b> Isi ulang</div><div class="pc-touch">Geser kiri untuk bergerak, kanan untuk membidik. Atur tembakan otomatis di menu jeda.</div></div>`
 const tagline=`<div class="pc-line">AULA SD TUA <i></i> 4 LAWAN 4 <i></i> ${time(duration)}</div>`
 const set=(e,t)=>{if(e.textContent!==String(t))e.textContent=t}
 const wing=team=>`<div class="pc-wing pc-t${team}">${[0,1,2,3].map(j=>`<span data-wing="${team*4+j}">${icon(Shield)}</span>`).join('')}</div>`
@@ -37,10 +37,10 @@ export function hud(root,touch,prefs){
    <div class="pc-skills">${skills.map((s,i)=>`<button title="${s}" aria-label="${s}" data-skill="${i}"><kbd>${keys[i]}</kbd>${icon(signs[i])}<strong></strong><small>${labels[i]}</small></button>`).join('')}</div>
   </section>
   <button class="pc-ammo" data-hold="reload"><small></small><div>${icon(RotateCw)}<b></b><span></span></div><i></i></button>
-  <div class="pc-key pc-hint">WASD · Gerak &nbsp; Spasi / Shift · Lompat / lari &nbsp; R · Isi ulang</div>
+  <div class="pc-key pc-hint">WASD · Terbang &nbsp; Spasi / Shift · Naik / turun &nbsp; R · Isi ulang</div>
   <div class="pc-touch">
    <div class="pc-stick" data-hold="stick"><i></i></div>
-   <div class="pc-air"><button data-hold="up" aria-label="Lompat">${icon(ChevronUp)}</button><button data-hold="down" aria-label="Lari">${icon(Zap)}</button></div>
+   <div class="pc-air"><button data-hold="up" aria-label="Naik">${icon(ChevronUp)}</button><button data-hold="down" aria-label="Turun">${icon(Zap)}</button></div>
    <button class="pc-fire" data-hold="fire" aria-label="Tembak">${icon(Target)}</button>
   </div>
  </div><div class="pc-layer" role="dialog" aria-label="Pletokan Clash" aria-modal="true"></div>`

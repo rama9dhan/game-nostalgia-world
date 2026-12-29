@@ -1,3 +1,8 @@
+import { lampBounds } from './lamps.js'
+import { rails as beachRails } from './shore.js'
+import { islandRails as otherRails } from './island.js'
+import {bonfire} from './fire.js'
+import {vespa} from './vespa.js'
 import {groundContact,loadSurfaces} from './surfaces.js'
 import {shoreline,railJump} from './tides.js'
 import {contactFX} from './footfall.js'
@@ -100,8 +105,14 @@ export function createWorld(opt, callbacks) {
   const sky = evening(scene, renderer),
     sun = sky.sun
   const ao=groundContact(street)
+  const sites=[]
+  street.fuel=(name,x,z,w,d,h)=>sites.push({id:'fuel'+sites.length,kind:'fuel',title:['Sulut '+name,'Ignite '+name],name,x,z,w,d,h})
+  const landscaping=(x,z,w,d,type,height)=>{
+   street.block(x,z,w,d)
+   if(type)street.fuel(type,x,z,w,d,height)
+  }
   terrain(scene,ao.map)
-  const foliageCtrl = garden(scene, street.block, hide, detail)
+  const foliageCtrl = garden(scene, landscaping, hide, detail)
   foliageCtrl.setSeason(opt.season || 'spring')
   const boards = new T.Group()
   scene.add(boards)
@@ -116,7 +127,7 @@ export function createWorld(opt, callbacks) {
   const sea=shoreline(actors)
   let vault=null
   const coastFrame=coast(scene,actors,street)
-  obstacle(0,8.13,2.2,3.16,.6)
+  obstacle(-19.83,.24,1.86,2.71,.36)
   const climate=weather(scene,actors,sky,opt)
   const flock=fauna(actors,street,set.floorY)
   let preview='',entry=0,selfie=false,lensAngle=0,lensPitch=-.06,lensLive=false
@@ -143,6 +154,15 @@ export function createWorld(opt, callbacks) {
     if (o.type === 'seat') obstacle(o.x, o.z, o.id === 'bench' ? 2 : 0.65, 0.96, 0.5)
     if (o.type === 'horn') obstacle(o.x, o.z, 1.8, 1.42, 0.73)
   }
+  // Thin objects should steer the lens horizontally instead of zooming
+  // through the player's head. Tall, wide obstacles still shorten the boom.
+  const poles=[]
+  lampBounds({block:(u,v)=>poles.push([u,v,.24])})
+  for(const o of sites)if(o.name==='pohon')poles.push([o.x,o.z,.4])
+  for(const u of [-19.6,-5.6,8.4,22.4,36.4]){
+   poles.push([u,u< -19?-3.51:2.12,.24],[u,u>21?16.24:u< -19?16.9:15.12,.24],[u,32.15,.24])
+  }
+  solids.poles=poles
   for (const box of solids) box.expandByScalar(0.055)
   let player = playerActor(actors, opt.avatar),
     memory = playerActor(actors, opt.avatar)
@@ -150,17 +170,8 @@ export function createWorld(opt, callbacks) {
   loads.id = 'loads'
   hud.append(loads)
   const gearButtons = () => {
-    if(flock.held){loads.innerHTML='<button data-drop="wild">Lepaskan</button>';return}
-    const held = toys.held
-    loads.innerHTML = held
-      ? '<button data-drop="prop">' +
-        translate(['Berdiri', 'Stand up']) +
-        '</button>'
-      : gear.held
-        ? '<button data-drop="cat">' + translate('catOff') + '</button>'
-        : near?.kind === 'cat' || near?.kind === 'pet'
-          ? '<button data-cat-extra="1">' + translate(near.kind === 'cat' ? 'pet' : 'cat') + '</button>'
-          : ''
+    loads.innerHTML=!gear.held&&!flock.held&&!toys.held&&['pet','cat'].includes(near?.kind)?
+     '<button data-cat-extra="1">'+symbol(near.kind==='cat'?'wave':'cat')+(near.kind==='cat'?'Elus':'Gendong')+'</button>':''
   }
   const toggle = (o) => {
     if (!o) return
@@ -213,22 +224,35 @@ export function createWorld(opt, callbacks) {
   let heroPoseTimer = 0
 
   const tricks=actions(actors,hud)
-  const bike=bicycle(actors,set.floorY,street.free)
-  const bikeKey=tricks.tools.querySelector('[data-emote=bike]')
+  function space(u,v,except){
+   for(const k in garage){
+    if(k===except)continue
+    const p=garage[k],a=u-p.x,b=v-p.z
+    if(Math.abs(a)>1.1||Math.abs(b)>1.1)continue
+    const s=Math.sin(p.yaw),c=Math.cos(p.yaw)
+    const end=k==='board'?.24:.478
+    if(Math.hypot(a*c-b*s,Math.max(0,Math.abs(a*s+b*c)-end))<(k==='board'?.257:k==='vespa'?.403:.323))return false
+   }
+   return true
+  }
+  const freeFor=k=>(u,v)=>street.free(u,v)&&space(u,v,k)
+  const cycles={bike:bicycle(actors,set.floorY,freeFor('bike')),vespa:vespa(actors,set.floorY,freeFor('vespa'))}
+  let bike=cycles.bike
+  
   const brakeKey=tricks.tools.querySelector('[data-emote=brake]')
   let pickup=null,stepOn=null
-  const homeGarage={bike:{x:1.22,z:2.42,yaw:1.22},board:{x:-1.27,z:2.11,yaw:1.18}}
+  const homeGarage={vespa:{x:-2.25,z:1.11,yaw:.68},bike:{x:1.22,z:2.42,yaw:1.22},board:{x:-1.27,z:2.11,yaw:1.18}}
   const garage={...homeGarage}
-  const rideButtons=['bike','board'].map(id=>({id,kind:'vehicle',x:0,z:0}))
+  const rideButtons=['bike','board','vespa'].map(id=>({id,kind:'vehicle',x:0,z:0}))
   function remember(){
     const state={...garage}
-    if(bike.mounted)state.bike={x,z,yaw}
+    if(bike.mounted)state[bike.id]={x,z,yaw}
     if(tricks.skating)state.board={x,z,yaw}
     return state
   }
   function park(k,at){
     const p=garage[k]=at
-    if(k==='bike')bike.park(p)
+    if(cycles[k])cycles[k].park(p)
     else tricks.park(p,set.floorY(p.x,p.z))
   }
   function beside(p){
@@ -240,7 +264,7 @@ export function createWorld(opt, callbacks) {
   }
   function requestRide(k){
     if(sea.active||vault||crossing||tricks.jumping||gear.busy||gear.petting||gear.held||toys.held||flock.held||stepOn)return
-    const riding=bike.mounted?'bike':tricks.skating?'board':null
+    const riding=bike.mounted?bike.id:tricks.skating?'board':null
     if(riding){
       mount(false)
       if(k===riding){
@@ -255,14 +279,14 @@ export function createWorld(opt, callbacks) {
     if(!path.length)path=street.route(x,z,{...garage[k],parking:true})
     if(!path.length){hint.hidden=false;hint.textContent='Jalan terhalang';return}
     pickup=k
-    hint.textContent=k==='bike'?'Menuju sepeda…':'Menuju skateboard…'
+    hint.textContent=k==='vespa'?'Menuju Vespa…':k==='bike'?'Menuju sepeda…':'Menuju skateboard…'
     hint.hidden=false
   }
   function mount(on){
     if(!on){
       pickup=stepOn=null
       if(tricks.skating)park('board',{x,z,yaw})
-      if(bike.mounted)garage.bike={x,z,yaw}
+      if(bike.mounted)garage[bike.id]={x,z,yaw}
     }
     if(on===bike.mounted)return
     if(on&&(gear.busy||gear.petting||gear.held||toys.held||flock.held||crossing||tricks.jumping))return
@@ -274,20 +298,18 @@ export function createWorld(opt, callbacks) {
     player.contact.visible=!on
     brake(false)
     bike.set(on)
-    if(!on)park('bike',garage.bike)
-    else {bike.rest=1;bike.seat.set(.036,.621,-.001)}
+    if(!on)park(bike.id,garage[bike.id])
+    else if(!bike.motor){bike.rest=1;bike.seat.set(.036,.621,-.001)}
     tricks.tools.classList.toggle('riding',on)
+    const bikeKey=tricks.tools.querySelector('[data-emote='+bike.id+']')
     bikeKey.setAttribute('aria-pressed',String(on))
-    bikeKey.title=on?'Turun (Q)':'Sepeda (Q)'
+    bikeKey.title=bike.motor?(on?'Turun (V)':'Vespa (V)'):on?'Turun (Q)':'Sepeda (Q)'
     bikeKey.setAttribute('aria-label',bikeKey.title)
-    if(on){
-      hint.textContent=opt.lang==='id'?'X Rem   ·   K Bel   ·   Q Turun   ×':'X Brake   ·   K Bell   ·   Q Dismount   ×'
-      hint.hidden=false
-    }else hint.hidden=true
+    hint.hidden=true
   }
   function bell(){
     if(!bike.mounted)return
-    callbacks.effect('cycleBell')
+    callbacks.effect(bike.motor?'vespaHorn':'cycleBell')
     bike.bells++
     tricks.tools.querySelector('[data-emote=cycleBell]').animate(
       [{transform:'rotate(-16deg)'},{transform:'rotate(16deg)'},{transform:'rotate(0)'}],{duration:160,iterations:2})
@@ -309,6 +331,15 @@ export function createWorld(opt, callbacks) {
   atlas.anisotropy=renderer.capabilities.getMaxAnisotropy()
   atlas.needsUpdate=true
   sharpen(scene,renderer)
+  for(const [u,v,a,b] of [...otherRails,...beachRails.map(([a,b])=>[-21.06,a,-21.06,b])]){
+   const sections=Math.ceil(Math.hypot(a-u,b-v)/3.15)
+   for(let j=0;j<sections;j++){
+    const f=(j+.5)/sections
+    street.fuel('pagar',u+(a-u)*f,v+(b-v)*f,Math.abs(a-u)/sections+.11,Math.abs(b-v)/sections+.11,1.02)
+   }
+  }
+  const fire=bonfire(scene,actors,hud,street,sites,()=>[...gear.all,...flock.animals])
+  function torchReady(){return fire.on&&!sea.active&&!bike.mounted&&!tricks.skating&&!tricks.seated&&!gear.held&&!gear.busy&&!toys.held&&!flock.held&&!preview&&!stepOn}
   const pass = createPass(renderer, scene, cam, actors, () => quality)
   // Reusable studio scene for 360-degree Wardrobe preview (avoids per-drag GPU allocations)
   const studio = new T.Scene()
@@ -390,7 +421,7 @@ export function createWorld(opt, callbacks) {
     heroPoseTimer = 3.2
   }
 
-  const rig = cameraRig(cam, hud, opt, solids, callbacks.save, onPhoto)
+  const rig = cameraRig(cam, hud, opt, solids, callbacks.save, onPhoto,set.floorY)
 
   const points = [...activities, ...gear.items, ...gear.strays, ...toys.items,...visits]
   let x,
@@ -428,6 +459,7 @@ export function createWorld(opt, callbacks) {
     if(e.code==='KeyB'){requestRide('board');return}
     if(e.code==='KeyJ')return jump()
     if(sea.active||vault)return
+    if(e.code==='KeyV'){requestRide('vespa');return}
     if(e.code==='KeyQ'){requestRide('bike');return}
     if(e.code==='KeyK'){bell();return}
     if(e.code==='KeyX'){brake(true);return}
@@ -517,6 +549,7 @@ export function createWorld(opt, callbacks) {
   function use(o) {
     if(!running||vault||crossing||stepOn)return
     if(!o){const held=gear.held||flock.held||toys.held;return held?toggle(held):jump()}
+    if(o.kind==='fuel'){if(torchReady()&&fire.near(x,z)===o)fire.light(o);return}
     if(!eligible(o))return
     if(o.kind==='sea'){
       path=[];pickup=selected=null;velX=velZ=0;stepHeight=null
@@ -559,7 +592,7 @@ export function createWorld(opt, callbacks) {
       selected && eligible(selected)
         ? selected
         : [...points,...flock.animals].filter(eligible).sort((a, b) => rank(a) - rank(b))[0]
-    const ride=bike.mounted?'bike':tricks.skating?'board':''
+    const ride=bike.mounted?bike.id:tricks.skating?'board':''
     let candidate=rideButtons.find(o=>o.id===ride)
     if(!candidate&&!pickup&&!stepOn&&!selected&&!tricks.seated){
      for(const o of rideButtons)Object.assign(o,garage[o.id])
@@ -575,8 +608,10 @@ export function createWorld(opt, callbacks) {
       if(launch)near=launch
     }
     const holding=gear.held||flock.held||toys.held
+    if(holding&&!tricks.seated)near=null
+    if(torchReady())near=fire.near(x,z)
     const context=near?.kind==='vehicle'
-    const labelRide=ride?'Turun':near?.id==='bike'?'Naik Sepeda':'Naik Skateboard'
+    const labelRide=ride?'Turun':near?.id==='vespa'?'Naik Vespa':near?.id==='bike'?'Naik Sepeda':'Naik Skateboard'
     if (near !== previous || !!holding!==(action.dataset.holding==='1') || action.dataset.ride!==(context?labelRide:'')) {
       action.dataset.holding=holding?'1':'0'
       action.dataset.ride=context?labelRide:''
@@ -585,7 +620,7 @@ export function createWorld(opt, callbacks) {
       gearButtons()
       prompt.hidden = !near
       action.disabled = false
-      const key = context||near?.kind==='sea'?'play':['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
+      const key = context||near?.kind==='fuel'||near?.kind==='sea'?'play':['visit','prop','wild'].includes(near?.kind) ? 'play' : near?.kind === 'pet' ? 'pet' : near?.kind || 'play'
       if(near?.seat&&tricks.seated)action.disabled=false
       if (near?.menu) warm(near.id)
       action.innerHTML = icon(key)
@@ -619,7 +654,16 @@ export function createWorld(opt, callbacks) {
        action.innerHTML=symbol(gear.held?'cat':flock.held?'bird':'wave')
        action.setAttribute('aria-label','Turunkan')
       }
+      if(near?.kind==='fuel'){
+       action.innerHTML=symbol('fire');action.setAttribute('aria-label',label(near.title))
+      }
       action.hidden=!!(!near&&sea.active)
+      const labelText=action.getAttribute('aria-label')||''
+      action.dataset.label=near?.kind==='sea'&&!sea.riding?(near.id==='surf'?'Selancar':'Naik kapal'):near?.kind==='cat'?'Gendong':near?.kind==='pet'?'Elus':!near&&holding?'Turunkan':
+       !near?'':near.kind==='wild'?'Gendong':near.kind==='fuel'?labelText:near.kind==='vehicle'||near.kind==='sea'?labelText:
+       near.id==='portal'?'Pintu Ajaib':near.id==='bedroom'?'Masuk':near.seat?'Duduk':labelText.length<=16?labelText:'Main'
+      action.classList.remove('arrive')
+      if(near||holding){void action.offsetWidth;action.classList.add('arrive')}
       prompt.dataset.id = near?.id || ''
     }
   }
@@ -628,11 +672,12 @@ export function createWorld(opt, callbacks) {
     const b = e.target.closest('button')
     if (!running) return
     if(crossing)return
+    if(b?.dataset.flame)return b.dataset.flame==='reset'?fire.reset():fire.toggle()
     if(b?.dataset.emote){
       if(sea.active||vault)return
       if(flock.held||toys.held){hint.textContent='Lepaskan dulu untuk bergerak bebas ×';hint.hidden=false;return}
       if(b.dataset.emote==='board')return requestRide('board')
-      if(b.dataset.emote==='bike')return requestRide('bike')
+      if(cycles[b.dataset.emote])return requestRide(b.dataset.emote)
       if(b.dataset.emote==='cycleBell')return bell()
       if(b.dataset.emote==='brake')return
       if(!bike.mounted)tricks.act(b.dataset.emote,player)
@@ -754,7 +799,7 @@ export function createWorld(opt, callbacks) {
       fx+=.2*(x-fx);fz+=.2*(z-fz)
       if(s.u>=1){
         stepOn=null
-        if(s.k==='bike')mount(true)
+        if(cycles[s.k]){bike=cycles[s.k];mount(true)}
         else {tricks.act('board',player);player.root.rotation.y=yaw}
       }
       return
@@ -796,8 +841,10 @@ export function createWorld(opt, callbacks) {
       velZ += (dz - velZ) * blend
       const allowOcean=!auto&&!tricks.skating&&!tricks.seated&&!tricks.jumping&&!gear.held&&!flock.held&&!toys.held&&!gear.busy
       const pass=(u,v)=>street.free(u,v)||allowOcean&&sea.open(u,v)&&!(px< -25.27&&Math.abs(pz-17.75)<1.52)
-      if (pass(x + velX * dt, z)) x += velX * dt
-      if (pass(x, z + velZ * dt)) z += velZ * dt
+      const vehicle=tricks.skating?'board':''
+      const validStep=(a,b)=>pass(a,b)&&(auto||space(a,b,vehicle)||!space(x,z,vehicle))
+      if (validStep(x + velX * dt, z)) x += velX * dt
+      if (validStep(x, z + velZ * dt)) z += velZ * dt
       if (auto && !path.length) velX = velZ = 0
     }
     const d=Math.hypot(x-px,z-pz)
@@ -842,10 +889,13 @@ export function createWorld(opt, callbacks) {
     if(wet!==sea.active){callbacks.effect?.('splash');action.dataset.ride='change'}
     if(tricks.seated?.seat)yaw=facing
     if(preview==='phone'){
+      if(state.water==='swim'){player.root.position.y-=.131*sea.effort*sea.depth;state.swimming=0;state.inhale=0;state.stroke=.31*Math.sin(t*1.9)}
+      if(state.water==='surf'){state.lean=0;state.stroke=.2*Math.sin(t*1.7)}
       state.phone=true;state.selfie=selfie;state.catCam=!!gear.held;state.mood=selfie?"happy":state.mood
       facing=selfie?lensAngle:lensAngle+Math.PI
       state.lookAt=0
     }
+    state.torch=torchReady()
     player.animate(t,dt,d/dt,facing,state)
     if (!preview&&d > .0001) rig.follow(yaw, dt)
     const follow = 1 - Math.exp(-dt * 8)
@@ -862,16 +912,16 @@ export function createWorld(opt, callbacks) {
      cam.lookAt(fx,1+f,fz)
     }
     if(preview==='portal'){
-     cam.position.set(2.19,1.94,12.93)
+     cam.position.set(-19.62,1.83,5.7)
      cam.fov=cam.aspect>1.1?42:54
-     cam.lookAt(cam.aspect>1.1?1.18:0,1.38,8.36);cam.updateProjectionMatrix()
+     cam.lookAt(-19.83+(cam.aspect>1.1?1.21:0),1.34,.24);cam.updateProjectionMatrix()
     }
     if(preview==='phone'&&lensLive){
      cam.fov=((selfie?(gear.held?55:41):62)+Math.max(0,1-cam.aspect)*24)/lens.zoom
      const y=player.root.position.y,dx=Math.sin(lensAngle),dz=Math.cos(lensAngle)
      if(selfie){
-      const reach=cam.aspect<1?1.28:.889,offset=gear.held?.084:cam.aspect<1?.015:.093
-      const target=new T.Vector3(x+offset*dz,y+(gear.held?1.011:1.124),z-offset*dx)
+      const reach=cam.aspect<1?1.28:gear.held?1.025:.889,offset=gear.held?-.048:cam.aspect<1?.015:.093
+      const target=new T.Vector3(x+offset*dz,y+(gear.held?1.039:1.124),z-offset*dx)
       const dir=new T.Vector3(dx,Math.tan(lensPitch),dz).normalize()
       const ray=new T.Ray(target,dir),hit=new T.Vector3()
       let len=reach
@@ -905,6 +955,7 @@ export function createWorld(opt, callbacks) {
     const curSeason = opt.season || 'spring'
     foliageCtrl.setSeason(curSeason)
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason,opt.weather)
+    fire.tick(t,player.root,torchReady(),opt.weather)
     curNight = night
     set.update(t,night)
     snow.update(curSeason === 'winter', t, cam, quality, night, renderer.getPixelRatio())
@@ -918,10 +969,10 @@ export function createWorld(opt, callbacks) {
             : z>=3.18?'noon':'morning'
     const cloud=climate.update(t,x,z,activePeriod)
     mirror(t,opt,x,z)
-    stepsFX.tick(t,x,player.root.position.y,z,yaw,opt,!vault&&!sea.active&&!tricks.jumping&&!tricks.seated&&!crossing,bike.mounted||tricks.skating,player.root.userData.speed)
+    stepsFX.tick(t,x,player.root.position.y,z,yaw,opt,!vault&&!sea.active&&!tricks.jumping&&!tricks.seated&&!crossing,bike.mounted||tricks.skating,player.root.userData.speed,gear.all)
     coastFrame(t,activePeriod,x,z,cloud,opt.weather)
     callbacks.setTime?.(activePeriod)
-    callbacks.soundscape?.(x,z,preview==='phone'?lensAngle:rig.az,night,t,gear.all,flock.animals,sea.riding?.id==='boat'?sea.speed:0)
+    callbacks.soundscape?.(x,z,preview==='phone'?lensAngle:rig.az,night,t,gear.all,flock.animals,sea.riding?.id==='boat'?sea.speed:0,bike.mounted&&bike.motor?bike.speed:-1,fire.source)
     if (heroPoseTimer > 0) {
       heroPoseTimer = Math.max(0, heroPoseTimer - dt)
       heroPoseSprite.visible = true
@@ -932,7 +983,7 @@ export function createWorld(opt, callbacks) {
     }
     hud.classList.toggle('entering',!!crossing)
     focus()
-    if(near?.seat){prompt.textContent=tricks.seated?'Berdiri':'Duduk';action.setAttribute('aria-label',prompt.textContent)}
+    if(near?.seat){prompt.textContent=tricks.seated?'Berdiri':'Duduk';action.dataset.label=prompt.textContent;action.setAttribute('aria-label',prompt.textContent)}
     if(placeEl.dataset.time!==sky.clock||placeEl.dataset.period!==activePeriod||placeEl.dataset.mode!==opt.timeOfDay){
       placeEl.dataset.time=sky.clock
       placeEl.dataset.period=activePeriod
@@ -942,11 +993,11 @@ export function createWorld(opt, callbacks) {
     }
     tricks.display(!preview&&!rig.clean&&!rig.filming)
     markers.update(t, x, z, near, !!preview || rig.clean || rig.filming, translate)
-    const scenery = pass.render(dt === 0.001) || 0
+    const scenery = pass.render(dt === 0.001||fire.changed()) || 0
     if(lensLive)lens.capture?.()
     if (location.search.includes('stats'))
       window.worldStats = {
-        stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
+        fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         height:player.root.position.y,ground:set.floorY(x,z),board:tricks.skating,jump:tricks.jumping,seated:!!tricks.seated,door:crossing?.u,
@@ -1032,6 +1083,7 @@ export function createWorld(opt, callbacks) {
   })
   return {
     pause,
+    fire,
     resume,
     refreshView(){resize(true);renderer.shadowMap.needsUpdate=true},
     preview(kind){
@@ -1136,6 +1188,7 @@ export function createWorld(opt, callbacks) {
     },
     leaveRoom(){crossing={exit:true,u:0};path=[];tricks.reset()},
     start(p) {
+      fire.reset()
       vault=null;sea.depth=0;sea.riding=sea.lastLand=null;action.hidden=false
       set.doorway(0)
       mount(false)
@@ -1161,11 +1214,17 @@ export function createWorld(opt, callbacks) {
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
       if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
       entry=p!==spawn||matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
-      for(const k of ['board','bike']){
-        park(k,homeGarage[k])
+      for(const k of ['board','bike','vespa']){
+        const saved=p.rides?.[k]
+        park(k,valid(saved)&&street.free(saved.x,saved.z)&&space(saved.x,saved.z,k)?saved:homeGarage[k])
       }
       gear.restore(p.gear)
       toys.restore(p.props)
+      if(!space(p.x,p.z,'')){
+        const k=Object.keys(garage).sort((a,b)=>Math.hypot(garage[a].x-p.x,garage[a].z-p.z)-Math.hypot(garage[b].x-p.x,garage[b].z-p.z))[0]
+        const stand=beside(garage[k])
+        if(Math.hypot(garage[k].x-p.x,garage[k].z-p.z)<.15)p={...p,x:stand.x,z:stand.z}
+      }
       x = fx = p.x
       z = fz = p.z
       yaw = player.root.rotation.y = p.yaw
@@ -1213,6 +1272,7 @@ export function createWorld(opt, callbacks) {
       pause()
 
       markers.dispose()
+      fire.dispose()
       snow.dispose()
       gear.dispose()
       player.dispose?.()

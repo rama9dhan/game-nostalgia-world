@@ -1,5 +1,5 @@
 import {Vector3 as V,MathUtils as M} from 'three'
-import {groundMotion,cast,clear,inside,cover,spawns,radius} from './floorplan.js'
+import {slide,cast,clear,inside,cover,spawns,radius} from './floorplan.js'
 
 export const names=['KAMU','BIMA','RARA','GALIH','DITO','SINTA','BAGUS','NANDA']
 export const arsenal=[
@@ -60,7 +60,7 @@ export class Duel{
   }
   a.p.copy(best);a.v.setScalar(0);a.wish.setScalar(0)
   Object.assign(a,{hurtAt:-Infinity,hp:100,ammo:arsenal[a.kind].ammo,dead:0,inv:start?.45:1.65,yaw:a.team?Math.PI:0,pitch:0,
-   grace:.09,grounded:true,jumpBuffer:0,dash:0,delay:0,reload:0,burst:0,recoil:0,glow:0,roll:0,think:0,patrol:0,dodge:0,duck:0,
+   dash:0,delay:0,reload:0,burst:0,recoil:0,glow:0,roll:0,think:0,patrol:0,dodge:0,duck:0,
    enemy:null,goal:null,dashDir:new V(),evade:new V(),cd:a.i?[1+f()*5,3+f()*13,12+f()*24]:[0,0,0]})
   if(!start)this.emit('spawn',a)
  }
@@ -204,13 +204,8 @@ export class Duel{
     const med=this.pickups.find(o=>!o.wait&&a.p.distanceTo(o.p)<13)
     if(med)a.goal=med.p
    }
-   const side=a.p.x<0?-1:1, end=a.p.z<0?-1:1
-   const climb=a.p.y<5.46&&(a.hp<49||a.i%3===0||b.p.y>5.4)
-   const atRamp=Math.abs(a.p.x-side*8.1)<.56&&Math.abs(a.p.z)>7
-   const point=climb?(atRamp?new V(side*8.1,a.p.y,end*18.4):new V(side*8.1,a.p.y,end*7.3)):
-    a.p.y>5.4&&a.hp<49?new V(side*12.8,a.p.y,Math.abs(a.p.x)<11.9?end*18.2:side*9):
-    route(a,new V(a.goal.x,a.p.y,a.goal.z))
-   a.wish.copy(steer(a.p,point)).setY(0).normalize()
+   const point=route(a,a.goal)
+   a.wish.copy(steer(a.p,point))
    if(!a.dodge){
     for(const shot of this.shots){
      if(shot.owner.team===a.team)continue
@@ -270,27 +265,23 @@ export class Duel{
    if(a.i)this.bot(a,dt)
    else{
     a.yaw=c.yaw;a.pitch=c.pitch
-    a.wish.copy(forward(a.yaw)).multiplyScalar(c.forward).addScaledVector(right(a.yaw),c.side).setY(0).clampLength(0,1)
-    if(c.jump)a.jumpBuffer=.14
+    a.wish.copy(forward(a.yaw)).multiplyScalar(c.forward).addScaledVector(right(a.yaw),c.side).setY(c.lift||0).clampLength(0,1)
     for(const i of c.skills)this.skill(a,i)
     if(c.reload)this.reload(a)
     if(c.fire||a.burst||c.auto&&c.lock)this.fire(a,c.aim||forward(a.yaw,a.pitch))
    }
-   const vy=a.v.y
-   const wish=a.dash?a.dashDir:a.dodge?a.evade:a.wish
-   unit.copy(wish).setY(0).clampLength(0,1).multiplyScalar(a.dash?28:a.i?5.3:c.sprint?10.2:7.5)
-   a.v.lerp(unit,a.dash?1:1-Math.exp(-dt*(a.grounded?14:5))).y=vy
-   if(a.i&&a.grounded&&wish.lengthSq()>.3&&a.v.lengthSq()<1.1)a.jumpBuffer=.12
+   if(a.dash)a.v.copy(a.dashDir).multiplyScalar(29)
+   else a.v.lerp(unit.copy(a.dodge?a.evade:a.wish).multiplyScalar(a.i?5.32:8.75),1-Math.exp(-dt*(a.i?6:10)))
    a.roll=M.damp(a.roll,M.clamp(-right(a.yaw).dot(a.v)*.056,-.62,.62),9,dt)
   }
-  c.jump=false;c.skills.length=0;c.reload=false
+  c.skills.length=0;c.reload=false
   this.fields(dt)
   for(const a of this.units)if(!a.dead){
    for(const b of this.units)if(a!==b&&!b.dead&&a.p.distanceToSquared(b.p)<2.45){
     const delta=tmp.subVectors(a.p,b.p)
     a.v.addScaledVector(delta.normalize(),dt*36)
    }
-   groundMotion(a,dt)
+   slide(a.p,a.v,dt)
   }
   this.bullets(dt)
   if(this.time>=duration)this.end=true

@@ -34,7 +34,7 @@ try{
  await until(()=>clashStats.cd.every(v=>v>0))
  await snap('touchSkills')
  const s=await page.evaluate(()=>clashStats)
- console.log(s.p,s.cd,s.angle,s.ammo);assert(await page.evaluate(()=>peak>1.65&&peak<4.1));assert(s.p[2]<13)
+ console.log(s.p,s.cd,s.angle,s.ammo);assert(await page.evaluate(()=>peak>4.1));assert(s.p[2]<13)
  await tap('[data-hold=down]');await tap('[data-hold=reload]')
  await go('pause');await go('exit');await until(()=>!window.clashStats)
  assert.deepEqual(errors,[])

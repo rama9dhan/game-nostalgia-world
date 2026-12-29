@@ -1,7 +1,7 @@
 import {page,browser,wait,errors} from './browser.mjs'
 import assert from 'node:assert/strict'
 const click=s=>page.locator(s).first().evaluate(e=>e.click())
-const snap=async n=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+n+'16.jpg',quality:94})}
+const snap=async n=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+n+'17.jpg',quality:94})}
 const until=f=>page.waitForFunction(f,null,{timeout:39000})
 const stats=()=>page.evaluate(()=>{let w=window.worldStats||{};return [w.x,w.z,w.water,w.vault,w.action,w.az,w.height,w.support,document.querySelector('#action')?.ariaLabel]})
 await page.addInitScript(()=>{if(window===top&&sessionStorage.qa16)localStorage.setItem('gnw:world:1',sessionStorage.qa16)})
@@ -20,13 +20,13 @@ await click('#prompt');await until(()=>worldStats.cats[0].clip==='Carry');await 
 await snap('angkat');await click('[data-action=phone]');await click('#phone [data-live]');await click('[data-view]')
 await until(()=>worldStats.selfie&&worldStats.cats[0].held)
 await wait(1500);console.log('selfie',await stats());await snap('cat')
-await click('[data-retro]')
+await page.selectOption('[data-retro]','Nostalgia 2000-an')
 await page.locator('.optics input').evaluate(e=>{e.value='1.2';e.dispatchEvent(new Event('input'))})
 await wait(500);await click('[data-capture]');await page.waitForSelector('#phone img');await snap('catfilm')
-await click('#phone [data-erase]');await page.waitForSelector('#phone img',{state:'detached'})
+await click('#phone [data-erase]');await click('#phone [data-no]');await click('#phone [data-erase]');await click('#phone [data-yes]');await page.waitForSelector('#phone img',{state:'detached'})
 await click('#phone [data-live]');await click('#phone [data-mode=video]');await wait(750);await click('[data-capture]')
 await wait(1600);await click('[data-view]');await until(()=>!worldStats.selfie);await wait(1400);await click('[data-view]')
-await until(()=>worldStats.selfie);await wait(1500);await click('[data-capture]')
+await until(()=>worldStats.selfie);await wait(2100);await click('[data-capture]')
 await until(()=>document.querySelector('#phone video')?.videoWidth>0)
 await snap('record');await click('#phone [data-close]');await until(()=>!worldStats.preview&&worldStats.cats[0].held)
 console.log('flip, gallery and delete OK')

@@ -49,3 +49,9 @@ Visual review led to a shorter porch canopy, moving the trees by the fair, small
 ## Kampung Melati V13
 
 Tiga poster untuk Main Langsung berasal dari paket revisi V13 yang diberikan pengguna. Langit dan genangan dibuat khusus untuk proyek ini. Gambar tab render berasal dari tampilan WebGL kampung. Musik instrumental dibuat untuk kampung ini dengan Sound. Modul bed0, bed1 dan bed2 berisi data MP3 untuk tiga bagian waktu. Efek spasial dibuat saat bermain dengan Web Audio. Semua model GLB berasal dari proyek V12. Video referensi dan foto pribadi pemain tidak disertakan.
+
+## V17
+
+- Vespa biru muda dibuat secara parametrik dari referensi empat tampak yang disertakan pengguna. Sumber bentuk di src/scooter-model.js, versi aktif di public/models/vespa_biru.glb. Geometri memakai Meshopt dan warna vertex. Tidak ada tekstur eksternal atau tugas Meshy baru.
+- Papan nama dan jajanan warung, lantai sirkuit, efek api, tapak kucing, dan pencahayaan kamar dibuat dalam kode. Gambar kartu pulang diambil dari tampilan Rumahku di permainan. Empat poster dekat pintu memakai gambar permainan lokal.
+- Kompresi ulang kartu pemuatan postcard.webp ke 1824 × 1026. Semua model lama dan berkas musik tetap dari paket V16.

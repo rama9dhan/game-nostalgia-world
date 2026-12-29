@@ -10,7 +10,7 @@ const modes = {
 const { clamp, damp } = T.MathUtils
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
-export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
+export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY=()=>0) {
   const panel = document.createElement('div')
   panel.id = 'lens'
   panel.hidden = true
@@ -28,6 +28,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
     height,
     fov,
     arm = 100
+  let shoulderOffset=0
   let leadX = 0, leadZ = 0, drifting = false
   let dragging = false,
     active = false
@@ -212,6 +213,19 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         origin.set(x+leadX, Math.max(.21,height+hero.position.y), z+leadZ)
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
         const reach = range + portrait * .8
+        let adjust=0
+        const ux=Math.sin(az),uz=Math.cos(az)
+        for(const [px,pz,r] of solids.poles||[]){
+          const dx=px-origin.x,dz=pz-origin.z,d=dx*ux+dz*uz
+          if(d<.38||d>reach*Math.cos(tilt)+r)continue
+          const lateral=dx*uz-dz*ux
+          if(Math.abs(lateral)>r+.18)continue
+          const side=Math.abs(lateral)<.075&&shoulderOffset?Math.sign(shoulderOffset):lateral>=0?-1:1
+          const turn=side*Math.atan2(r+.18-Math.abs(lateral),d)
+          if(Math.abs(turn)>Math.abs(adjust))adjust=turn
+        }
+        shoulderOffset=ease(shoulderOffset,clamp(adjust,-.59,.59))
+        dir.set(Math.sin(az+shoulderOffset)*Math.cos(tilt),Math.sin(tilt),Math.cos(az+shoulderOffset)*Math.cos(tilt))
         let safe = reach
         for (const box of solids) {
           if (box.containsPoint(origin)) continue
@@ -220,7 +234,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {}) {
         // Collapse immediately on collision, ease out only after clearing it.
         arm = Math.max(cycling?1.15:.78,Math.min(safe,ease(arm,safe)))
         cam.position.copy(origin).addScaledVector(dir, arm)
-        cam.position.y=Math.max(.158,cam.position.y)
+        cam.position.y=Math.max(.28,.28+floorY(cam.position.x,cam.position.z),cam.position.y)
         cam.lookAt(origin)
         cam.rotateZ(roll)
         hero.visible = true

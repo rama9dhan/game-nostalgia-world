@@ -1,12 +1,12 @@
-# Kampung Melati V16
+# Kampung Melati V17
 
 Ekstrak seluruh ZIP. Di Windows, jalankan [MULAI.cmd](MULAI.cmd) dengan Node.js 22.12+ atau 24. Pertahankan profil browser, alamat dan port versi lama untuk membuka simpanan yang sama.
 
-Coba berenang ke arah pelampung, naik papan selancar di utara dermaga, dan ambil selfie bersama si oren. Untuk mencoba cahaya sore dan pantulan, ketuk jam sampai Sore dan aktifkan Efek Habis Hujan lewat Pengaturan. Pletokan Clash sekarang dimainkan di lantai dan balkon.
+Coba V untuk menuju Vespa, buka Mode Obor dari Jeda, atau terbang bebas di Pletokan Clash dari Main Langsung.
 
 - [Petunjuk dan kontrol](BACA-DULU.txt)
-- [Daftar revisi dan cara mengujinya](CATATAN-V16.md)
-- [Daftar model GLB](MODEL-V16.md)
+- [Daftar revisi dan cara mengujinya](CATATAN-V17.md)
+- [Daftar model GLB](MODEL-V17.md)
 - [Sumber aset](ASSET_CREDITS.md)
 - [Penerapan prinsip animasi](ANIMASI.md)
 

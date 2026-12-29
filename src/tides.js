@@ -47,17 +47,24 @@ export function shoreline(parent){
   {id:'boat',kind:'sea',label:'Speedboat keliling pulau',model:boat,x:-30.27,z:14.37,yaw:PI}
  ]
  const obj=new T.Object3D()
- const floats=new T.InstancedMesh(new T.SphereGeometry(.122,10,8),new T.MeshStandardMaterial({color:0xff7128}),96)
+ const red=new T.MeshStandardMaterial({color:0xdf3734,roughness:.4})
+ const white=new T.MeshStandardMaterial({color:0xfff8e6,roughness:.31})
+ const floats=new T.InstancedMesh(new T.CylinderGeometry(.132,.199,.49,14,1),red,28)
+ const bands=new T.InstancedMesh(new T.CylinderGeometry(.153,.177,.146,14),white,28)
+ const tips=new T.InstancedMesh(new T.SphereGeometry(.11,12,8),white,28)
+ parent.add(bands,tips)
  const foam=new T.InstancedMesh(new T.RingGeometry(.64,1,11,1,.1,3.09),new T.MeshBasicMaterial({transparent:true,opacity:.42,depthWrite:false,color:0xf0ffff,side:2}),38)
- for(let i=0;i<96;i++){
+ for(let i=0;i<28;i++){
   let lo=0,hi=84
-  const u=sin(i*PI/48),v=cos(i*PI/48)
+  const u=sin(i*PI/14),v=cos(i*PI/14)
   for(let j=0;j<15;j++){
    const r=(lo+hi)*.5
-   if(beach(8+r*u,13+r*v)>-11.)lo=r
+   if(beach(8+r*u,13+r*v)>-20.)lo=r
    else hi=r
   }
-  obj.position.set(8+lo*u,-.068,13+lo*v);obj.updateMatrix();floats.setMatrixAt(i,obj.matrix)
+  obj.position.set(8+lo*u,.016,13+lo*v);obj.updateMatrix();floats.setMatrixAt(i,obj.matrix)
+  obj.position.y+=.025;obj.updateMatrix();bands.setMatrixAt(i,obj.matrix)
+  obj.position.y+=.23;obj.updateMatrix();tips.setMatrixAt(i,obj.matrix)
  }
  const spray=new T.InstancedMesh(new T.IcosahedronGeometry(.019,0),new T.MeshBasicMaterial({color:0xd4fcff,transparent:true,opacity:.76,depthWrite:false}),64)
  spray.frustumCulled=false
@@ -77,18 +84,27 @@ export function shoreline(parent){
     this.riding=o
     return [o.x,o.z,o.yaw]
    }
-   this.riding=null
-   if(o.id==='boat'&&x< -26.2&&x> -33.3&&abs(z-17.75)<3.4)return [x,17.01,yaw]
-   for(let i=0;i<8;i++){
-    const u=(i%2?1:-1)*(1.06+.13*(i>>1))
-    const a=x+u*cos(yaw),b=z-u*sin(yaw)
-    if(this.open(a,b)&&beach(a,b)<-.34)return [a,b,yaw]
+   let landing
+   if(o.id==='boat'&&x< -26.2&&x> -33.3&&abs(z-17.75)<3.46&&this.clear(x,17.52))landing=[x,17.52]
+   search:for(let j=0;!landing&&j<13;j++)for(let i=0;i<24;i++){
+    const angle=yaw+Math.PI*.5+Math.PI*((i%2)+Math.floor(i/2)/12)
+    const r=.75+.214*j,a=x+r*sin(angle),b=z+r*cos(angle)
+    if(this.open(a,b)&&beach(a,b)<-.2){landing=[a,b];break search}
    }
-   return [x,z,yaw]
+   if(!landing)return [x,z,yaw]
+   this.riding=null;this.speed=0
+   return [...landing,yaw]
+  },
+  clear(x,z){
+   return spots.every(o=>{
+    const boat=o.id==='boat',u=x-o.x,v=z-o.z,c=cos(o.yaw),s=sin(o.yaw),len=boat?1.09:.71
+    return hypot(u*c-v*s,Math.max(0,abs(u*s+v*c)-len))>(boat?.886:.541)
+   })
   },
   open(x,z){
+   if(!this.clear(x,z))return false
    const d=beach(x,z)
-   return !pier(x,z,.14)&&d<-.026&&d>=-10.82
+   return !pier(x,z,.14)&&d<-.026&&d>=-19.84
   },
   drive(x,z,yaw,dx,dz,dt){
    const r=this.riding,boat=r.id==='boat',input=hypot(dx,dz)
@@ -105,7 +121,7 @@ export function shoreline(parent){
      const ox=u-other.x,oz=v-other.z
      const along=T.MathUtils.clamp(ox*sin(other.yaw)+oz*cos(other.yaw),boat?-.65:-1.12,boat?.65:1.12)
      if(hypot(ox-along*sin(other.yaw),oz-along*cos(other.yaw))<.84)return false
-     if(pier(u,v,f===0?w:w*.45)||d>-.24-w*.56||d< -10.94)return false
+     if(pier(u,v,f===0?w:w*.45)||d>-.24-w*.56||d< -19.94)return false
     }
     return true
    }
@@ -141,8 +157,9 @@ export function shoreline(parent){
    const base=waterY(x,z,t)
    if(r){
     player.root.position.y=base+(boat?-.149:.079)
-    if(boat){player.root.position.x-=sin(yaw)*.19;player.root.position.z-=cos(yaw)*.19}
-   }else player.root.position.y=T.MathUtils.lerp(player.root.position.y,base-.959+.041*sin(this.stroke*2-.25)+.067*this.effort+.041*state.inhale,d)
+    if(boat){state.handle=r.model.userData.handle;state.handle.rotation.y=r.lean*.64;player.root.position.x-=sin(yaw)*.19;player.root.position.z-=cos(yaw)*.19}
+   }else player.root.position.y=T.MathUtils.lerp(player.root.position.y,base-.931+.041*sin(this.stroke*2-.25)+.162*this.effort+.041*state.inhale,d)
+   state.waterLevel=base-player.root.position.y
    spent+=dt*(.21+speed)
    if(spent>(r?.17:.29)){
     spent=0

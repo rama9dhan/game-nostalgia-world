@@ -1,3 +1,12 @@
+function confirmErase(parent){
+ return new Promise(resolve=>{
+  const wrap=document.createElement('div')
+  wrap.className='confirm17';wrap.setAttribute('role','alertdialog')
+  wrap.innerHTML='Yakin hapus? <button data-yes>Ya</button><button data-no>Batal</button>'
+  wrap.onclick=e=>{e.stopPropagation();if(e.target.tagName==='BUTTON'){wrap.remove();resolve(e.target.hasAttribute('data-yes'))}}
+  parent.append(wrap);wrap.lastChild.focus()
+ })
+}
 import {createElement,Camera,Video,Images,Map,Settings,SwitchCamera,X,House,Signal,Wifi,BatteryFull,ArrowLeft,ArrowRight,Download,Sun,Check} from 'lucide'
 import './handset.css'
 const glyph=name=>createElement(name).outerHTML
@@ -47,7 +56,7 @@ export async function gallery(container){
   const remove=document.createElement('button')
   remove.textContent='Hapus';remove.dataset.erase=''
   remove.onclick=async()=>{
-   if(!confirm('Hapus berkas ini dari galeri?'))return
+   if(!await confirmErase(container))return
    await erase(file);media.remove();btn.remove();remove.remove()
    if(!container.childElementCount)container.textContent='Album kosong.'
   }
@@ -64,8 +73,10 @@ export function phone(canvas,exit,effect,lens,open){
  let video=false,raf,url,rec,stream,start,files=[],i=0,closed=false,front=false,drag=null,joy=null
  const tick=()=>el.querySelector('header strong').textContent=lens.clock.replace('.',':')
  const clock=setInterval(tick,500);tick()
- let retro=false,zoom=1,surface=null,copy=null
- const tint=()=>retro?'sepia(.38) contrast(1.09) saturate(.84) brightness(1.06)':'none'
+ let retro='Normal',zoom=1,surface=null,copy=null
+ const filters={'Normal':'none','Nostalgia 2000-an':'sepia(.38) contrast(1.09) saturate(.84) brightness(1.06)','Hangat Sunset':'sepia(.39) saturate(1.62) hue-rotate(-14deg)','B&W':'grayscale(1) contrast(1.18)','Malam Neon':'hue-rotate(38deg) saturate(1.88) contrast(1.25) brightness(.83)'}
+ const tint=()=>filters[retro]
+ 
  function reset(){
   lens.drive(0,0);lens.capture=null;canvas.style.filter='';lens.zoom=1
   surface=null;copy=null
@@ -80,9 +91,11 @@ export function phone(canvas,exit,effect,lens,open){
  }
  function live(){
   reset();el.dataset.page='live';lens.open(front,true)
-  area.innerHTML=`<div class="optics"><button data-retro aria-pressed="${retro}">Nostalgia</button><label><output>${zoom.toFixed(1)}×</output><input type="range" min="1" max="2.5" step="0.1" value="${zoom}" aria-label="Zoom"></label></div><span class="meter"></span><small class="recClock"></small>
+  area.innerHTML=`<div class="optics"><select data-retro aria-label="Filter warna">${Object.keys(filters).map(s=>'<option>'+s+'</option>').join('')}</select><label><output>${zoom.toFixed(1)}×</output><input type="range" min="1" max="2.5" step="0.1" value="${zoom}" aria-label="Zoom"></label></div><span class="meter"></span><small class="recClock"></small>
   <div class="aimModes"><button data-mode class="${video?'':'active'}">Foto</button><button data-mode="video" class="${video?'active':''}">Video</button></div>
   <div data-pad><i></i></div><nav><button data-library aria-label="Galeri">${glyph(Images)}</button><button data-capture aria-label="${video?'Rekam video':'Ambil foto'}" class="${video?'video':''}"><i></i></button><button data-view aria-label="Balik kamera">${glyph(SwitchCamera)}</button></nav>`
+  const select=area.querySelector('[data-retro]');select.value=retro
+  select.onchange=()=>{retro=select.value;canvas.style.filter=tint()}
   canvas.style.filter=tint();lens.zoom=zoom
   q('.optics input').oninput=e=>{
    zoom=lens.zoom=+e.target.value;q('output').textContent=zoom.toFixed(1)+'×'
@@ -153,7 +166,7 @@ export function phone(canvas,exit,effect,lens,open){
   if(rec){if(rec.state!=='inactive')rec.stop();return}
   if(!canvas.captureStream||!window.MediaRecorder){q('small').textContent='Video tidak didukung';return}
   try{
-   const type=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+   const type=['video/webm;codecs=vp8','video/webm','video/mp4','video/webm;codecs=vp9'].find(t=>MediaRecorder.isTypeSupported(t))
    stream=copy().captureStream(24)
    rec=new MediaRecorder(stream,type?{mimeType:type}:{})
    const chunks=[]
@@ -163,7 +176,7 @@ export function phone(canvas,exit,effect,lens,open){
     stream.getTracks().forEach(t=>t.stop());rec=null
     add(blob)
    }
-   start=performance.now();rec.start();stream.getVideoTracks()[0]?.requestFrame?.()
+   start=performance.now();rec.start(700);stream.getVideoTracks()[0]?.requestFrame?.()
    q('[data-capture]').classList.add('active')
   }catch{stream?.getTracks().forEach(t=>t.stop());rec=null;q('small').textContent='Video tidak tersedia'}
  }
@@ -181,7 +194,6 @@ export function phone(canvas,exit,effect,lens,open){
    return
   }
   if('view'in d){front=!front;lens.open(front,true);return}
-  if('retro'in d){retro=!retro;canvas.style.filter=tint();b.setAttribute('aria-pressed',retro);return}
   if(rec)return
   if('home'in d)return home()
   if('settings'in d||'map'in d)return open('map'in d?'map':'settings')
@@ -192,7 +204,7 @@ export function phone(canvas,exit,effect,lens,open){
   if('library'in d){files=await album();if(!closed){i=0;return show()}return}
   if('next'in d||'prev'in d){i=(i+files.length+('next'in d?1:-1))%files.length;return show()}
   if('erase'in d){
-   if(!confirm('Hapus berkas ini dari galeri?'))return
+   if(!await confirmErase(el))return
    await erase(files[i]);files.splice(i,1);i=Math.max(0,Math.min(i,files.length-1));if(!closed)show();return
   }
   if('save'in d)return download(files[i])

@@ -1,3 +1,4 @@
+import {flee} from './fire.js'
 import * as T from 'three'
 import {model,motion,prepare} from './village.js'
 const {sin,cos,PI,hypot}=Math
@@ -79,14 +80,24 @@ export function fauna(actors,street,floorY){
      root.position.y+=.003*Math.sin(t*2.9);root.rotation.set(.009*sin(t*2.9),hero.rotation.y+(o.bird?1.3:.72),.004*sin(t*2.6))
      o.clip=o.bird?'Action':'Carry';animate(o.clip,dt,o.bird?.16:0);return
     }
+    if(o.shelter){
+     const running=flee(o,dt)
+     root.position.set(o.x,floorY(o.x,o.z),o.z);root.rotation.set(0,o.yaw||0,0)
+     o.clip=running?'Run':'Idle';animate(o.clip,dt,running?1.57:1);return
+    }
     o.freeTime=(o.freeTime||0)+dt
     o.phase=(o.phase??i*.74)+((dist>1.36||o.air)?dt:0)
     const phase=o.phase%12,air=o.bird&&phase>6&&o.freeTime>1,f=air?(phase-6)/6:0
     const walk=!o.bird&&dist>1.36&&phase<6
     o.air=air
     if(walk||o.bird){
-     const a=x+(o.bird?sin(f*2*PI)*2.4:.73*sin(phase*1.05)),b=z+(o.bird?2.7*sin(f*PI):.27*cos(phase*1.05))
-     if(o.bird||street.free(a,b)){o.x=a;o.z=b}
+     const a=x+(o.bird?sin(f*2*PI)*2.4:2.22*sin(phase*1.05)),b=z+(o.bird?2.7*sin(f*PI):.76*cos(phase*1.05))
+     if(o.bird){o.x=a;o.z=b}
+     else {
+      const k=Math.min(1,dt*1.72/(hypot(a-o.x,b-o.z)||1)),u=o.x+(a-o.x)*k,v=o.z+(b-o.z)*k
+      if(street.free(u,o.z))o.x=u
+      if(street.free(o.x,v))o.z=v
+     }
     }
     const height=o.bird?(o.homeChanged?0:.71)+sin(f*PI)*2.5:0
     if(o.start&&o.freeTime<.44){

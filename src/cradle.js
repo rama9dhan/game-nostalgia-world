@@ -83,9 +83,9 @@ export function cradle(root,joints) {
     root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
     root.updateMatrixWorld(true)
     bike.seatError=hips.getWorldPosition(check).distanceTo(point)
-    const weight=bike.powering?Math.min(1,speed*.32):0
-    pitch(bone('Spine'),.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
-    pitch(bone('Neck'),-.31+.21*bike.rest)
+    const weight=bike.powering&&!bike.motor?Math.min(1,speed*.32):0
+    pitch(bone('Spine'),bike.motor?.275:.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
+    pitch(bone('Neck'),bike.motor?-.215:-.31+.21*bike.rest)
     pitch(bone('Head'),-.054)
     const back=bone('Spine2')
     save(back)
@@ -158,6 +158,7 @@ export function cradle(root,joints) {
   slab(device,new MeshBasicMaterial({color:0x90deed}),0,0,-.006,.141,.069,.002)
   slab(device,0x142226,.048,.018,.007,.026,.026,.004)
   device.visible=false
+  const boatError=[0,0]
   let phone=0
   let loaded=false,energy=0,phase=0,delay=0
   return {
@@ -170,12 +171,44 @@ export function cradle(root,joints) {
       loaded=false
     },
     update(state,dt,speed){
+      if(state.water==='swim'&&!state.phone&&state.depth>.2){
+        loaded=true;hipPos.copy(hips.position);device.visible=false;phone=0
+        // A trailing underwater pull, a bent high elbow on recovery, then
+        // a reach ahead of the shoulder. At rest both hands sweep outwards.
+        const f=state.swimming,weight=M.smoothstep(state.depth,.2,.82)
+        for(const side of arms){
+          const s=side.sign
+          for(const part of side.segments.slice(0,3))save(part)
+          const p=state.stroke+(s>0?0:Math.PI)
+          const a=p+.14*Math.sin(2*p),sweep=Math.sin(a),reach=Math.cos(a)
+          const over=Math.max(0,sweep)
+          side.shoulder.getWorldPosition(target)
+          root.worldToLocal(target)
+          target.x+=s*M.lerp(.214+.075*reach,.064+.156*over,f)
+          target.y=M.lerp(state.waterLevel-.046+.047*sweep,state.waterLevel+.261*sweep-.011,f)
+          target.z+=M.lerp(.141+.14*sweep,.376*reach,f)
+          root.localToWorld(target)
+          pole.set(s*(.77+.25*over),M.lerp(-.62,.06+over,f),-.38)
+          pole.applyQuaternion(root.quaternion)
+          side.arm(target,pole,weight)
+        }
+        return
+      }
       if(state.plantWeight>.001||state.water==='boat'){
         phone=0;device.visible=false;loaded=true;hipPos.copy(hips.position)
         for(const side of arms){
           if(state.plant&&side.sign>0)continue
           const s=side.sign
           for(const part of side.segments.slice(0,3))save(part)
+          if(state.handle){
+           const h=state.handle
+           h.getWorldQuaternion(orientation).multiply(side.handRest)
+           offset.copy(side.grip).applyQuaternion(orientation)
+           h.localToWorld(side.pin.set(.282*s,.015,-.02))
+           pole.set(s*.61,-.65,-.36).applyQuaternion(root.quaternion)
+           placeLimb(side.arm,side.hand,offset,side.pin,pole,orientation,boatError,s>0?0:1)
+           continue
+          }
           if(state.plant)target.copy(state.plant)
           else root.localToWorld(target.set(.23*s,.926,.34))
           pole.set(s*.61,-.65,-.36).applyQuaternion(root.quaternion)
@@ -197,7 +230,7 @@ export function cradle(root,joints) {
       phone=M.damp(phone,state.phone?1:0,8,dt)
       device.visible=phone>.02&&!state.selfie
       const {bend=0,settle=0}=state
-      const grip=Math.max(state.grip||0,phone,state.drive?1:0,state.pet?M.smoothstep(bend,.04,.61):0)
+      const grip=Math.max(state.torch?1:0,state.grip||0,phone,state.drive?1:0,state.pet?M.smoothstep(bend,.04,.61):0)
       if (grip<.001 && bend<.001) {energy=0;return}
       loaded=true
       hipPos.copy(hips.position)
@@ -230,10 +263,10 @@ export function cradle(root,joints) {
       if(delay<.4)delay=shoulders.y
       anchor.set(shoulders.x*.55+.009*energy*Math.sin(phase),
         shoulders.y-.129-.148*bend+settle+.24*(delay-shoulders.y),
-        shoulders.z+.211+.014*bend+.006*energy*Math.cos(phase))
+        shoulders.z+.242+.014*bend+.006*energy*Math.cos(phase))
       if(state.wild==='hen')anchor.set(shoulders.x*.35,shoulders.y-.213+.16*(delay-shoulders.y)-.117*bend,shoulders.z+.229+.005*Math.cos(phase)*energy)
       if(state.wild==='bird')anchor.set(-.194,.935,.294)
-      if(state.catCam)anchor.set(.116,shoulders.y-.114+.004*Math.sin(phase),shoulders.z+.244)
+      if(state.catCam)anchor.set(.125,shoulders.y-.137+.004*Math.sin(phase),shoulders.z+.269)
       if(device.visible){
        device.position.set(-.14*(1-phone),.55+.366*phone,.119+.166*phone+.055*Math.sin(phone*Math.PI))
        device.rotation.set(-.13,.21*(1-phone),-.54*(1-phone))
@@ -243,15 +276,16 @@ export function cradle(root,joints) {
       for (const side of arms) {
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
-        if((state.selfie&&!state.catCam||state.pet||state.wild==='bird')&&s>0)continue
-        target.set(s*.121,-.059+(s>0?.009:0),.034-s*.006)
+        if((state.torch||state.selfie&&!state.catCam||state.pet||state.wild==='bird')&&s>0)continue
+        target.set(s*.136,-.083+(s>0?.009:0),.034-s*.006)
         if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)
         if(device.visible)target.set(s*.107,-.033,-.046)
         target.applyQuaternion(root.quaternion).add(anchor)
-        if(state.catCam&&s>0)root.localToWorld(target.set(.141,shoulders.y-.168,.315))
-        if(state.selfie&&s<0)root.localToWorld(target.set(-.57,shoulders.y-.059,.59))
+        if(state.catCam&&s>0)root.localToWorld(target.set(.146,shoulders.y-.204,.325))
+        if(state.selfie&&s<0)root.localToWorld(target.set(-.314,shoulders.y+.113,.78))
         else if(state.catCam&&s<0)root.localToWorld(target.set(-.161,.95,.309))
+        if(state.torch)root.localToWorld(target.set(-.283,.962,.254))
         if(state.drive){
           target.set(s*.219,.926,.316+s*.047*state.drive.turn)
           root.localToWorld(target)
@@ -272,6 +306,7 @@ export function cradle(root,joints) {
         if(state.selfie&&s<0)palm.set(-.9,.04,.51)
         if(state.wild==='hen')palm.set(-s*.94,-.185,.62)
         if(device.visible)palm.set(-s*.64,.24,.68)
+        if(state.torch)palm.set(-.33,.06,.96)
         if(state.drive||state.pat||state.wild==='bird')palm.set(.09,state.pat?-.39:.16,1)
         palm.normalize().applyQuaternion(root.quaternion).applyQuaternion(wristSpace)
         turn.setFromUnitVectors(fingers,palm).multiply(hand.quaternion)

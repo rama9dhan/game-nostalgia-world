@@ -168,6 +168,7 @@ function refresh() {
         'pause',
         '<div class="column">' +
           btn('avatar', 'wide') +pills(opt)+
+          '<button class="wide torchMode" data-torch="toggle">'+(world.fire.on?'Simpan obor':'Mode Obor · Bakar Pulau')+'</button>'+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
           '</div>',
@@ -441,6 +442,7 @@ app.onpointerover = app.onfocusin = (e) => {
 app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
+  if(b.dataset.torch){world.fire.toggle();back();return}
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
   for(const k of ['season','weather'])if(b.dataset[k]){
    opt[k]=b.dataset[k];save()
@@ -572,7 +574,7 @@ async function special(id){
    save();sync()
   }
   const sceneOpt=active?{...opt,timeOfDay:world.period()}:opt
-  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done,config=>world?.customize(config))
+  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done,config=>{opt.avatar=appearance(config);world?.customize(opt.avatar);save()})
  }catch(e){console.error(e);open('error')}
  finally{
   pendingLegacy=false;sync()
@@ -688,3 +690,5 @@ document.addEventListener('keydown', (e) => {
     first.focus()
   }
 })
+
+import './v17.css'

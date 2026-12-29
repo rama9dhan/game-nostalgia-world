@@ -1,6 +1,6 @@
 import {samplePorch} from './walkable.js'
 import {terrainY} from './shore.js'
-import {slab} from './village.js'
+import {slab,mesh,tex} from './village.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -17,10 +17,26 @@ export function loadSet() {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     ready = Promise.all(names.map(async (name, i) => {
       const { scene } = await loader.loadAsync('/models/' + name + '.glb')
+      scene.updateMatrixWorld(true)
       scene.traverse(o => {
         if (!o.isMesh) return
         o.castShadow = o.receiveShadow = true
-        o.material.map.anisotropy = 4
+        // Retire only the old moulded cars/rails and the shop kite. Decoded
+        // quantized positions need the node transform before testing extents.
+        if((i===8||i===5)&&o.geometry.index){
+         const g=o.geometry,idx=g.index.array,p=new T.Vector3(),keep=[]
+         const mask=Array.from({length:g.attributes.position.count},(_,j)=>{
+          p.fromBufferAttribute(g.attributes.position,j).applyMatrix4(o.matrixWorld)
+          return i===8?p.y>.772:p.x> -2.63&&p.x< -1.37&&p.y>.54&&p.y<1.984&&p.z>1.735
+         })
+         for(let j=0;j<idx.length;j+=3){
+          const a=idx[j],b=idx[j+1],c=idx[j+2]
+          if(i===8?mask[a]||mask[b]||mask[c]:mask[a]&&mask[b]&&mask[c])continue
+          keep.push(a,b,c)
+         }
+         g.setIndex(keep)
+        }
+        o.material.map.anisotropy = i===1?12:6
         o.material.envMapIntensity = i === 6 || i === 7 ? 1.25 : .62
       })
       assets.set(i+1, scene)
@@ -97,6 +113,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     return g
   }
   function solid(x,z,w,h,d) {
+    if(h===2.85||h===2.83||h===2.07||h===2.14)street.fuel?.(h===2.07?'gerobak':'tenda',x,z,w,d,h)
     street.block(x,z,w,d)
     obstacle(x,z,w,h,d)
     shadow(props,x,z,w*1.54,d*1.52,.021)
@@ -106,18 +123,19 @@ export function assemble(scene, street, obstacle, templates = assets) {
     const g = model(id,x,z,0,w,h,d)
     const size = new T.Box3().setFromObject(g).getSize(new T.Vector3())
     const bounds=samplePorch(g,x,z,size)
+    street.fuel?.(({1:'rumah',2:'warung',3:'pos',5:'sekolah',6:'toko'})[id],x,z,size.x,size.z,size.y)
     surfaces.push(bounds)
     if(id===1 && x===0){
       solid(x,z-.91,7.43,size.y*.87,4.24)
       for (const post of [-3.3,-1.08,1.1,3.3]) street.block(post,-1.28,.1,.15)
     } else if(id===5){
-     solid(x,z,size.x*.999,size.y*.9,size.z*.998)
+     solid(x,z,size.x+.31,size.y,size.z+.33)
     } else {
      const terrace=Math.max(0,...bounds.rows.map(r=>{
       const first=r.findIndex(h=>h>.06)
       return first<0?0:Math.max(0,Math.min(1.03,(r.slice(first).filter(h=>h>.06).length-1)*.12))
      }))
-     solid(x,z-terrace*.5,size.x*.96,size.y*.87,size.z*.96-terrace)
+     solid(x,z-terrace*.5,size.x*.99,size.y*.91,size.z*.99-terrace)
     }
     return g
   }
@@ -157,8 +175,41 @@ export function assemble(scene, street, obstacle, templates = assets) {
     sign(stand,'PLETOKAN CLASH',0,2.02,.5,2.19,.4,0x1b5062)
     sign(stand,'DUEL UDARA   4 v 4',0,.48,.515,1.72,.34,0xae4821)
   }
+  const marquee=tex((c,w,h)=>{
+   c.fillStyle='#075751';c.fillRect(0,0,w,h)
+   c.fillStyle='#ffcc60';c.fillRect(0,h-17,w,17)
+   c.lineWidth=5;c.strokeStyle='#ffe3ae';c.strokeRect(9,9,w-18,h-28)
+   c.font='900 123px Nunito, sans-serif';c.textAlign='center'
+   c.fillStyle='#422118';c.fillText('WARUNG BU SARI',w/2,146,w-92)
+   c.fillStyle='#fff1cb';c.fillText('WARUNG BU SARI',w/2,139,w-92)
+  },1152,204)
+  const snacks=tex((c,w,h)=>{
+   for(let i=0;i<6;i++)for(let j=0;j<4;j++){
+    c.save();c.translate(80+160*i,114+221*j)
+    c.fillStyle=['#cf3426','#e5a51c','#406dba','#cc4117','#64a52e','#a34c93'][i]
+    c.fillRect(-75,-109,150,216)
+    c.fillStyle='#ffffff60';for(const y of [-102,-96,91,97])c.fillRect(-75,y,150,3)
+    c.rotate(-.11);c.textAlign='center';c.fillStyle='#fff19e';c.font='900 italic 49px Nunito'
+    c.strokeStyle='#492121';c.lineWidth=7
+    const name=['Kriuk','Rasa','Susu','Mie','Lidi','Ubi'][i]
+    c.strokeText(name,0,-17,126);c.fillText(name,0,-17,126)
+    for(let k=0;k<4;k++){c.fillStyle=k%2?'#ffb443':'#ffe295';c.beginPath();c.ellipse(19*Math.sin(k*6.8),21+k*11,31,15,k*.3,0,6.29);c.fill()}
+    c.restore()
+   }
+  },960,884)
+  for(const [x,dy,dz] of [[14,0,0],[34,-.2,-.18]]){
+   slab(scene,wood,x,2.683+dy,-.927+dz,3.61,.657,.1)
+   mesh(scene,new T.PlaneGeometry(3.55,.61),new T.MeshStandardMaterial({map:marquee}),x,2.68+dy,-.866+dz)
+   const bunch=new T.MeshStandardMaterial({map:snacks,transparent:true,alphaTest:.33,side:T.DoubleSide})
+   mesh(scene,new T.PlaneGeometry(.867,.716),bunch,x,1.913+dy,-.83+dz)
+   for(const s of [-1,1]){
+    const hang=mesh(scene,new T.PlaneGeometry(.92,.881),bunch,x+s*1.55,1.833+dy,-.913+dz)
+    hang.rotation.y=-s*.116
+    pole(props,wood,[x+s*1.05,2.276+dy,-.915+dz],[x+s*2.08,2.276+dy,-.915+dz],.037)
+   }
+  }
   const signs = [
-    ['WARUNG BU SARI',14,2.68,-.93,3,.48,0x215e59],
+
     ['POS RONDA',-14,1.85,-1.09,2.23,.39,0x7a4025],
     ['SD TUNAS JAYA',-13.12,1.47,12.13,2.6,.4,0x994630],
     ['PUSAT HIBURAN',14,3.28,25.18,4.23,.57,0x245d58],
@@ -223,7 +274,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     if(Math.abs(x)<.95 && z<-.66 && z>-2.95){
      return .118*T.MathUtils.smoothstep(-z,.695,.861)+.17*T.MathUtils.smoothstep(-z,.932,1.108)
     }
-    if(Math.abs(x)<1.09&&Math.abs(z-8.13)<.61)return Math.abs(z-8.13)<.47?.209:.12
+    
     for(const a of surfaces){
      const u=(x-a.left)/a.step,v=(a.front-z)/a.step
      if(u<0||u>a.rows.length-1||v<0||v>a.rows[0].length-1)continue
@@ -237,23 +288,48 @@ export function assemble(scene, street, obstacle, templates = assets) {
   }
   const paintwork = []
   const miniCars = []
-  // Stadium lanes, tangent-continuous at all four joins. Sample the tabletop
-  // once, including its banked red overpass, never raycast during animation.
+  // Keep the original legs under a new deck. The old moulded top had cars
+  // baked into its surface. One spline now drives both the rails and the racer.
   const lanes=[]
   function raceLine(table,x,z){
-   table.updateMatrixWorld(true)
+   table.scale.y=1
+   slab(scene,0x273341,x,.761,z,3.248,.143,1.716,.032)
+   box(props,0xfab835,x,.779,z,3.256,.027,1.719)
+   slab(scene,0x19686b,x,.829,z,3.18,.026,1.647)
    const c=.825,r=.545,l=2*c,h=Math.PI*r,total=2*(l+h),pts=[]
-   const probe=new T.Raycaster()
    for(let i=0;i<176;i++){
     const u=i*total/176,a=(u-l)/r,b=(u-2*l-h)/r
     const [dx,dz]=u<l?[u-c,r]:u<l+h?[c+r*Math.sin(a),r*Math.cos(a)]:
      u<2*l+h?[c-(u-l-h),-r]:[-c-r*Math.sin(b),-r*Math.cos(b)]
-    probe.set(new T.Vector3(x+dx,1.27,z+dz),new T.Vector3(0,-1,0))
-    const y=probe.intersectObject(table,true)[0]?.point.y||.852
-    pts.push(new T.Vector3(dx,Math.max(.845,y)+.007,dz))
+    const y=.864+(dz<0?.143*Math.exp(-dx*dx*4.7):0)
+    pts.push(new T.Vector3(dx+x,y,dz+z))
    }
-   const filtered=pts.map((v,i)=>new T.Vector3(x+v.x,(v.y*2+pts[(i+1)%176].y+pts[(i+175)%176].y)/4,z+v.z))
-   return new T.CatmullRomCurve3(filtered,true)
+   const curve=new T.CatmullRomCurve3(pts,true)
+   function strip(a,b,h1,h2,color){
+    const p=[],colors=[],indices=[]
+    for(let i=0;i<=176;i++){
+     const t=i/176,at=curve.getPoint(t),v=curve.getTangent(t)
+     const c=new T.Color(typeof color==='number'?color:color(i,at.z-z))
+     for(const [width,y] of [[a,h1],[b,h2]]){
+      p.push(at.x-width*v.z,at.y+y,at.z+width*v.x)
+      colors.push(...c.toArray())
+     }
+     const j=2*i
+     if(i)indices.push(j-2,j-1,j,j-1,j+1,j)
+    }
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals()
+    mesh(scene,g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.51}),0,0,0)
+   }
+   strip(-.202,.202,-.009,-.009,(i,d)=>d<-.494?0xc73424:0x1863b5)
+   for(const s of [-1,1]){
+    strip(.175*s,.203*s,-.006,-.006,0xffedaf)
+    strip(.209*s,.209*s,-.021,.061,0x274469)
+    strip(.196*s,.222*s,.062,.062,i=>i%8<4?0xe5351b:0xfff9dd)
+   }
+   for(let i=0;i<6;i++)for(let j=0;j<2;j++)box(props,(i+j)%2?0xffffeb:0x212738,x+j*.057,.859,z+.403+.057*i,.057,.006,.057)
+   return curve
   }
   for(const {x,z} of [mini,tokoSpots[0]]) {
     lanes.push(raceLine(model(9,x,z,0,.95,1,.93),x,z))
@@ -265,7 +341,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
       lamps.push([x+1.2*s,1.94,z,.085])
     }
     sign(props,'MINI 4WD',x,1.96,z-.69,2.93,.4,teal)
-    miniCars.push(model(8,x,z,pi/2,1.23))
+    miniCars.push(model(8,x,z,pi/2,1.65))
   }
   {
     const {x,z}=metroGame

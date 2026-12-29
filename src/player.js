@@ -96,7 +96,7 @@ function gestures(model) {
       hello += dt
       life+=dt
       const pace=state.speed||0
-      const resting=!state.sit&&!state.skate&&!state.water&&!state.vault&&!state.grip&&!state.phone
+      const resting=!state.cycle&&!state.torch&&!state.sit&&!state.skate&&!state.water&&!state.vault&&!state.grip&&!state.phone
       const beat=Math.sin(life*2.27+.21*Math.sin(.73*life))
       const shift=Math.sin(1.36*life)*Math.cos(.55*life)
       sway=damp(sway,resting?1-smoothstep(pace,.22,2):0,6,dt)
@@ -104,6 +104,11 @@ function gestures(model) {
       spring=(spring+(pace-lastPace)*.012)*Math.exp(-8*dt)
       lastPace=pace
       if(!state.water&&!state.skate&&!state.sit){
+       if(sway>.002){
+        tilt('Spine2',-.013*sway*beat,.017*sway*shift,-.029*sway*shift)
+        tilt('RightArm',.036*sway*shift,0,.022*sway*beat)
+        tilt('LeftForeArm',-.045*sway*(1+Math.sin(life*1.75)),0,.017*sway*shift)
+       }
        tilt('Spine',sway*.017*beat+spring,sway*.031*shift,sway*.024*shift)
        tilt('Neck',.55*look-.55*spring,.087*sway*Math.sin(.82*life+.8),-.018*sway*shift)
        tilt('Head',.41*look+.014*Math.sin(life*2.42),.03*Math.sin(1.11*life),.031*Math.sin(1.26*life+.73))
@@ -153,8 +158,8 @@ function gestures(model) {
         const effort=state.swimming,breath=state.inhale
         if(swim){
           const roll=Math.sin(p-.44)*effort*f
-          tilt('Hips',(.09+.62*effort)*f,.14*roll,-.113*roll)
-          tilt('Spine',(.13+.123*effort)*f,.208*roll,-.065*roll)
+          tilt('Hips',(.067+.792*effort)*f,.14*roll,-.113*roll)
+          tilt('Spine',(.13+.123*effort)*f,.283*roll,-.065*roll)
           tilt('Neck',(-.17-.42*effort)*f,-.23*roll+.35*breath,.095*roll)
           tilt('Head',(-.095-.16*effort-.12*breath)*f,.33*breath,.08*breath)
         }else{
@@ -165,13 +170,14 @@ function gestures(model) {
           const side=s>0?'Left':'Right',beat=s*Math.sin(p)
           if(swim){
             const phase=p+(s>0?0:Math.PI)
-            const stroke=Math.sin(phase+.19*Math.sin(phase)),recover=Math.cos(phase)
+            const sweep=phase+.28*Math.sin(phase-.33),stroke=Math.sin(sweep),recover=Math.cos(sweep)
+            const catchUp=Math.max(0,recover)*effort,scull=1-effort
             const kick=Math.sin(p*2+(s>0?0:Math.PI))
-            tilt(side+'Arm',f*(-1.07-.27*effort-(.23+.99*effort)*stroke),-.27*f*recover,s*f*(.76+(.32+.55*effort)*recover))
-            tilt(side+'ForeArm',-f*(.59+.44*Math.sin(phase-.94)+.24*effort),0,-s*.23*f*recover)
+            tilt(side+'Arm',f*(-.83-.54*effort-(.22+1.21*effort)*stroke),-.34*f*recover,s*f*(.61+.34*scull+(.27+.81*effort)*recover))
+            tilt(side+'ForeArm',-f*(.41+.26*scull+.67*catchUp+.28*Math.sin(sweep-.92)),0,-s*.23*f*recover)
             tilt(side+'Hand',-.19*f*Math.sin(phase-1.25),0,.097*beat*f)
             tilt(side+'UpLeg',f*(-.33+.24*effort+.28*kick),0,s*f*(.13-.05*effort))
-            tilt(side+'Leg',f*(.48-.19*effort-.226*s*Math.sin(p*2-.74)),0,0)
+            tilt(side+'Leg',f*(.48-.19*effort-.22*s*Math.sin(p*2-.84)),0,0)
             tilt(side+'Foot',f*(.28+.16*s*Math.sin(p*2-1.15)),0,0)
           }else{
             tilt(side+'Arm',boat?-1.12:-.46,0,s*(boat?.21:1.11+.079*beat))
@@ -194,8 +200,19 @@ function gestures(model) {
           tilt(side+'Leg', (state.groundSit?.16:1.42)*sit, 0, 0)
         }
       } else if (state.kick) {
-        tilt('LeftUpLeg', -1.04 * state.kick, 0, 0)
-        tilt('LeftLeg', .19 * state.kick, 0, 0)
+        const u=state.kickPhase
+        const prep=smoothstep(u,0,.268)*(1-smoothstep(u,.27,.44))
+        const contact=smoothstep(u,.265,.474)*(1-smoothstep(u,.49,.968))
+        const drag=smoothstep(u,.13,.32)*(1-smoothstep(u,.325,.452))
+        const balance=Math.sin(Math.PI*u)
+        tilt('LeftUpLeg',.63*prep-1.24*contact,0,.067*balance)
+        tilt('LeftLeg',.91*drag+.16*contact,0,0)
+        tilt('LeftFoot',.34*prep-.15*contact,0,0)
+        tilt('Spine',.22*prep-.148*contact,.43*(prep-contact),-.144*balance)
+        tilt('Neck',-.12*prep,-.24*(prep-contact),.085*balance)
+        tilt('RightArm',.48*(prep-contact),0,-.91*balance)
+        tilt('LeftArm',-.58*(prep-contact),0,.58*balance)
+        tilt('RightForeArm',-.61*balance,0,0)
       }
     },
   }

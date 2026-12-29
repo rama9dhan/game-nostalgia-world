@@ -131,6 +131,7 @@ export function decor(scene){
    if(o.position.y>.14&&o.position.z< -2.09)o.visible=z>-.21
    if(o.position.x< -2.89&&o.position.y>.14)o.visible=x>-.22
   }
+  fan.visible=x>-.22
   dresser.visible=x>-.42
  }}
 }

@@ -69,6 +69,9 @@ export function bicycle(parent,floorY,free){
  pole(fork,cream,[0,.688,.091],[0,.688,.105],.066)
  ball(fork,gold,.115,.924,-.079,.056,.041,.056)
  for(const g of [drive,body,fork])bake(g)
+ return chassis(parent,floorY,free,{frame,fork,pedals,grips,rear,front,drive,R,half,motor:false})
+}
+export function chassis(parent,floorY,free,{frame,fork,pedals,grips,rear,front,drive,R,half,motor}){
  // Material-only lamp and soft light pool keep the number of scene lights constant.
  const lampTex=texture(96,96,c=>{
   const g=c.createRadialGradient(48,48,0,48,48,48)
@@ -76,7 +79,7 @@ export function bicycle(parent,floorY,free){
   c.fillStyle=g;c.fillRect(0,0,96,96)
  })
  const glow=new T.Sprite(new T.SpriteMaterial({map:lampTex,blending:T.AdditiveBlending,depthWrite:false}))
- glow.position.set(0,.688,.112);glow.scale.setScalar(.29);fork.add(glow)
+ glow.position.set(0,motor?.964:.688,motor?-.008:.112);glow.scale.setScalar(.29);fork.add(glow)
  const pool=new T.Mesh(new T.PlaneGeometry(1.48,2.36),new T.MeshBasicMaterial({
   map:lampTex,transparent:true,blending:T.AdditiveBlending,depthWrite:false
  }))
@@ -84,7 +87,7 @@ export function bicycle(parent,floorY,free){
  const shade=shadow(parent,0,0,.61,1.43,.01)
  shade.visible=false
  const bike={
-  frame,fork,pedals,grips,mounted:false,speed:0,brake:false,crankAngle:0,roll:0,steer:0,bank:0,
+  id:motor?"vespa":"bike",motor,frame,fork,pedals,grips,mounted:false,speed:0,brake:false,crankAngle:0,roll:0,steer:0,bank:0,
   driven:0,travel:0,bells:0,powering:false,errors:[0,0,0,0],seatError:0,
   rest:0,ground:new T.Vector3(),
   park({x,z,yaw}){
@@ -93,7 +96,7 @@ export function bicycle(parent,floorY,free){
    bike.bank=-.078
    bike.place(x,z,yaw)
   },
-  seat:new T.Vector3(0,.739,-.16),
+  seat:motor?new T.Vector3(0,.777,-.136):new T.Vector3(0,.739,-.16),
   set(on){
    bike.mounted=frame.visible=shade.visible=on
    bike.speed=bike.steer=bike.bank=0
@@ -110,12 +113,12 @@ export function bicycle(parent,floorY,free){
    bike.steer=damp(bike.steer,clamp(angular*.115,-.35,.35),11,dt)
    bike.bank=damp(bike.bank,-angular*.047*Math.min(1,bike.speed/3),7,dt)
    bike.powering=!bike.brake&&effort>.001&&abs(turn)<1.17
-   const target=bike.powering?Math.min(5.85,effort*1.59)*Math.max(.4,cos(turn)):0
+   const target=bike.powering?Math.min(motor?8.3:5.85,effort*(motor?2.26:1.59))*Math.max(.4,cos(turn)):0
    const decel=bike.brake?12.5:effort?6.3:1.74
    bike.speed+=clamp(target-bike.speed,-decel*dt,4.6*dt)
    const u=sin(heading),v=cos(heading),step=bike.speed*dt
    let a=x+u*step,b=z+v*step
-   const clear=(h,k)=>free(h,k)&&free(h+u*.39,k+v*.39)&&free(h-u*.39,k-v*.39)
+   const r=motor?.53:.465,clear=(h,k)=>free(h,k)&&free(h+u*r,k+v*r)&&free(h-u*r,k-v*r)
    if(!clear(a,b)){
     // Slide along an obstacle. If the rear wheel was parked against it,
     // allow a slow roll away while the bars pivot.
@@ -135,6 +138,7 @@ export function bicycle(parent,floorY,free){
    return [a,b,heading]
   },
   settle(dt){
+   if(motor)return
    const a=bike.rest=damp(bike.rest,bike.speed<.09?1:0,10,dt)
    bike.seat.set( .036*a,.739-.118*a,-.16+.159*a)
    bike.bank=bike.bank*(1-a)-.052*a
@@ -142,9 +146,9 @@ export function bicycle(parent,floorY,free){
   place(x,z,yaw,night=0){
    fork.rotation.y=bike.steer
    rear.rotation.x=front.rotation.x=bike.roll
-   drive.rotation.x=bike.crankAngle
+   if(!motor)drive.rotation.x=bike.crankAngle
    // Counter-rotate each pedal so the platform stays level in the frame.
-   for(const top of pedals)top.parent.rotation.x=-bike.crankAngle
+   if(!motor)for(const top of pedals)top.parent.rotation.x=-bike.crankAngle
    const dx=sin(yaw)*half,dz=cos(yaw)*half
    const back=floorY(x-dx,z-dz), ahead=floorY(x+dx,z+dz)
    const pitch=-atan2(ahead-back,half*2)
@@ -180,7 +184,7 @@ export function bicycle(parent,floorY,free){
    frame.updateMatrixWorld(true)
   },
   stats(){
-   return {rest:bike.rest,ground:bike.ground.y,speed:bike.speed,power:bike.powering,brake:bike.brake,steer:bike.steer,bank:bike.bank,lamp:pool.visible,
+   return {id:bike.id,rest:bike.rest,ground:bike.ground.y,speed:bike.speed,power:bike.powering,brake:bike.brake,steer:bike.steer,bank:bike.bank,lamp:pool.visible,
     crank:bike.crankAngle,roll:bike.roll,travel:bike.travel,driven:bike.driven,radius:R,bells:bike.bells,
     error:[...bike.errors],seat:bike.seatError,height:frame.position.y,pitch:frame.rotation.x,
     wheels:[rear,front].map(w=>{center.setFromMatrixPosition(w.matrixWorld);return center.y-R-floorY(center.x,center.z)})}

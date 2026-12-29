@@ -17,7 +17,7 @@ export function album(frames,canvas,cam,open){
   if(!start||Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)>7)return
   const b=canvas.getBoundingClientRect()
   cast.setFromCamera(new T.Vector2(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height),cam)
-  const hit=cast.intersectObjects(frames,false)[0]
+  const hit=cast.intersectObjects(frames,false).find(h=>{for(let p=h.object;p;p=p.parent)if(!p.visible)return false;return true})
   if(hit)open(frames.indexOf(hit.object))
  })
  async function access(key,value){
@@ -35,7 +35,8 @@ export function album(frames,canvas,cam,open){
   let next=original[i]
   if(blob){
    const source=await createImageBitmap(blob),c=document.createElement('canvas')
-   c.width=760;c.height=1024
+   const {width,height}=frames[i].geometry.parameters
+   c.height=1024;c.width=Math.round(c.height*width/height)
    const g=c.getContext('2d'),s=Math.max(c.width/source.width,c.height/source.height)
    const w=s*source.width,h=s*source.height
    g.fillStyle='#ffeacb';g.fillRect(0,0,c.width,c.height)
@@ -54,9 +55,18 @@ export function album(frames,canvas,cam,open){
  function edit(panel,index){
   panel.innerHTML='<small>DINDING KAMAR</small><h2>Posterku</h2><nav></nav><p>Foto dipotong sesuai bingkai dan disimpan di perangkat ini.</p><input type="file" accept="image/*" hidden><button data-pick>Pilih foto</button> <button data-restore>Foto awal</button> <button data-dismiss>Selesai</button><p role="status"></p>'
   const field=panel.querySelector('input'),message=panel.querySelector('[role=status]')
+  panel.classList.add('printBook')
+  function updateThumb(button,i){
+   const art=frames[i].material.map.image
+   const canvas=button.querySelector('canvas'),c=canvas.getContext('2d')
+   canvas.width=108;canvas.height=112
+   const r=Math.min(108/art.width,112/art.height)
+   c.drawImage(art,(108-r*art.width)/2,0,r*art.width,r*art.height)
+  }
   const tabs=frames.map((s,i)=>{
    const b=document.createElement('button')
-   b.textContent=String(i+1);b.onclick=()=>select(i)
+   b.innerHTML='<canvas></canvas><span>'+(i+1)+'</span>'
+   b.title=s.name;updateThumb(b,i);b.onclick=()=>select(i)
    panel.querySelector('nav').append(b)
    return b
   })
@@ -67,7 +77,7 @@ export function album(frames,canvas,cam,open){
   }
   async function replace(blob){
    const i=index
-   try{await apply(i,blob,true);message.textContent='Poster '+(i+1)+' tersimpan.'}
+   try{await apply(i,blob,true);updateThumb(tabs[i],i);message.textContent='Poster '+(i+1)+' tersimpan.'}
    catch{message.textContent='Gagal menyimpan. Coba foto lain atau periksa ruang penyimpanan.'}
   }
   field.onchange=()=>{if(field.files[0])replace(field.files[0]);field.value=''}

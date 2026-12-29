@@ -1,0 +1,211 @@
+import * as T from 'three'
+import {group,pole,ball} from './art.js'
+import {symbol} from './vectors.js'
+
+// Instance rows: centre, size and type (flame, smoke, sparks, steam).
+const vertexShader=`
+ varying vec2 v;varying float style,seed,life;uniform float time;
+ void main(){
+  vec4 c=instanceMatrix[3];
+  seed=instanceMatrix[0].y;style=instanceMatrix[0].z;
+  float s=instanceMatrix[0].x;
+  life=fract(time*(style==2.0?0.62:0.24)+seed);
+  vec3 pos=c.xyz;vec2 p=position.xy;v=uv;
+  if(style<0.5){
+   p.y+=0.5;p.y*=1.27+0.21*sin(seed+time*9.0);p.x*=.68;
+  }else{
+   pos.y+=life*s*(style==2.0?2.7:1.54);
+   pos.x+=s*life*(.45+.29*sin(seed+time*1.44));
+   pos.z+=s*.32*sin(seed*7.3+life*4.);
+   p*=style==2.0?vec2(.014,.041):vec2(.54+life*.61);
+  }
+  vec4 view=viewMatrix*vec4(pos,1.);
+  view.xy+=p*s;
+  gl_Position=projectionMatrix*view;
+ }`
+const fragmentShader=`
+ varying vec2 v;varying float style,seed,life;uniform float time;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(12.34,78.45)))*4098.21);}
+ float noise(vec2 p){
+  vec2 i=floor(p),a=fract(p);a=a*a*(3.-2.*a);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),a.x),mix(hash(i+vec2(0,1)),hash(i+1.),a.x),a.y);
+ }
+ void main(){
+  vec2 p=v-.5;float t=time+seed;
+  float n=noise(v*vec2(5.,4.)-vec2(t*.72,t*3.6))*.66+noise(v*11.-vec2(0,t*6.))*.34;
+  vec3 rgb;float a;
+  if(style<.5){
+    float x=p.x+v.y*(.11*sin(13.*v.y-t*6.)+.13*sin(t*3.));
+    float d=1.-length(vec2(x*2.33,v.y*1.24))+(n-.5)*(.39+.89*v.y)-v.y*.19;
+    a=smoothstep(-.12,.21,d)*smoothstep(0.,.12,v.y)*(1.-smoothstep(.8,1.,v.y));
+    rgb=mix(vec3(1.,.044,.002),vec3(1.,.52,.012),smoothstep(-.09,.45,d));
+    rgb=mix(rgb,vec3(1.,.99,.54),smoothstep(.36,.84,d));
+  }else{
+    a=(1.-smoothstep(.08,.48,length(p)+.19*(n-.5)))*sin(life*3.14159);
+    rgb=style==2.?vec3(1.,.65,.12):style==3.?vec3(.93,.95,1.):vec3(.12,.093,.079)+.18*n;
+    if(style!=2.)a*=.46;
+  }
+  gl_FragColor=vec4(rgb,a);
+ }`
+function scorch(scene,actors){
+ const map=new Uint8Array(256*256)
+ const tex=new T.DataTexture(map,256,256,T.RedFormat)
+ tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
+ const active={value:0},patched=new Set()
+ function patch(o){
+  if(o===actors)return
+  const m=o.material
+  if((m?.isMeshStandardMaterial||m?.isMeshLambertMaterial)&&!patched.has(m)){
+   patched.add(m)
+   const prev=m.onBeforeCompile,k=m.customProgramCacheKey()
+   m.customProgramCacheKey=()=>k+'-soot17'
+   m.onBeforeCompile=function(s,r){
+    prev.call(this,s,r)
+    s.uniforms.coals={value:tex};s.uniforms.burn=active
+    s.vertexShader='varying vec3 sootPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
+     #include <project_vertex>
+     vec4 sootPoint=vec4(transformed,1.);
+     #ifdef USE_INSTANCING
+      sootPoint=instanceMatrix*sootPoint;
+     #endif
+     sootPos=(modelMatrix*sootPoint).xyz;`)
+    s.fragmentShader='varying vec3 sootPos;uniform sampler2D coals;uniform float burn;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     if(burn>0. && sootPos.y>.16){
+      float ash=texture2D(coals,(sootPos.xz+vec2(28.,14.))/72.).r;
+      if(ash>.02){
+       vec3 cell=sootPos*vec3(12.,17.,11.);
+       float grain=sin(dot(cell,vec3(2.81,1.94,1.17)))+.65*cos(1.9*cell.y-4.2*cell.x+1.3*cell.z);
+       float line=sin(cell.y+.29*grain+sin(cell.z*.7+cell.x*.61))+sin(cell.z+cell.x+.48*grain);
+       float cracks=smoothstep(.0,1.,grain)*(1.-smoothstep(.01,.077,abs(line)));
+       outgoingLight=mix(outgoingLight,outgoingLight*(.19+.039*grain)+vec3(.71,.051,.002)*cracks,ash);
+      }
+     }
+     #include <opaque_fragment>`)
+   }
+  }
+  o.children.forEach(patch)
+ }
+ patch(scene)
+ return {mark(o){
+  const w=o.w/2+.48,d=o.d/2+.48
+  for(let j=0;j<256;j++)for(let i=0;i<256;i++){
+   const dx=Math.abs(i*72/256-28-o.x),dz=Math.abs(j*72/256-14-o.z)
+   if(dx<w&&dz<d)map[j*256+i]=255
+  }
+  active.value=1;tex.needsUpdate=true
+ },clear(){map.fill(0);tex.needsUpdate=true;active.value=0},dispose(){tex.dispose()}}
+}
+export function bonfire(scene,actors,hud,street,sites,animals){
+ const char=scorch(scene,actors)
+ const clock={value:0},mat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader,fragmentShader,uniforms:{time:clock}})
+ const fx=new T.InstancedMesh(new T.PlaneGeometry(),mat,1024)
+ fx.frustumCulled=false;fx.renderOrder=6;fx.visible=false;actors.add(fx)
+ fx.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ const lamps=[0,1].map(()=>{const l=new T.PointLight(0xff7126,0,8,1.65);scene.add(l);return l})
+ const wand=group(actors)
+ pole(wand,0x803b1a,[0,-.23,0],[0,.29,0],.042)
+ for(let i=0;i<5;i++)ball(wand,i%2?0x332322:0xb07038,0,.24+i*.029,0,.116,.046,.116)
+ const panel=document.createElement('div')
+ panel.id='torch17';panel.innerHTML='<button data-flame="off">'+symbol('fire')+' Simpan obor</button><button data-flame="reset">Padamkan &amp; Pulihkan Pulau</button>'
+ hud.append(panel)
+ const [off,undo]=panel.children
+ let dirty=false,on=false,burning=[],vapor=[],until=0,next=0,now=0,source=null,waiting=[]
+ function ui(){panel.hidden=!on&&!burning.length;off.hidden=!on;undo.hidden=!burning.length}
+ ui()
+ function toggle(){on=!on;ui()}
+ function reset(steam=false){
+  dirty=true;vapor=steam?burning:[];until=now+2.6;burning.forEach(o=>{o.lit=false})
+  burning=[];waiting=[];on=false;source=null;char.clear();ui()
+  for(const o of animals())if(o.shelter){Object.assign(o,o.shelter.start);o.shelter=null;o.route=null}
+  lamps.forEach(l=>l.intensity=0);wand.visible=fx.visible=false
+ }
+ function light(o){
+  if(o.lit)return
+  if(!burning.length){next=now+4;waiting=animals().filter(a=>!a.active&&!a.bird)}
+  dirty=true;o.lit=true;o.start=now;char.mark(o);burning.push(o);ui()
+ }
+ const dist=(o,x,z)=>Math.hypot(Math.max(0,Math.abs(o.x-x)-o.w/2),Math.max(0,Math.abs(o.z-z)-o.d/2))
+ function near(x,z){
+  let best,r=1.84
+  for(const o of sites){const d=dist(o,x,z);if(!o.lit&&d<r){best=o;r=d}}
+  return best
+ }
+ const tip=new T.Vector3(),orange=new T.Color(0xf5874e)
+ function tick(t,root,held,weather){
+  now=t;clock.value=t
+  if(burning.length&&['rain','storm'].includes(weather))reset(true)
+  if(t>until)vapor=[]
+  wand.visible=on&&held
+  if(wand.visible){
+   wand.quaternion.copy(root.quaternion);wand.rotateZ(.32)
+   wand.position.copy(root.localToWorld(tip.set(-.317,.975,.307)))
+   wand.localToWorld(tip.set(0,.31,0))
+  }
+  if(waiting.length){
+   const o=waiting.shift(),{x,z,yaw}=o
+   if(!o.active){
+    const path=street.route(x,z,{x:-22.5,z:[3.75,5,9,14,17,21,23,27,29,30][waiting.length%10],parking:true})
+    o.shelter={start:{x,z,yaw},path}
+   }
+  }
+  if(burning.length){
+   if(scene.fog)scene.fog.color.lerp(orange,Math.min(.42,.13+.029*burning.length))
+   if(t>=next){
+    next=t+4.6
+    let closest,r=14
+    for(const a of burning)for(const b of sites)if(!b.lit){
+     const d=dist(b,a.x,a.z)
+     if(d<r){r=d;closest=b}
+    }
+    if(closest)light(closest)
+   }
+  }
+  const {x,z}=root.position,items=burning.length?burning:vapor
+  items.sort((a,b)=>dist(a,x,z)-dist(b,x,z))
+  source=burning[0]
+  lamps.forEach((l,i)=>{
+   const site=burning[i]
+   l.intensity=0
+   if(site)l.position.set(site.x,1.65,site.z+site.d*.5+.58)
+   else if(!i&&wand.visible)l.position.copy(tip)
+   else return
+   l.intensity=(site?16:1.6)*(1+.17*Math.sin(t*12+i)+.13*Math.cos(t*19-i))
+  })
+  let count=0
+  const data=fx.instanceMatrix.array
+  function emit(x,y,z,size,kind,seed){
+   if(count>=1024)return
+   const i=16*count++
+   data[i]=size;data[i+1]=seed;data[i+2]=kind
+   data[i+12]=x;data[i+13]=y;data[i+14]=z;data[i+15]=1
+  }
+  if(wand.visible){emit(tip.x,tip.y,tip.z,.29,0,1);emit(tip.x,tip.y,tip.z,.32,2,5)}
+  for(const o of items){
+   if(count>=1024)break
+   const a=Math.min(1,(t-o.start)*1.6+.25),n=Math.ceil((o.w+o.d)*1.6)+4
+   for(let j=0;j<n;j++){
+    const f=6.283*j/n,u=Math.sin(f),v=Math.cos(f),r=.52/Math.max(Math.abs(u),Math.abs(v))
+    const q=o.x+r*u*o.w,b=o.z+r*v*o.d,h=o.h
+    const s=a*(.74+Math.min(h,4)*.28)*(.9+.22*Math.cos(j*3)),k=j*7.27+o.x
+    if(!o.lit){emit(q,.3,b,Math.min(1,(until-t)*.7)*s,3,k);continue}
+    emit(q,.12,b,s*.77,0,k)
+    if(h>1.5)emit(q,h*.49,b,s*1.02,0,k+1.2)
+    emit(q,h*.59,b,s*1.42,1,k);emit(q,.65,b,s,2,k)
+   }
+  }
+  fx.visible=!!count;fx.count=count;if(count)fx.instanceMatrix.needsUpdate=true
+ }
+ return {changed(){const flag=dirty;dirty=false;return flag},toggle,reset,near,light,tick,get on(){return on},get source(){return source},
+  stats:()=>({on,count:burning.length,steam:vapor.length,sites:sites.length,shelter:animals().filter(o=>o.shelter).length}),
+  dispose(){reset();char.dispose();mat.dispose();fx.geometry.dispose();fx.dispose();panel.remove()}}
+}
+export function flee(o,dt){
+ const path=o.shelter.path
+ if(!path.length)return 0
+ const [x,z]=path[0],r=Math.hypot(x-o.x,z-o.z)
+ if(r<.06){path.shift();return 1}
+ o.yaw=Math.atan2(x-o.x,z-o.z)
+ const pace=Math.min(1,dt*3.45/r)
+ o.x+=(x-o.x)*pace;o.z+=(z-o.z)*pace
+ return 3.45
+}

@@ -1,3 +1,4 @@
+import {lampBounds} from './lamps.js'
 import {coastalEdge} from './shore.js'
 import { approach } from './spots.js'
 export const spawn = { x: 0, z: 1.64, yaw: -0.29 }
@@ -11,6 +12,7 @@ export function valid(p) {
 }
 export function streets() {
   const cells = new Map()
+  lampBounds({block})
   function block(x, z, w, d) {
     const r = { l: x - w / 2 - 0.32, r: x + w / 2 + 0.32, t: z - d / 2 - 0.32, b: z + d / 2 + 0.32 }
     for (let i = Math.floor(r.l); i <= r.r; i++)

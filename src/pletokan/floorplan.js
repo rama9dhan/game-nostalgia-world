@@ -24,7 +24,7 @@ for(const s of [-1,1]){
   for(let j=0;j<16;j++)box(x,deck*(j+.5)/16-.08,s*(8.6+(j+.5)*.5),2.8,.48,.5)
   props.push({kind:'ramp',x,y:deck/2,z:s*12.6,w:2.8,d:8,h:deck,angle:s})
  }
- for(let i=0;i<4;i++)spawns.push(new Vector3([-2.4,2.4,-5.65,5.65][i]*-s,radius+.001,-s*[13,13.6,14.8,14.8][i]))
+ for(let i=0;i<4;i++)spawns.push(new Vector3([-3.5,3.5,-7,7][i]*-s,[4.1,7.2,8.8,5.7][i],-s*[13,13.6,15,14][i]))
  for(const [x,z,layers,scale] of [[-4.9,-6.1,2,1.85],[-2.98,-6.1,1,1.83],[-4.92,-4.16,1,1.84],[7.65,-2.72,2,1.65],[6.02,-2.72,1,1.47],[-1.1,9.1,1,1.52],[1.48,-2.6,1,1.38]]){
   for(let i=0;i<layers;i++)prop('crate',x*s,i*scale,z*s,scale,scale,scale)
   cover.push(new Vector3(x*s,1.28,z*s))
@@ -98,36 +98,3 @@ export function slide(p,v,dt,r=radius){
  }
 }
 
-
-// The four inclined ramps share the collision steps used by the projectile
-// solver. Step up only a single riser, never a desk, wall or low ceiling.
-const ahead=new Vector3()
-export function groundMotion(a,dt){
- const {p,v}=a
- a.jumpBuffer=Math.max(0,(a.jumpBuffer||0)-dt)
- if(a.jumpBuffer&&a.grace>0){
-  v.y=8.6;a.grace=0;a.jumpBuffer=0;a.grounded=false
- }
- const nx=p.x+v.x*dt,nz=p.z+v.z*dt
- if(a.grounded&&Math.abs(Math.abs(nx)-8.1)<1.45&&Math.abs(nz)>7.7&&Math.abs(nz)<17.6){
-  let top=p.y
-  for(const b of boxes){
-   if(b[4]+radius>p.y+.34||b[4]+radius<=p.y)continue
-   if(nx>b[0]-radius&&nx<b[3]+radius&&nz>b[2]-radius&&nz<b[5]+radius)top=Math.max(top,b[4]+radius+.001)
-  }
-  if(top>p.y&&!inside(ahead.set(nx,top,nz))&&!inside(ahead.set(p.x,top,p.z))){
-   // Clear the step horizontally before the Y sweep can pull us below its lip.
-   p.y=top
-   const rise=v.y
-   v.y=0;slide(p,v,dt)
-   v.y=rise
-   a.grounded=true;a.grace=.09
-   return
-  }
- }
- v.y=Math.max(-21,v.y-21.6*dt)
- const down=v.y<0
- slide(p,v,dt)
- a.grounded=down&&v.y===0
- a.grace=a.grounded?.09:Math.max(0,a.grace-dt)
-}

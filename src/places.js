@@ -297,10 +297,10 @@ function spot(scene, { id, x, z, title }, block) {
         cyl(g, c2, bx, 0.985, bz, 0.14, 0.04, 1, 8) // bit chip
       }
     } else {
-      // Gear Clash / Mini 4WD Tamiya oval track with guardrails & 2 detailed racing cars with rollers & spoilers!
+      // Gear Clash display
       box(g, 0x2b303a, 0, 0.77, 0, 1.48, 0.08, 0.98, 0.06)
       hoop(g, yellow, 0, 0.83, 0, 0.44, 0.045)
-      for (const [cx, cz, col, rot] of [[-0.3, 0.14, red, 0.25], [0.3, -0.14, teal, -2.85]]) {
+      for (const [cx, cz, col, rot] of [[0, 0, red, 0.25]]) {
         const car = group(g, cx, 0.86, cz)
         car.rotation.y = rot
         box(car, col, 0, 0.04, 0, 0.24, 0.1, 0.42, 0.04)
