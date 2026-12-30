@@ -75,20 +75,27 @@ function tint(material, style) {
         if(eyes>.5&&restPoint.y>1.006)discard;
         vec3 c = diffuseColor.rgb;
 
-        float skinArea=smoothstep(.24,.56,c.r)*smoothstep(.055,.23,c.r-c.g)*(1.-smoothstep(.75,1.08,c.b/max(.001,c.r)));
+        // Recover the edge texel before mip filtering borrows a neighbour's dye.
+        vec3 texel=textureLod(map,vMapUv,0.).rgb;
+        float contrast=max(max(abs(c.r-texel.r),abs(c.g-texel.g)),abs(c.b-texel.b));
+        float edgeAA=1.-smoothstep(.0023,.009,length(fwidth(vMapUv)));
+        c=mix(c,texel,.78*edgeAA*smoothstep(.036,.21,contrast));
+        float skinArea=smoothstep(.21,.41,c.r)*smoothstep(.06,.19,c.r-c.g)*(1.-smoothstep(.59,.79,c.b/max(.001,c.r)));
         float h = restPoint.y;
         float w = abs(restPoint.x);
-        bool isHair = h > 1.015 && (h > 1.205 || w > 0.113 || restPoint.z < 0.073);
+        bool isHair=h>1.028 && (h>1.216 || (w>.112 && h>1.164) || restPoint.z<-.04 || (h>1.138 && restPoint.z<.075));
+        bool cotton=h>.538 && h<1.016 && w<.287 && skinArea<.21;
+        if(h>1.025 && h<1.212 && restPoint.z>.065 && c.b>c.r*1.22 && c.g>c.r*1.28)c=vec3(.78,.367,.17);
         if (h > 1.255 && (c.g > c.r || c.b > 0.2)) c = vec3(0.024,0.012,0.006);
-        if (isHair && c.r < 0.16 && c.g < 0.085)
+        if (isHair && skinArea<.11 && c.r < 0.16 && c.g < 0.085)
           c = dyeCloth(c, hair, c.r / 0.024);
-        else if (c.r > 0.46 && c.g > c.b * 3.0 && c.g > 0.52 && h < 1.02)
+        else if (c.r > 0.46 && c.g > c.b * 3.0 && c.g > 0.52 && h < 1.02 && w<.285)
           c = dyeCloth(c, trim, c.r);
         else if (c.r > 0.24 && c.r > c.g * 1.35 && c.b < c.r * 0.78)
           c = dyeCloth(c, skin, c.r / 0.91);
         else if (h > 0.32 && h < 0.586 && w < 0.18 && c.b > c.r * 1.22 && c.b > c.g * 1.17)
           c = dyeCloth(c, denim, c.b / 0.175);
-        else if (h > 0.55 && h < 1.01 && c.g > c.r * 1.28 && c.b > c.r * 1.31)
+        else if (cotton && c.g > c.r * 1.28 && c.b > c.r * 1.31)
           c = dyeCloth(c, shirt, c.g / 0.35);
         vec3 flesh=skin.r<0.?vec3(.79,.371,.17):skin;
         if (restPoint.z>.077 && h>1.02){
@@ -107,9 +114,19 @@ function tint(material, style) {
             c=mix(c,mix(skinBase,browColor,curve),zone);
           }
           vec2 eye=vec2((w-.060)/.034,(h-1.151)/.026);
-          if(length(eye)<1.12 && emotion.x>.01){
-            float lash=1.-smoothstep(.075,.164,abs(eye.y-.055+.26*eye.x*eye.x));
-            c=mix(c,mix(flesh,vec3(.053,.025,.016),lash),emotion.x*(1.-smoothstep(.94,1.12,length(eye))));
+          // Upper lid travels farther. The two fronts meet on one curved lash line.
+          if(length(eye)<1.13 && emotion.x>.003){
+            float f=emotion.x;
+            float lid=.012-.18*eye.x*eye.x+.037*emotion.y;
+            float span=sqrt(max(0.,1.17-eye.x*eye.x));
+            float hi=mix(span,lid,f),lo=mix(-span,lid,f*f);
+            float aa=clamp(fwidth(eye.y)*.64,.034,.145);
+            float cover=smoothstep(-aa,aa,max(eye.y-hi,lo-eye.y));
+            float lash=1.-smoothstep(.033,.062+aa,abs(eye.y-hi));
+            vec3 tone=flesh*mix(.84,1.014,smoothstep(-.15,.81,eye.y));
+            float mask=(1.-smoothstep(.915,1.116,length(eye)))*smoothstep(.0,.19,f);
+            c=mix(c,mix(tone,vec3(.048,.021,.015),lash),mask*max(cover,lash));
+            skinArea=mix(skinArea,1.,cover*mask);
           }
           float smile=(h-1.076)-w*w*5.55;
           float lip=(1.-smoothstep(.033,.04,w))*(1.-smoothstep(.001,.003+emotion.z*.003*(1.-smoothstep(.01,.035,w)),abs(smile)));
@@ -124,7 +141,7 @@ function tint(material, style) {
       `)
       .replace('#include <roughnessmap_fragment>', `
         #include <roughnessmap_fragment>
-        float fabric=smoothstep(.32,.47,restPoint.y)*(1.-smoothstep(.88,1.01,restPoint.y))*(1.-skinArea);
+        float fabric=cotton||h>.323&&h<.57&&w<.18&&skinArea<.21?1.:0.;
         vec2 garmentUV=vMapUv*9.;
         vec2 woven=texture2D(threadTex,garmentUV).rg;
         float threads=sin(restPoint.x*1300.)*sin(restPoint.y*1520.);
@@ -330,11 +347,11 @@ export function dress(model, config) {
       material.userData.glance.value=T.MathUtils.damp(material.userData.glance.value,gaze,9,dt)
       const u=material.userData.face.value
       blinkAge+=dt
-      if(blinkAge>nextBlink+.17){
+      if(blinkAge>nextBlink+.212){
        blinkAge=0;blinks++
        nextBlink=blinks%7===0?.29:2.35+1.68*(.5+.5*Math.sin(blinks*1.93))
       }
-      const blink=T.MathUtils.smoothstep(blinkAge,nextBlink-.072,nextBlink)*(1-T.MathUtils.smoothstep(blinkAge,nextBlink+.019,nextBlink+.161))
+      const blink=T.MathUtils.smoothstep(blinkAge,nextBlink-.098,nextBlink)*(1-T.MathUtils.smoothstep(blinkAge,nextBlink+.029,nextBlink+.209))
       breathing+=dt*(2.19+.42*Math.min(4,pace))
       const breath=state.inhale||0
       const grin=state.flight?.86:state.selfie||state.pet?.98:state.grip?.78:state.water==='surf'||state.vault?.86:state.water==='swim'?.46:state.mood==='curious'?.35:.27

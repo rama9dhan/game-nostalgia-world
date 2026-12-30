@@ -1,55 +1,52 @@
-import { page, browser, wait, errors } from './browser.mjs'
+import {page,browser,wait,errors} from './browser.mjs'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-page.setDefaultTimeout(45000)
-await page.setViewportSize({ width: 768, height: 540 })
-const log = []
-const pass = (s) => {
-  log.push(s)
-  console.log(s)
-  fs.writeFileSync('evidence/walk.json', JSON.stringify({ log, errors }, null, 2))
+const click=s=>page.locator(s).first().evaluate(e=>e.click())
+const snap=async n=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+n+'.jpg',quality:94})}
+const until=f=>page.waitForFunction(f,null,{timeout:75000})
+const stats=()=>page.evaluate(()=>{let w=window.worldStats||{};return [w.x,w.z,w.water,w.vault,w.action,w.az,w.height,w.support,document.querySelector('#action')?.ariaLabel]})
+await page.addInitScript(()=>{if(window===top&&sessionStorage.qa16)localStorage.setItem('gnw:world:1',sessionStorage.qa16)})
+async function start(x,z,yaw=0,season="spring",cameraYaw=0,lang="id",extra={}){
+ await page.evaluate(data=>sessionStorage.qa16=JSON.stringify(data),{version:1,position:{x,z,yaw,cameraYaw},options:{quality:'low',season,lang,timeOfDay:'noon',camera:'close',master:0,weather:'clear',wet:false,...extra}})
+ await page.reload();await page.evaluate(()=>sessionStorage.removeItem('qa16'));await click('[data-act=continue]')
+ await page.waitForFunction(()=>window.worldStats||document.querySelector('[data-act=retry]'),null,{timeout:75000});assert.ok(await page.evaluate(()=>!!window.worldStats))
+ await wait(850);console.log('start',await stats())
 }
-try {
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      'gnw:world:1',
-      JSON.stringify({ version: 1, position: { x: -1.3, z: 1.84, yaw: 0 }, options: { quality: 'low' } }),
-    ),
-  )
-  await page.reload()
-  await page.click('[data-act=continue]')
-  await page.waitForSelector('#stick')
-  await page.waitForFunction(id=>window.worldStats?.action===id&&!worldStats.preview,'kelereng',{timeout:80000})
-  await page.waitForSelector('#action:not([hidden])')
-  await page.keyboard.press('Space')
-  await page.waitForSelector('[data-act=later]')
-  await page.screenshot({ path: 'evidence/dika.jpg' })
-  await page.click('[data-act=later]')
-  pass('NPC Dika, Space and cancel')
-  await page.keyboard.down('ArrowRight')
-  await page.waitForFunction(() => worldStats.x >= 0.1)
-  await page.keyboard.up('ArrowRight')
-  await wait(580)
-  await page.keyboard.down('ArrowUp')
-  await page.waitForFunction(() => worldStats.z < 0.34)
-  await page.keyboard.up('ArrowUp')
-  await wait(450)
-  const position = await page.evaluate(() => ({ ...worldStats }))
-  pass('Camera-relative keyboard and moving follow ' + JSON.stringify([position.x, position.z]))
-  await page.keyboard.press('Escape')
-  await page.click('[data-act=title]')
-  await page.addInitScript(() => {
-    const d = JSON.parse(localStorage['gnw:world:1'])
-    d.position = { x: 0, z: -4, yaw: 1 }
-    localStorage['gnw:world:1'] = JSON.stringify(d)
-  })
-  await page.reload()
-  await page.click('[data-act=continue]')
-  await page.waitForSelector('#stick')
-  assert(await page.evaluate(() => worldStats.x === 0 && worldStats.z === 1.64))
-  await page.keyboard.press('KeyE')
-  assert.equal(page.frames().length, 1)
-  pass('Blocked save returns to spawn, no remote launch')
-} finally {
-  await browser.close()
+
+
+const press=s=>page.keyboard.press(s)
+const hold=async(key,f)=>{await page.keyboard.down(key);try{await until(f)}finally{await page.keyboard.up(key)}}
+const log=async (tag,shot=false)=>{
+ let data=await page.evaluate(()=>{
+ const w=worldStats
+ const tags=Array.from(document.querySelectorAll('#hud button')).filter(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden').map(el=>{
+ const r=el.getBoundingClientRect(),label=el.dataset.action||el.dataset.height||el.ariaLabel||el.textContent.trim()||el.id||el.className
+ const front=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+ return [label,Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),el.contains(front)?'ok':'blocked']
+ })
+ return {pos:[w.x,w.z,w.height,w.yaw,w.az],flight:w.flight,dive:w.diving,eye:w.eye,pov:w.pov,swim:w.water,preview:w.preview,torch:w.fire?.torch,loc:document.querySelector('#place')?.innerText,title:document.title,labels:tags,text:document.body.innerText.slice(-360)}
+ })
+ console.log(tag,JSON.stringify(data))
+ if(shot)await snap(tag)
 }
+const pause=()=>page.locator('[data-action=pause]').first().click({timeout:4500})
+const cont=()=>page.locator('.pause [data-act=continue]').first().click({timeout:4500})
+const size=async (width,height)=>{await page.setViewportSize({width,height});await wait(550)}
+
+try{
+await size(755,448)
+await start(0,4.68,Math.PI,'summer',0,'id')
+await click('[data-action=map]');await page.locator('#jump').check();await click('[data-route=kelereng]')
+await until(()=>worldStats.action==='kelereng'&&!worldStats.preview)
+const pos=()=>page.evaluate(()=>[worldStats.x,worldStats.z,worldStats.yaw])
+const before=await pos()
+await press('e')
+await page.waitForSelector('#runtime iframe[data-id="kelereng"]',{state:'attached'})
+await page.waitForSelector('#runtime section',{state:'detached'})
+await click('#leave')
+await until(()=>!worldStats.preview&&document.querySelector('#stick')?.getClientRects().length)
+assert.deepEqual(await pos(),before)
+console.log('Returned to',before)
+await hold('s',()=>worldStats.z>14.65)
+await press('j');await wait(620);assert.equal(await page.evaluate(()=>worldStats.jump||!!worldStats.vault),false)
+assert.deepEqual(errors,[])
+}catch(e){await snap("err-walk").catch(()=>{});console.log(errors);throw e}finally{await browser.close()}

@@ -2,6 +2,7 @@
 // for navigation, marker placement and proximity, including the longer Bajaj.
 export function approach(o) {
   if(o.kind==='pet'||o.kind==='cat')return .56
+  if(o.kind==='ride')return o.id==='balloons'?-.52:.58
   if (o.kind) return 1
   if(o.id==='pletokan')return 1.88
   if(o.id==='metro')return 1.65

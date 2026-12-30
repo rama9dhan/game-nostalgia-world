@@ -44,6 +44,13 @@ export function companions(parent, street, onMeow, floorY) {
    o.pts=[o.pts[0],...nodes.slice(start),...nodes.slice(0,start)]
   }
   let planAt=0
+  function plan(o,x,z,t){
+   if(!street.free(x,z))return []
+   if(t<o.failedUntil&&hypot(x-o.failedX,z-o.failedZ)<.6)return []
+   const path=street.route(o.x,o.z,{x,z,parking:true})
+   if(!path.length){o.failedX=x;o.failedZ=z;o.failedUntil=t+3.6}
+   return path
+  }
   function roam(o,tx,tz,dt,t){
     if(o.route?.length){
      const [a,b]=o.route[0]
@@ -56,7 +63,7 @@ export function companions(parent, street, onMeow, floorY) {
     if(rate||hypot(o.x-tx,o.z-tz)<.18)return rate
     if(t<planAt)return .01
     planAt=t+.61
-    o.route=street.route(o.x,o.z,{x:tx,z:tz,parking:true})
+    o.route=plan(o,tx,tz,t)
     return o.route.length?.01:0
   }
   const { sin, cos, hypot, atan2 } = Math
@@ -75,7 +82,7 @@ export function companions(parent, street, onMeow, floorY) {
       o.yaw = use ? p.yaw : 0
       o.active = !held && !!p?.active
       if (o.active) held = o
-      o.route=null
+      o.route=null;o.failedUntil=0
       o.from = null
       o.pause = use ? .6 : 0
       o.love = 0
@@ -194,7 +201,7 @@ export function companions(parent, street, onMeow, floorY) {
             place(o,x,z,yaw,1.04)
           } else if((dist>4.2||o.route?.length||o.stuck>.21)&&!o.from){
             if(o.stuck>.21&&t>(o.plan||0)){
-             o.route=street.route(o.x,o.z,{x,z,parking:true});o.plan=t+.55;o.stuck=0
+             o.route=plan(o,x,z,t);o.plan=t+1.1;planAt=t+.7;o.stuck=0
             }
             if(o.route?.length&&t>(o.repath||0)){o.route=null;o.repath=t+1.5}
             o.speed=Math.min(11,Math.max(1.24,dist*1.75))

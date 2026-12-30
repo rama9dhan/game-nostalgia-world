@@ -3,7 +3,7 @@ import {shores} from './island.js'
 // The instrumental beds are locally bundled so the village also plays offline.
 export function audio(opt){
  let seaFilter,bubbleAt=0,engine,engineGain,ctx,bus,music,ambient,fx,hiss,active=false,period='morning',zone='home'
- let wheelTick=-1,last=-1,lastCall=-39,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0,storm=-1
+ let wheelTick=-1,last=-1,lastCall=-39,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0
  const beds=[],wind={},clamp=x=>Math.min(1,Math.max(0,x))
  const smooth=(p,n,t=.12)=>p.setTargetAtTime(n,ctx.currentTime,t)
  function gain(to,level=0){
@@ -164,13 +164,7 @@ export function audio(opt){
    nextDrop=last+.04+Math.random()*.14
    voice(1600+Math.random()*2900,3,.11,.058*rain,0,Math.random()*2-1,'noise')
   }
-  const flash=Math.floor((t+1)/9)
-  if(opt.weather==='storm'&&storm>=0&&storm!==flash){
-   const p=Math.random()-.5
-   voice(237,.71,1.4,.74,.31,p,'noise')
-   for(let i=0;i<5;i++)voice(90-i*7,.87,2.7,1.16-i*.15,.42+i*.29,p-i*.083,'noise')
-  }
-  storm=flash
+
   if(period==='morning'&&last-lastCall>39){
    lastCall=last
    call('rooster',.068,hen?.pan||0)
@@ -210,7 +204,10 @@ export function audio(opt){
  function effect(k,intensity=1){
   if(!active||!ctx)return
   const hit=(a,b,l,v,d=0,w='sine')=>voice(a,b,l,v,d,0,w,fx)
-  if(k==='dolphin'){
+  if(k==='rail'){hit(155,57,.12,.078*intensity,0,'noise');hit(367,184,.064,.034,.049)}
+  else if(k==='thunder'){
+   hit(190,21,2.6,.57,0,'noise');hit(91,27,2.37,.26,.13,'noise');hit(54,25,1.69,.064,.24)
+  }else if(k==='dolphin'){
    hit(860,150,.38,.11*intensity,0,'noise')
    hit(1960,470,.23,.07*intensity,.07,'noise')
    hit(346,111,.21,.044*intensity,.03)
@@ -230,7 +227,13 @@ export function audio(opt){
   }else{hit(870,364,.058,.05);hit(2350,1,.047,.058,0,'noise')}
  }
  document.addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))effect('click')},true)
- return {start,sync,position,effect,stop(){active=false;sync()},
+ return {start,sync,position,effect,stop(){active=false;sync()
+    if(ctx){
+     for(const p of [seaFilter.frequency,wind.rotor.g.gain,wind.oceanFloor.g.gain]) {
+       p.cancelScheduledValues(ctx.currentTime)
+       p.setValueAtTime(p===seaFilter.frequency?20300:0,ctx.currentTime)
+     }
+    }},
   setZone(v){zone=v},setTime(p){if(period!==p){period=p;blend()}},
   step(){effect('step')},meow(){
    if(!active||ctx.currentTime-lastMeow<1.4)return

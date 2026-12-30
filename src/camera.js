@@ -37,6 +37,14 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     dir = new T.Vector3(),
     hit = new T.Vector3()
   const ray = new T.Ray(origin, dir)
+  const testDir=new T.Vector3(),probe=new T.Ray(origin,testDir)
+  const escapeDir=new T.Vector3()
+  let escaping=false
+  function clearance(ray,reach){
+    let dist=reach
+    for(const b of solids)if(!b.containsPoint(origin)&&ray.intersectBox(b,hit))dist=Math.min(dist,hit.distanceTo(origin)-.25)
+    return dist
+  }
   function align(yaw) {
     spin=lift=shoulderOffset=targetPitch=0;targetYaw=az = wrap(yaw - Math.PI)
     pitch = 0
@@ -60,7 +68,8 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
       '">' +
       icon('close') +
       '</button></header>' +
-      ['third','pov'].map((code,i)=>'<button data-cam="'+code+'" aria-pressed="'+((opt.camera==='pov')===!!i)+'">'+icon(i?'camera':'map')+' '+(opt.lang==='en'?['Free orbit','First person (POV)']:['Kamera Bebas','Kamera POV'])[i]+'</button>').join('')
+      ['third','pov'].map((code,i)=>'<button data-cam="'+code+'" aria-pressed="'+((opt.camera==='pov')===!!i)+'">'+icon(i?'camera':'map')+' '+(opt.lang==='en'?['Free orbit','First person (POV)']:['Kamera Bebas','Kamera POV'])[i]+'</button>').join('')+
+      '<button data-clean="yes">'+icon('camera')+(opt.lang==='en'?'Hide HUD':'Sembunyikan HUD')+'</button>'
   }
   function stop() {
     const busy = !panel.hidden || clean
@@ -158,6 +167,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
       dragging = false
       if (!on) panel.hidden = true
     },
+    get range(){return range||mode()[0]},
     get pitch(){return pitch},
     get pov(){return opt.camera==='pov'},
     get az() {
@@ -225,13 +235,26 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
         }
         shoulderOffset=ease(shoulderOffset,clamp(adjust,-.59,.59))
         dir.set(Math.sin(az+shoulderOffset)*Math.cos(tilt),Math.sin(tilt),Math.cos(az+shoulderOffset)*Math.cos(tilt))
-        let safe = reach
-        for (const box of solids) {
-          if (box.containsPoint(origin)) continue
-          if (ray.intersectBox(box,hit)) safe = Math.min(safe,hit.distanceTo(origin)-.32)
+        let safe=clearance(ray,reach)
+        const minimum=Math.min(reach,2.32+portrait*.8)
+        // Prefer a raised view over a full-screen face next to a wall.
+        if(safe<minimum-.12&&!pov){
+          let best=-Infinity
+          for(const up of [.64,1.11,1.36])for(const turn of [0,.56,-.56,1.13,-1.13,1.77,-1.77,2.46,-2.46]){
+            testDir.set(Math.sin(az+turn)*Math.cos(up),Math.sin(up),Math.cos(az+turn)*Math.cos(up))
+            const r=clearance(probe,reach)
+            const rank=Math.min(r,minimum+.8)-.46*Math.abs(turn)-.62*Math.abs(up-tilt)+(escaping?.72*testDir.dot(escapeDir):0)
+            if(rank>best){best=rank;dir.copy(testDir);safe=r}
+          }
+          escaping=true;escapeDir.copy(dir)
+        }else if(escaping){
+          escapeDir.lerp(dir,1-Math.exp(-9*dt)).normalize()
+          if(escapeDir.dot(dir)>.998)escaping=false
+          else if(clearance(probe.set(origin,testDir.copy(escapeDir)),reach)>minimum-.15){
+            dir.copy(escapeDir);safe=clearance(ray,reach)
+          }
         }
-        // Collapse immediately on collision, ease out only after clearing it.
-        arm = Math.max(cycling?1.15:.78,Math.min(safe,ease(arm,safe)))
+        arm=Math.max(.84,Math.min(safe,ease(arm,safe)))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.position.y=Math.max(.28,.28+floorY(cam.position.x,cam.position.z),cam.position.y)
         cam.lookAt(origin)

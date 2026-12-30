@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {group,box,pole,bake} from './art.js'
+import {tr} from './island-language.js'
 import {symbol} from './vectors.js'
 
 // Preserve the GLB's eight suspended cars, with a deeper footwell and open sides.
@@ -45,14 +46,18 @@ export function cabin(hinge,car,i){
 }
 
 export const gate={kind:'wheel',id:'wheel',x:-12.66,z:24.48,title:['Naik Bianglala','Ride Ferris wheel']}
-export function passenger(hud,cam,spin,say,leave,snap,pause){
+export function passenger(hud,cam,spin,say,leave,snap,pause,midway,phone){
  const pad=document.createElement('div')
  pad.id='gondola';pad.hidden=true;hud.append(pad)
- pad.innerHTML='<button data-lens></button><button data-land></button><button data-shot></button><button data-rest></button>'
- const [toggle,exit,photo,rest]=pad.children
+ pad.innerHTML='<button data-lens></button><button data-land></button><button data-shot></button><button data-rest></button><button data-ridephone></button>'
+ const [toggle,exit,photo,rest,device]=pad.children
+ let type='wheel',cameraStart=0,lastFront
+ const orientation=new T.Quaternion(),offset=new T.Vector3(),head=new T.Vector3()
  let car=null,pov=false,az=.47,pitch=.13,drag,elapsed=0,boarding=false
  const origin=new T.Vector3(),target=new T.Vector3(),eye=new T.Vector3()
  function label(){
+  device.innerHTML=symbol('camera');device.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>'
+  device.ariaLabel=tr('Hape','Phone')
   photo.innerHTML=symbol('camera');photo.setAttribute('aria-label',say('snap'))
   rest.innerHTML=symbol('pause');rest.setAttribute('aria-label',say('pause'))
   toggle.innerHTML=symbol(pov?'orbit':'pov')+say(pov?'orbit':'pov')
@@ -60,10 +65,10 @@ export function passenger(hud,cam,spin,say,leave,snap,pause){
   exit.innerHTML=symbol('door')+say('down')
  }
  function switchView(){
-   pov=!pov;az=pov?-.98:.47;pitch=pov?-.10:.13
+   pov=!pov;az=pov?0:.47;pitch=pov?-.10:.13
    label()
  }
- pad.onclick=e=>{e.stopPropagation();if(toggle.contains(e.target))switchView();if(exit.contains(e.target))leave();if(photo.contains(e.target))snap();if(rest.contains(e.target))pause()}
+ pad.onclick=e=>{e.stopPropagation();if(device.contains(e.target))phone();if(toggle.contains(e.target))switchView();if(exit.contains(e.target))leave();if(photo.contains(e.target))snap();if(rest.contains(e.target))pause()}
  pad.onpointerdown=e=>{
   if(e.target!==pad)return
   drag={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -78,25 +83,50 @@ export function passenger(hud,cam,spin,say,leave,snap,pause){
  pad.onpointerup=pad.onlostpointercapture=()=>drag=null
  return {
    get active(){return !!car},switchView,
-   enter(){
-     car=spin.lowest()
-     hud.classList.add('onWheel');pad.hidden=false;elapsed=0;boarding=true;pov=false;az=.38;pitch=.12;label()
+   enter(id='wheel'){
+     type=id;cameraStart=0
+     car=id==='wheel'?spin.lowest():midway.board(id)
+     hud.classList.add('onWheel');pad.hidden=false;elapsed=0;boarding=true;pov=false;az=type==='coaster'?.26:.38;pitch=type==='coaster'?.247:.12;label()
      pad.animate([{backgroundColor:'#131726'},{backgroundColor:'transparent'}],420)
    },
    finish(){
-     car=null;pad.hidden=true;hud.classList.remove('onWheel')
+     midway.leave();car=null;pad.hidden=true;hud.classList.remove('onWheel')
    },
-   update(t,dt,player,night){
+   update(t,dt,player,night,phoneView){
      if(rest.getAttribute('aria-label')!==say('pause'))label()
      elapsed+=dt
      car.getWorldPosition(origin)
      player.contact.visible=false
      player.root.scale.setScalar(1)
-     player.root.position.copy(origin).add(eye.set(0,-.016,-.201))
-     player.root.rotation.set(0,0,0)
-     player.animate(t,boarding?.52:dt,0,0,{sit:true,wheel:true,handle:car,mood:'happy',night})
+     car.getWorldQuaternion(orientation)
+     player.root.position.copy(origin).add(eye.set(0,-.016,-.201).applyQuaternion(orientation))
+     player.root.quaternion.copy(orientation)
+     player.animate(t,boarding?.52:dt,0,NaN,{sit:true,wheel:true,handle:car,mood:'happy',night})
      boarding=false
-     player.root.visible=!pov
+     player.root.visible=phoneView?phoneView.selfie:!pov
+     if(type!=='wheel'||phoneView){
+       const front=phoneView?.selfie
+       if(phoneView&&(cameraStart===0||lastFront!==front)){cameraStart=phoneView.lensAngle+1e-6;lastFront=front}
+       if(!phoneView)cameraStart=0
+       const yaw=phoneView?phoneView.lensAngle-cameraStart:az
+       const pitch0=phoneView?phoneView.lensPitch:pitch
+       eye.set(Math.sin(yaw)*Math.cos(pitch0),Math.sin(pitch0),Math.cos(yaw)*Math.cos(pitch0)).applyQuaternion(orientation)
+       head.copy(origin).add(offset.set(0,1.15,-.075).applyQuaternion(orientation))
+       if(front){
+         cam.position.copy(head).addScaledVector(eye,1.09)
+         cam.lookAt(head)
+       }else if(pov||phoneView){
+         cam.position.copy(head).addScaledVector(eye,.178)
+         cam.lookAt(target.copy(cam.position).add(eye))
+       }else{
+         target.copy(origin).add(offset.set(0,.77,0).applyQuaternion(orientation))
+         cam.position.copy(target).addScaledVector(eye,type==='coaster'?2.05:2.22)
+         cam.position.y=Math.max(1.36,cam.position.y);cam.lookAt(target)
+       }
+       cam.fov=(front?49:pov||phoneView?81:cam.aspect<1?77:55)/(phoneView?.zoom||1)
+       cam.updateProjectionMatrix()
+       return
+     }
      const a=az+(pov?0:.18*Math.sin(elapsed*.28))
      eye.set(Math.sin(a)*Math.cos(pitch),Math.sin(pitch),Math.cos(a)*Math.cos(pitch))
      if(pov){
@@ -114,6 +144,6 @@ export function passenger(hud,cam,spin,say,leave,snap,pause){
      cam.fov=pov?79:cam.aspect<1?T.MathUtils.lerp(79,59,T.MathUtils.smoothstep(origin.y,.9,2.85)):48
      cam.lookAt(target);cam.updateProjectionMatrix()
    },
-   stats:()=>car?{index:spin.cabs.indexOf(car),height:origin.y,pov,az}:null
+   stats:()=>car?{type,index:spin.cabs.indexOf(car),height:origin.y,pov,az}:null
  }
 }

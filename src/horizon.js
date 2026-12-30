@@ -70,21 +70,14 @@ export function horizon(){
    dark=mix(dark,vec3(.63,.796,1.)*(.25+(1.-shade)*(3.-craters)),lunar);
    dark=mix(dark,vec3(.083,.117,.233),.24*billow);
    color=mix(color,dark,moon);
-   color=mix(color,vec3(.22,.295,.395)*(.47+w)*mix(1.,.2,moon),uClouds.x)+uClouds.z*.47;
+   color=mix(color,mix(vec3(.035,.051,.092),vec3(.27,.33,.40),smoothstep(.04,.98,w))*(1.-.41*h)*mix(1.,.15,moon),uClouds.x)+uClouds.z*.35;
    // The visible horizon moves beyond the finite wave mesh at altitude.
-   // Continue its distant radiance and draw two hazy islands in angular space.
+   // Continue the ocean through to an unobstructed horizon.
    float dip=clamp(cameraPosition.y*.00056,0.,.029);
    float elevation=v.y+dip;
    float coastLight=1.-.57*uClouds.x;
    vec3 sea=mix(mix(vec3(.165,.519,.89),vec3(.42,.205,.145),uMix),vec3(.018,.041,.086),smoothstep(.22,1.,uNight))*.84*coastLight;
    if(elevation<.14){
-     float mountain=noise(axis*5.2)*.091+noise(axis*15.8)*.029+noise(axis*64.)*.009+noise(axis*187.)*.003-.058;
-     float islet=noise(axis*7.2-3.2)*.052+noise(axis*29.)*.009+noise(axis*81.)*.005-.041;
-     float edgeAA=.0011;
-     vec3 haze=mix(color,sea,.53);
-     float crest=1.-smoothstep(mountain-edgeAA,mountain+edgeAA,elevation);
-     color=mix(color,mix(haze,sea*.74,.37),crest);
-     color=mix(color,sea*vec3(.41,.61,.62),1.-smoothstep(islet-edgeAA,islet+edgeAA,elevation));
      float streak=noise(vec2(axis.x*73.+axis.y*98.+t*.08,elevation*1235.+t*.36));
      vec3 distant=sea*(1.+(.059*streak+.064*billow)*(1.-smoothstep(.0,.078,-elevation)));
      color=mix(distant,color,smoothstep(-.002,.0011,elevation));

@@ -9,19 +9,59 @@ export function weather(scene,actors,sky,opt){
  splash.frustumCulled=streams.frustumCulled=false
  actors.add(streams,splash)
  const matrix=new T.Matrix4(),seed=Array.from({length:p.length/2},()=>Math.random())
+ // One reusable pair of instanced meshes for the discharge core and the blue halo.
+ const v=new T.Vector3(),q=new T.Vector3(),seg=new T.Object3D(),up=new T.Vector3(0,1,0)
+ const shaft=new T.CylinderGeometry(.48,.33,1,5,1,true)
+ const arc=new T.InstancedMesh(shaft,new T.MeshBasicMaterial({color:0xedffff,transparent:true,depthWrite:false,fog:false}),96)
+ const glow=new T.InstancedMesh(shaft,new T.MeshBasicMaterial({color:0x78aaff,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),96)
+ scene.add(arc,glow)
+ arc.frustumCulled=glow.frustumCulled=false
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+ const stats={strikes:0},warm=new T.Color(0xff9a58),blue=new T.Color(0x88d3ff),fog=new T.Color(0x33435b)
+ let next=0,strike=-10,sound=Infinity
+ function fork(x,y,z,dx,n,w){
+   for(let i=0;i<n;i++){
+    const a=x+dx+2.86*(Math.random()-.5),b=y-1.28-Math.random(),c=z+Math.random()*2-1
+    v.set(x,y,z);q.set(a,b,c);seg.position.copy(v).lerp(q,.5)
+    v.sub(q);seg.scale.set(w,v.length()+.068,w);seg.quaternion.setFromUnitVectors(up,v.normalize())
+    seg.updateMatrix();arc.setMatrixAt(arc.count++,seg.matrix)
+    seg.scale.x=seg.scale.z=w*4.8;seg.updateMatrix();glow.setMatrixAt(glow.count++,seg.matrix)
+    if(n>16&&i%5===3)fork(a,b,c,(i%2?1:-1)*1.56,6,.043)
+    x=a;y=b;z=c;w*=.974
+   }
+ }
  const road=scene.children.find(m=>m.userData.snow===1)
  return {
-  update(t,x,z,period){
+  stats,update(t,x,z,cam,effect){
    const storm=opt.weather==='storm',wet=storm||opt.weather==='rain',dim=opt.weather==='cloud'
-   const a=storm?.86:dim?.74:wet?.46:0
-   const phase=(t+1)%9
-   const flash=storm&& !matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.exp(-phase*7):0
+   const a=storm?.975:dim?.945:wet?.535:0
+   const eye=cam.position
+   if(!storm){next=0;strike=-10;sound=Infinity}
+   else if(!next)next=t+2.34
+   else if(t>=next){
+     strike=t;next=t+5.7+Math.random()*7;sound=t+.4+Math.random()*.56
+     cam.getWorldDirection(v)
+     const az=Math.atan2(v.x,v.z)+.68*(Math.random()-.5)
+     arc.count=glow.count=0
+     fork(eye.x+36*Math.sin(az),Math.max(42,eye.y+26),eye.z+36*Math.cos(az),.12,32,.186)
+     arc.instanceMatrix.needsUpdate=glow.instanceMatrix.needsUpdate=true
+     stats.strikes++
+   }
+   if(t>=sound){effect?.('thunder');sound=Infinity}
+   const phase=t-strike
+   const flash=quiet.matches?0:Math.exp(-phase*8)+.43*Math.exp(-Math.abs(phase-.184)*27)
+   arc.visible=glow.visible=flash>.028
+   arc.material.opacity=Math.min(1,flash*3.6);glow.material.opacity=flash*.36
+   stats.flash=flash;stats.rain=wet;stats.altitude=eye.y
    const {night,dusk}=scene.userData
-   rim.color.setHex(opt.season==='winter'?0xc0ddff:0xffe2b9).lerp(new T.Color(0xffa35d),dusk).lerp(new T.Color(0x83cfff),night)
-   rim.intensity=(.34+.43*dusk-.42*night)*(1-a)+flash*1.6
+   rim.color.setHex(opt.season==='winter'?0xc0ddff:0xffe2b9).lerp(warm,dusk).lerp(blue,night)
+   rim.intensity=(.46+.63*dusk-.36*night)*(1-a)+flash*1.6
    scene.fog.density*=1+a*1.45
-   scene.fog.color.lerp(new T.Color(0x40546c),a)
-   sky.sun.intensity*=1-a*.89
+   scene.fog.color.lerp(fog,a)
+   sky.sun.intensity*=1-a*.956+flash*.63
+   sky.hemi.intensity*=1-a*.55+flash*.76
+   scene.environmentIntensity*=1-a*.64
+   stats.fill=sky.hemi.intensity
    scene.userData.skyTint?.multiplyScalar(1-a*.94+flash*.95)
    scene.userData.clouds?.set(a,t,flash)
    if(road){
@@ -33,9 +73,9 @@ export function weather(scene,actors,sky,opt){
    const count=storm?1100:470
    rain.setDrawRange(0,count*2)
    for(let i=0;i<count;i++){
-    const j=i*6,h=(seed[i]*11+110000-t*(storm?19:11))%11
-    const px=x+seed[1100+i]*24-12-h*(storm?.37:.08),pz=z+seed[2200+i]*24-12
-    p[j]=px;p[j+1]=h;p[j+2]=pz;p[j+3]=px+(storm?.28:.036);p[j+4]=h-(storm?.77:.41);p[j+5]=pz
+    const j=i*6,h=T.MathUtils.euclideanModulo(seed[i]*15-t*(storm?19:11),15)-7.5
+    const px=eye.x+seed[1100+i]*18-9-h*(storm?.37:.08),pz=eye.z+seed[2200+i]*18-9
+    p[j]=px;p[j+1]=h+eye.y;p[j+2]=pz;p[j+3]=px+(storm?.28:.036);p[j+4]=eye.y+h-(storm?.77:.41);p[j+5]=pz
     if(i<135){
      const r=((t*2.4+seed[i])%1)*.15
      splash.setMatrixAt(i,matrix.makeScale(r,1,r).setPosition(x+seed[1100+i]*14-7,.029,z+seed[2200+i]*14-7))

@@ -64,3 +64,8 @@ https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 Foto jajanan diolah dari paket referensi V19 milik pengguna. Model ikan, penyu, karang, baling-baling dan layangan dibuat secara prosedural di Three.js. Inspirasi warna ikan berasal dari Australian Museum dan Aquarium of the Pacific. Foto ikan tidak dimasukkan ke game.
 https://australian.museum/learn/animals/fishes/regal-angelfish-pygoplites-diacanthus-boddaert-1772/
 https://www.aquariumofpacific.org/onlinelearningcenter/species/mandarin_goby
+
+
+### V20 · Permukiman karang
+
+[Rock 01](https://polyhaven.com/a/rock_01) dari Poly Haven (CC0), tekstur batu. Versi runtime memakai intensitas abu-abu 256 × 256 dalam WebP. Model dan ornamen rumah dibangun secara prosedural dari referensi ilustrasi yang disediakan pemilik proyek.

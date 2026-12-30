@@ -14,17 +14,15 @@ function locomotion(model, clips) {
   const actions = ['Idle', 'Walking', 'Running'].map(name =>
     mixer.clipAction(T.AnimationClip.findByName(clips, name)))
   const [idle, walk, run] = actions
-  const clip=clips.find(c=>/^jump$/i.test(c.name))
-  const jump=clip?mixer.clipAction(clip):null
-  if(jump){jump.setLoop(T.LoopOnce,1);jump.clampWhenFinished=true;actions.push(jump)}
+
   const from = [1, 0, 0, 0]
   let current = idle, elapsed = FADE_SECONDS
   idle.play()
   mixer.update(0)
   return {
-    update(speed, dt, phase) {
+    update(speed, dt) {
       // Hysteresis avoids repeatedly changing gait near the joystick boundary.
-      const next = jump&&phase!=null ? jump : speed < (current === idle ? .18 : .10) ? idle :
+      const next = speed < (current === idle ? .18 : .10) ? idle :
         speed > (current === run ? 3.12 : 3.48) ? run : walk
       if (current !== next) {
         // Crossfade from the actual mix, even when the previous fade is interrupted
@@ -35,7 +33,7 @@ function locomotion(model, clips) {
         }
         if (!next.isRunning()) {
           next.reset()
-          if (current !== jump && next!==jump && current !== idle && next !== idle) {
+          if (current !== idle && next !== idle) {
             next.time = current.time / current.getClip().duration * next.getClip().duration
           }
           next.play()
@@ -55,10 +53,6 @@ function locomotion(model, clips) {
       }
       walk.timeScale = clamp(speed / 1.65, .53, 1.72)
       run.timeScale = clamp(speed / 3.3, .86, 1.58)
-      if(jump&&next===jump){
-        jump.timeScale=0
-        jump.time=clip.duration*Math.min(.997,phase)
-      }
       mixer.update(dt)
       return current.getClip().name
     },
@@ -154,7 +148,7 @@ function gestures(model) {
         tilt('Neck',-.12*f,-.19*f,0)
         for(const side of ['Left','Right']){
           const k=side==='Left'?1:-1
-          tilt(side+'Arm',(-.045+k*.28*push)*f,0,k*(.105+.115*push+.05*Math.sin(state.carve))*f)
+          tilt(side+'Arm',(-.045+k*.28*push)*f,0,k*(.26+.14*push+.067*Math.abs(state.carve)+.081*k*Math.sin(life*3.64))*f)
           tilt(side+'ForeArm',-.19*f,0,k*.055*f)
         }
       }
@@ -178,26 +172,28 @@ function gestures(model) {
           tilt(side+'UpLeg',-.64*press+f*(-.32+.16*wave+.106*s)+.32*lag,0,s*.16*f)
           tilt(side+'Leg',1.19*press+f*(.81+.26*Math.sin(life*2.62+s*.92-.66)-s*.23)-.23*lag,0,0)
           tilt(side+'Foot',-.42*press+(.3+.2*Math.sin(life*2.62-1.74+s))*f,0,.072*s*f)
-          tilt(side+'Arm',.53*press+.19*f+.63*lag,.1*s*f,s*(.56*f+.18*wave*f+.46*lean)+.44*bank)
-          tilt(side+'ForeArm',-.3*f-.143*wave*f,0,s*.16*f)
-          tilt(side+'Hand',.24*lag,0,s*.13*Math.sin(life*2.62+s-.8)*f)
+          tilt(side+'Shoulder',.059*lag,.05*s*lag,.07*s*f)
+          tilt(side+'Arm',.32*press+.061*f+.39*lag+.08*wave*f,.06*s*f,s*(.29*f+.087*wave*f+.19*lean)+.21*bank)
+          tilt(side+'ForeArm',-.238*f-.079*Math.sin(life*2.62+s*.92-.62)*f,-.067*s*f,s*.059*f)
+          tilt(side+'Hand',.12*lag,0,s*.09*Math.sin(life*2.62+s-.8)*f)
         }
       }
       if(state.dive){
         const {swimming:e,stroke:p,dive}=state
         const drive=.57+.43*e,spread=.5+.5*Math.cos(p-.44)
-        tilt('Hips',.48+.81*e+dive.pitch,.065*Math.sin(p),-dive.bank)
+        tilt('Hips',.43+.87*e+.85*dive.pitch,.065*Math.sin(p),-dive.bank)
         tilt('Spine',.097-.045*Math.cos(p),.06*Math.sin(p),-.051*Math.sin(p))
         tilt('Neck',-.24-.44*e,0,dive.bank*.55)
         tilt('Head',-.137-.18*e,.133*Math.sin(p*.5),0)
         for(const [side,s] of [['Left',1],['Right',-1]]){
-          const kick=s*Math.sin(p*2.32),sweep=.5+.5*Math.sin(p)
+          const kick=s*Math.sin(p*2.32),sweep=.5+.5*Math.sin(p-.098*s)
+          const catchWater=.5+.5*Math.sin(p-.62-.098*s)
           tilt(side+'Shoulder',-.17*sweep,0,.18*s*spread)
-          tilt(side+'Arm',-.6-drive*(.43+1.64*sweep),.29*s*(1-sweep),s*(.42+.94*spread))
-          tilt(side+'ForeArm',-.44-.79*(1-sweep),0,-.55*s*spread)
-          tilt(side+'Hand',-.4*Math.sin(p-.55),0,s*.22)
+          tilt(side+'Arm',-.32-drive*(.38+1.68*sweep),.22*s*(1-sweep),s*(.34+.81*spread))
+          tilt(side+'ForeArm',-.23-.91*(1-catchWater),0,-.32*s*spread)
+          tilt(side+'Hand',-.33*Math.sin(p-.96),0,s*.114)
           tilt(side+'UpLeg',-.23+.23*e+.35*kick*drive,0,s*.12)
-          tilt(side+'Leg',.54-.29*e-.215*s*Math.sin(p*2.32-.87),0,0)
+          tilt(side+'Leg',.53-.23*e-.231*s*Math.sin(p*2.32-.87),0,0)
           tilt(side+'Foot',.44+.179*s*Math.sin(p*2.32-1.1),0,0)
         }
       }else if(state.water){
@@ -237,22 +233,16 @@ function gestures(model) {
         }
       }
       if(state.torch&&joints.RightShoulder)tilt('RightShoulder',-.075,.27,-.14)
-      if(!state.clipJump&&(state.air||state.press||state.jumpPhase!=null)){
-        const p=state.jumpPhase,air=state.air||0,press=state.press||0
-        const lead=p==null?0:Math.sin(Math.PI*smoothstep(p,.12,.85))
-        const spring=p==null?0:Math.sin(Math.PI*smoothstep(p,.14,.41))
-        const follow=p==null?0:Math.sin(Math.PI*smoothstep(p,.74,1))
-        tilt('Spine',.26*press-.09*spring+.11*follow,lead*.075,0)
-        tilt('Head',-.10*press-.08*spring,.04*lead,0)
+      if(state.vault||state.plant){
+        const f=state.air||0,b=state.press||0
+        tilt('Spine',.26*b,0,0)
+        tilt('Head',-.10*b,0,0)
         for(const side of ['Left','Right']){
-          const s=side==='Left'?1:-1,flex=air*.47+press*.46
-          tilt(side+'UpLeg',-flex-.31*lead*s,0,0)
-          tilt(side+'Leg',flex*1.64-.16*lead*s,0,0)
-          tilt(side+'Foot',.32*air-.25*press,0,0)
-          if(!state.grip&&!state.skate&&!state.torch){
-           tilt(side+'Arm',.57*press-.73*air-.4*spring+.16*follow,0,s*(.47*air+.11*press))
-           tilt(side+'ForeArm',-.31*lead-.15*follow,0,0)
-          }
+          const s=side==='Left'?1:-1,flex=f*.47+b*.46
+          tilt(side+'UpLeg',-flex,0,0)
+          tilt(side+'Leg',flex*1.64,0,0)
+          tilt(side+'Foot',.32*f-.25*b,0,0)
+          tilt(side+'Arm',.57*b-.73*f,0,s*(.47*f+.11*b))
         }
       }
       if (sit > .002) {
@@ -311,8 +301,7 @@ export function playerActor(parent, config) {
       const pace = state.flight||state.depth>.36 || state.water==='boat'||state.water==='surf'||state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
       support.restore()
       pose.restore()
-      root.userData.gait = gait.update(pace,dt,state.jumpPhase)
-      state.clipJump=root.userData.gait.toLowerCase()==='jump'
+      root.userData.gait = gait.update(pace,dt)
       if(!state.cycle) pose.apply(state, dt)
       support.update(state,dt,pace)
       costume.react(_t,state,pace,dt)

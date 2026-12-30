@@ -23,7 +23,25 @@ body #postcard small{display:inline-block;min-width:40px;color:#006f68;font-size
 #hud #heights [data-height=down] svg{transform:rotate(135deg)}
 #hud #heights .heightBtn:active{background:#ea8836}
 #heights output{font-size:12px;min-height:23px;padding:0 10px;border-width:1px;background:#193943cc;pointer-events:none}
-#hud #heights [hidden],#hud #heights[hidden],#hud.vertical #loads,#hud.vertical #prompt,#hud.vertical #action,#hud.vertical [data-action=phone],#hud.vertical [data-action=map],#hud.vertical [data-emote],#hud.clean #heights,#hud.onWheel #heights{display:none!important}
+#hud #heights [hidden],#hud #heights[hidden],#hud.vertical #loads,#hud.vertical #prompt,#hud.vertical #action,#hud.vertical [data-action=map],#hud.vertical [data-emote],#hud.clean #heights,#hud.onWheel #heights{display:none!important}
 #hud #heights.vertical{left:auto;right:max(16px,env(safe-area-inset-right));top:auto;bottom:calc(20px + env(safe-area-inset-bottom));align-items:flex-end}
 #hud #heights.vertical [data-height=up],#hud #heights.vertical [data-height=down]{width:59px;height:57px;border-radius:50%}
 @media(max-height:480px),(max-width:480px){#hud #heights{top:calc(57px + env(safe-area-inset-top))}#hud #heights.vertical{bottom:9px;top:auto;gap:5px}#hud #heights .heightBtn{font-size:11px;min-height:34px;padding:0 8px}}
+
+#hud #heights .heightBtn,#hud #switchEye{width:46px;height:46px;min-height:0;border-radius:50%;display:grid;place-items:center;padding:0;pointer-events:auto}
+#hud #switchEye{position:absolute;top:calc(126px + env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left))}
+#hud #heights.vertical{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px}
+#hud #heights.vertical output{grid-area:1/1;justify-self:center}
+#hud #heights.vertical [data-height=switch]{grid-area:1/2;justify-self:center}
+#hud #heights.vertical [data-height=up]{grid-area:2/1}
+#hud #heights.vertical [data-height=down]{grid-area:2/2}
+#hud #lens button[data-clean]{grid-column:1/-1;width:100%;min-height:43px;margin-top:7px;display:flex;align-items:center;justify-content:center;gap:9px}
+#hud #action[hidden],#hud #heights[hidden],#hud.clean>*{display:none!important}
+#gondola [data-ridephone]{position:absolute;top:max(env(safe-area-inset-top),14px);right:130px;padding:11px}
+@media(max-height:480px),(max-width:480px){
+ #hud #heights{top:calc(71px + env(safe-area-inset-top))}
+ #hud #switchEye{top:calc(71px + env(safe-area-inset-top));left:max(68px,calc(env(safe-area-inset-left) + 54px))}
+ #hud.vertical #switchEye{left:max(14px,env(safe-area-inset-left))}
+ #hud #heights .heightBtn,#hud #switchEye{width:44px;height:44px}
+}
+#hud:has(#lens:not([hidden])) #switchEye,#hud:has(#lens:not([hidden])) #heights:not(.vertical){visibility:hidden}

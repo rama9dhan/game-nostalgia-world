@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {seabed,rock} from './shoal.js'
 import {beach} from './island.js'
 import {tr} from './island-language.js'
 import {symbol} from './vectors.js'
@@ -37,8 +38,8 @@ export function heights(hud,free,floorY,solids,activate){
     const label=f?tr('Mendarat','Land'):d?tr('Permukaan','Surface'):water?tr('Selam','Dive'):tr('Baling-Baling','Copter')
     const key=label+!!f+!!d
     if(el.dataset.state!==key){
-     mode.innerHTML=(water?symbol('waves'):prop)+'<span>'+label+'</span>'
-     mode.title=(water?label:tr('Baling-Baling Bambu','Bamboo Copter'))+' (T)'
+     mode.innerHTML=(d?symbol("up"):water?symbol("waves"):prop)
+     mode.title=(f||water?label:tr('Baling-Baling Bambu','Bamboo Copter'))+' (T)'
      mode.setAttribute('aria-label',mode.title)
      el.dataset.state=key
      up.title=up.ariaLabel=tr('Naik','Up');down.title=down.ariaLabel=tr('Turun','Down')
@@ -64,14 +65,14 @@ export function heights(hud,free,floorY,solids,activate){
        if(!water&&free(x,z)&&roof(x,z)<.3){goal={x,z};break search}
       }
     }
-    f.goal=goal||f.safe
+    f.goal=goal||{...f.safe}
    },
    fly(dx,dz,dt,t){
     const f=state.flight,goal=f.goal
     f.age+=dt
     if(f.settle){
       const k=clamp((f.settle+=dt)/.54,0,1)
-      f.press=.83*Math.sin(Math.PI*Math.sqrt(k));f.y=f.base-.116*f.press
+      f.press=.83*Math.sin(Math.PI*Math.sqrt(k));f.y=f.base
       f.weight*=Math.exp(-14*dt)
       f.rpm=1-ss(k,0,1);f.spin+=56*f.rpm*dt
       if(k>=1)state.flight=null
@@ -103,18 +104,21 @@ export function heights(hud,free,floorY,solids,activate){
     f.lean=damp(f.lean,run/9,5.4,dt);f.lag=damp(f.lag,f.lean,3.1,dt)
     const X=f.x+dt*f.vx,Z=f.z+dt*f.vz
     const near=roof(X,Z),ahead=roof(f.x+f.vx*.46,f.z+f.vz*.46)
-    if(near<=f.y+.085||goal&&distance<.12){
+    if(near<=f.y+.001||goal&&distance<.07){
      if(beach(X,f.z)>-19.84)f.x=X
      if(beach(f.x,Z)>-19.84)f.z=Z
     }
-    if(near<.26&&beach(f.x,f.z)>-.22&&free(f.x,f.z))f.safe={x:f.x,z:f.z,yaw:f.yaw}
+    if(near<.26&&beach(f.x,f.z)>-.22&&free(f.x,f.z)){f.safe.x=f.x;f.safe.z=f.z;f.safe.yaw=f.yaw}
     const ground=goal?floorY(goal.x,goal.z):0
     const low=goal&&distance<.093
     const target=low?ground-.043:Math.max(near,ahead,goal?6.8:f.target)+.098*sin(t*2.82)
     f.vy=damp(f.vy,clamp((target-f.y)*3.4,-8,8.6),6.9,dt)
     f.y=clamp(f.y+f.vy*dt*(1-press),-.18,40.27)
-    if(f.age<.39)f.y=f.base-.129*f.press
-    f.weight=ss(f.y-f.base,.02,1.15)
+    if(f.age<.39)f.y=f.base
+    const surface=floorY(f.x,f.z)
+     f.y=Math.max(f.y,surface,(!low&&f.age>.46&&f.y>=roof(f.x,f.z)-.09)?roof(f.x,f.z):surface)
+     if(low){f.x=goal.x;f.z=goal.z;f.vx=f.vz=0}
+     f.weight=ss(f.y-f.base,.02,1.15)
     if(low&&f.y<=ground+.032){f.y=f.base=ground;f.settle=.001}
     return f
    },
@@ -129,9 +133,13 @@ export function heights(hud,free,floorY,solids,activate){
       if(d.target<.38&&dir>0)d.exit=true
     }
     // Reduce head depth on the way up the shallow shelf.
-    const target=d.exit?0:Math.min(d.target,Math.max(.04,(-beach(x,z)-.4)*1.62))
+    // Both heels trail behind the hips during the flutter kick. Test the sand
+    // beneath the rest of the body, including the rising side of the slope.
+    let limit=Math.max(.04,-Math.max(seabed(x,z),seabed(x+.57,z),seabed(x-.57,z),seabed(x,z+.57),seabed(x,z-.57))-1.46)
+    while(limit>.1&&rock(x,z,-limit-.86,.54))limit-=.12
+    const target=d.exit?0:Math.min(d.target,limit)
     d.vy=damp(d.vy,clamp((target-d.y)*4.5,-3.79,3.79),8.3,dt)
-    d.y=clamp(d.y+d.vy*dt,0,6.54)
+    d.y=clamp(d.y+d.vy*dt,0,Math.min(limit,6.54))
     const delta=yaw-(d.prev??yaw);d.prev=yaw
     d.pitch=damp(d.pitch,clamp(d.vy*.153,-.69,.69),5.2,dt)
     d.bank=damp(d.bank,clamp(atan2(sin(delta),cos(delta))/dt*.18,-.5,.5),4.9,dt)

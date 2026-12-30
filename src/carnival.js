@@ -1,0 +1,173 @@
+import * as T from 'three'
+import {group,ball,box,cyl,pole,bake,sign} from './art.js'
+const {sin,cos,PI}=Math,TAU=2*PI
+const red=0xd83d29,cream=0xffe5a4,gold=0xffb533,teal=0x138b88,ink=0x522634
+export const stations=[
+ {id:'coaster',kind:'ride',title:['Naik Kereta Langit','Ride Sky Express'],x:31.5,z:29.03},
+ {id:'balloons',kind:'ride',title:['Naik Balon Pelangi','Ride Rainbow Balloons'],x:12,z:31.75},
+ {id:'cups',kind:'ride',title:['Naik Cangkir Putar','Ride Teacups'],x:-10.2,z:27.49}
+]
+// Frames are in metres. Every car shares the same floor, cushion and grip sockets.
+function seat(parent,color){
+ const car=group(parent),h=group(car)
+ box(h,ink,0,.065,0,1.14,.135,1.2,.13)
+ box(h,color,0,.21,0,1.133,.26,1.18,.11)
+ box(h,cream,0,.317,0,1.141,.056,1.187,.1)
+ box(h,0x692023,0,.385,-.26,.94,.107,.395,.14)
+ box(h,0xab3427,0,.645,-.475,.94,.659,.15,.17)
+ for(const s of [-1,1]){
+  box(h,color,.526*s,.42,0,.11,.424,1.14,.11)
+  box(h,gold,.526*s,.633,0,.118,.055,1.14,.1)
+  pole(h,ink,[s*.486,.57,.386],[s*.486,.833,.118],.054)
+  for(const z of [-.41,.41])cyl(h,0x292334,.416*s,-.013,z,.196,.13,1,12).rotation.z=PI/2
+ }
+ box(h,color,0,.41,.54,1.03,.325,.14,.14)
+ ball(h,gold,0,.383,.607,.24,.23,.061)
+ pole(h,0x452239,[-.516,.833,.118],[.516,.833,.118],.045,1,20)
+ bake(h,false)
+ return car
+}
+export function rideBounds(block,obstacle=()=>{}){
+ const bound=(x,z,w,d,h)=>{block(x,z,w,d);obstacle(x,z,w,h,d)}
+ bound(32.84,24.25,14.68,8.41,10.24)
+ bound(12,35.24,6.15,5.83,7.8)
+ bound(-10.2,26,2.82,1.91,3.15)
+}
+export function carnival(parent,block,obstacle,sound){
+ const root=group(parent),base=group(root),lamps=group(root)
+ rideBounds(block,obstacle)
+ function light(x,y,z,s=.115,c=cream){ball(lamps,c,x,y,z,s,s,s,5)}
+ function entrance(x,z,label,color,w=3){
+   for(const s of [-1,1]){
+    cyl(base,color,x+s*w*.45,1.28,z,.107,2.56)
+    for(let i=0;i<7;i++)cyl(base,cream,x+s*w*.45,.31*i+.27,z,.113,.109)
+    ball(base,gold,x+s*w*.45,2.72,z,.25)
+   }
+   box(base,gold,x,2.31,z,w,.693,.184,.09)
+   sign(root,label,x,2.31,z+.11,w-.103,.552,color)
+   for(let i=0;i<13;i++)light(x+w*(i/13-.46),2.664,z+.08,.107)
+ }
+ entrance(31.5,28.33,'KERETA LANGIT',red,3.75)
+ entrance(-10.2,26.87,'CANGKIR PUTAR',teal,2.88)
+ const arch=group(root,12,0,32.39)
+ arch.rotation.y=PI
+ sign(arch,'BALON PELANGI',0,1.0,.093,2.69,.461,teal)
+ box(base,gold,12,1,32.39,2.82,.554,.159)
+ for(const side of [-1,1])cyl(base,red,12+side,0.48,32.39,.095,.91)
+ // Closed centripetal spline, sampled uniformly by travelled distance.
+ const curve=new T.CatmullRomCurve3([[31.5,.98,27.44],[36,1.18,27.37],[38.72,2.29,26.63],[39.27,4.13,24.44],[38.72,6.69,22.19],[36.8,7.71,21.15],[34.8,6.21,21.55],[32.7,2.12,23.36],[30.95,1.28,23.57],[29.44,3.59,22.16],[27.4,4.64,21.43],[26.48,3.75,23.52],[27.06,1.68,26.05],[28.65,1.06,27.23]].map(p=>new T.Vector3(...p)),true)
+ curve.arcLengthDivisions=900
+ const length=curve.getLength(),m=new T.Matrix4(),up=new T.Vector3(0,1,0)
+ const point=new T.Vector3(),forward=new T.Vector3(),right=new T.Vector3(),top=new T.Vector3(),ahead=new T.Vector3()
+ function frame(u){
+   u=T.MathUtils.euclideanModulo(u,1)
+   curve.getPointAt(u,point);curve.getTangentAt(u,forward)
+   curve.getTangentAt((u+.036)%1,ahead)
+   right.crossVectors(up,forward).normalize()
+   const bank=T.MathUtils.clamp(ahead.dot(right)*.53,-.39,.39)
+   right.applyAxisAngle(forward,-bank)
+   top.crossVectors(forward,right)
+   m.makeBasis(right,top,forward).setPosition(point)
+ }
+ const offset=(x,y,z=0)=>new T.Vector3(x,y,z).applyMatrix4(m).toArray()
+ for(let i=0,last;i<=180;i++){
+   frame(i/180)
+   const rails=[offset(-.425,-.116),offset(.425,-.116),offset(0,-.377)]
+   if(i){
+    for(let j=0;j<3;j++)pole(base,j===2?red:gold,last[j],rails[j],j===2?.171:.096,1,7)
+    if(i%2===0){
+     pole(base,red,offset(-.61,-.19),offset(.61,-.19),.091)
+     for(const d of [-1,1])light(...offset(.62*d,-.17),.115,i%6?cream:0xff7523)
+    }
+    if(i%9===0){
+     const [x,y,z]=rails[2]
+     cyl(base,teal,x,y*.5,z,.144,y,1.12)
+     cyl(base,gold,x,.143,z,.42,.286)
+     for(const d of [-1,1])pole(base,0xb13a2a,[x,y*.71,z],offset(.42*d,-.183),.077)
+    }
+   }
+   last=rails
+ }
+ box(base,0x774433,31.65,.29,27.52,5.2,.59,1.63)
+ const train=[red,teal,0x254789].map(c=>seat(root,c))
+ const turn=group(root,12,0,35.24),hub=group(turn)
+ const teas=group(root,-10.2,.28,26),canopy=group(teas)
+ for(const [p,r] of [[hub,3],[canopy,1.39]]){
+  cyl(p,red,0,.124,0,r*2,.248,1,48)
+  cyl(p,gold,0,.265,0,r*2.01,.075,1,48)
+  cyl(p,teal,0,.323,0,r*1.95,.07,1,48)
+  cyl(p,teal,0,r*.87,0,.337,r*1.7,1.08,16)
+  for(let i=0;i<10;i++)cyl(p,gold,0,r*(.21+.144*i),0,.387,.081)
+ }
+ cyl(canopy,red,0,2.318,0,2.78,.67,.06,32)
+ for(let i=0;i<12;i++){
+  const a=i*TAU/12
+  ball(canopy,i%2?cream:teal,1.19*sin(a),1.95,1.19*cos(a),.6,.4,.45)
+ }
+ ball(canopy,gold,0,2.76,0,.26)
+ bake(canopy,false)
+ const cup=seat(teas,0xe16936)
+ cup.position.set(0,.373,.693)
+ const cup2=seat(teas,teal)
+ cup2.position.set(0,.373,-.693);cup2.rotation.y=PI
+ const balloons=[]
+ for(let i=0;i<6;i++){
+  const a=TAU*i/6,color=[red,teal,0xe39c23,0xa04d83,0x3176a0,0xf2582a][i]
+  const pivot=group(turn);pivot.rotation.y=a
+  const car=seat(pivot,color)
+  car.position.z=2.4
+  const shell=group(car)
+  for(let j=0;j<12;j++){
+    const b=j*TAU/12
+    const o=ball(shell,j%2?cream:color,.602*sin(b),2.569,.602*cos(b),.48,2.09,.598,12)
+    o.rotation.order='YXZ';o.rotation.y=b;o.rotation.x=.203
+  }
+  ball(shell,color,0,2.57,0,1.506,2.23,1.506,18)
+  for(const s of [-1,1])for(const q of [-1,1])pole(shell,gold,[.51*s,.59,.48*q],[.36*s,1.918,.36*q],.023)
+  cyl(shell,gold,0,1.672,0,.93,.134,1,24)
+  ball(shell,gold,0,3.711,0,.22)
+  bake(shell,false);balloons.push(car)
+  pole(hub,gold,[0,4.86,0],[2.39*sin(a),4.96,2.39*cos(a)],.071)
+ }
+ cyl(hub,gold,0,5.24,0,1.57,.64,.08,24)
+ ball(hub,red,0,5.69,0,.342)
+ bake(hub,false)
+ for(const [x0,x1,z] of [[21,40,28.48],[8.2,16,32.42],[-17,-7.4,26.65]]){
+  const n=Math.ceil((x1-x0)*3)
+  let prev
+  for(let j=0;j<=n;j++){
+   const x=x0+(x1-x0)*j/n,y=3.16-.63*sin(PI*j/n)
+   const p=[x,y,z]
+   if(prev)pole(base,ink,prev,p,.023)
+   if(j===0||j===n)cyl(base,teal,x,1.6,z,.07,3.2)
+   light(x,y-.075,z,.126,[0xff6481,cream,0xffb026,0x47f6ef][j%4])
+   if(j%3===1)cyl(base,[red,gold,teal][j%5%3],x,y-.31,z,.032,.364,9,3)
+   prev=p
+  }
+ }
+ bake(base)
+ const bulbs=bake(lamps,false)
+ bulbs.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:true})
+ let travel=0,speed=0,dock=0,theta=Math.PI,tea=0,ride='',click=0
+ return {
+  board(id){ride=id;dock=1;travel=speed=0;theta=Math.PI;tea=0
+   return id==='coaster'?train[0]:id==='balloons'?balloons[0]:cup},
+  leave(){ride=''},
+  update(dt,night){
+   dock=Math.max(0,dock-dt)
+   bulbs.material.color.setScalar(1.3+night*5.6)
+   const roll=dock&&ride==='coaster'?0:Math.sqrt(Math.max(6,19+12*(7.72-train[0].position.y)))
+   speed=T.MathUtils.damp(speed,roll,1.65,dt)
+   travel+=speed*dt
+   if(ride==='coaster'&&Math.floor(travel/1.28)!==click){click=Math.floor(travel/1.28);sound('rail',speed*.095)}
+   for(let i=0;i<train.length;i++){
+     frame((travel-i*1.52)/length)
+     train[i].position.copy(point);train[i].quaternion.setFromRotationMatrix(m)
+   }
+   theta+=dt*(ride==='balloons'?(dock?0:.59):.29)
+   tea+=dt*(ride==='cups'?(dock?0:1.25):.48)
+   turn.rotation.y=theta;teas.rotation.y=tea
+   for(let i=0;i<6;i++)balloons[i].position.y=1.24-.68*cos(2*(theta-PI)+i*2.094)
+  }
+ }
+}

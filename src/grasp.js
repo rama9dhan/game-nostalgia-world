@@ -89,7 +89,7 @@ export function fittedHands(mesh,skin){
  })
  return {
   update(state,uniform,tone=skin){
-   if(tone!==skin){skin=tone;mat.color.set(tone)}
+   if(tone!==skin){skin=tone;mat.color.set(tone);mat.emissive.copy(mat.color)}
    mat.emissiveIntensity=.024+.125*(state.night||0)
    const locked=state.fitted
    for(let j=0;j<2;j++){

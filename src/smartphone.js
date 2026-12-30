@@ -120,7 +120,7 @@ export function phone(canvas,exit,effect,lens,open){
  const filters={'Normal':'none','Nostalgia 2000-an':'sepia(.38) contrast(1.09) saturate(.84) brightness(1.06)','Hangat Sunset':'sepia(.39) saturate(1.62) hue-rotate(-14deg)','B&W':'grayscale(1) contrast(1.18)','Malam Neon':'hue-rotate(38deg) saturate(1.88) contrast(1.25) brightness(.83)'}
  const tint=()=>filters[retro]
  
- let generation=0,selected
+ let generation=0,selected,recordFrames=0,stopAfterFrame=false
  function reset(){
   ++generation;selected=null
   lens.drive(0,0);lens.capture=null;canvas.style.filter='';lens.zoom=1
@@ -164,6 +164,12 @@ export function phone(canvas,exit,effect,lens,open){
    const now=performance.now()
    if(!rec||now-last<1000/25)return
    last=now;copy();stream.getVideoTracks()[0]?.requestFrame?.()
+   recordFrames++
+   if(stopAfterFrame&&recordFrames>=3&&rec.state==='recording'){
+     stopAfterFrame=false
+     const current=rec
+     requestAnimationFrame(()=>{if(current.state==='recording')current.stop()})
+   }
    const sec=Math.floor((now-start)/1000)
    q('small').textContent='REC  '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
   }
@@ -211,16 +217,24 @@ export function phone(canvas,exit,effect,lens,open){
   if(!closed){i=0;show()}
  }
  function record(){
-  if(rec){if(rec.state!=='inactive')rec.stop();return}
+  if(rec){
+    if(rec.state==='recording'){
+      if(recordFrames<3)stopAfterFrame=true
+      else rec.stop()
+    }
+    return
+  }
   if(!canvas.captureStream||!window.MediaRecorder){q('small').textContent=tr('Video tidak didukung','Video unsupported');return}
   try{
    const type=['video/webm;codecs=vp8','video/webm','video/mp4','video/webm;codecs=vp9'].find(t=>MediaRecorder.isTypeSupported(t))
    stream=copy().captureStream(24)
    rec=new MediaRecorder(stream,type?{mimeType:type}:{})
    const chunks=[]
+   recordFrames=0;stopAfterFrame=false
    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
    rec.onstop=()=>{
     const blob=new Blob(chunks,{type:rec.mimeType.split(';')[0]})
+    stopAfterFrame=false
     stream.getTracks().forEach(t=>t.stop());rec=null
     add(blob)
    }

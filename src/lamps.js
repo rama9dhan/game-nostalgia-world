@@ -7,10 +7,8 @@ export const extraPosts = [
     [-16.5, 19.35], [-6.8, 19.35], [6.8, 19.35], [16.5, 19.35],
     // Lapangan outer corners (never in field center)
     [-6.6, 11.2], [6.6, 11.2],
-    // South perimeter fence (z = 31.85)
-    [-17.5, 31.85], [-11.5, 31.85], [21.1, 31.85], [28.8, 31.85], [34.5, 31.85],
     // Sawah & Kebun Cabai bund edges (outside walkable path centers)
-    [29.8, 10.2], [31.8, 22.4], [22.2, 19.45], [26.8, 6.15],
+    [29.8, 10.2], [22.2, 19.45], [26.8, 6.15],
   ]
 
 export function lampBounds(street){

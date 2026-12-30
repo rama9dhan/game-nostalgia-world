@@ -31,7 +31,7 @@ try{
  await page.keyboard.down('Shift');await until(()=>worldStats.diving>5.95);await page.keyboard.up('Shift')
  await shot('deep')
  await key('y');await toggle();await until(()=>!worldStats.diving);await shot('surface')
- await page.keyboard.down('d');await until(()=>!worldStats.water);await page.keyboard.up('d')
+ await page.keyboard.down('s');await until(()=>!worldStats.water);await page.keyboard.up('s')
  await shot('returned')
  assert.deepEqual(errors,[])
 }catch(e){console.log(await report().catch(()=>[]),errors);await snap('error');throw e}finally{await browser.close()}

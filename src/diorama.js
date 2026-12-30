@@ -415,7 +415,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
   {
     const {x,z}=metroGame
     const bus=group(props,x,0,z)
-    bus.rotation.y=.29
+    bus.rotation.y=.082
     const red=0xe84e2f, glass=0x1b414b
     box(bus,red,0,.83,0,3.32,1.4,1.35,.081)
     box(bus,0xffdfaa,0,1.544,0,3.36,.097,1.34,.12)
@@ -432,7 +432,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     }
     sign(bus,'METRO MINI',0,.726,.711,1.82,.195,0x274683)
     sign(bus,'METRO MINI DRIFT',0,1.82,0,2.76,.375,0xa3311d)
-    solid(x,z,3.39,1.77,2.07)
+    solid(x,z,3.52,1.86,1.94)
   }
   for (const {x,z} of [bajajGame]) {
     const a=-.27, vehicle=model(7,x,z,a)

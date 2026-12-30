@@ -79,7 +79,7 @@ export const bajajGame = {
   id: 'bajaj', title: ['Bajaj Express', 'Bajaj Express'],
   x:18.35,z:10.45,zone:'toys', img: '/bajaj-sketch.webp', native: true,
 }
-export const metroGame={id:'metro',title:['Metro Mini Drift','Metro Mini Drift'],native:true,side:true,img:'/metromini-sketch.webp',x:-10.2,z:26.1,zone:'fair'}
+export const metroGame={id:'metro',title:['Metro Mini Drift','Metro Mini Drift'],native:true,side:true,img:'/metromini-sketch.webp',x:22.1,z:10.56,zone:'toys'}
 export const clash={id:'pletokan',title:['Pletokan Clash','Pletokan Clash'],native:true,side:true,img:'/pletokan-sketch.webp',x:-14,z:15.82,zone:'school'}
 export const activities=[mini,bajajGame,metroGame,clash,...games]
 export const quickGames=[clash,mini,bajajGame,metroGame,

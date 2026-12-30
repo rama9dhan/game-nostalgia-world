@@ -1,4 +1,4 @@
-PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V19
+PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V20
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,7 +8,20 @@ PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V19
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Yang baru di V19
+Yang baru di V20
+
+• Buka peta untuk menuju Kereta Langit, Balon Pelangi, Cangkir Putar
+  atau Bianglala. Dekati penanda dan tekan E. C mengubah sudut pandang.
+• Ketuk ikon mata atau tekan Y untuk POV. Di menu Kamera, pilih Sembunyikan
+  HUD untuk melihat panorama. Ketuk layar untuk menampilkan kontrol lagi.
+• Hape bisa mengambil foto dan merekam video saat terbang, menyelam,
+  dan selama perjalanan di wahana. Lihat hasilnya di Galeri.
+• Cari tiga rumah di bawah air. Berenang lurus ke barat dari jalur Rumahku,
+  lalu menyelam di kedalaman 5 sampai 6 meter sambil menghadap ke barat.
+• Coba cuaca Badai Petir di udara dan lihat deretan kelapa pesisir selatan
+  saat sore. Fall mewarnai daun maple. Daun kelapa tetap hijau.
+
+Menjelajahi udara dan laut
 
 • Tekan T di tempat terbuka atau ketuk Baling-Baling untuk terbang.
   WASD atau analog mengatur arah. Spasi naik, Shift turun. T untuk mendarat.
@@ -66,8 +79,8 @@ Menjelajahi pulau
   dekati sisi utara dan pilih Speedboat keliling pulau. Tekan E atau
   tombol gelombang atau kapal untuk naik dan turun. Kemudikan dengan
   stik atau WASD. Balapan tetap tersedia di ujung dermaga.
-• Tombol bulat kanan bawah berubah sesuai benda terdekat. Bila ikon orang melompat
-  tampil, gunakan untuk melompat atau melewati pagar kayu di tepi pulau.
+• Tombol bulat kanan bawah berubah sesuai benda terdekat. Di depan pagar kayu,
+  ketuk ikon yang muncul atau tekan J untuk melewatinya.
   Tembok SD dan bangunan tetap solid. Gimbot dan Gelang Air ada di Toko Mainan.
 • Untuk selfie bersama kucing, gendong dulu lalu buka Hape, Kamera dan
   balik lensa. Pilih Nostalgia, atur zoom atau rekam video. Hapus berkas
@@ -96,14 +109,14 @@ Keliling kampung
   Setelah Malam, ketukan berikutnya mengembalikan mode Otomatis.
 • Dekati ayam di sisi Warung Nostalgia. Pilih Gendong ayam atau tekan E.
   Tekan F atau Lepaskan untuk menurunkannya. Coba juga mendekati kucing.
-• Gunakan V untuk Vespa, Q untuk sepeda, B untuk skateboard dan J untuk melompat. V, B dan Q mengarahkan
+• Gunakan V untuk Vespa, Q untuk sepeda, B untuk skateboard. V, B dan Q mengarahkan
   pemain ke kendaraan yang ditinggalkan. Tempat parkir awal di Rumahku.
   H untuk melambai. Seret layar untuk memutar kamera.
   C membuka kamera, R mengatur ulang arah. Roda mouse mengatur jarak.
 • Ikuti rute dari peta atau gunakan Pindah langsung. Tekan E, Spasi,
   atau gunakan tombol aksi di dekat cincin permainan.
 • Ketapel Buah ada di Lapangan. Metro Mini Drift bisa dimainkan dari
-  Pasar Malam, Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
+  samping Bajaj, Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
   Speedboat. Bajaj Express bisa diakses di samping Toko Mainan.
 • Masuk kamar dari pintu Rumahku. Di NostalgiaNet, buka Catatan untuk
   menulis rencana sendiri, atau Galeri untuk melihat foto.

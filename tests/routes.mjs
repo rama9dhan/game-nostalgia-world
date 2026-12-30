@@ -43,7 +43,9 @@ const {coastline}=await import('../src/shore.js')
 coastline(scene,scene,s)
 
 for(const [x,z] of [[-24.25,1],[-24.7,9.5],[-24,13.5],[-23.4,23],[-24,28]])s.block(x,z,.46,.46)
-const destinations = [...visits,mini, ...games, ...landmarks, stop, metroGame, clash, ...tokoSpots]
+const {rideBounds,stations}=await import('../src/carnival.js')
+rideBounds(s.block)
+const destinations = [...stations,...visits,mini, ...games, ...landmarks, stop, metroGame, clash, ...tokoSpots]
 const paths = new Map()
 assert(s.free(spawn.x, spawn.z))
 for (const g of destinations) {

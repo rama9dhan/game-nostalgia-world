@@ -7,8 +7,24 @@ import { details } from '../src/details.js'
 import { places } from '../src/places.js'
 import { playthings } from '../src/playthings.js'
 import { playerActor as actor } from '../src/player.js'
-import { companions } from '../src/companions.js'
+import {bicycle} from '../src/bicycle.js'
+import {vespa} from '../src/vespa.js'
+
 import assert from 'node:assert/strict'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {readFile} from 'node:fs/promises'
+import * as T from 'three'
+globalThis.window=globalThis
+
+GLTFLoader.prototype.loadAsync=async function(path){
+ const b=await readFile(new URL('../public'+path,import.meta.url)),l=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+l));j.materials=j.materials.map(()=>({}));b.write(JSON.stringify(j).padEnd(l),20)
+ const gltf=await this.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'')
+ gltf.scene.traverse(o=>{if(o.isMesh)o.material.map=new T.Texture()})
+ return gltf
+}
+const {playerActor,preloadPlayer}=await import('../src/player.js')
+await preloadPlayer()
+
 const scene = new Scene(),
   s = streets()
 garden(scene, s.block, () => {}, [])
@@ -16,11 +32,9 @@ places(scene, s.block, () => {})
 details(scene, s.block)
 fields(scene, s.block, [])
 const toys = playthings(scene, s, () => {}),
-  hero = actor(scene),
-  gear = companions(scene, s)
-gear.restore()
+  hero=actor(scene,{})
 toys.restore()
-for (const o of [...toys.items, ...gear.items]) {
+for (const o of toys.items) {
   const end = s.route(lane.x, lane.z, o).at(-1)
   assert(end, o.id)
   const [x, z] = end
@@ -29,7 +43,7 @@ for (const o of [...toys.items, ...gear.items]) {
     x,
     z,
     Math.hypot(x - o.x, z - o.z).toFixed(3),
-    o === gear.bike ? gear.clearance(x, z, Math.PI) : '',
+
   )
   assert(Math.hypot(x - o.x, z - o.z) < 2.14, o.id)
   if (o.kind !== 'prop') continue
@@ -47,24 +61,22 @@ for (const o of [...toys.items, ...gear.items]) {
 }
 hero.root.position.set(0, 0, 0)
 hero.root.rotation.y = 0
-gear.bike.active = true
-let wrist = 0,
-  ankle = 0
-for (let i = 0; i < 300; i++) {
-  gear.update(i / 60, hero.root, 0.034, false)
-  hero.animate(i / 60, 1 / 60, 2, 0, gear.state())
-  hero.root.updateMatrixWorld(true)
-  if (i < 120) continue
-  for (const j of hero.joints) {
-    const u = gear.state().crank + (j.s < 0 ? Math.PI : 0)
-    const palm = j.hand.localToWorld(new Vector3(-j.s * 0.038, -0.059, 0))
-    const sole = j.ankle.localToWorld(new Vector3(0, -0.077, 0.064))
-    wrist = Math.max(wrist, palm.distanceTo(new Vector3(j.s * 0.171, 1.077, 0.334)))
-    ankle = Math.max(
-      ankle,
-      sole.distanceTo(new Vector3(j.s * 0.139, 0.357 + 0.125 * Math.cos(u), 0.035 + 0.125 * Math.sin(u))),
-    )
-  }
+// Sweep both vehicle rigs through all steering and pedal phases, using
+// the actual animated skeleton. Compare the targets in world space.
+for(const vehicle of [bicycle,vespa]){
+ const bike=vehicle(scene,()=>0,()=>true)
+ bike.set(true);bike.speed=3;bike.powering=true
+ let wrist=0,ankle=0,seat=0
+ for(let i=0;i<361;i++){
+  bike.steer=.35*Math.sin(i*.18)
+  bike.bank=.17*Math.sin(i*.081)
+  bike.crankAngle=i*Math.PI/45
+  bike.place(0,0,i/95)
+  hero.root.position.set(0,0,0)
+  hero.animate(i/60,1/60,0,i/95,{cycle:bike})
+  wrist=Math.max(wrist,...bike.errors.slice(2));ankle=Math.max(ankle,...bike.errors.slice(0,2))
+  seat=Math.max(seat,bike.seatError)
+ }
+ console.log(bike.id,{wrist,ankle,seat})
+ assert.ok(wrist<.01&&ankle<.01&&seat<.001)
 }
-console.log('Max anchor distances, metres', { wrist, ankle })
-assert(wrist < 0.01 && ankle < 0.01)

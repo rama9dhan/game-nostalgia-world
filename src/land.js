@@ -1,3 +1,4 @@
+import {blade,veins,mapleEdge} from './maple.js'
 import {layers} from './surfaces.js'
 import {blossoms} from './blossoms.js'
 import {beach,islandGLSL} from './island.js'
@@ -27,7 +28,9 @@ import {
   pick,
 } from './art.js'
 
-const windUniforms = { uTime: { value: 0 }, uWind: { value: 1 } }
+export const sightline={value:new T.Vector3()}
+export const rotorWind={value:new T.Vector4()}
+const windUniforms = {  uTime: { value: 0 }, uWind: { value: 1 } }
 export function updateFoliage(t, low) {
   windUniforms.uTime.value = t
   windUniforms.uWind.value = low ? 0 : 1
@@ -37,17 +40,35 @@ function addWindSway(mat, amp = 0.09, freq = 1.35) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniforms.uTime
     shader.uniforms.uWind = windUniforms.uWind
+    shader.uniforms.rotorWind=rotorWind
+    shader.uniforms.sightline=sightline
     shader.vertexShader='varying vec3 leafView;\n'+shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nleafView=mvPosition.xyz;')
-    shader.fragmentShader='varying vec3 leafView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    shader.fragmentShader='uniform vec3 sightline;varying vec3 leafView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
       // Open a sightline through foreground leaves as the camera orbits a tree.
       float cut=1.-smoothstep(1.42,2.92,-leafView.z);
       cut*=1.-smoothstep(.62,1.61,length(leafView.xy));
+      if(sightline.z<-.08){
+        float depth=leafView.z/sightline.z;
+        float ray=length(leafView.xy-sightline.xy*depth);
+        float opening=(1.-smoothstep(.93,1.57,ray))*(1.-smoothstep(.96,1.12,depth));
+        cut=max(cut,opening);
+      }
       if(cut>fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))))discard;`)
     shader.vertexShader =
-      'uniform float uTime, uWind;\n' +
+      'uniform vec4 rotorWind;uniform float uTime, uWind;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+        if(rotorWind.w>.01){
+          vec4 p=vec4(transformed,1.);
+          #ifdef USE_INSTANCING
+           p=instanceMatrix*p;
+          #endif
+          vec3 wind=(modelMatrix*p).xyz-rotorWind.xyz;
+          float w=rotorWind.w*(1.-smoothstep(.42,3.46,length(wind)));
+          transformed.y+=w*(-.092+.052*sin(uTime*14.+wind.z));
+          transformed.x+=w*.088*sin(uTime*8.+wind.x+wind.z);
+        }
         if (uWind > 0.01) {
           #ifdef USE_INSTANCING
             float phase = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.53;
@@ -310,22 +331,7 @@ function getMapleFoliage() {
       c.fillStyle = shades[i % shades.length]
       // Iconic 5-lobed Canadian maple leaf silhouette
       c.beginPath()
-      c.moveTo(0, sz * 0.65)
-      c.lineTo(-sz * 0.22, sz * 0.42)
-      c.lineTo(-sz * 0.82, sz * 0.45)
-      c.lineTo(-sz * 0.58, sz * 0.08)
-      c.lineTo(-sz * 0.96, -sz * 0.16)
-      c.lineTo(-sz * 0.42, -sz * 0.24)
-      c.lineTo(-sz * 0.48, -sz * 0.68)
-      c.lineTo(-sz * 0.16, -sz * 0.52)
-      c.lineTo(0, -sz * 0.98)
-      c.lineTo(sz * 0.16, -sz * 0.52)
-      c.lineTo(sz * 0.48, -sz * 0.68)
-      c.lineTo(sz * 0.42, -sz * 0.24)
-      c.lineTo(sz * 0.96, -sz * 0.16)
-      c.lineTo(sz * 0.58, sz * 0.08)
-      c.lineTo(sz * 0.82, sz * 0.45)
-      c.lineTo(sz * 0.22, sz * 0.42)
+      blade(c,0,0,sz)
       c.closePath()
       c.fill()
       // Subtle dark crimson mid-vein accent
@@ -333,7 +339,8 @@ function getMapleFoliage() {
       c.lineWidth = 1.2
       c.beginPath()
       c.moveTo(0, sz * 0.55)
-      c.lineTo(0, -sz * 0.72)
+      c.lineTo(0, -sz * 0.86)
+      veins(c,sz)
       c.stroke()
       c.restore()
     }
@@ -480,10 +487,12 @@ export function palm(scene, x, z, s) {
   g.scale.setScalar(s)
   const a = rnd() * 6.28
   g.rotation.y = a
-  const point = (t) => [0.52 * t * t, 5.65 * t, 0]
+  const lean=.59+.56*Math.sin(89*x+z),curl=.38*Math.sin(x*17-z)
+  const point=t=>[lean*t*(2-t)+curl*Math.sin(6.28*t),5.65*t,.32*Math.sin(t*3.14)*Math.cos(x)]
+  const crown=point(1),ribs=group(g)
   for (let i = 0; i < 14; i++) {
     pole(g, i % 2 ? 0x795942 : 0x87694e, point(i / 14), point((i + 1) / 14), 0.29 - i * 0.008, 0.94, 8)
-    cyl(g, 0x604730, ...point(i / 14), 0.303 - i * 0.008, 0.035, 1, 8)
+    pole(g,0x604730,point(i/14),point((i+.092)/14),.302-i*.008,1,8)
   }
   const verts = [],
     colors = []
@@ -492,11 +501,11 @@ export function palm(scene, x, z, s) {
       slope = (i % 5) * 0.55 - 0.76,
       len = 2.4 + rnd() * 0.74
     const tip = (u, w = 0, drop = 0) => [
-      0.52 + Math.cos(angle) * u * len - Math.sin(angle) * w,
-      5.65 + u * slope + u * (1 - u) * 3.4 - drop,
+      crown[0] + Math.cos(angle) * u * len - Math.sin(angle) * w,
+      5.65 + u * slope + Math.sin(u*pi*.93)*.96 - .44*u*u*u - drop,
       Math.sin(angle) * u * len + Math.cos(angle) * w,
     ]
-    for (let k = 0; k < 5; k++) pole(g, 0x80532d, tip(k / 5), tip((k + 1) / 5), 0.053 - 0.009 * k, 0.7, 4)
+    for (let k = 0; k < 5; k++) pole(ribs, 0x80532d, tip(k / 5), tip((k + 1) / 5), 0.053 - 0.009 * k, 0.7, 4)
     for (let j = 0; j < 24; j++) {
       const t = j / 24
       const w = 0.13 + 0.43 * Math.sin(t * pi) ** 0.66
@@ -504,15 +513,16 @@ export function palm(scene, x, z, s) {
         const color = new T.Color(pick([0x485e27, 0x658233, 0x789236, 0x355925, 0x547936])).multiplyScalar(
           0.78 + 0.15 * (i % 5),
         )
-        verts.push(...tip(t), ...tip(t + 0.055), ...tip(t + 0.09, side * w, w * (0.45 + rnd() * 0.68)))
-        for (let k = 0; k < 3; k++) colors.push(...color.toArray())
+        const drop=w*(.45+rnd()*.68),mid=tip(t+.063,side*w*.57,drop*.23)
+        verts.push(...tip(t), ...tip(t+.055), ...mid, ...tip(t+.055),...tip(t+.09,side*w,drop),...mid)
+        for(let k=0;k<6;k++)colors.push(...color.toArray())
       }
     }
     if (i < 7)
       ball(
-        g,
+        ribs,
         0x83742d,
-        0.52 + Math.sin(i) * 0.21,
+        crown[0] + Math.sin(i) * 0.21,
         5.39 + rnd() * 0.22,
         Math.cos(i) * 0.2,
         0.22,
@@ -529,6 +539,8 @@ export function palm(scene, x, z, s) {
   mesh.castShadow = true
   mesh.userData.snow=5
   g.add(mesh)
+  const veins=bake(ribs)
+  veins.material=leafMat
   bake(g)
 }
 const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
@@ -591,6 +603,11 @@ export function garden(scene, block, hide, detail) {
     palm(palmsGroup, x, z, s)
     block(x, z, 0.38, 0.38,'pohon',4.25)
     hide({ position: { x, z } }, 0.23, 5)
+  }
+  for(const [x,z,s] of [[-18,33.3,1.28],[-14,35.2,1.54],[-10,33,1.32],[-6,34.8,1.4],[-2,33.3,1.59],[2.85,35.5,1.12],[5.46,32.7,1.52],[18.5,34,1.39],[22,32.78,1.6],[25.5,35,1.24],[29.4,32.89,1.51],[33,34.77,1.75],[37,32.77,1.32],[40,35.1,1.49]]){
+    palm(palmsGroup,x,z,s)
+    block(x,z,.48,.48,'pohon',5.65*s)
+    hide({position:{x,z}},.28,5.66*s)
   }
   batchScenery(trunks)
   batchScenery(palmsGroup)
@@ -806,7 +823,7 @@ function seasonFloor(scene,trees){
  shape.moveTo(0,.36);shape.bezierCurveTo(-.41,.84,-.62,-.18,0,-.57);shape.bezierCurveTo(.62,-.18,.41,.84,0,.36)
  const petals=new T.ShapeGeometry(shape,4).rotateX(-pi/2)
  const maple=new T.Shape()
- ;[[0,.58],[-.14,.24],[-.37,.33],[-.31,.07],[-.56,.04],[-.29,-.21],[-.35,-.39],[0,-.28],[.35,-.39],[.29,-.21],[.56,.04],[.31,.07],[.37,.33],[.14,.24]].forEach(([x,y],i)=>i?maple.lineTo(x,y):maple.moveTo(x,y))
+ mapleEdge.forEach(([x,y],i)=>i?maple.lineTo(x*.56,-y*.56):maple.moveTo(x*.56,-y*.56))
  const leaf=new T.ShapeGeometry(maple).rotateX(-pi/2)
  const litter=new T.InstancedMesh(petals,new T.MeshLambertMaterial({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),amount)
  litter.receiveShadow=true;litter.visible=false;scene.add(litter)

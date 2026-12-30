@@ -1,3 +1,4 @@
+import {blade} from './maple.js'
 import {extraPosts} from './lamps.js'
 import {horizon,blendProbes} from './horizon.js'
 import * as T from 'three'
@@ -690,22 +691,7 @@ export function evening(scene, renderer) {
     g.addColorStop(1, '#9c1118')
     c.fillStyle = g
     c.beginPath()
-    c.moveTo(32, 54)
-    c.lineTo(26, 44)
-    c.lineTo(10, 45)
-    c.lineTo(16, 34)
-    c.lineTo(6, 26)
-    c.lineTo(20, 23)
-    c.lineTo(18, 11)
-    c.lineTo(27, 16)
-    c.lineTo(32, 4)
-    c.lineTo(37, 16)
-    c.lineTo(46, 11)
-    c.lineTo(44, 23)
-    c.lineTo(58, 26)
-    c.lineTo(48, 34)
-    c.lineTo(54, 45)
-    c.lineTo(38, 44)
+    blade(c,32,32,29)
     c.closePath()
     c.fill()
     // Tiny maple leaf stem
@@ -800,7 +786,7 @@ export function evening(scene, renderer) {
 
   return {
     dispose(){radiance.dispose(); probes.forEach(target => target.dispose()) },
-    sun,
+    sun,hemi,
     get clock(){
       const m=Math.round(minutes)
       return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')
@@ -867,35 +853,35 @@ export function evening(scene, renderer) {
       const dayGrade = Math.max(0, 1 - tgtK * 1.15)
       if (dayGrade > 0.01) {
         if (season === 'winter') {
-          tgtHemiSky.lerp(new T.Color(0xc0dfff), .68*dayGrade)
-          tgtHemiGnd.lerp(new T.Color(0xb6cfe4), .58*dayGrade)
-          tgtSunCol.lerp(new T.Color(0xfff0d2), .66*dayGrade)
-          tgtFog.lerp(new T.Color(0xc0d9e8), .76*dayGrade)
+          tgtHemiSky.lerp(swatches.cc0dfff, .68*dayGrade)
+          tgtHemiGnd.lerp(swatches.cb6cfe4, .58*dayGrade)
+          tgtSunCol.lerp(swatches.cfff0d2, .66*dayGrade)
+          tgtFog.lerp(swatches.cc0d9e8, .76*dayGrade)
           tgtSunI *= .78
           tgtSkyTint.setRGB(.79,.93,1.09)
           tgtFogD *= 1.35
         } else if (season === 'spring') {
           // Dreamy pastel rose-gold spring sunlight & soft sakura atmospheric haze
-          tgtSunCol.lerp(new T.Color(0xfff0e8), 0.34 * dayGrade)
-          tgtHemiSky.lerp(new T.Color(0xfff2f8), 0.28 * dayGrade)
-          tgtHemiGnd.lerp(new T.Color(0x9cb89c), 0.25 * dayGrade)
-          tgtFog.lerp(new T.Color(0xf6e6f0), 0.32 * dayGrade)
+          tgtSunCol.lerp(swatches.cfff0e8, 0.34 * dayGrade)
+          tgtHemiSky.lerp(swatches.cfff2f8, 0.28 * dayGrade)
+          tgtHemiGnd.lerp(swatches.c9cb89c, 0.25 * dayGrade)
+          tgtFog.lerp(swatches.cf6e6f0, 0.32 * dayGrade)
           tgtSunI *= 1 + 0.14 * dayGrade
           tgtHemiI *= 1 + 0.08 * dayGrade
         } else if (season === 'fall') {
           // Dramatic golden-amber Canadian autumn light making red maples glow like fire
-          tgtSunCol.lerp(new T.Color(0xffdcad), 0.34 * dayGrade)
-          tgtHemiSky.lerp(new T.Color(0xffe6c8), 0.38 * dayGrade)
-          tgtHemiGnd.lerp(new T.Color(0xa6633e), 0.44 * dayGrade)
-          tgtFog.lerp(new T.Color(0xf8d8b8), 0.42 * dayGrade)
-          tgtBg.lerp(new T.Color(0x9ac4e8), 0.22 * dayGrade)
+          tgtSunCol.lerp(swatches.cffdcad, 0.34 * dayGrade)
+          tgtHemiSky.lerp(swatches.cffe6c8, 0.38 * dayGrade)
+          tgtHemiGnd.lerp(swatches.ca6633e, 0.44 * dayGrade)
+          tgtFog.lerp(swatches.cf8d8b8, 0.42 * dayGrade)
+          tgtBg.lerp(swatches.c9ac4e8, 0.22 * dayGrade)
           tgtSunI *= 1 + 0.22 * dayGrade
           tgtSunPos = [tgtSunPos[0] * 1.12, Math.max(18, tgtSunPos[1] * 0.78), tgtSunPos[2]]
         } else {
           // Radiant crisp tropical summer sunshine with vivid sky & deep shadow contrast
-          tgtSunCol.lerp(new T.Color(0xf7fbff), 0.36 * dayGrade)
-          tgtHemiSky.lerp(new T.Color(0xeaf8ff), 0.25 * dayGrade)
-          tgtFog.lerp(new T.Color(0xdaf2ff), 0.24 * dayGrade)
+          tgtSunCol.lerp(swatches.cf7fbff, 0.36 * dayGrade)
+          tgtHemiSky.lerp(swatches.ceaf8ff, 0.25 * dayGrade)
+          tgtFog.lerp(swatches.cdaf2ff, 0.24 * dayGrade)
           tgtSunI *= 1 + 0.18 * dayGrade
         }
       }
@@ -1126,3 +1112,5 @@ export function evening(scene, renderer) {
     },
   }
 }
+
+const swatches={cc0dfff:new T.Color(0xc0dfff),cb6cfe4:new T.Color(0xb6cfe4),cfff0d2:new T.Color(0xfff0d2),cc0d9e8:new T.Color(0xc0d9e8),cfff0e8:new T.Color(0xfff0e8),cfff2f8:new T.Color(0xfff2f8),c9cb89c:new T.Color(0x9cb89c),cf6e6f0:new T.Color(0xf6e6f0),cffdcad:new T.Color(0xffdcad),cffe6c8:new T.Color(0xffe6c8),ca6633e:new T.Color(0xa6633e),cf8d8b8:new T.Color(0xf8d8b8),c9ac4e8:new T.Color(0x9ac4e8),cf7fbff:new T.Color(0xf7fbff),ceaf8ff:new T.Color(0xeaf8ff),cdaf2ff:new T.Color(0xdaf2ff)}

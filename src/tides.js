@@ -1,3 +1,4 @@
+import {tr} from './island-language.js'
 import {dolphins} from './dolphins.js'
 import * as T from 'three'
 import {beach,islandRails} from './island.js'
@@ -7,7 +8,7 @@ import {swell} from './adventures/speedboat/ocean.js'
 import {mesh} from './village.js'
 const {sin,cos,hypot,abs,PI}=Math
 const barriers=[...islandRails,...rails.map(([a,b])=>[-21.06,a,-21.06,b])]
-export function railJump(x,z,free){
+export function railJump(x,z,free,probe=false){
  for(const [a,b,c,d] of barriers){
   const across=a===c
   if(across?z<b+.18||z>d-.18:x<a+.18||x>c-.18)continue
@@ -15,6 +16,7 @@ export function railJump(x,z,free){
   if(abs(offset)>1.17)continue
   const sign=Math.sign(offset),x1=across?a+sign*.86:x,z1=across?z:b+sign*.86
   if(![.58,.79,1].every(f=>free(across?a+sign*.86*f:x,across?z:b+sign*.86*f)))continue
+  if(probe)return true
   const hand=new T.Vector3(across?a:x-sign*.154,a===-21.06?.948:.755,across?z+sign*.154:b)
   return {x,z,x1,z1,hand,yaw:Math.atan2(x1-x,z1-z),u:0}
  }
@@ -45,8 +47,8 @@ export function shoreline(parent){
  const boat=jet(parent,0x098c98),surf=deck()
  parent.add(surf);boat.scale.setScalar(.8)
  const spots=[
-  {id:'surf',kind:'sea',label:'Naik papan selancar',model:surf,x:-28.41,z:11.58,yaw:-PI/2},
-  {id:'boat',kind:'sea',label:'Speedboat keliling pulau',model:boat,x:-30.27,z:14.37,yaw:PI}
+  {id:'surf',kind:'sea',get label(){return tr('Naik papan selancar','Ride surfboard')},model:surf,x:-28.41,z:11.58,yaw:-PI/2},
+  {id:'boat',kind:'sea',get label(){return tr('Speedboat keliling pulau','Ride around the island')},model:boat,x:-30.27,z:14.37,yaw:PI}
  ]
  const obj=new T.Object3D()
  const red=new T.MeshStandardMaterial({color:0xdf3734,roughness:.4})
@@ -180,7 +182,7 @@ export function shoreline(parent){
    return yaw+(r&&!boat?1.15:0)
   },
   dolphins:pod.stats,
-  draw(t,dt,cam,x,z,sound){
+  draw(t,dt,cam,x,z,sound,fly){
    pod.update(t,cam,x,z,sound)
    for(const o of spots){
     const {x,z,model}=o
@@ -197,6 +199,17 @@ export function shoreline(parent){
     obj.rotation.z=p.yaw+p.side*1.44+p.age*.32
     obj.scale.setScalar(Math.sin(k*PI)**.53*(.12+.18*k))
     obj.updateMatrix();foam.setMatrixAt(count++,obj.matrix)
+   }
+   if(fly&&fly.y<5&&beach(x,z)<-.17){
+     const strength=fly.rpm*(1-T.MathUtils.smoothstep(fly.y,.4,5))
+     for(let i=0;i<10&&count<foam.instanceMatrix.count;i++){
+       const k=(t*1.49+.1*i)%1,a=i*1.934+t*.51,r=k*1.51*strength
+       const px=x+r*cos(a),pz=z+r*sin(a)
+       obj.position.set(px,waterY(px,pz,t)+.031,pz)
+       obj.scale.setScalar(.316*Math.sin(k*PI)*strength)
+       obj.rotation.z=a+k
+       obj.updateMatrix();foam.setMatrixAt(count++,obj.matrix)
+     }
    }
    foam.count=count;foam.instanceMatrix.needsUpdate=!!count
    spray.count=0

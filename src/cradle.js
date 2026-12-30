@@ -120,8 +120,10 @@ export function cradle(root,joints) {
     root.updateMatrixWorld(true)
     bike.seatError=hips.getWorldPosition(check).distanceTo(point)
     const weight=bike.powering&&!bike.motor?Math.min(1,speed*.32):0
-    pitch(bone('Spine'),bike.motor?.275:.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
-    pitch(bone('Neck'),bike.motor?-.215:-.31+.21*bike.rest)
+    // Lean into the reach of the outside grip. The seat remains the fixed pivot.
+    const tuck=bike.motor?.389+1.82*bike.steer*bike.steer:0
+    pitch(bone('Spine'),bike.motor?tuck:.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
+    pitch(bone('Neck'),bike.motor?-.79*tuck:-.31+.21*bike.rest)
     pitch(bone('Head'),-.054)
     const back=bone('Spine2')
     save(back)
@@ -153,25 +155,30 @@ export function cradle(root,joints) {
   function skate(board){
     const {deck,phase:p,push,errors}=board
     // Contact phase is the middle of the stride. Recover above the rear truck.
-    const press=M.smoothstep(p,0,.22)*(1-M.smoothstep(p,.69,.99))*push
+    const press=M.smoothstep(p,.023,.25)*(1-M.smoothstep(p,.66,.99))*push
+    const transfer=M.smoothstep(press,0,.59)
+    const down=M.smoothstep(press,.52,1)
+    const preload=Math.sin(Math.PI*M.smoothstep(p,0,.21))*push
+    const settle=Math.sin(Math.PI*M.smoothstep(p,.72,1))*push
     const sweep=M.smoothstep(p,.21,.7)
     const stride=.17-.39*sweep
     deck.getWorldQuaternion(basis)
     root.quaternion.copy(basis).multiply(turn.setFromAxisAngle(up,.84-.47*press))
     root.updateMatrixWorld(true)
-    deck.localToWorld(point.set(.006+.04*press,.675-.143*press,.008))
+    deck.localToWorld(point.set(.004+.061*transfer,.643-.112*press-.034*preload-.014*settle-.012*Math.abs(board.turn||0),.026+.016*press))
     root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
     root.updateMatrixWorld(true)
     for(const [i,side] of arms.entries()){
-      for(const joint of side.segments.slice(3))save(joint)
+      for(let j=3;j<6;j++)save(side.segments[j])
       const foot=side.pin
-      if(i)foot.set(-.023,.123,.16)
+      if(i)foot.set(-.019,.121,.158)
       else{
-        foot.set(.02+.206*press,.123-.12*press+.056*Math.sin(Math.PI*press),M.lerp(-.16,stride,press))
+        // Lift and clear the rail laterally before lowering the pushing foot.
+        foot.set(.013+.232*transfer,.121-.108*down+.048*Math.sin(Math.PI*press),M.lerp(-.152,stride,down))
         if(p>.7)foot.y+=.061*push*Math.sin(Math.PI*(p-.7)/.3)
       }
       deck.localToWorld(foot)
-      turn.copy(basis).multiply(delta.setFromAxisAngle(up,i?.42:1.24-1.19*press))
+      turn.copy(basis).multiply(delta.setFromAxisAngle(up,i?.46:1.16-1.12*transfer))
       offset.set(.005*side.sign,-.082,.021).applyQuaternion(turn)
       orientation.copy(turn).multiply(side.shoeRest)
       pole.set(i?.17:.61,0,1).applyQuaternion(basis)

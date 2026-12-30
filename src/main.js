@@ -191,7 +191,7 @@ function refresh() {
         'pause',
         '<div class="column">' +
           (world.onWheel||world.inWater?'':btn('avatar', 'wide')) +pills(opt)+
-          (world.onWheel?'':'<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>')+
+          (world.onWheel||world.inWater?'':'<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>')+
           '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+words(opt,'wet')+'</span><i></i></button>'+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
@@ -467,7 +467,7 @@ app.onpointerover = app.onfocusin = (e) => {
 app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
-  if(b.dataset.torch){world.fire.toggle();back();return}
+  if(b.dataset.torch&&!world.inWater&&!world.onWheel){world.fire.toggle();back();return}
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
   for(const k of ['season','weather'])if(b.dataset[k]){
    opt[k]=b.dataset[k];save()
@@ -640,6 +640,7 @@ async function begin(k) {
         if (!data.visited.includes(id)) data.visited.push(id)
       },
       open,
+      sync,
       save,
       step: sound.step,
       effect: sound.effect,
