@@ -243,8 +243,13 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
           for(const up of [.64,1.11,1.36])for(const turn of [0,.56,-.56,1.13,-1.13,1.77,-1.77,2.46,-2.46]){
             testDir.set(Math.sin(az+turn)*Math.cos(up),Math.sin(up),Math.cos(az+turn)*Math.cos(up))
             const r=clearance(probe,reach)
-            const rank=Math.min(r,minimum+.8)-.46*Math.abs(turn)-.62*Math.abs(up-tilt)+(escaping?.72*testDir.dot(escapeDir):0)
+            const rank=Math.min(r,minimum+.8)-.46*Math.abs(turn)-.62*Math.abs(up-tilt)+(escaping?1.62*testDir.dot(escapeDir):0)
             if(rank>best){best=rank;dir.copy(testDir);safe=r}
+          }
+          if(escaping){
+            testDir.copy(escapeDir).lerp(dir,1-Math.exp(-8*dt)).normalize()
+            const dist=clearance(probe.set(origin,testDir),reach)
+            if(dist>1.03){dir.copy(testDir);safe=dist}
           }
           escaping=true;escapeDir.copy(dir)
         }else if(escaping){
@@ -254,7 +259,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
             dir.copy(escapeDir);safe=clearance(ray,reach)
           }
         }
-        arm=Math.max(.84,Math.min(safe,ease(arm,safe)))
+        arm=Math.max(.84,Math.min(safe+.047,damp(arm,safe,safe>arm?6:28,dt)))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.position.y=Math.max(.28,.28+floorY(cam.position.x,cam.position.z),cam.position.y)
         cam.lookAt(origin)

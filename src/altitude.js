@@ -42,6 +42,7 @@ export function heights(hud,free,floorY,solids,activate){
      mode.title=(f||water?label:tr('Baling-Baling Bambu','Bamboo Copter'))+' (T)'
      mode.setAttribute('aria-label',mode.title)
      el.dataset.state=key
+     el.classList.toggle('swimmer',!!water&&!d)
      up.title=up.ariaLabel=tr('Naik','Up');down.title=down.ariaLabel=tr('Turun','Down')
      up.hidden=down.hidden=meter.hidden=!state.busy
      el.classList.toggle('vertical',state.busy)

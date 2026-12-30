@@ -22,7 +22,7 @@ float beach(vec2 p){
 export const islandRails=[]
 for(const [axis,fixed,a,b,gaps] of [
  ['z',-7.2,-21.06,37.38,[-16,-7,7,20,31]],
- ['z',33.48,-21.06,37.38,[-16,-7,6.6,23,35]],
+ ['z',33.48,-21.06,37.38,[-16,-7,6.6,12,23,31.5,35]],
  ['x',37.38,-7.2,33.48,[-3.5,4.75,17.75,30.55]]
 ]){
  let start=a
@@ -34,5 +34,5 @@ for(const [axis,fixed,a,b,gaps] of [
 export function shoreFence(x,z){
  return islandRails.some(([x1,z1,x2,z2])=>x>x1-.31&&x<x2+.31&&z>z1-.31&&z<z2+.31)
 }
-export const fields=[[22,12.25,3.48,7.48],[30,12.25,7.7,7.48],[32.68,23.65,7.52,7.45],[30.6,31.12,7.48,2.52]]
+export const fields=[[22,12.25,3.48,7.48],[30,12.25,7.7,7.48],[22.34,22.71,3.4,5.4]]
 

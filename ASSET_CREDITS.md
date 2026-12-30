@@ -1,3 +1,10 @@
+## Pulau Nostalgia V21
+
+- Karakter utama dari Meshy_AI_Boy_Polished_Biped_Rig_20261230_animate.glb milik pengguna. Rig dan animasi disesuaikan untuk proyek ini.
+- Rusa, bebek, terumbu dan kembang sepatu dibuat baru melalui Meshy untuk proyek ini. Nomor tugas dan informasi kompresi ada di MODEL-V21.md.
+- Layar Tancep menampilkan situs portofolio pengguna https://rama9dhan.vercel.app dengan pratinjau lokal layar.webp. Konten situs tetap milik pembuatnya.
+- Motif kemasan mainan, genteng, anyaman, fungsionalitas elemen dan pendar air dibuat untuk proyek ini di Three.js. Catatan lama di bawah mendokumentasikan sumber aset versi sebelumnya.
+
 # Tambahan V16
 
 - [Red Dirt Mud 01](https://polyhaven.com/a/red_dirt_mud_01) oleh Rob Tuytel, Poly Haven. Peta warna, normal OpenGL dan AO/roughness/metalness dikemas sebagai earth, relief dan soil.

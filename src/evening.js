@@ -466,7 +466,7 @@ export function evening(scene, renderer) {
     [26.5, 2.8, 31.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 3.4], // South-east edge
     [-14.5, 2.8, 31.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 2.6], // South-west edge
   ]
-  lanternDefs.push([-14.4,2,26.12],[-10.55,1.1,27.5],[-18,1.45,26.6],[-12,4,23.2],[10.2,2.12,10.5],[18.35,1.1,12])
+  lanternDefs.push([10.3,3.26,32.24],[14.2,3.28,34.84],[31.44,2.93,32.5],[30.41,3.37,28.87],[-24,2.14,6.96],[-14.4,2,26.12],[-10.55,1.1,27.5],[-18,1.45,26.6],[-12,4,23.2],[10.2,2.12,10.5],[18.35,1.1,12])
   const emitters=lanternDefs.map(([x,y,z])=>({pos:new T.Vector3(x,y,z),d:0}))
   // Keep shader variants stable. Four nearby lamps illuminate actual surfaces.
   const lanterns=Array.from({length:4},()=>{
@@ -919,9 +919,9 @@ export function evening(scene, renderer) {
       scene.fog.density = curFogD
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-      hemi.intensity = curHemiI*(1.072-.135*k)
+      hemi.intensity = curHemiI*(.932-.053*k)
       sun.color.copy(curSunCol)
-      sun.intensity = curSunI*(1.126+.105*curMix-.123*k)
+      sun.intensity = curSunI*(1.192+.173*curMix-.206*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       keyAxis.subVectors(sun.position,sun.target.position).normalize()
@@ -929,11 +929,11 @@ export function evening(scene, renderer) {
       const haze=Math.pow(Math.max(0,forward.dot(keyAxis)),3)
       const day=1-T.MathUtils.smoothstep(k,.22,1)
       // Cool the open shade, keeping a warm mist only when looking into the light.
-      hemi.color.lerp(blueShade,(.245+.069*curMix)*day)
+      hemi.color.lerp(blueShade,(.314+.105*curMix)*day)
       scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
-      scene.fog.density*=1+.21*haze*day
+      scene.fog.density*=1+.362*haze*day
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-      scene.environmentIntensity = .54 - .295*k
+      scene.environmentIntensity = .503 - .244*k
       if (lastSeason!==season || (Math.abs(lastShade-(k+curSunPos[0]*.006))>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k+curSunPos[0]*.006
@@ -944,7 +944,7 @@ export function evening(scene, renderer) {
       if (heroPos) {
         heroLight.position.set(heroPos.x-forward.x*1.05, heroPos.y+2.01, heroPos.z-forward.z*1.05)
         heroLight.color.setHex(0xfff5de).lerp(moonShade,.31*k)
-        heroLight.intensity = .49 + k * 1.04
+        heroLight.intensity = .392 + k * 1.09
       } else {
         heroLight.intensity = 0
       }

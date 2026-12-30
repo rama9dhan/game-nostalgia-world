@@ -11,7 +11,7 @@ import './adventures/speedboat/style.css'
 import {portalMenu,portalGames} from './portal-games.js'
 import {phone} from './smartphone.js'
 import './v10.css'
-import { mini, bajajGame, quickGames as activities } from './registry.js'
+import { mini, quickGames as activities } from './registry.js'
 import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
@@ -297,7 +297,7 @@ function irisWipe(cb) {
 }
 async function startGame(id) {
   if (playing()) return
-  if (id === mini.id || id === bajajGame.id) {
+  if (id === mini.id) {
     save()
     const markPlayed = () => {
       data.recent = [id, ...data.recent.filter((g) => g !== id)].slice(0, activities.length)
@@ -313,12 +313,7 @@ async function startGame(id) {
     pendingLegacy=true;sync()
     try{
     const raceOpt = { ...opt, fromTitle: !active }
-    if (id === bajajGame.id) {
-      world?.pause?.()
-      sound.stop()
-      const {adventure:openBajaj}=await import('./adventures/bajaj/session.js')
-      ride = openBajaj(world, raceOpt, onDone);markPlayed()
-    } else {
+    {
       const {openPencil}=await import('./pencil/session.js')
       ride = openPencil(raceOpt, markPlayed, onDone)
     }
@@ -586,11 +581,12 @@ async function special(id){
   await ease.finished
  }
  try{
-  const side=['metro','ketapel','pletokan'].includes(id)
+  const side=['ketapel','pletokan'].includes(id)
   const mod=await (id==='pletokan'?import('./pletokan/session.js'):side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
    if(id==='bedroom'&&active)world.leaveRoom()
    ride=null
+   if(won==="portal"){save();open("portal");return}
    if(won&&!data.won.includes(id))data.won.push(id)
    save();sync();updateQuick?.()
   }
@@ -658,7 +654,7 @@ async function begin(k) {
     refresh()
     save()
   } catch (e) {
-    failed=()=>begin(k)
+    console.error(e.stack);failed=()=>begin(k)
     active = false
     stack = ['title', 'error']
     refresh()

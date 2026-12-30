@@ -185,13 +185,17 @@ export function idol(g){
 export function dome(g){
  surface(g,82,35,(u,v)=>{
    const a=TAU*u,t=-.14+1.71*v,y=sin(t)
-   const notch=.052*sin(a*3+4*t)+.031*cos(a*5+7*t)+.021*cos(a*8-t*7)+.007*sin(a*11+13*t)
+   const notch=.006*sin(a*11+t*3)+.002*cos(a*18+t*6)
    const r=1.426*cos(t)*(1+notch*cos(t))
    const c=C(0x955635).lerp(C(0xc68055),ss(y,-.03,.82)).multiplyScalar(.96+notch*1.43+.076*cos(a*7+t*14))
-   return [sin(a)*r-.138*y,.18+1.746*y+.039*cos(t)*sin(a*4),cos(a)*r*.917,c]
+   return [sin(a)*r-.04*y,.18+1.675*y,cos(a)*r*.96,c]
  },true)
  portal(g,.241,1.361,.694,2)
- const mast=group(g,-.14,1.871,0)
+ for(let j=0;j<3;j++){
+   const a=1.72+j*.117
+   cyl(g,bronze,1.395*sin(a),.311,1.33*cos(a),.116,.165,1,14).rotation.x=1.57
+ }
+ const mast=group(g,-.04,1.819,0)
  cyl(mast,bronze,0,.062,0,.243,.141,.68,18)
  cyl(mast,gold,0,.337,0,.046,.555)
  for(let i=0;i<3;i++)hoop(mast,light,0,.142+.147*i,0,.043,.014)

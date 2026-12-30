@@ -120,7 +120,7 @@ export function audio(opt){
   src.start(start)
  }
  let nextGull=0,nextCat=0,nextHen=0,catPan=0
- function position(x,z,az,night,t,cats=[],flock=[],rpm=0,scooter=-1,fire=null,wet=false,copter=0){
+ function position(x,z,az,night,t,cats=[],flock=[],rpm=0,scooter=-1,fire=null,wet=false,copter=0,cab=false){
   if(!ctx||!active||ctx.currentTime-last<.045)return
   last=ctx.currentTime
   const dir=(a,b)=>((a-x)*Math.cos(az)-(b-z)*Math.sin(az))/(Math.hypot(a-x,b-z)+3)
@@ -141,7 +141,7 @@ export function audio(opt){
   const market=clamp(1-Math.hypot(x+3,z-26)/17),farm=clamp(1-Math.hypot(x-25,z-11)/15)
   const rain=opt.weather==='storm'?1:opt.weather==='rain'?.59:0
   function level(k,v,p=0){smooth(wind[k].g.gain,v);smooth(wind[k].p.pan,p)}
-  smooth(engine.frequency,36+Math.max(0,scooter)*10+1.7*Math.sin(t*21),.067)
+  smooth(engine.frequency,(cab?44:36)+Math.max(0,scooter)*(cab?8:10)+(cab?3.4:1.7)*Math.sin(t*(cab?31:21)),.067)
   smooth(seaFilter.frequency,wet?580:20300,.081)
   level('oceanFloor',wet?.138:0)
   level('rotor',copter*(.094+.044*Math.sin(60*t)))
@@ -213,6 +213,8 @@ export function audio(opt){
    hit(346,111,.21,.044*intensity,.03)
   }else if(k==='splash'){
    hit(1560,1.4,.23,.13,0,'noise');hit(493,180,.14,.07,.015);hit(2350,1,.15,.09,.07,'noise')
+  }else if(k==='bajajHorn'){
+   hit(302,294,.31,.11,0,'sawtooth');hit(395,384,.274,.115,.026,'triangle')
   }else if(k==='vespaHorn'){
    hit(379,368,.26,.16,0,'triangle');hit(468,457,.24,.099,0,'triangle')
   }else if(k==='cycleBell'||k==='bell'){

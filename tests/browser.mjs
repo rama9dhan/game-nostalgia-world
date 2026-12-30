@@ -57,6 +57,8 @@ page.on('response', (r) => {
   if (r.status() >= 400) record(r.status(), r.url())
 })
 page.on('request', (r) => {
+  // The only intentional external browsing context is the portfolio iframe.
+  if(r.frame()!==page.mainFrame()&&r.frame().parentFrame()===page.mainFrame()&&(r.url().startsWith('https://rama9dhan.vercel.app/')||r.frame().url().startsWith('https://rama9dhan.vercel.app/')))return
   if (r.url().includes('/api/') || (/^https?:/.test(r.url()) && !r.url().startsWith(url)))
     record('Network', r.url())
 })

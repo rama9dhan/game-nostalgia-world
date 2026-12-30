@@ -1,3 +1,4 @@
+import {shades} from './strand.js'
 import {beach,shoreFence} from './island.js'
 import * as T from 'three'
 import {group,box,pole,cyl,bake,ball,shadow} from './art.js'
@@ -11,7 +12,7 @@ export function terrainY(x,z){
  const pier=Math.abs(z-17.75)<1.49&&x< -25.27&&x> -34
  if(pier)return .163*T.MathUtils.smoothstep(-x,25.27,25.77)
  const v=beach(x,z)
- return -.18*(1-T.MathUtils.smoothstep(v,-.48,.85))
+ return -.232*(1-T.MathUtils.smoothstep(v,-.92,1.03))
 }
 export function coastalEdge(x,z){
  if(shoreFence(x,z))return false
@@ -19,7 +20,7 @@ export function coastalEdge(x,z){
  return beach(x,z)>=-.03 || (x>=-33.61&&x< -25.27&&Math.abs(z-17.75)<1.12)
 }
 export function coastline(scene,actors,street){
- const timber=group(scene)
+ const timber=group(scene),shade=shades(scene,timber)
  for(const [start,end] of rails){
   const count=Math.ceil((end-start)/.22)
   for(const y of [.26,.65])pole(timber,0x805331,[-21.06,y,start],[-21.06,y,end],.081)
@@ -56,20 +57,12 @@ export function coastline(scene,actors,street){
     for(const h of [.18,2.18])cyl(timber,0xd69e5e,a,h,b,.213,.117)
     pole(timber,0x94502b,[a,2.32,b],[x,3.34,z],.116)
    }
-   for(let j=0;j<11;j++){
-    const side=4.56-j*.384
-    const roof=cyl(timber,j%3===0?0xc58a41:0xd5994e,x,2.28+j*.09,z,side,.214,(side-.38)/side,4)
-    roof.rotation.y=Math.PI/4;roof.scale.x*=1.12
-   }
+   shade(x,z,0)
    ball(timber,0x6b3921,x,3.36,z,.18,.31,.18)
   }else{
    cyl(timber,0xaa7447,x+.45,1.08,z-.81,.059,2.24)
    street.fuel?.('payung',x+.45,z-.81,1.89,1.89,2.49)
-   const parasol=new T.ConeGeometry(1.39,.61,12,3,true)
-   parasol.clearGroups()
-   for(let k=0;k<parasol.index.count;k+=3)parasol.addGroup(k,3,(parasol.index.getX(k+1)%13)%2)
-   const parasols=new T.Mesh(parasol,[0xffe9bb,i===1?0xd54935:0x149992].map(color=>new T.MeshStandardMaterial({color,side:T.DoubleSide})))
-   parasols.position.set(x+.45,2.31,z-.81);parasols.castShadow=true;scene.add(parasols)
+   shade(x+.45,z-.81,i)
   }
  }
  bake(timber)
@@ -79,7 +72,7 @@ export function coastline(scene,actors,street){
 // Bank into the turn, glide on extended primaries and flare before touchdown.
 // Each bird follows its own time line. Only birds near the camera need posing.
 function seagulls(actors){
- const points=[[-21.06,1.172,2.98],[-21.06,1.172,15.91],[-26.405,.776,19.14],[-21.06,1.172,28.47],[-29.255,.776,16.36],[-21.06,1.172,6.52],[-30.68,.776,19.14],[-21.06,1.172,31.83],[-21.06,1.172,-7.2]]
+ const points=[[-21.06,1.172,2.98],[-21.06,1.172,15.91],[-26.40,2.623,19.08],[-21.06,1.172,28.47],[-29.255,.776,16.36],[-21.06,1.172,6.52],[-30.68,.776,19.14],[-21.06,1.172,31.83],[-21.06,1.172,-7.2]]
  const smooth=T.MathUtils.smoothstep
  const birds=points.map(([x,y,z],i)=>{
   const body=group(actors)
@@ -116,14 +109,14 @@ function seagulls(actors){
    let u=b.phase=(b.phase+dt)%30
    if(u<7&&Math.hypot(px-x,pz-z)<1.5)u=b.phase=7
    const f=Math.max(0,(u-7)/23),lift=smooth(f,0,.115)*(1-smooth(f,.865,1))
-   const phase=2*Math.PI*f,r=5+i%4*1.12,alt=3.38+i%3
+   const phase=2*Math.PI*f,r=5+i%4*1.12,alt=7.28+i%3*1.3
    const side=i%2?-1:1,flare=smooth(f,.86,.96)*(1-smooth(f,.97,1))
    body.position.set(x-r*(1-Math.cos(phase)),y+.142+lift*(alt+.57*Math.sin(2*phase)),z+side*r*.91*Math.sin(phase))
    body.visible=Math.abs(px-body.position.x)<33&&Math.abs(pz-body.position.z)<29
    if(!body.visible)return
    if(!f)perched++
    const spread=smooth(u,6.88,7.68)*(1-smooth(u,29.45,30))
-   const wingBeat=Math.sin(10*t+i)*(.23+.3*(1-lift)+.13*Math.cos(t*1.6+i))
+   const wingBeat=Math.sin(10*t+i)*(.28+.72*smooth(Math.sin(t*1.65+i),-.45,.47))*(.23+.3*(1-lift)+.13*Math.cos(t*1.6+i))
    body.rotation.set(.045*Math.cos(t*2+i)-.32*flare, (side<0?Math.PI:0)-side*phase+.28*(1-spread)*Math.sin(t*1.7+i),.375*side*lift,'YXZ')
    for(const {arm,tip,s} of wings){
     arm.rotation.set(.08,s*1.43*(1-spread),s*((.16+wingBeat)*spread-.26*(1-spread)),'YXZ')

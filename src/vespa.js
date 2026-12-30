@@ -22,7 +22,12 @@ export function vespa(parent,floorY,free){
   grips.push(group(fork,s*.217,.957,-.308))
   pedals.push(group(frame,s*.125,.213,.104))
  }
+ frame.userData.environment=true
  const bike=chassis(parent,floorY,free,{frame,fork,grips,pedals,rear,front,R:.196,half:.51,motor:true})
+ const rest=bike.stand=group(frame,.082,.232,-.146)
+ pole(rest,0x322f29,[0,0,0],[.124,-.211,0],.026)
+ box(rest,0x2d3037,.13,-.21,0,.068,.018,.083,.005)
+ bake(rest)
  // Parked, distant scooter silhouette in one draw. Keep the handlebars,
  // wheels and the original rig intact for the near view and all rides.
  const far=group(frame)

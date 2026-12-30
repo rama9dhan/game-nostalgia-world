@@ -53,7 +53,7 @@ function addWindSway(mat, amp = 0.09, freq = 1.35) {
         float opening=(1.-smoothstep(.93,1.57,ray))*(1.-smoothstep(.96,1.12,depth));
         cut=max(cut,opening);
       }
-      if(cut>fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))))discard;`)
+      if(cut>.46)discard;`)
     shader.vertexShader =
       'uniform vec4 rotorWind;uniform float uTime, uWind;\n' +
       shader.vertexShader.replace(
@@ -191,7 +191,7 @@ export function terrain(scene,contact) {
       float landFade=smoothstep(-.6,1.5,beach(shore));
       float earthy=mix(.24,.76,pathMask)*landFade;
       diffuseColor.rgb*=mix(vec3(1.),clamp(.46+vec3(2.65,3.78,4.18)*dirtSample,.59,1.54),earthy);
-      if(shore.x>-19.4&&shore.x<19.8&&shore.y>24.2&&shore.y<31.92){
+      if(shore.x>-19.4&&shore.x<39.8&&shore.y>24.2&&shore.y<32.55){
         vec2 b=(shore-vec2(-19.9,24.2))/vec2(.482,.239);
         b.x+=.5*mod(floor(b.y),2.);
         vec2 f=fract(b),uvEdge=min(f,1.-f);
@@ -200,7 +200,7 @@ export function terrain(scene,contact) {
         vec3 fired=mix(vec3(.249,.105,.052),vec3(.535,.264,.144),r);
         float bevel=(1.-smoothstep(.041,.107,edge))*(.56-f.y);
         vec3 brick=fired*(.7+.51*fine.g+.34*patches.r+bevel*.53);
-        float apron=min(min(shore.x+19.4,19.8-shore.x),min(shore.y-24.2,31.92-shore.y));
+        float apron=min(min(shore.x+19.4,39.8-shore.x),min(shore.y-24.2,32.55-shore.y));
         float bond=smoothstep(.035,1.14,apron+.44*(fine.g-.5)+.28*sin(shore.x*2.13+shore.y));
         diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.121,.068,.041),brick,smoothstep(.039-aa,.057+aa,edge)),bond);
       }
@@ -229,7 +229,7 @@ export function terrain(scene,contact) {
   for(let i=0;i<v.count;i++){
     const x=v.getX(i)+12,z=13-v.getY(i)
     const q=beach(x,z)
-    v.setZ(i,-.18*(1-T.MathUtils.smoothstep(q,-.48,.85))-.59*(1-T.MathUtils.smoothstep(q,-2.9,-.42)))
+    v.setZ(i,-.232*(1-T.MathUtils.smoothstep(q,-.92,1.03))-.61*(1-T.MathUtils.smoothstep(q,-2.81,-.26)))
   }
   ground.computeVertexNormals()
   const m = new T.Mesh(ground, material)
@@ -581,7 +581,7 @@ export function garden(scene, block, hide, detail) {
   const trees = [
     [-19.8,-2,.9],[-9.3,-2,.86],[-20.2,12.62,.73],
     [-19.6,21.85,1.1],[8.69,21,.76],[19.4,21.52,.72],
-    [30,28.68,.82],[24.2,32,1.15],[5.72,-1.15,.75],[18.78,1.34,.71],
+    [22.82,28.91,.91],[24.2,32,1.15],[5.72,-1.15,.75],[18.78,1.34,.71],
     [29.13,1.3,.75],[24.93,.17,.69],
     [-6.02,-1.77,.76],[2.5,21.5,.96],[-4.55,20.04,.84],
   ]
@@ -604,7 +604,7 @@ export function garden(scene, block, hide, detail) {
     block(x, z, 0.38, 0.38,'pohon',4.25)
     hide({ position: { x, z } }, 0.23, 5)
   }
-  for(const [x,z,s] of [[-18,33.3,1.28],[-14,35.2,1.54],[-10,33,1.32],[-6,34.8,1.4],[-2,33.3,1.59],[2.85,35.5,1.12],[5.46,32.7,1.52],[18.5,34,1.39],[22,32.78,1.6],[25.5,35,1.24],[29.4,32.89,1.51],[33,34.77,1.75],[37,32.77,1.32],[40,35.1,1.49]]){
+  for(const [x,z,s] of [[-18,33.3,1.28],[-14,35.2,1.54],[-10,33,1.32],[-6,34.8,1.4],[-2,33.3,1.59],[2.85,35.5,1.12],[5.46,32.7,1.52],[18.5,34,1.39],[22,32.78,1.6],[25.5,35,1.24],[26.22,35.9,1.27],[36.66,35.68,1.24],[37,32.77,1.32],[40,35.1,1.49]]){
     palm(palmsGroup,x,z,s)
     block(x,z,.48,.48,'pohon',5.65*s)
     hide({position:{x,z}},.28,5.66*s)
@@ -634,7 +634,11 @@ export function garden(scene, block, hide, detail) {
           ).rotation.z = rnd() * 0.1 - 0.05
           cyl(g, dark, a, 0.655, z + 2.57, 0.097, 0.034)
           leaves.add(a, 0.28, z + 2.055, 0.69, 0.58, rnd() * 3, 0.22)
-          if (i % 2 === 0) plant(g, a, z + 2.84)
+          if (i % 3 === 0){
+            const bed=scene.userData.hibiscus??=[]
+            bed.push([a,-.046,z+2.86,.816+.093*Math.cos(a*1.19),Math.sin(a*9+z)*1.146,
+              [0xffe491,0xffdaf7,0xf2fffd][1+i/3],x+':'+z])
+          }
         }
         block(X, z + 2.56, 2.33, 0.11,'pagar',.8)
       }
@@ -747,7 +751,7 @@ function lushUndergrowth(scene) {
     fernSpots.push([x + rnd() * 0.35, 8.38 + rnd() * 0.18, 0.68 + rnd() * 0.34, rnd() * 6.28])
   }
   const paved=(x,z)=>x>=-19.8&&x<20.25&&z>23.8&&z<32.35
-  const outside=list=>{for(let i=list.length-1;i>=0;i--)if(paved(...list[i]))list.splice(i,1)}
+  const outside=list=>{for(let i=list.length-1;i>=0;i--)if(paved(...list[i])||list[i][0]<-20.12||list[i][0]>25&&list[i][1]>28.3)list.splice(i,1)}
   outside(fernSpots)
   const ferns = new T.InstancedMesh(fGeo, fMat, fernSpots.length)
   const o = new T.Object3D()

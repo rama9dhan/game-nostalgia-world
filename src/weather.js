@@ -1,5 +1,21 @@
 import * as T from 'three'
-export function weather(scene,actors,sky,opt){
+export function weather(scene,actors,sky,opt,floorY){
+ // Cache a vertical depth sample once per roof cell. Keep the splash positions stable for a complete ripple.
+ const roofs=[],cast=new T.Raycaster(),hits=[],rayOrigin=new T.Vector3(),down=new T.Vector3(0,-1,0)
+ scene.updateMatrixWorld(true)
+ scene.traverse(o=>{if(o.isMesh&&o.userData.snow===3&&!o.isInstancedMesh)roofs.push(o)})
+ const grid=new Float32Array(400*260).fill(-99)
+ function impact(x,z){
+   const base=Math.max(-.062,floorY(x,z))
+   if(x< -34||x>=44||z< -12||z>=39)return base
+   const k=Math.floor((x+34)*5)+400*Math.floor((z+12)*5)
+   if(grid[k]===-99){
+     cast.set(rayOrigin.set(x,14,z),down);hits.length=0
+     cast.intersectObjects(roofs,false,hits)
+     grid[k]=hits.length?hits[0].point.y:-10
+   }
+   return Math.max(base,grid[k])
+ }
  const rim=new T.DirectionalLight(0xffdd96,.45)
  rim.position.set(3,4,-6);scene.add(rim)
  const rain=new T.BufferGeometry(),p=new Float32Array(1100*6),attr=new T.BufferAttribute(p,3)
@@ -58,8 +74,8 @@ export function weather(scene,actors,sky,opt){
    rim.intensity=(.46+.63*dusk-.36*night)*(1-a)+flash*1.6
    scene.fog.density*=1+a*1.45
    scene.fog.color.lerp(fog,a)
-   sky.sun.intensity*=1-a*.956+flash*.63
-   sky.hemi.intensity*=1-a*.55+flash*.76
+   sky.sun.intensity*=1-a*(dim?1.034:.956)+flash*.63
+   sky.hemi.intensity*=1-a*(dim?.76:.58)+flash*.76
    scene.environmentIntensity*=1-a*.64
    stats.fill=sky.hemi.intensity
    scene.userData.skyTint?.multiplyScalar(1-a*.94+flash*.95)
@@ -78,7 +94,8 @@ export function weather(scene,actors,sky,opt){
     p[j]=px;p[j+1]=h+eye.y;p[j+2]=pz;p[j+3]=px+(storm?.28:.036);p[j+4]=eye.y+h-(storm?.77:.41);p[j+5]=pz
     if(i<135){
      const r=((t*2.4+seed[i])%1)*.15
-     splash.setMatrixAt(i,matrix.makeScale(r,1,r).setPosition(x+seed[1100+i]*14-7,.029,z+seed[2200+i]*14-7))
+     const sx=x+seed[1100+i]*14-7,sz=z+seed[2200+i]*14-7
+     splash.setMatrixAt(i,matrix.makeScale(r,1,r).setPosition(sx,impact(sx,sz)+.023,sz))
     }
    }
    attr.needsUpdate=splash.instanceMatrix.needsUpdate=true

@@ -144,7 +144,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
             vec3 outer=textureLod(radiant,vUv,2.3).rgb;
             vec3 veil=mix(inner,outer,.42);
             if(uStrength>.9)veil=mix(veil,textureLod(radiant,vUv,3.95).rgb,.17);
-            col+=veil*vec3(1.04,1.,.955)*(.072+.068*sunset+.15*night);
+            col+=veil*vec3(1.04,1.,.955)*(.081+.091*sunset+.184*night);
           }
 
           // Paired depth taps reject planar slopes and distant silhouettes.
@@ -159,7 +159,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
               float concavity=max(0.,l+r-.002*depth);
               ao+=smoothstep(.003,.13,concavity)*(1.-smoothstep(.18,.45,max(abs(l),abs(r))));
             }
-            col*=1.-.064*ao*(1.-smoothstep(19.,34.,depth));
+            col*=1.-.079*ao*(1.-smoothstep(19.,34.,depth));
           }
           float lightness=dot(col,vec3(.2126,.7152,.0722));
           float key=smoothstep(.045,.76,lightness);
@@ -167,10 +167,15 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           col*=mix(shade,vec3(1.047,1.009,.965),key);
           col+=vec3(.002,.003,.006)*night*(1.-key);
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
-          col = max(vec3(0.),mix(vec3(luma), col, 1.086-.027*night));
+          col = max(vec3(0.),mix(vec3(luma), col, 1.048-.014*night));
           vec2 d = (vUv - 0.5) * vec2(1.05, 1.0);
           float vig = 1.0 - dot(d, d) * 0.17;
           col *= clamp(vig, 0.90, 1.0);
+          vec3 daylight=vec3(.997,1.014,1.018);
+          col*=mix(daylight,vec3(1.054,1.003,.944),sunset*key);
+          float shadows=1.-smoothstep(.02,.38,lightness);
+          col+=shadows*vec3(.0013,.0031,.0059);
+          col*=1.+.059*smoothstep(.027,.31,lightness)-.044*shadows;
 
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>

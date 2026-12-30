@@ -181,7 +181,7 @@ function gestures(model) {
       if(state.dive){
         const {swimming:e,stroke:p,dive}=state
         const drive=.57+.43*e,spread=.5+.5*Math.cos(p-.44)
-        tilt('Hips',.43+.87*e+.85*dive.pitch,.065*Math.sin(p),-dive.bank)
+        tilt('Hips',T.MathUtils.clamp(.43+.87*e+.85*dive.pitch,-.77,1.56),.065*Math.sin(p),-dive.bank)
         tilt('Spine',.097-.045*Math.cos(p),.06*Math.sin(p),-.051*Math.sin(p))
         tilt('Neck',-.24-.44*e,0,dive.bank*.55)
         tilt('Head',-.137-.18*e,.133*Math.sin(p*.5),0)
@@ -189,7 +189,7 @@ function gestures(model) {
           const kick=s*Math.sin(p*2.32),sweep=.5+.5*Math.sin(p-.098*s)
           const catchWater=.5+.5*Math.sin(p-.62-.098*s)
           tilt(side+'Shoulder',-.17*sweep,0,.18*s*spread)
-          tilt(side+'Arm',-.32-drive*(.38+1.68*sweep),.22*s*(1-sweep),s*(.34+.81*spread))
+          tilt(side+'Arm',Math.max(-2.22+.17*sweep,-.32-drive*(.38+1.68*sweep)),.22*s*(1-sweep),s*(.34+.81*spread))
           tilt(side+'ForeArm',-.23-.91*(1-catchWater),0,-.32*s*spread)
           tilt(side+'Hand',-.33*Math.sin(p-.96),0,s*.114)
           tilt(side+'UpLeg',-.23+.23*e+.35*kick*drive,0,s*.12)

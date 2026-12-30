@@ -1,3 +1,4 @@
+import {schoolRoof,toyShop} from './architecture.js'
 import {restoreArchitecture,roof,snacks as stockShop} from './architecture.js'
 import {bilingual,lettering} from './island-language.js'
 import {cabin} from './wheel-ride.js'
@@ -8,8 +9,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { group, sign, shadow, bake, batchScenery, pole, cyl, box, wood, dark, ink, yellow, teal, pi } from './art.js'
-import { mini, bajajGame, clash, metroGame, games, tokoSpots } from './registry.js'
-import { saved, paints } from './adventures/bajaj/model.js'
+import { mini, clash, games, tokoSpots } from './registry.js'
 
 const names = ["01_rumahku","02_warung_bu_sari","03_pos_ronda","04_jembatan_bambu","05_sd_tunas_jaya","06_toko_mainan","07_bajaj_express","08_mini4wd_hero_car","09_mini4wd_track_table","10_mini_bianglala","11_tenda_pasar_malam","12_gerobak_bakso_pasar_malam"]
 const assets = new Map(),streetAssets=new Map()
@@ -185,6 +185,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
   building(3,-14,-3.23,1.28,1.15,1.28)
   building(5,-14,8.78,.745,.88,.545)
   building(6,14,9.59,1,1,1)
+  schoolRoof(scene,props);toyShop(scene,props,street)
   building(1,24,-4,.95,.89,.98)
   building(1,34,-3.84,.84,.87,.84)
   for(const [i,x] of [10,12.35,15,18].entries()){
@@ -355,7 +356,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     const u=(z-5.24)*20,i=Math.min(79,Math.floor(u))
     return T.MathUtils.lerp(deck[i],deck[i+1],u-i)
   }
-  const paintwork = []
+
   const miniCars = []
   // Keep the original legs under a new deck. The old moulded top had cars
   // baked into its surface. One spline now drives both the rails and the racer.
@@ -412,53 +413,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
     sign(props,'MINI 4WD',x,1.96,z-.69,2.93,.4,teal)
     miniCars.push(model(8,x,z,pi/2,1.65))
   }
-  {
-    const {x,z}=metroGame
-    const bus=group(props,x,0,z)
-    bus.rotation.y=.082
-    const red=0xe84e2f, glass=0x1b414b
-    box(bus,red,0,.83,0,3.32,1.4,1.35,.081)
-    box(bus,0xffdfaa,0,1.544,0,3.36,.097,1.34,.12)
-    box(bus,0x20479b,0,.384,0,3.34,.377,1.36,.05)
-    box(bus,0xfff6d4,0,.594,0,3.335,.064,1.372)
-    for(const dir of [-1,1]){
-      for(let i=0;i<6;i++)box(bus,glass,-1.346+.532*i,1.13,.681*dir,.481,.537,.032,.06)
-      box(bus,glass,1.657,1.139,0,.039,.565,1.19,.06)
-      box(bus,0xffe792,1.663,.539,.452*dir,.049,.162,.28,.12)
-      for(const x1 of [-1,1]){
-       cyl(bus,0x292531,x1,.268,.651*dir,.53,.177,1,20).rotation.x=pi/2
-       cyl(bus,0xcabfae,x1,.268,.752*dir,.274,.024,1,16).rotation.x=pi/2
-      }
-    }
-    sign(bus,'METRO MINI',0,.726,.711,1.82,.195,0x274683)
-    sign(bus,'METRO MINI DRIFT',0,1.82,0,2.76,.375,0xa3311d)
-    solid(x,z,3.52,1.86,1.94)
-  }
-  for (const {x,z} of [bajajGame]) {
-    const a=-.27, vehicle=model(7,x,z,a)
-    solid(x,z,2.1,1.75,2.9)
-    vehicle.traverse(o=>{
-      if (!o.isMesh) return
-      const m=o.material=o.material.clone()
-      const dye={value:new T.Color(1,1,1)}
-      m.onBeforeCompile=s=>{
-        s.uniforms.dye=dye
-        s.fragmentShader='uniform vec3 dye;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-          float orange = smoothstep(.065,.21,diffuseColor.r-diffuseColor.g)*smoothstep(.04,.19,diffuseColor.r-diffuseColor.b);
-          diffuseColor.rgb=mix(diffuseColor.rgb,dye*diffuseColor.r,orange*step(0.,dye.r));`)
-      }
-      paintwork.push(dye)
-    })
-    const local=(dx,y,dz)=>[x+dx*Math.cos(a)+dz*Math.sin(a),y,z-dx*Math.sin(a)+dz*Math.cos(a)]
-    lamps.push([...local(0,.87,1.045),.106])
-    for(const s of [-1,1]) {
-      lamps.push([...local(s*.5,.90,.81),.044,0xff7823])
-      lamps.push([...local(s*.475,.665,-1.24),.061,0xff240a])
-    }
-    for(const s of [-1,1]) box(props,yellow,x+s*1.12,.014,z,.068,.012,2.94)
-    pole(props,wood,[x-.86,0,z-1.3],[x-.86,2.32,z-1.3],.09)
-    sign(props,'BAJAJ EXPRESS',x-.86,2.14,z-1.23,1.93,.44,teal)
-  }
+  for(const s of [-1,1])box(props,yellow,18.35+s*1.03,.014,10.45,.055,.012,2.96)
   const bulbs = new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshBasicMaterial(),lamps.length)
   lamps.forEach(([x,y,z,r,color],i)=>{
     bulbs.setMatrixAt(i,new T.Matrix4().makeScale(r,r,r).setPosition(x,y,z))
@@ -467,16 +422,10 @@ export function assemble(scene, street, obstacle, templates = assets) {
   scene.add(bulbs)
   bake(props)
   batchScenery(props)
-  function apply(skin) {
-    const key=typeof skin==='string'?skin:skin?.id
-    for (const d of paintwork) {
-      if (!paints[key] || (key==='classic-orange' && (!skin.colors || skin.colors[0]===paints[key][2]))) d.value.setRGB(-1,0,0)
-      else d.value.set(skin.colors?.[0] || paints[key][2])
-    }
-  }
-  apply(saved())
-  function update(t,k) {
-    spin(t,k)
+  let wheelPause=0,prev=0
+  function update(t,k,ice=false) {
+    if(ice)wheelPause+=Math.max(0,t-prev)
+    prev=t;spin(t-wheelPause,k)
     for(const [m,factor] of lit) m.emissiveIntensity=k*factor
     bulbs.material.color.setScalar(.7+k*5.4)
     for(const [i,car] of miniCars.entries()){
@@ -485,5 +434,5 @@ export function assemble(scene, street, obstacle, templates = assets) {
       car.rotation.set(-Math.asin(tan.y),Math.atan2(tan.x,tan.z),0,'YXZ')
     }
   }
-  return {spin,floorY, update,doorway, parked:{apply,door:new T.Group()}}
+  return {spin,floorY, update,doorway}
 }

@@ -1,3 +1,4 @@
+import {tr} from './island-language.js'
 import * as T from 'three'
 import {mesh,tex,slab} from './village.js'
 import {symbol} from './vectors.js'
@@ -28,7 +29,7 @@ export function actions(parent,hud){
  }
  const tools=document.createElement('div')
  tools.className='gestures'
- const acts={bike:'Sepeda (Q)',cycleBell:'Bel (K)',board:'Skateboard (B)',wave:'Lambaikan tangan',sit:'Duduk'}
+ const acts={bike:tr('Sepeda (Q)','Bicycle (Q)'),cycleBell:tr('Bel (K)','Bell (K)'),board:'Skateboard (B)',wave:tr('Lambaikan tangan','Wave'),sit:tr('Duduk','Sit')}
  tools.innerHTML=Object.entries(acts).map(([k,title])=>'<button title="'+title+'" aria-label="'+title+'" data-emote="'+k+'">'+symbol(k)+'</button>').join('')
  hud.append(tools)
  let skate=false,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false

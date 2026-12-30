@@ -1,4 +1,4 @@
-import {fields as plots,islandRails} from './island.js'
+import {fields as planted,islandRails} from './island.js'
 import * as T from 'three'
 import {
   group,
@@ -145,8 +145,9 @@ export function fields(scene, block, detail) {
     const a = i * 2.4,
       r = 0.144 + rnd() * 0.135,
       h = 0.39 + rnd() * 0.36
-    tufts.push(-0.028, 0, 0.02, 0.025, 0, -0.02, Math.sin(a) * r, h, Math.cos(a) * r)
-    colors.push(0.05, 0.18, 0.03, 0.08, 0.28, 0.04, 0.52, 0.74, 0.14)
+    const x=.109*Math.sin(a),z=.12*Math.cos(a),w=.009+.011*rnd(),u=Math.cos(a)*w,v=Math.sin(a)*w
+    tufts.push(x-u,0,z+v,x+u,0,z-v,x+Math.sin(a)*r*.42,h,z+Math.cos(a)*r*.42)
+    colors.push(.027,.078,.017,.065,.19,.024,.34,.59,.089)
   }
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(tufts, 3))
@@ -155,22 +156,27 @@ export function fields(scene, block, detail) {
   const strawUniforms = { uTime: { value: 0 }, uWind: { value: 1 } }
   const straw = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
   straw.onBeforeCompile = (shader) => {
+    shader.uniforms.stepXZ=scene.userData.stepXZ
     shader.uniforms.uTime = strawUniforms.uTime
     shader.uniforms.uWind = strawUniforms.uWind
     shader.vertexShader =
-      'uniform float uTime, uWind;\n' +
+      'uniform vec2 stepXZ; uniform float uTime, uWind;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         if (uWind > 0.01 && position.y > 0.05) {
           float p = instanceMatrix[3].x * 0.55 + instanceMatrix[3].z * 0.42;
           float gust = sin(uTime * 2.1 + p) * 0.065 + sin(uTime * 1.15 + p * 0.5) * 0.035;
+          vec2 away=instanceMatrix[3].xz-stepXZ;
+          float bend=(1.-smoothstep(.035,.52,length(away)))*position.y;
+          transformed.xz+=away*bend*1.32;
+          transformed.y-=bend*.44;
           transformed.x += gust * position.y * uWind;
           transformed.z += cos(uTime * 1.7 + p * 0.8) * 0.04 * position.y * uWind;
         }`,
       )
   }
-  for (const [x, z, w, d] of plots) {
+  for (const [x, z, w, d] of planted) {
     block(x, z, w, d)
     const pool = new T.Mesh(new T.PlaneGeometry(w,d), surface)
     pool.position.set(x,.021,z)
@@ -222,18 +228,15 @@ export function fields(scene, block, detail) {
     }
   }
 
-  for (const x of [22, 23.3, 26.8, 28]) {
-    box(g, 0x6d5438, x, 0.09, 22.7, 0.94, 0.17, 5.8, 0.05)
-    block(x, 22.7, 0.86, 5.8)
+  for (const x of [26.28,29.91,33.54,37.17]) {
+    box(g, 0x6d5438, x, 0.09, 19.62, 3.58, 0.17, .79, 0.05)
+    block(x, 19.62, 3.58, .74)
     for (let i = 0; i < 10; i++) {
-      const z = 20.15 + i * 0.56
-      plant(g, x, z, false, 0.13)
-      cyl(g, wood, x, 0.52, z, 0.025, 0.96)
-      for (let j = 0; j < 4; j++)
-        ball(
-          g,
-          pick([0xe84624, 0xff782a, 0x6a9241]),
-          x + 0.11 * Math.sin(j * 2),
+      const z=19.62,a=x-1.51+i*.333
+      plant(g,a,z,false,.13)
+      cyl(g,wood,a,.449,z,.025,.721)
+      for(let j=0;j<4;j++)
+        ball(g,pick([0xe84624,0xff782a,0x6a9241]),a+.11*Math.sin(j*2),
           0.39 + rnd() * 0.24,
           z + 0.15 * Math.cos(j * 2),
           0.041,
@@ -256,6 +259,7 @@ export function fields(scene, block, detail) {
   bakeCells(g)
   // Tidy clumps of grass strictly lining the road edges (zero in river, bridges, or cross-streets)
   const bladeSpots = []
+  scene.userData.stepXZ={value:new T.Vector2()}
   const badBlade = (bx, bz) =>
     (bz > 23.77 && bz < 32.44 && Math.abs(bx) < 20.25) ||
     (bx > 8.2 && bz > 6.16 && bz < 8.32) ||
@@ -263,13 +267,13 @@ export function fields(scene, block, detail) {
     Math.abs(Math.abs(bx) - 7) < 1.48 ||
     (bz > 5.8 && bz < 26.5 && (Math.abs(bx - 24.5) < 1.35 || Math.abs(bx - 34.5) < 1.35))
   for (const lz of [4.75, 17.75, 30.75]) {
-    for (let x = -20.8; x < 37.0; x += 0.38) {
+    for (let x = -20.2; x < 37.0; x += 0.226) {
       for (const side of [-1, 1]) {
         const bx = x + rnd() * 0.25
         const bz = lz + side * (1.38 + rnd() * 0.20)
         if (badBlade(bx, bz)) continue
         if (lz === 4.75 && side === 1 && bx > 8.4) continue
-        bladeSpots.push([bx, bz, 0.14 + rnd() * 0.28, rnd() * 6])
+        bladeSpots.push([bx, bz, 0.13 + rnd() * 0.23, rnd() * 6])
       }
     }
   }
@@ -295,14 +299,14 @@ export function fields(scene, block, detail) {
   })
   blades.userData.snow = 4
   scene.add(blades)
-  detail.push(blades)
+  blades.receiveShadow=true
   return (t, cam, low) => {
     waterUniforms.winterSnow.value=scene.userData.winter?1:0
     waterUniforms.uTime.value = t
     waterUniforms.darkness.value=scene.userData.night || 0
     glints.position.x = 0.09 * Math.sin(t * 1.85)
     strawUniforms.uTime.value = t
-    strawUniforms.uWind.value = low ? 0 : 1
+    strawUniforms.uWind.value = low ? .45 : 1
     updateFoliage(t, low)
     for (const { part, x, z, w, d } of plots) {
       const dist = Math.hypot(

@@ -1,4 +1,4 @@
-PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V20
+PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V21
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,7 +8,21 @@ PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V20
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Yang baru di V20
+Yang baru di V21
+
+• Di Jeda, buka Kekuatan Elemen. Pilih Api, Air atau Es. Hadap ke sasaran
+  dan tekan E atau tombol aksi. Api mencairkan es, air memadamkan api.
+  Pakai Cairkan Pulau atau Padamkan Pulau untuk memulihkan lingkungan.
+  Pilih Simpan untuk kembali berinteraksi seperti biasa.
+• Cari Bajaj jingga dekat Toko Mainan. G untuk naik atau turun, K untuk
+  klakson dan X untuk rem. Ikuti jejak bannya di pasir atau salju.
+• Buka Peta lalu pilih Layar Tancep. Gunakan tombol aksi di depan layar.
+  Tampilan situs interaktif perlu internet. Pratinjau tersedia offline.
+• Cari bebek di pesisir dekat gazebo dan rusa di rumput lapangan.
+  Berenang setelah gelap untuk melihat jejak plankton bercahaya.
+• Masuk kamar Rumahku dan pilih Pintu Ajaib.
+
+Tempat yang bisa dikunjungi
 
 • Buka peta untuk menuju Kereta Langit, Balon Pelangi, Cangkir Putar
   atau Bianglala. Dekati penanda dan tekan E. C mengubah sudut pandang.
@@ -43,12 +57,6 @@ Wisata pulau
 • Di Jeda, pilih Efek Habis Hujan untuk melihat jalan memantulkan cahaya.
 • Dekati Vespa di Rumahku lalu ketuk Naik Vespa, atau tekan V.
   Gunakan WASD atau analog untuk mengemudi, K untuk klakson, X untuk rem.
-• Pilih Jeda → Mode Obor. Dekati rumah, pohon, pagar atau tenda dan tekan E
-  atau tombol Sulut. Tinggalkan area untuk melihat api merambat.
-  Simpan obor untuk kembali berinteraksi dengan benda lain.
-  Padamkan & Pulihkan Pulau mengembalikan lingkungan dan hewan.
-  Hujan atau badai juga memadamkan api. Api tidak disimpan.
-• Pintu Ajaib warna toska kini berada dekat pagar pantai di samping Pos Ronda.
 • Di Hape, pilih satu dari lima filter di dekat pengatur zoom. Di kamar,
   ketuk poster untuk mengganti fotonya atau buka lemari untuk ganti penampilan.
 • Kucing meninggalkan jejak di pasir, salju dan tanah basah.
@@ -115,9 +123,7 @@ Keliling kampung
   C membuka kamera, R mengatur ulang arah. Roda mouse mengatur jarak.
 • Ikuti rute dari peta atau gunakan Pindah langsung. Tekan E, Spasi,
   atau gunakan tombol aksi di dekat cincin permainan.
-• Ketapel Buah ada di Lapangan. Metro Mini Drift bisa dimainkan dari
-  samping Bajaj, Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
-  Speedboat. Bajaj Express bisa diakses di samping Toko Mainan.
+• Ketapel Buah ada di Lapangan. Balap Speedboat dimulai dari ujung dermaga.
 • Masuk kamar dari pintu Rumahku. Di NostalgiaNet, buka Catatan untuk
   menulis rencana sendiri, atau Galeri untuk melihat foto.
 
@@ -125,9 +131,9 @@ Keliling kampung
   Foto pribadi disimpan setempat dan bisa dihapus dengan Foto awal.
 • Gunakan Buka Tautan di komputer untuk situs HTTP atau HTTPS.
   Beberapa situs hanya mendukung tab baru. Situs internet memerlukan koneksi.
-• Metro Mini Drift dan Speedboat memakai gas otomatis di layar sentuh.
+• Speedboat memakai gas otomatis di layar sentuh.
   Tahan sisi kiri atau kanan untuk belok, gunakan Rem dan Boost bila perlu.
-  Di komputer, gunakan WASD, Shift untuk Boost dan Spasi untuk drift bus.
+  Di komputer, gunakan WASD dan Shift untuk Boost.
 • Tarik ketapel, arahkan sendiri, lalu lepaskan untuk menembak.
   Putar ponsel mendatar. Kumpulkan 8 buah dalam 60 detik.
 

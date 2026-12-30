@@ -43,7 +43,7 @@ export function contactFX(parent){
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
  const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
  const pool=[],stats={sand:0,tire:0,lanes:0,paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
- const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x7688aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
+ const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x11528aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
   d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
@@ -56,8 +56,8 @@ export function contactFX(parent){
  for(let y=-14;y<145;y+=32){
    ink.beginPath();ink.moveTo(3,y);ink.lineTo(29,y+12);ink.lineTo(60,y);ink.stroke()
  }
- const tires=make(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),768,{map:new T.CanvasTexture(tread),opacity:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-1})
- const alpha=new T.InstancedBufferAttribute(new Float32Array(768),1)
+ const tires=make(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),1152,{map:new T.CanvasTexture(tread),opacity:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-1})
+ const alpha=new T.InstancedBufferAttribute(new Float32Array(1152),1)
  tires.geometry.setAttribute('soleAlpha',alpha)
  tires.material.onBeforeCompile=marks.material.onBeforeCompile
  let lastTire
@@ -75,7 +75,8 @@ export function contactFX(parent){
      if(y>.065||y<-.115||cx< -25.35&&cx> -34&&Math.abs(cz-17.75)<1.55)continue
      const ground=mode==='snow'?'snow':sand?'sand':'soil'
      path.push({x:cx,y:q.y+(y-q.y)*u+(ground==='snow'?.048:.026),z:cz,t,angle:Math.atan2(dx,dz),length:length/segments,ground,kind})
-     stats.tire++
+     stats.tire+=kind==='bajaj'?3:1
+     if(kind==='bajaj'&&(mode==='wet'||beach(cx,cz)<.51)&&i===0)for(const s of [-.53,.53])pool.push({x:cx+s*Math.cos(yaw),y:y+.033,z:cz-s*Math.sin(yaw),t,yaw,kind:'water',wheels:true})
     }
     lastTire=p
    }
@@ -84,12 +85,13 @@ export function contactFX(parent){
   tires.count=0
   for(const f of path){
    const board=f.kind==='board'
-   for(const side of board?[-.103,.103]:[0]){
+   for(const side of f.kind==='bajaj'?[-.509,.509,0]:board?[-.103,.103]:[0]){
     d.rotation.set(0,f.angle,0)
-    d.position.set(f.x+side*Math.cos(f.angle),f.y,f.z-side*Math.sin(f.angle))
+    const shift=f.kind==='bajaj'?(side?-.32:1.23):0
+    d.position.set(f.x+side*Math.cos(f.angle)+shift*Math.sin(f.angle),f.y,f.z-side*Math.sin(f.angle)+shift*Math.cos(f.angle))
     const k=tires.count
     tires.setColorAt(k,pigment[f.ground]);alpha.setX(k,(1-T.MathUtils.smoothstep(t-f.t,6,13))*(f.ground==='soil'?.58:.98))
-    put(tires,board?.045:f.kind==='vespa'?.112:.057,1,f.length+.009)
+    put(tires,board?.045:f.kind==='bajaj'?.131:f.kind==='vespa'?.112:.057,1,f.length+.009)
    }
   }
   stats.lanes=tires.count

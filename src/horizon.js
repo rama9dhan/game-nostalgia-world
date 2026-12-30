@@ -48,7 +48,7 @@ export function horizon(){
    vec3 low=textureLod(cloudMap,uv,2.15).rgb;
    float d=mix(low.b-low.r,photo.b-photo.r,.16);
    float billow=(1.-smoothstep(.047,.248,d))*smoothstep(.40,.89,w+.104);
-   billow*=smoothstep(.001,.065,h);
+   billow*=smoothstep(.001,.065,h)*(1.-smoothstep(.18,.72,uNight));
    float fill=smoothstep(.445,.978,w);
    vec3 penumbra=mix(vec3(.32,.49,.87),vec3(.32,.14,.22),uMix);
    vec3 lit=mix(vec3(2.05,2.28,2.55),vec3(2.25,.83,.36),uMix);

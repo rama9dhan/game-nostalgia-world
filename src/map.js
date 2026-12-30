@@ -18,8 +18,8 @@ import { icon } from './menu.js'
 import './map.css'
 
 const pins = {
-  metro:[CarFront,'Metro','Metro'],coaster:[Tent,'Rel','Rail'],balloons:[Tent,'Balon','Balloons'],
-  bajaj: [CarFront,'Bajaj','Bajaj'],
+  coaster:[Tent,'Rel','Rail'],balloons:[Tent,'Balon','Balloons'],
+
   home: [House, 'Rumah', 'Home'],
   shop: [Store, 'Warung', 'Shop'],
   field: [Trophy, 'Lapangan', 'Field'],
@@ -104,11 +104,11 @@ function drawing() {
   </svg>`
 }
 function locations(world) {
-  return [world.station,games.find(g=>g.id==="metro"),...world.visits.filter(o=>o.id==="coaster"||o.id==="balloons"),...zones, ...world.landmarks]
+  return [...world.visits.filter(o=>o.id==="coaster"||o.id==="balloons"),...zones, ...world.landmarks]
 }
 function targets(place) {
   // Bajaj has a dedicated pin. Keep landmark-only trips available alongside games.
-  const matches = games.filter((g) => g.zone === place.id && g.id !== 'bajaj'&&g.id!=='metro')
+  const matches = games.filter((g) => g.zone === place.id)
   if (place.id === 'toys') matches.push(...tokoSpots)
   return place.spots ? matches : [...matches, place]
 }
@@ -138,7 +138,7 @@ export function mapPanel(world, instant, t) {
   const markers = locations(world)
     .map(({ id, x, z, title }) => {
       const [shape, idn, en] = pins[id]
-      const marker = id==='metro'?[23.9,12.85]:
+      const marker = 
         id === 'bridge' ? [26, 7.24] : id === 'garden' ? [25, 23] : id === 'rice' ? [30, 13] : [x, z - 0.7]
       return (
         '<button data-pin="' +

@@ -1,3 +1,5 @@
+import {nursery} from './tropical.js'
+const scratchColor=new T.Color()
 import * as T from 'three'
 import {group,ball,pole,bake,shadow} from './art.js'
 import {beach} from './island.js'
@@ -40,7 +42,7 @@ function shape(type){
    return o
   }
   const profile=u=>Math.pow(Math.max(0,sin(PI*u)),type===0?.69:.81)*(.76+.51*u)
-  const body=surface(24,16,(u,v)=>{
+  const body=surface(32,18,(u,v)=>{
     const p=profile(u),a=tau*v,s=type>1&&type<5?.092:.017
     return [u-.5,height*.5*(p+.135*(1-u))*cos(a)-s*u**7,.144*(p+.088*(1-u))*sin(a),new T.Color(0xffffff)]
   })
@@ -140,7 +142,7 @@ const pigments=[
  'mix(vec3(.31,.85,.92),vec3(.017,.29,.67),smoothstep(-.13,.12,y))',
 ]
 function habitat(type,clock,granite){
- const mat=new T.MeshLambertMaterial({vertexColors:type!==16,color:type===16?0xedd397:0xffffff,side:T.DoubleSide})
+ const mat=new T.MeshStandardMaterial({roughness:type<6?.32:type===17?.67:.77,metalness:type<6?.114:.015,vertexColors:type!==16,color:type===16?0xedd397:0xffffff,side:T.DoubleSide})
  mat.customProgramCacheKey=()=> 'reef'+type
  mat.onBeforeCompile=s=>{
    s.uniforms.reefTime=clock
@@ -156,6 +158,13 @@ function habitat(type,clock,granite){
       transformed.y+=.034*sin(phase*1.53)*smoothstep(.12,.2,abs(position.z));`:
     type===6?`transformed.y+=.29*sin(reefTime*2.+position.x*2.4)*smoothstep(.32,.72,abs(position.z));`:
     [10,13,14].includes(type)?`transformed.x+=.18*position.y*sin(reefTime*1.49+position.y*2.2+instanceMatrix[3].z+position.x*2.);`:''
+   if(type<6||type>=7&&type<16){
+     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+       float grooves=sin(localP.x*104.+sin(localP.y*76.)+localP.z*28.);
+       float edge=cos(localP.y*138.+grooves*1.84);
+       normal=normalize(normal+vec3(grooves,edge,0.)*${fish?'.042':'.087'});
+       roughnessFactor=clamp(roughnessFactor+.076*edge,.2,.94);`)
+   }
    const decl='varying vec3 reefP,localP; varying float coat,variant; uniform float reefTime;\n'
    s.vertexShader=decl+(fish?'attribute float skin,patternId;\n':'')+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    ${motion}
@@ -193,7 +202,16 @@ function habitat(type,clock,granite){
          ink=mix(vec3(.001,.054,.53),vec3(.004,.93,1.14),smoothstep(-.09,.09,y));
          ink+=vec3(.64,.52,.30)*(1.-smoothstep(.0,.028,abs(v)));
        }
-       float scale=sin(x*99.+cos(y*92.))*cos(y*92.);
+       float scale=sin(x*122.+cos(y*127.))*cos(y*127.);
+       if(variant<.5){
+         ${type===1?`float arch=length(vec2(x+.013,y*1.12-.045));
+         float stripe=max(smoothstep(.082,.123,y+.043*cos(8.*x)),(1.-smoothstep(.036,.075,abs(y+.064-.31*x)))*step(x,.071));
+         ink=mix(vec3(.008,.101,1.16),vec3(.001,.006,.023),stripe);
+         ink=mix(ink,vec3(.015,.19,1.39),1.-smoothstep(.079,.11,arch));`:''}
+         ${type===2?`ink=mix(vec3(1.18,.68,.013),vec3(.068,.016,.006),1.-smoothstep(.055,.079,abs(x-.299-.121*y)));
+         ink=mix(ink,vec3(.014,.006,.018),1.-smoothstep(.055,.069,length(vec2(x+.232,y-.126))));`:''}
+         ink=mix(ink,vec3(1.,.94,.82),.27*smoothstep(.029,.224,-y));
+       }
        diffuseColor.rgb=ink*(.89+.19*smoothstep(-.14,.18,y)+.065*scale)+vec3(.2,.28,.36)*pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
      }else if(variant>.5&&diffuseColor.r+diffuseColor.g+diffuseColor.b>.12&&min(diffuseColor.r,diffuseColor.g)<.59){
        diffuseColor.rgb=mix(diffuseColor.rgb,variant<1.5?vec3(.017,.08,1.):variant<2.5?vec3(.0,.8,.76):variant<3.5?vec3(1.,.11,.16):variant<4.5?vec3(1.,.71,.04):vec3(.04,.38,1.),.84);
@@ -210,6 +228,8 @@ function habitat(type,clock,granite){
     float flecks=smoothstep(.61,.755,Q)-smoothstep(.62,.72,1.-P);
     float wear=clamp(1.02+3.26*(grit-.48)+flecks*.53,.45,1.87);
     float surface=localP.z>1.04&&abs(localP.x)<.52?.41:1.;
+    float fibre=sin((atan(localP.x-3.41,localP.z)+.037*P)*115.+4.*grit);
+    if(localP.x>2.04)diffuseColor.rgb*=.95+.077*fibre+.11*grit;
     diffuseColor.rgb*=mix(1.,wear,mix(.81,.25,stone)*surface);
     diffuseColor.rgb*=mix(vec3(.66,.72,.82),vec3(1.27,1.18,1.09),smoothstep(.08,1.8,localP.y));
     diffuseColor.rgb+=smoothstep(.08,.27,diffuseColor.b-diffuseColor.r)*smoothstep(.19,.58,diffuseColor.g)*vec3(.06,.41,.51);
@@ -236,7 +256,8 @@ export function makeReef(){
  const beds=[]
  const granite=new T.TextureLoader().load('/reef-rock.webp')
  granite.wrapS=granite.wrapT=T.RepeatWrapping;granite.anisotropy=4
- const village=inlet(scene,habitat(17,clock,granite))
+ const blooms=[]
+ const village=inlet(scene,habitat(17,clock,granite),blooms)
  for(let i=0;i<19;i++){
   const X=-35.1+.74*sin(i*1.67),Z=4.5+5.24*cos(i*.694)
   if(i%4===0||Math.abs(Z-4.5)>4.2){
@@ -276,7 +297,7 @@ export function makeReef(){
      vec3 sky=texture2D(above,uv).rgb*vec3(.52,.95,1.12)+vec3(.006,.11,.16);
      vec3 colour=mix(ocean,sky,.82*windowMask)+light*.36;
      colour+=vec3(.86,1.,.95)*pow(max(0.,dot(v,normalize(vec3(-.48,.83,-.31)))),31.);
-     gl_FragColor=vec4(mix(haze,colour,smoothstep(.069,.218,v.y)),1.);
+     gl_FragColor=vec4(mix(haze,colour,smoothstep(.015,.267,v.y)),1.);
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
    }`
@@ -292,7 +313,7 @@ export function makeReef(){
     dummy.position.set(x,y,z);dummy.rotation.set(0,yaw,tilt,'YXZ')
     dummy.scale.setScalar(size);dummy.updateMatrix()
     mesh.setMatrixAt(mesh.count,dummy.matrix)
-    if(type>=7)mesh.setColorAt(mesh.count,new T.Color(col))
+    if(type>=7)mesh.setColorAt(mesh.count,scratchColor.setHex(col))
     mesh.count++
  }
  let seed=229
@@ -330,6 +351,16 @@ export function makeReef(){
    edge.addColorStop(0,'rgba(22,41,73,.92)');edge.addColorStop(.47,'rgba(33,44,81,.44)');edge.addColorStop(1,'rgba(35,65,95,0)')
    ctx.fillStyle=edge;ctx.fillRect(-39.5,Z-3,6,6)
  }
+ for(let i=0;i<14;i++){
+   const z=4.5+(i%2?1:-1)*(1.53+1.44*Math.floor(i/4)),x=-34.26+Math.floor(i/2)%2*1.67+.49*sin(3*i)
+   if(Math.abs(z-4.5)>4.54&&x< -34)continue
+   const size=.67+.41*(.5+.5*sin(17.15*i))
+   blooms.push([x,seabed(x,z)-.107,z,size,1.56+.74*sin(i*2.4),[0xffda9e,0xffbbee,0xabedff,0xffffff][i%4],'fore'])
+   const contact=ctx.createRadialGradient(x,z,0,x,z,size*.84)
+   contact.addColorStop(0,'rgba(15,47,63,.88)');contact.addColorStop(1,'rgba(36,62,80,0)')
+   ctx.fillStyle=contact;ctx.fillRect(x-1,z-1,2,2)
+ }
+ const gardens=nursery(scene,'coral',blooms)
  floor.material.map=new T.CanvasTexture(occlusion)
  const shade=new T.Color()
  const stamp=shadow(scene,0,0,1)
@@ -379,7 +410,7 @@ export function makeReef(){
  shafts.frustumCulled=false;scene.add(shafts)
  let homeX,homeZ,previous=-20
  function draw(renderer,cam,hero,t,x,z,quality,night,world,depth,adaptive){
-  const fade=1-T.MathUtils.smoothstep(depth,.155,1.47)
+  const fade=1-T.MathUtils.smoothstep(depth,.15,1.67)
   windowUniforms.blend.value=fade
   veil.visible=fade>.001
   renderer.getDrawingBufferSize(windowUniforms.viewport.value)
@@ -388,11 +419,13 @@ export function makeReef(){
   village.visible=x< -15&&Math.abs(z-4.5)<22
   scene.background.copy(shallows).lerp(deep,T.MathUtils.smoothstep(-cam.position.y,0,7)).multiplyScalar(1-.42*night)
   scene.fog.color.copy(scene.background)
+  scene.fog.density=.095-.035*T.MathUtils.smoothstep(depth,.14,5.2)+.012*night
   stats.depth=depth;stats.scale=adaptive;stats.shore=w
   clock.value=t
   sky.intensity=1.74-.55*night;sun.intensity=2.26-1.26*night
   cam.updateMatrixWorld()
   view.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+  gardens.update(t,night);stats.fans=gardens.count
   populate(x,z,quality)
   roof.position.set(x,.042,z)
   specks.position.set(x,.19*sin(t),z)
@@ -422,6 +455,7 @@ export function makeReef(){
       const size=type===6?1.16:type===5?.18+.081*cos(j):.393+.078*cos(j*22)+.047*type
       const X=x+u*avoid,Z=z+v*avoid
       if(!inFrame(X,y,Z,size)||y<seabed(X,Z)+size*.48||rock(X,Z,y))continue
+      const scale=T.MathUtils.smoothstep(y-seabed(X,Z),size*.48,size*1.17)*(1-T.MathUtils.smoothstep(Math.max(Math.abs(u),Math.abs(v)),9.52,11.42))
       const floorY=seabed(X,Z),gap=y-floorY,fade=1-T.MathUtils.smoothstep(gap,.32,4.77)
       if(fade>.02&&beach(X,Z)<-5.87){
         const radius=size*(1.46+.28*gap)
@@ -436,7 +470,7 @@ export function makeReef(){
        // Stable markings stay with the animal even when the instance buffer is compacted.
        pigment.setX(m.count,patterns[type][school])
       }
-      put(type,x+u*avoid,y,z+v*avoid,size,a+(type===0&&j%4===0?PI/2:0),.09*sin(j+t*.86))
+      put(type,x+u*avoid,y,z+v*avoid,size*scale,a+(type===0&&j%4===0?PI/2:0),.09*sin(j+t*.86))
     }
     if(pigment)pigment.needsUpdate=true
     m.instanceMatrix.needsUpdate=true
@@ -478,5 +512,5 @@ export function makeReef(){
   }
   finally{if(hero.root.parent!==parent)parent.add(hero.root);cam.layers.mask=mask;renderer.setRenderTarget(null)}
  }
- return {draw,stats,dispose(){coast.dispose();granite.dispose()}}
+ return {draw,stats,dispose(){gardens.dispose();coast.dispose();granite.dispose()}}
 }

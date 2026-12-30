@@ -1,10 +1,11 @@
+import {wildlife} from './wildlife.js'
 import {flee} from './fire.js'
 import * as T from 'three'
 import {model,motion,prepare} from './village.js'
 const {sin,cos,PI,hypot}=Math
 export function fauna(actors,street,floorY){
  let held=null,age=0
- const animals=[],wings=[]
+ const animals=[],wings=[],wild=wildlife(actors,floorY)
  prepare(['bird','Chicken','butterfly']).then(()=>{
   const spawn=(n,x,z,w)=>{
    const root=model(actors,n,x,0,z,w,n==='Chicken'?.35:null)
@@ -40,7 +41,7 @@ export function fauna(actors,street,floorY){
   beds.forEach(([x,z],i)=>wings.push({...spawn('butterfly',x,z,.125+.026*(i%3)),x,z}))
  })
  return {
-  animals,get count(){return wings.length},get held(){return held},
+  animals,wild:wild.list,get count(){return wings.length},get held(){return held},
   toggle(o,x,z,yaw){
    if(held){
     let ok=false
@@ -59,6 +60,7 @@ export function fauna(actors,street,floorY){
    return held?{grip:T.MathUtils.smoothstep(age,0,.45),bend:held.bird?0:.7*sin(PI*Math.min(1,age/.65)),wild:held.bird?'bird':'hen'}:{}
   },
   update(t,dt,hero,anchor,camera){
+   wild.update(dt)
    wings.forEach(({root,x,z,animate,scale},i)=>{
     const falloff=1-T.MathUtils.smoothstep(hypot(x-hero.position.x,z-hero.position.z),14,22)
     if(!falloff){root.visible=false;return}
@@ -72,6 +74,7 @@ export function fauna(actors,street,floorY){
     root.rotation.set(.3*sin(t*2),t+i,.24*cos(t*2));animate('Flying',dt,1.7)
    })
    animals.forEach((o,i)=>{
+    if(o.frozen)return
     const [x,z]=o.home,{root,animate}=o.rig
     const dist=hypot(hero.position.x-o.x,hero.position.z-o.z)
     if(held===o){
@@ -99,7 +102,7 @@ export function fauna(actors,street,floorY){
       if(street.free(o.x,v))o.z=v
      }
     }
-    const height=o.bird?(o.homeChanged?0:.71)+sin(f*PI)*2.5:0
+    const height=o.bird?(o.homeChanged?0:.71)+Math.pow(sin(f*PI),.73)*(7.65+1.39*(i%3)):0
     if(o.start&&o.freeTime<.44){
      root.position.lerpVectors(o.start,new T.Vector3(o.x,floorY(o.x,o.z),o.z),T.MathUtils.smoothstep(o.freeTime,0,.44))
      o.homeChanged=true
@@ -109,7 +112,7 @@ export function fauna(actors,street,floorY){
      root.rotation.y+=Math.atan2(sin(turn),cos(turn))*(1-Math.exp(-8*dt))
      root.rotation.z=air?.3*sin(f*PI*2):0
     o.clip=o.bird?'ArmatureAction':walk?'Run':dist<1.36||phase>10?'Idle':'Idle_Peck'
-    animate(o.clip,dt,o.bird?(air?1.9:0):walk?1.15:1)
+    animate(o.clip,dt,o.bird?(air?(sin(f*PI*6)>.17?.18:2.32):0):walk?1.15:1)
     o.unreachable=air
    })
   }

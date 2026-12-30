@@ -183,6 +183,7 @@ export function companions(parent, street, onMeow, floorY) {
   function update(t,hero,dt,clean,anchor) {
     const {x,z}=hero.position, yaw=hero.rotation.y
     for (const o of all) {
+      if(o.frozen)continue
       const root = o.rig.root
       const ox=o.x,oz=o.z
       const dist = hypot(o.x-x,o.z-z)

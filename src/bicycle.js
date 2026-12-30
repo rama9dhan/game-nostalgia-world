@@ -26,6 +26,7 @@ function wheel(parent,z){
 }
 export function bicycle(parent,floorY,free){
  const frame=group(parent),body=group(frame),fork=group(frame,0,0,.316)
+ frame.userData.environment=true
  const drive=group(frame,0,crankY,-.034),pedals=[],grips=[]
  const rear=wheel(frame,-half),front=wheel(fork,half-.316)
  const axle=[0,crankY,-.034],seat=[0,.592,-.15],stem=[0,.589,.316]
@@ -93,7 +94,7 @@ export function chassis(parent,floorY,free,{frame,fork,pedals,grips,rear,front,d
   park({x,z,yaw}){
    bike.set(false)
    frame.visible=shade.visible=true
-   bike.bank=-.078
+   bike.bank=bike.id==='bajaj'?0:-.089
    bike.place(x,z,yaw)
   },
   seat:motor?new T.Vector3(0,.777,-.136):new T.Vector3(0,.739,-.16),
@@ -111,14 +112,19 @@ export function chassis(parent,floorY,free,{frame,fork,pedals,grips,rear,front,d
    const angular=clamp(turn*6,-3.6,3.6)
    const heading=yaw+angular*dt
    bike.steer=damp(bike.steer,clamp(angular*.115,-.35,.35),11,dt)
-   bike.bank=damp(bike.bank,-angular*.047*Math.min(1,bike.speed/3),7,dt)
+   bike.bank=damp(bike.bank,-angular*(bike.id==='bajaj'?.006:.047)*Math.min(1,bike.speed/3),7,dt)
    bike.powering=!bike.brake&&effort>.001&&abs(turn)<1.17
    const target=bike.powering?Math.min(motor?8.3:5.85,effort*(motor?2.26:1.59))*Math.max(.4,cos(turn)):0
    const decel=bike.brake?12.5:effort?6.3:1.74
    bike.speed+=clamp(target-bike.speed,-decel*dt,4.6*dt)
    const u=sin(heading),v=cos(heading),step=bike.speed*dt
    let a=x+u*step,b=z+v*step
-   const r=motor?.53:.465,clear=(h,k)=>free(h,k)&&free(h+u*r,k+v*r)&&free(h-u*r,k-v*r)
+   const r=bike.id==='bajaj'?.91:motor?.53:.465
+   function clear(h,k){
+    if(!free(h,k)||!free(h+u*r,k+v*r)||!free(h-u*r,k-v*r))return false
+    if(bike.id==='bajaj')for(const f of [-1,0,1])for(const l of [-.49,.49])if(!free(h+u*r*f+v*l,k+v*r*f-u*l))return false
+    return true
+   }
    if(!clear(a,b)){
     // Slide along an obstacle. If the rear wheel was parked against it,
     // allow a slow roll away while the bars pivot.

@@ -116,12 +116,19 @@ export function cradle(root,joints) {
     root.updateMatrixWorld(true)
     frame.getWorldQuaternion(basis)
     frame.localToWorld(point.copy(seat))
+    const exit=bike.exit||0,release=M.smoothstep(exit,.55,.92)
+    if(exit){
+      const land=bike.landing,shift=M.smoothstep(exit,.31,.93)
+      point.x=M.lerp(point.x,land.x,shift)
+      point.z=M.lerp(point.z,land.z,shift)
+      point.y+=.069*Math.sin(Math.PI*shift)-.155*shift
+    }
     root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
     root.updateMatrixWorld(true)
     bike.seatError=hips.getWorldPosition(check).distanceTo(point)
     const weight=bike.powering&&!bike.motor?Math.min(1,speed*.32):0
     // Lean into the reach of the outside grip. The seat remains the fixed pivot.
-    const tuck=bike.motor?.389+1.82*bike.steer*bike.steer:0
+    const tuck=(bike.id==='bajaj'?.21:bike.motor?.389+1.82*bike.steer*bike.steer:0)*(1-release)
     pitch(bone('Spine'),bike.motor?tuck:.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
     pitch(bone('Neck'),bike.motor?-.79*tuck:-.31+.21*bike.rest)
     pitch(bone('Head'),-.054)
@@ -135,7 +142,22 @@ export function cradle(root,joints) {
       offset.copy(side.sole).applyQuaternion(basis)
       pole.set(.185*s,0,1).applyQuaternion(basis)
       let pin=pedals[i]
-      if(!i&&bike.rest>0){
+      if(exit){
+        const land=bike.landing,alpha=i?M.smoothstep(exit,.29,.76):M.smoothstep(exit,.01,.31)
+        const span=i?-.098:.104,yaw=frame.rotation.y
+        pin=pedals[i].getWorldPosition(side.pin)
+        check.set(land.x+span*Math.cos(yaw),frame.position.y+.012,land.z-span*Math.sin(yaw))
+        if(!i){
+          const k=M.smoothstep(exit,.37,.84)
+          check.x=M.lerp(frame.position.x+.339*Math.cos(yaw),check.x,k)
+          check.z=M.lerp(frame.position.z-.339*Math.sin(yaw),check.z,k)
+        }
+        pin.lerp(check,alpha)
+        if(i){
+          const arc=Math.sin(alpha*Math.PI)
+          pin.x+=.21*arc*Math.sin(yaw);pin.z+=.21*arc*Math.cos(yaw);pin.y+=.251*arc
+        }
+      }else if(!i&&bike.rest>0){
         const r=bike.rest
         pin=pedals[i].getWorldPosition(side.pin).lerp(bike.ground,r)
         pin.y+=.055*Math.sin(Math.PI*r)
@@ -148,7 +170,11 @@ export function cradle(root,joints) {
       }
       placeLimb(side.leg,side.foot,offset,pin,pole,orientation,errors,i)
       pole.set(.95*s,-.83,-.54).applyQuaternion(basis)
-      align(side,fork,grips[i],bike.motor?gripRadius.vespa:gripRadius.bike,0,null,errors,i+2)
+      if(release>0){
+        grips[i].getWorldPosition(target)
+        root.localToWorld(check.set(s*.204,.625,.071))
+        side.arm(target.lerp(check,release),pole,1)
+      }else align(side,fork,grips[i],bike.id==='bajaj'?gripRadius.bajaj:bike.motor?gripRadius.vespa:gripRadius.bike,0,null,errors,i+2)
     }
   }
   const up=new Vector3(0,1,0)
@@ -307,10 +333,10 @@ export function cradle(root,joints) {
       if(delay<.4)delay=shoulders.y
       anchor.set(shoulders.x*.55+.009*energy*Math.sin(phase),
         shoulders.y-.129-.148*bend+settle+.24*(delay-shoulders.y),
-        shoulders.z+.242+.014*bend+.006*energy*Math.cos(phase))
+        shoulders.z+.277+.014*bend+.006*energy*Math.cos(phase))
       if(state.wild==='hen')anchor.set(shoulders.x*.35,shoulders.y-.213+.16*(delay-shoulders.y)-.117*bend,shoulders.z+.229+.005*Math.cos(phase)*energy)
       if(state.wild==='bird')anchor.set(-.194,.935,.294)
-      if(state.catCam)anchor.set(.153,shoulders.y-.093+.004*Math.sin(phase),shoulders.z+.269)
+      if(state.catCam)anchor.set(.153,shoulders.y-.093+.004*Math.sin(phase),shoulders.z+.294)
       if(device.visible){
        device.position.set(-.14*(1-phone),.55+.366*phone,.119+.166*phone+.055*Math.sin(phone*Math.PI))
        device.rotation.set(-.13,.21*(1-phone),-.54*(1-phone))
@@ -321,13 +347,13 @@ export function cradle(root,joints) {
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
         if((state.torch||state.selfie&&!state.catCam||state.pet||state.wild==='bird')&&s>0)continue
-        target.set(s*.136,-.083+(s>0?.009:0),.034-s*.006)
+        target.set(s*.124,-.099+(s>0?.011:0),.019-s*.008)
         if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)
         if(device.visible)target.set(s*.107,-.033,-.046)
         target.applyQuaternion(root.quaternion).add(anchor)
-        if(state.catCam&&s>0)root.localToWorld(target.set(.168,shoulders.y-.247,.364))
-        if(state.selfie&&s<0)root.localToWorld(target.set(-.393,shoulders.y-.398,.694))
+        if(state.catCam&&s>0)root.localToWorld(target.set(.178,shoulders.y-.252,.331))
+        if(state.selfie&&s<0)root.localToWorld(target.set(-.54,shoulders.y-.28,.245))
         else if(state.catCam&&s<0)root.localToWorld(target.set(-.161,.95,.309))
         if(state.drive){
           target.set(s*.219,.926,.316+s*.047*state.drive.turn)
@@ -338,16 +364,11 @@ export function cradle(root,joints) {
             .applyQuaternion(root.quaternion).add(state.pat)
         }
         pole.set(s*.51,-.86,-.64).applyQuaternion(root.quaternion)
-        if(state.torch||device.visible&&(!state.catCam||s<0)){
+        if(state.torch)root.localToWorld(target.set(-.199,.998+.019*Math.sin(phase),.461))
+        if(device.visible&&(!state.catCam||s<0)){
           save(side.hand)
-          if(state.torch){
-            // The grip axis is vertical, with the thumb above the index finger.
-            root.localToWorld(side.pin.set(-.315,1.001+.012*Math.sin(phase),.255))
-            align(side,root,side.pin,gripRadius.torch,Math.PI/2+.31,Math.PI/2,boatError,1)
-          }else{
-            device.localToWorld(side.pin.set(.075*s,0,0))
-            align(side,device,side.pin,-.006,-s*Math.PI/2,Math.PI/2,boatError,s>0?0:1)
-          }
+          device.localToWorld(side.pin.set(.075*s,0,0))
+          align(side,device,side.pin,-.006,-s*Math.PI/2,Math.PI/2,boatError,s>0?0:1)
           continue
         }
         side.arm(target,pole,grip)

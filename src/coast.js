@@ -10,7 +10,7 @@ export const visits=[
  ...seats.map(([x,z],i)=>({id:'lounge'+i,x,z,title:[['Duduk di pantai utara','Duduk dekat dermaga','Duduk di pantai selatan'][i],['North beach seat','Seat near the pier','South beach seat'][i]],seat:true})),
  {id:'ketapel',x:6.44,z:13.49,title:['Ketapel Buah','Fruit slingshot']},
  {id:'bedroom',x:0,z:-1.86,title:['Masuk kamar','Enter bedroom']},
- {id:'portal',x:-19.83,z:.24,title:['Pintu Ajaib','Magic Door']},
+ {id:'cinema',x:12,z:31.74,title:['Tonton Layar Tancep','Watch outdoor cinema']},
  {id:'speedboat',x:-32,z:16.78,title:['Dermaga • Speedboat','Pier • Speedboat']}
 ].map(o=>({...o,kind:'visit'}))
 export function coast(scene,actors,street){
@@ -32,7 +32,7 @@ export function coast(scene,actors,street){
 
   street.block(x,z,.46,.46);street.fuel?.("pohon",x,z,.83,.83,4.25*s)
  }
- for(const [x,z,s] of [[-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,26,.8],[38,35,.85],[29,36,.76],[20,35,.87],[10,36,1.04],[2,35,.8],[-10,36,.84],[-18,35,.93]]){
+ for(const [x,z,s] of [[-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,26,.8],[38,35,.85],[26,36,.76],[20,35,.87],[7.35,36,1.04],[2,35,.8],[-10,36,.84],[-18,35,.93]]){
   const tree=group(scene);palm(tree,x,z,s);street.block(x,z,.42,.42);street.fuel?.("pohon",x,z,.83,.83,4.25*s)
  }
  const lamp=new T.MeshBasicMaterial({color:0xffecd3})
@@ -45,42 +45,16 @@ export function coast(scene,actors,street){
  board.rotation.y=.24
  board.translateZ(.203)
  sign(board,'TELUK NOSTALGIA',0,0,0,2.17,.38,0x0a6469)
- const door=group(shore,-19.83,0,.24)
- const teal=0x138984
- // Fixed back and recessed threshold seal the opening from every rear angle.
- box(door,teal,0,1.327,-.123,1.798,2.65,.163,.038)
- for(const s of [-1,1])box(door,0x31afa9,s*.843,1.337,.034,.143,2.674,.243,.024)
- box(door,0x57cac0,0,2.63,.031,1.835,.132,.264,.018)
- box(door,0x1a6460,0,.049,.04,1.824,.099,.31,.015)
- const hinge=group(actors,-20.59,.094,.31)
- box(hinge,0x38b7b1,.762,1.226,0,1.528,2.45,.117,.032)
- const handle=mesh(hinge,new T.SphereGeometry(.092,24,16),new T.MeshStandardMaterial({color:0xffbf49,metalness:.51,roughness:.16,emissive:0x582b02}),1.359,1.143,.129)
- handle.castShadow=true
- bake(hinge)
- const gate=mesh(actors,new T.PlaneGeometry(1.559,2.46),new T.ShaderMaterial({
-  uniforms:{clock:{value:0}},
-  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 v;uniform float clock;
-    void main(){
-     float horizon=smoothstep(.25,.75,v.y);
-     float ray=pow(.5+.5*cos(v.x*16.+v.y*6.+.75*sin(clock+v.x*6.)),4.);
-     gl_FragColor=vec4(mix(vec3(.035,.41,.43),vec3(.42,1.4,1.29),horizon)+.17*ray,1.);
-     #include <colorspace_fragment>
-    }`
- }),-19.83,1.332,.235)
  bake(shore)
  return (t,period,x,z,cloud,weather)=>{
   birds(t,x,z);flags.forEach(fn=>fn(t,weather))
   animate(t,period,.068,cloud,scene.userData)
-  const f=1-T.MathUtils.smoothstep(Math.hypot(x+19.83,z-.24),1.22,3.21)
-  hinge.rotation.y=-1.47*f
-  gate.material.uniforms.clock.value=t
+  
  }
 }
 
 export function activityBounds(street){
- street.block(-19.83,.24,1.83,.37)
- street.block(-20.59,1.225,.13,1.56)
+
  street.block(-26.4,19.08,.15,.15)
  street.block(-32.12,16.42,.15,.15)
 

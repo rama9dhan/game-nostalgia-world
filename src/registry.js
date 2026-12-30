@@ -75,14 +75,9 @@ export const mini = {
   id: 'mini4wd', title: ['Mini 4WD', 'Mini 4WD'],
   x: -14.4, z: 26.1, zone: 'fair', img: '/mini4wd-sketch.webp', native: true,
 }
-export const bajajGame = {
-  id: 'bajaj', title: ['Bajaj Express', 'Bajaj Express'],
-  x:18.35,z:10.45,zone:'toys', img: '/bajaj-sketch.webp', native: true,
-}
-export const metroGame={id:'metro',title:['Metro Mini Drift','Metro Mini Drift'],native:true,side:true,img:'/metromini-sketch.webp',x:22.1,z:10.56,zone:'toys'}
 export const clash={id:'pletokan',title:['Pletokan Clash','Pletokan Clash'],native:true,side:true,img:'/pletokan-sketch.webp',x:-14,z:15.82,zone:'school'}
-export const activities=[mini,bajajGame,metroGame,clash,...games]
-export const quickGames=[clash,mini,bajajGame,metroGame,
+export const activities=[mini,clash,...games]
+export const quickGames=[clash,mini,
  {id:'speedboat',title:['Speedboat','Speedboat'],img:'/speedboat-sketch.webp',zone:'beach',side:true,native:true},
  {id:'ketapel',title:['Ketapel Buah','Fruit Slingshot'],img:'/ketapel-sketch.webp',zone:'field',side:true,native:true},
  ...games]

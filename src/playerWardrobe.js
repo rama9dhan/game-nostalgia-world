@@ -83,8 +83,10 @@ function tint(material, style) {
         float skinArea=smoothstep(.21,.41,c.r)*smoothstep(.06,.19,c.r-c.g)*(1.-smoothstep(.59,.79,c.b/max(.001,c.r)));
         float h = restPoint.y;
         float w = abs(restPoint.x);
-        bool isHair=h>1.028 && (h>1.216 || (w>.112 && h>1.164) || restPoint.z<-.04 || (h>1.138 && restPoint.z<.075));
-        bool cotton=h>.538 && h<1.016 && w<.287 && skinArea<.21;
+        // Classify the high-resolution UV sample before the shaded mip blends with adjacent fabric.
+        float locks=(1.-smoothstep(.055,.103,texel.g))*smoothstep(.004,.017,texel.r);
+        bool isHair=locks>.48 && h>1.017 && (h>1.208 || restPoint.z<.054 || w>.109 && h>1.149);
+        bool cotton=h>.531 && h<1.031 && w<.293 && texel.b>texel.r*1.36 && texel.g>texel.r*1.38 && texel.g>texel.b*.81;
         if(h>1.025 && h<1.212 && restPoint.z>.065 && c.b>c.r*1.22 && c.g>c.r*1.28)c=vec3(.78,.367,.17);
         if (h > 1.255 && (c.g > c.r || c.b > 0.2)) c = vec3(0.024,0.012,0.006);
         if (isHair && skinArea<.11 && c.r < 0.16 && c.g < 0.085)
@@ -342,7 +344,7 @@ export function dress(model, config) {
       fitted.update(state,material.userData.hard.value,settings.skin?complexions[settings.skin]:0xea9c6a)
       const hand=material.userData.close.value
       hand.x=T.MathUtils.damp(hand.x,grip,18,dt)
-      hand.y=T.MathUtils.damp(hand.y,state.torch?1:grip,18,dt)
+      hand.y=T.MathUtils.damp(hand.y,state.torch?.08:grip,18,dt)
       const gaze=state.selfie?0:Math.sin(t*1.27)*.065+Math.tanh(Math.sin(t*.94)*6)*.068
       material.userData.glance.value=T.MathUtils.damp(material.userData.glance.value,gaze,9,dt)
       const u=material.userData.face.value

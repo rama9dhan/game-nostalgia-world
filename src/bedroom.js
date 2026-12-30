@@ -11,7 +11,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  await prepare(interior)
  const opt=data.options
  const el=document.createElement('section')
- el.id='inside';el.innerHTML='<header><strong></strong></header><div class="roomCtl"></div><div id="computer" hidden></div><div class="curtain"></div>'
+ el.id='inside';el.innerHTML='<header><strong></strong><button style="pointer-events:auto" data-walk="portal">'+(opt.lang==='en'?'Magic Door':'Pintu Ajaib')+'</button></header><div class="roomCtl"></div><div id="computer" hidden></div><div class="curtain"></div>'
  document.body.append(el)
  const q=s=>el.querySelector(s),ctl=q('.roomCtl'),pc=q('#computer')
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,38)
@@ -184,7 +184,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
   slab(scene,dark,x,2,-1.83,.142,.046,.14)
   mesh(scene,new T.CylinderGeometry(.111,.027,.247,12),0xefad2b,x,2.143,-1.83)
  }
- model(scene,'Houseplant_3',-.2,0,-1.81,.45,.65,.42)
+ model(scene,'Houseplant_3',2.62,0,.41,.45,.65,.42)
  const custom=[]
  const sideWall=new T.Group(),frontWall=new T.Group(),doorway=new T.Group(),leaf=new T.Group()
  scene.add(sideWall,frontWall,doorway)
@@ -202,14 +202,14 @@ export async function bedroom(data,save,done,wear=()=>{}){
    slab(a,dark,0,0,0,w,1.07,.06)
    slab(a,0xffedcb,0,0,.04,w-.054,.98,.04)
    if(!j){
-    const title=['','KAMPUNG','METRO','KETAPEL','PLETOKAN'][i]
+    const title=['','KAMPUNG','BALAP','KETAPEL','PLETOKAN'][i]
     const thumb=tex((c,w,h)=>{
      c.fillStyle=['','#147972','#c2451b','#395383','#82242c'][i];c.fillRect(0,0,w,h)
      c.fillStyle='#fff4bf';c.textAlign='center';c.font='900 56px Nunito';c.fillText(title,w/2,100,w-48)
      c.save();c.beginPath();c.arc(w/2,440,213,0,Math.PI*2);c.clip();c.fillStyle='#ffe19b';c.fillRect(0,0,w,h);c.restore()
      c.fillStyle='#fff2ba';c.font='900 88px Nunito';c.fillText('0'+i,w/2,878)
     },512,1024)
-    new T.TextureLoader().load('/'+['','rumahku','metromini-sketch','ketapel-sketch','pletokan-sketch'][i]+'.webp',map=>{
+    new T.TextureLoader().load('/'+['','rumahku','mini4wd-sketch','ketapel-sketch','pletokan-sketch'][i]+'.webp',map=>{
      const c=thumb.image.getContext('2d');c.save();c.beginPath();c.arc(256,440,207,0,Math.PI*2);c.clip();c.drawImage(map.image,48,232,416,416);c.restore();thumb.needsUpdate=true;map.dispose()
     })
     const sheet=mesh(a,new T.PlaneGeometry(.366,.868),new T.MeshStandardMaterial({map:thumb}),0,0,.067)
@@ -231,6 +231,13 @@ export async function bedroom(data,save,done,wear=()=>{}){
   slab(leaf,0xbd7340,-.57,y,.073,.843,.84,.032)
  }
  mesh(leaf,new T.SphereGeometry(.069,14,9),0xf4c060,-1.018,1.043,.108)
+ const magic=new T.Group();scene.add(magic)
+ magic.position.set(-.635,0,-1.521)
+ for(const s of [-1,1])slab(magic,0x157974,s*.507,1.09,0,.097,2.18,.18)
+ slab(magic,0x4ae2d2,0,2.174,0,1.133,.125,.18)
+ slab(magic,0x28a49f,0,1.083,-.03,.974,2.08,.114)
+ for(const h of [.545,1.564])slab(magic,0x258587,0,h,.037,.829,.89,.02)
+ mesh(magic,new T.SphereGeometry(.064,20,12),0xffbc49,.35,1.011,.124)
  const room=decor(scene)
  let chosen=0,notice=0
  room.frames.push(...custom)
@@ -250,8 +257,8 @@ export async function bedroom(data,save,done,wear=()=>{}){
  }
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
- const targets={exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
- const names={exit:'Ke kampung',closet:'Ganti outfit',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
+ const targets={portal:[-.55,-.583],exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
+ const names={portal:opt.lang==='en'?'Magic Door':'Pintu Ajaib',exit:'Ke kampung',closet:'Ganti outfit',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
  function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){
   q('header strong').textContent='Rumahku　•　Hari '+data.day
@@ -262,7 +269,8 @@ export async function bedroom(data,save,done,wear=()=>{}){
  function use(){
   if(!near||phase!=='walk')return
   time=0;dest=null;pad.clear()
-  if(near==='fan'){room.fan=!room.fan;hero.greet();return say(room.fan?'Kipas dinyalakan':'Kipas dimatikan')}
+  if(near==='portal')return finish('portal')
+   if(near==='fan'){room.fan=!room.fan;hero.greet();return say(room.fan?'Kipas dinyalakan':'Kipas dimatikan')}
   if(near==='comics'||near==='poster'){
    phase='inspect';ctl.hidden=true
    const panel=document.createElement('aside')
@@ -348,7 +356,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
    const action=q('[data-use]')
    if(action.dataset.target!==(near||'walk')){
     action.dataset.target=near||'walk'
-    action.innerHTML=createElement(({exit:DoorOpen,closet:Shirt,sleep:Bed,pc:Monitor,comics:BookOpen,fan:Fan,poster:Photo})[near]||Footprints).outerHTML
+    action.innerHTML=createElement(({portal:DoorOpen,exit:DoorOpen,closet:Shirt,sleep:Bed,pc:Monitor,comics:BookOpen,fan:Fan,poster:Photo})[near]||Footprints).outerHTML
     action.setAttribute('aria-label',names[near]||'Dekati perabot')
     ctl.firstChild.textContent=names[near]||''
     action.disabled=!near
@@ -389,10 +397,10 @@ export async function bedroom(data,save,done,wear=()=>{}){
   if(location.search.includes('stats'))window.roomStats={posters:room.frames.length,hair:opt.avatar.hairColor,skin:opt.avatar.skin,near,suit:opt.avatar.suit,phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
   halo.visible=patch.visible=opt.timeOfDay!=='night';r.render(scene,cam);raf=requestAnimationFrame(loop)
  }
- function finish(){
+ function finish(result=false){
   if(closed)return
   closed=true;photos.close();controller.abort();cancelAnimationFrame(raf);hero.dispose()
-  disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(false)
+  disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(result)
  }
  function back(){if(phase==='inspect'){q('#readable')?.remove();phase='walk';ctl.hidden=false}else if(phase==='pc')stand();else if(phase==='walk'){dest='exit';if(pos.x>2.22&&pos.z>1.12){near='exit';use()}}}
  on('keydown',e=>{if(phase!=='walk')return

@@ -1,3 +1,4 @@
+import {wake} from './glow-wake.js'
 import {tr} from './island-language.js'
 import {dolphins} from './dolphins.js'
 import * as T from 'three'
@@ -43,6 +44,7 @@ function deck(){
 const pier=(x,z,r=0)=>x< -25.27+r&&x> -34-r&&abs(z-17.75)<1.52+r
 const waterY=(x,z,t)=>-.108+swell(x,z,t,.068)+.022*sin(2.35*x-t*1.36+.32*sin(z*.61))
 export function shoreline(parent){
+ const pulse=wake(parent,waterY)
  const pod=dolphins(parent,waterY)
  const boat=jet(parent,0x098c98),surf=deck()
  parent.add(surf);boat.scale.setScalar(.8)
@@ -181,7 +183,7 @@ export function shoreline(parent){
    }
    return yaw+(r&&!boat?1.15:0)
   },
-  dolphins:pod.stats,
+  dolphins:pod.stats,pulse,
   draw(t,dt,cam,x,z,sound,fly){
    pod.update(t,cam,x,z,sound)
    for(const o of spots){

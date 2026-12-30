@@ -55,7 +55,7 @@ export function details(scene, block) {
   bake(marketProps)
 
   // curb stones and narrow open drains through the planting strips
-  for (const z of [3.04, 16.04, 29.04])
+  for (const z of [3.04, 16.04])
     for (const x of [-14, 0, 14]) {
       if (x === 0 && z === 16.04) continue
       const g = group(scene, x, 0, z)

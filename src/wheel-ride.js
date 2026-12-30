@@ -56,7 +56,7 @@ export function passenger(hud,cam,spin,say,leave,snap,pause,midway,phone){
  let car=null,pov=false,az=.47,pitch=.13,drag,elapsed=0,boarding=false
  const origin=new T.Vector3(),target=new T.Vector3(),eye=new T.Vector3()
  function label(){
-  device.innerHTML=symbol('camera');device.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>'
+  device.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>'
   device.ariaLabel=tr('Hape','Phone')
   photo.innerHTML=symbol('camera');photo.setAttribute('aria-label',say('snap'))
   rest.innerHTML=symbol('pause');rest.setAttribute('aria-label',say('pause'))

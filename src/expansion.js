@@ -1,8 +1,7 @@
 import {loadArt} from './art.js'
-import {prepare} from './village.js'
 export async function start(id,opt,done){
- const mod=await import('./trails.js')
- await Promise.all([loadArt(),id==='metro'?prepare(['TrafficLight','Streetlight_Single','Sign_Triangle']):import('./diorama.js').then(m=>m.loadSet())])
- try{return await mod.trail(id,opt,done)}
+ if(id!=='ketapel')throw new Error('Unknown outdoor game')
+ const [mod]=await Promise.all([import('./sling.js'),loadArt(),import('./diorama.js').then(m=>m.loadSet())])
+ try{return mod.sling(opt,done)}
  catch(error){document.getElementById('arc11')?.disposeArcade?.();throw error}
 }

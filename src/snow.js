@@ -44,7 +44,11 @@ function snowCover(scene,amount,texture) {
           vec2 p=snowPoint.xz;
           float powder=texture2D(snowNoise,p*.24).r;
           float drifts=texture2D(snowNoise,p*.011).r*.73 + texture2D(snowNoise,p*.055).r*.27;
-          float up=smoothstep(.28,.84,snowPoint.w+.22*(drifts-.4));
+          float facing=snowPoint.w;
+          #ifdef DOUBLE_SIDED
+            if(!gl_FrontFacing)facing=-facing;
+          #endif
+          float up=smoothstep(.24,.76,facing+.22*(drifts-.4));
           float mask=up;
           #if SNOW_KIND == 1
             // Leave a pair of broad, meandering wheel tracks on the lanes.
@@ -54,10 +58,10 @@ function snowCover(scene,amount,texture) {
             float tracks=1.-smoothstep(.045,.18,dist+.06*(drifts-.5));
             mask=(.72+.25*smoothstep(.16,.79,drifts))*(1.-.34*tracks);
           #elif SNOW_KIND == 2
-            mask=up*(.56+.42*drifts);
+            mask=up*(.74+.32*drifts);
           #elif SNOW_KIND == 3
             float rim=1.-smoothstep(2.7,4.2,snowPoint.y);
-            mask=smoothstep(.14,.47,snowPoint.w+.12*drifts)*smoothstep(.68,1.43,snowPoint.y);
+            mask=smoothstep(.14,.47,facing+.12*drifts)*smoothstep(.68,1.43,snowPoint.y);
           #elif SNOW_KIND == 5
             mask=.985;
           #else
@@ -73,7 +77,7 @@ function snowCover(scene,amount,texture) {
 
 export function snowfall(scene,actors,lights) {
   const texture=driftMap(), amount={value:0}
-  const undo=snowCover(scene,amount,texture)
+  const undo=snowCover(scene,amount,texture),late=[]
   const time={value:0}, ratio={value:1}
   const lamps={value:lights.map(()=>new T.Vector4())}
   // Each layer uses one GPU draw. Anchoring the lattice in world space keeps
@@ -130,6 +134,10 @@ export function snowfall(scene,actors,lights) {
     return flakes
   })
   return {
+    add(group){
+      group.traverse(o=>{if(o.isMesh&&o.material?.isMeshStandardMaterial&&!o.material.transparent)o.userData.snow=2})
+      late.push(snowCover(group,amount,texture))
+    },
     update(active,t,cam,q,k,dpr){
       amount.value=active?1:0
       scene.userData.winter=active
@@ -143,6 +151,6 @@ export function snowfall(scene,actors,lights) {
       lights.forEach(({light},i)=>lamps.value[i].set(...light.position.toArray(),Math.min(1,light.intensity*.18)))
     },
     count:()=>layers.map(o=>o.visible?o.geometry.drawRange.count:0),
-    dispose(){undo();texture.dispose();for(const o of layers){o.geometry.dispose();o.material.dispose()}},
+    dispose(){for(const restore of late)restore();undo();texture.dispose();for(const o of layers){o.geometry.dispose();o.material.dispose()}},
   }
 }
