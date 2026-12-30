@@ -44,7 +44,7 @@ try{
   await page.mouse.down()
   await page.waitForFunction(()=>window.clashStats.mode==='result',null,{timeout:500000})
   await page.mouse.up();await snap('result14');console.log('end',await stats())
-  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('melati.pletokan.v1')).matches===1))
+  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('nostalgia.pletokan.v1')).matches===1))
   await go('choose');await go('gun1');await go('start')
   await until(()=>clashStats.kind===1&&clashStats.mode==='play'&&clashStats.time>.3)
   await page.mouse.down();await page.mouse.up()

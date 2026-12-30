@@ -324,7 +324,7 @@
         nextBtn.style.display = 'none';
 
         if (gl.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('gelang',!!(isWin)); sound.playEnd(isWin);
           if (gl.endlessPrizes > meta.glEndless.bestPrizes) meta.glEndless.bestPrizes = gl.endlessPrizes;
           if (gl.score > meta.glEndless.bestScore) meta.glEndless.bestScore = gl.score;
           saveMeta();
@@ -338,7 +338,7 @@
           const prog = gl.goalPrizes > 0 ? (gl.wonPrizes / gl.goalPrizes) : 0;
           const partial = !isWin && gl.mode === 'level' && prog >= 0.45;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('gelang',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (gl.mode === 'daily') {

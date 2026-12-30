@@ -214,7 +214,7 @@ export function cat4DirSprite(parent, key, scaleW = 0.86, scaleH = 0.86, shadeW 
   }
 }
 
-// Builds the 100% pure pixel-art sprite diorama across all of Kampung Melati (zero 3D geometric buildings/trees/props!)
+// Builds the 100% pure pixel-art sprite diorama across all of Pulau Nostalgia (zero 3D geometric buildings/trees/props!)
 export function buildPixelWorld(scene) {
   const root = group(scene)
   const billboards = []
@@ -249,12 +249,12 @@ export function buildPixelWorld(scene) {
     billboards.push({ mesh, baseX: x, baseY: h * 0.5 - 0.04, sway, phase: x * 0.37 + z * 0.29 })
   }
 
-  // 1. ALL VILLAGE BUILDINGS & LANDMARKS (100% crisp pixel-art sprites at exact Kampung Melati coordinates!)
+  // 1. ALL VILLAGE BUILDINGS & LANDMARKS (100% crisp pixel-art sprites at exact Pulau Nostalgia coordinates!)
   const buildings = [
     ['bldg-rumah', 0, -4.0, 7.2, 6.3], // Rumahku
     ['bldg-posronda', -14, -3.6, 6.2, 6.0], // Pos Ronda
-    ['bldg-warung', 14, -4.0, 7.2, 6.4], // Warung Bu Sari
-    ['bldg-school', -14, 11.2, 7.8, 6.3], // SD Tunas Jaya
+    ['bldg-warung', 14, -4.0, 7.2, 6.4], // Warung Nostalgia
+    ['bldg-school', -14, 11.2, 7.8, 6.3], // SD Nostalgia
     ['bldg-toko', 14, 11.2, 6.8, 6.4], // Toko Mainan / Bengkel
     // Background village houses framing the east & west edges
     ['bldg-rumah', -26, -4.2, 7.0, 6.1],

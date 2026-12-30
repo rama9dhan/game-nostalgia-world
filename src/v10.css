@@ -14,7 +14,6 @@
 #postcard{position:fixed;inset:0;background:#47342490;display:grid;place-items:center;backdrop-filter:blur(10px)}
 #postcard article{position:relative;width:min(92vw,76dvh,510px);max-height:96dvh;overflow:auto;padding:19px 6px;background:#fff2d6;text-align:center;color:#614120;rotate:-1deg;border:2px solid #b27a40;border-radius:14px;box-shadow:0 12px 30px #43261555}
 #postcard strong{letter-spacing:3px}
-#postcard .view{background:url('/postcard.webp') 6.6% 57.8% / 238% auto;width:96%;aspect-ratio:1.76;border-radius:7px;margin:10px auto}
 #postcard h2{margin:4px 0;color:#51331d;font-size:19px}
 #postcard .trail{width:80%;height:14px;margin:36px auto 4px;background:#ae784d;border:3px double #724320;border-radius:18px}
 .trail i{display:block;position:relative;background:linear-gradient(90deg,#e48323,#ffce58);border-radius:9px;width:2%;height:100%;transition:width .25s}

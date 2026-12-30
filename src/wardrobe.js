@@ -51,7 +51,7 @@ const options = {
     ['Jilbab krem', 'Cream hijab'],
     ['Jilbab biru dongker', 'Navy hijab'],
     ['Pita rambut', 'Hair ribbon'],
-    ['Bando melati', 'Jasmine crown'],
+    ['Bando bunga', 'Jasmine crown'],
   ],
   glasses: [
     ['Kacamata', 'Glasses'],

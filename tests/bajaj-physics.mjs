@@ -3,9 +3,9 @@ import { course } from '../src/adventures/bajaj/course.js'
 import { race, tick } from '../src/pencil/race.js'
 import { nodes, selectCourse, at, length } from '../src/pencil/track.js'
 import { stock } from '../src/pencil/setup.js'
-const melati = at(0)
+const nostalgia = at(0)
 selectCourse(course)
-assert(melati.distanceTo(at(0)) > 10)
+assert(nostalgia.distanceTo(at(0)) > 10)
 let distance = 0
 for (const [i, n] of nodes.entries()) {
   assert(Math.abs(n.k) < 0.04)
@@ -45,5 +45,5 @@ tick(collision,{steer:1})
 assert(a.side<0 && a.v<46 && collision.events.some(e=>e.type==='wall'))
 console.log('Vehicle and rail impacts OK')
 selectCourse()
-assert(at(0).distanceTo(melati) < 0.00001)
-console.log('Melati track restored')
+assert(at(0).distanceTo(nostalgia) < 0.00001)
+console.log('Nostalgia track restored')

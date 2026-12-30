@@ -847,7 +847,7 @@
         dm.flyAnims = [];
         dm.popTexts = [];
         dmUpdateDock();
-        sound.playEnd(won);
+        window.gnReportWin?.('domino',!!(won)); sound.playEnd(won);
 
         // Update persistent statistics
         meta.dmStats.matches += 1;

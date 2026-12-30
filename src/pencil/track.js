@@ -5,8 +5,8 @@ export const length = 3850,
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 export const wrap = (s) => ((s % length) + length) % length
 
-// Scenic Non-Crossing Sakura Circuit (Kampung Melati — Zero Overpass)
-export const melati = [
+// Scenic Non-Crossing Sakura Circuit (Pulau Nostalgia — Zero Overpass)
+export const nostalgia = [
   [-440, 8, 40], [-440, 8, -155], [-405, 12, -295], [-285, 16, -370],
   [-140, 14, -365], [-15, 8, -320], [110, 6, -355], [255, 14, -375],
   [395, 18, -335], [490, 16, -235], [505, 10, -110], [445, 6, -10],
@@ -17,9 +17,9 @@ export const melati = [
 
 export const MAPS = [
   {
-    id: 'melati',
-    nameId: 'Kampung Melati · Siang',
-    nameEn: 'Melati Circuit · Day',
+    id: 'nostalgia',
+    nameId: 'Pulau Nostalgia · Siang',
+    nameEn: 'Nostalgia Circuit · Day',
     bajajNameId: 'Piala Jakarta · Senja',
     bajajNameEn: 'Jakarta Cup · Sunset',
     tagId: 'Cerah · Klasik',
@@ -85,7 +85,7 @@ export const MAPS = [
 
 let active
 export let nodes
-export function selectCourse(course = melati) {
+export function selectCourse(course = nostalgia) {
   if (active === course) return
   active = course
   const points = course.map((p) => new V(...p))

@@ -466,7 +466,7 @@
           document.getElementById('tt-end-cov').textContent = `${dispCov}%`;
           document.getElementById('tt-end-discs').textContent = String(tt.discsLeft);
         }
-        sound.playEnd(isWin);
+        window.gnReportWin?.('tutup',!!(isWin)); sound.playEnd(isWin);
         document.getElementById('overlay-tt-end').classList.remove('hidden');
       }
 

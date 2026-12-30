@@ -1,0 +1,29 @@
+
+body #postcard{background:radial-gradient(ellipse at 50% 62%,#fff8df,#ffe2ab);backdrop-filter:none}
+body #postcard article{background:none;rotate:none;box-shadow:none;border:none;padding:94px 7px 24px;width:min(86vw,434px);overflow:visible}
+body #postcard .trail{height:16px;background:#f6d59e;border:3px solid #fff9eb;box-shadow:0 1px 4px #b8774555;margin:10px auto 17px}
+body #postcard .trail i{background:linear-gradient(90deg,#ed9432,#ffc346 62%,#00a798);min-width:2%}
+body #postcard .trail svg{height:62px;width:102px;bottom:6px;right:-48px;animation:none;overflow:visible;filter:drop-shadow(0px 4px 1px #bf742933)}
+body #postcard h2{font-size:16px;color:#864220;font-family:Nunito,sans-serif}
+body #postcard small{display:inline-block;min-width:40px;color:#006f68;font-size:15px}
+.bound{transform-origin:58px 34px;animation:bound .53s infinite}
+.stride{transform-origin:72px 39px;animation:stride .53s infinite}
+.stride.hind{transform-origin:46px 40px;animation-direction:reverse}
+.stride.far{animation-delay:-.079s}
+.tail{transform-origin:42px 37px;animation:swish .53s infinite}
+@keyframes bound{0%,100%{transform:translateY(-3px) scale(1.04,.94)}30%{transform:translateY(2px) rotate(4deg)}60%{transform:translateY(-1px) scale(.9,1.08)}80%{transform:rotate(-5deg)}}
+@keyframes stride{0%,100%{transform:rotate(-19deg)}45%{transform:rotate(84deg)}72%{transform:rotate(49deg) scale(.86)}}
+@keyframes swish{0%,100%{transform:rotate(-17deg)}50%{transform:rotate(23deg)}}
+#hud #lens button[data-cam]:not([data-cam=exit]){display:flex;align-items:center;gap:.6em;justify-content:center;width:100%;min-height:46px;margin-top:6px}
+
+#heights{position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(67px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#hud #heights .heightBtn,#heights output{display:flex;align-items:center;justify-content:center;pointer-events:auto;border:2px solid #fff2d5;background:linear-gradient(#176b6c,#095053);color:#fff7dc;border-radius:28px;font:900 13px Nunito,sans-serif;min-height:43px;padding:0 12px;box-shadow:0 2px 5px #45271555;gap:6px;touch-action:none}
+#hud #heights svg{width:24px;height:24px;transform:none}
+#hud #heights [data-height=up] svg{transform:rotate(-45deg)}
+#hud #heights [data-height=down] svg{transform:rotate(135deg)}
+#hud #heights .heightBtn:active{background:#ea8836}
+#heights output{font-size:12px;min-height:23px;padding:0 10px;border-width:1px;background:#193943cc;pointer-events:none}
+#hud #heights [hidden],#hud #heights[hidden],#hud.vertical #loads,#hud.vertical #prompt,#hud.vertical #action,#hud.vertical [data-action=phone],#hud.vertical [data-action=map],#hud.vertical [data-emote],#hud.clean #heights,#hud.onWheel #heights{display:none!important}
+#hud #heights.vertical{left:auto;right:max(16px,env(safe-area-inset-right));top:auto;bottom:calc(20px + env(safe-area-inset-bottom));align-items:flex-end}
+#hud #heights.vertical [data-height=up],#hud #heights.vertical [data-height=down]{width:59px;height:57px;border-radius:50%}
+@media(max-height:480px),(max-width:480px){#hud #heights{top:calc(57px + env(safe-area-inset-top))}#hud #heights.vertical{bottom:9px;top:auto;gap:5px}#hud #heights .heightBtn{font-size:11px;min-height:34px;padding:0 8px}}

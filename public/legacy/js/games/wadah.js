@@ -378,7 +378,7 @@
         nextBtn.style.display = 'none';
 
         if (wd.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('wadah',!!(isWin)); sound.playEnd(isWin);
           if (wd.wave > meta.wdEndless.bestWave) meta.wdEndless.bestWave = wd.wave;
           if (wd.score > meta.wdEndless.bestScore) meta.wdEndless.bestScore = wd.score;
           saveMeta();
@@ -392,7 +392,7 @@
           const prog = wd.targetScore > 0 ? (wd.score / wd.targetScore) : 0;
           const partial = !isWin && wd.mode === 'level' && prog >= 0.45;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('wadah',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (wd.mode === 'daily') {

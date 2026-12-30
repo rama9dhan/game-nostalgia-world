@@ -75,11 +75,11 @@ export const labels = {
   blocked: ['Jalur tertutup', 'Path blocked'],
   retry: ['Coba lagi', 'Retry'],
   error: [
-    'Dunia 3D membutuhkan WebGL 2. Kamu tetap bisa Main Langsung.',
-    'The world needs WebGL 2. Quick Play is still available.',
+    'Gagal memuat permainan',
+    'Game could not load',
   ],
   loading: ['Tunggu ya..', 'Please wait..'],
-  village: ['Kampung Melati', 'Melati Village'],
+  village: ['Pulau Nostalgia', 'Nostalgia Island'],
   start: [
     'Mulai dari gang warung? Posisi sebelumnya akan diganti.',
     'Start by the shop? This replaces your saved position.',

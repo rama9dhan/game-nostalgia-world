@@ -3,7 +3,7 @@ import {palm} from './land.js'
 import {group,bake,box,pole,ball,cyl,shadow} from './art.js'
 import {model,mesh,tex} from './village.js'
 const {sin,cos,PI}=Math
-const neon=['SOTO BETAWI','MELATI FM','APOTEK','JAYA MOTOR','SENEN','BAKMI 88','KOPI MALAM','FOTO KILAT']
+const neon=['SOTO BETAWI','NOSTALGIA FM','APOTEK','JAYA MOTOR','SENEN','BAKMI 88','KOPI MALAM','FOTO KILAT']
 const colors=['#fa3c71','#40f6ff','#c55fff','#ffac46']
 export function circuit(scene){
  const L=1120,side=8.25

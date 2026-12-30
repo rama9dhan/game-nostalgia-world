@@ -42,16 +42,64 @@ export function contactFX(parent){
  const tracks=[],last=new WeakMap()
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
  const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
- const pool=[],stats={paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
- const pigment={snow:new T.Color(0x7688aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
+ const pool=[],stats={sand:0,tire:0,lanes:0,paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
+ const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x7688aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
   d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
+ }
+ // A rolling trail stores arc-length samples, independent of frame rate.
+ const path=[],tread=document.createElement('canvas')
+ tread.width=64;tread.height=128
+ const ink=tread.getContext('2d')
+ ink.fillStyle='#ffffff7d';ink.fillRect(2,0,60,128);ink.strokeStyle='#fff';ink.lineWidth=9
+ for(let y=-14;y<145;y+=32){
+   ink.beginPath();ink.moveTo(3,y);ink.lineTo(29,y+12);ink.lineTo(60,y);ink.stroke()
+ }
+ const tires=make(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),768,{map:new T.CanvasTexture(tread),opacity:.72,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-1})
+ const alpha=new T.InstancedBufferAttribute(new Float32Array(768),1)
+ tires.geometry.setAttribute('soleAlpha',alpha)
+ tires.material.onBeforeCompile=marks.material.onBeforeCompile
+ let lastTire
+ function roll(t,x,y,z,yaw,mode,kind){
+  if(lastTire?.mode!==mode){path.length=0;lastTire=null}
+  const p={x,y,z,mode,kind},q=lastTire
+  if(!kind||q?.kind!==kind||Math.hypot(q.x-x,q.z-z)>.92)lastTire=p
+  else{
+   const dx=x-q.x,dz=z-q.z,length=Math.hypot(dx,dz)
+   if(length>.089){
+    const segments=Math.ceil(length/.18)
+    for(let i=0;i<segments;i++){
+     const u=(i+.5)/segments,cx=q.x+dx*u,cz=q.z+dz*u
+     const sand=beach(cx,cz)<5.15
+     if(y>.065||y<-.115||cx< -25.35&&cx> -34&&Math.abs(cz-17.75)<1.55)continue
+     const ground=mode==='snow'?'snow':sand?'sand':'soil'
+     path.push({x:cx,y:q.y+(y-q.y)*u+(ground==='snow'?.048:.026),z:cz,t,angle:Math.atan2(dx,dz),length:length/segments,ground,kind})
+     stats.tire++
+    }
+    lastTire=p
+   }
+  }
+  while(path.length&&(path.length>384||t-path[0].t>=13))path.shift()
+  tires.count=0
+  for(const f of path){
+   const board=f.kind==='board'
+   for(const side of board?[-.103,.103]:[0]){
+    d.rotation.set(0,f.angle,0)
+    d.position.set(f.x+side*Math.cos(f.angle),f.y,f.z-side*Math.sin(f.angle))
+    const k=tires.count
+    tires.setColorAt(k,pigment[f.ground]);alpha.setX(k,(1-T.MathUtils.smoothstep(t-f.t,6,13))*(f.ground==='soil'?.58:.98))
+    put(tires,board?.045:f.kind==='vespa'?.112:.057,1,f.length+.009)
+   }
+  }
+  stats.lanes=tires.count
+  if(tires.count)alpha.needsUpdate=tires.instanceMatrix.needsUpdate=tires.instanceColor.needsUpdate=true
  }
  function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0,cats=[]){
   if(wheels){x-=.39*Math.sin(yaw);z-=.39*Math.cos(yaw)}
   const snow=opt.season==='winter',wet=opt.wet||['rain','storm'].includes(opt.weather)
   const mode=snow?'snow':wet?'wet':'dry'
+  roll(t,x,y,z,yaw,mode,walking?wheels:false)
   if(prev?.mode!==mode)pool.length=0
   const travel=prev?Math.hypot(x-prev.x,z-prev.z):0
   if(walking&&travel<.76)dist+=travel
@@ -62,11 +110,11 @@ export function contactFX(parent){
    const px=x+step*.087*Math.cos(yaw),pz=z-step*.087*Math.sin(yaw)
    const lane=Math.min(Math.abs(Math.abs(px)-7),Math.abs(pz-4.75-13*T.MathUtils.clamp(Math.round((pz-4.75)/13),0,2)))
    const road=lane<1.41&&px> -21&&px<37&&pz<32&&pz> -6
-   const pier=px< -25.3&&Math.abs(pz-17.75)<1.56
+   const pier=px< -25.3&&px> -34&&Math.abs(pz-17.75)<1.56
    const tide=beach(px,pz)<.61&&!pier
    const hard=pier||y>.05||px>-19.4&&px<19.8&&pz>24.2&&pz<31.92
    const poolLevel=.64*noise(px*.87,pz*.87)+.24*noise(px*3.4,pz*3.4)+.12*noise(px*15,pz*15)
-   const kind=tide?'water':snow&&!wheels?'snow':wet&&road&&poolLevel>.33&&!pier?'water':hard||road?null:wet&&!wheels?'mud':speed>2.2?'soil':null
+   const kind=tide?'water':snow&&!wheels?'snow':!wheels&&beach(px,pz)<5.15&&!pier?'sand':wet&&road&&poolLevel>.33&&!pier?'water':hard||road?null:wet&&!wheels?'mud':speed>2.2?'soil':null
    if(kind){
     pool.push({x:px,z:pz,y:y+(snow?.046:.024),yaw:Math.PI+yaw+.075*step,t,kind,wheels})
     if(pool.length>64)pool.shift()
@@ -83,10 +131,10 @@ export function contactFX(parent){
    const shore=beach(p.x,p.z),sand=shore<5.15&&p.y<.065
    if(!old||dist>.81||cat.active||cat.from||!(sand||snow||wet||p.y<.055&&shore>5.15)||Math.hypot(p.x-x,p.z-z)>17)continue
    const yaw=Math.atan2(dx,dz),u=p.x+.043*s*Math.cos(yaw),v=p.z-.043*s*Math.sin(yaw)
-   const kind=snow?'snow':wet&&!sand?'mud':'soil'
+   const kind=snow?'snow':sand?'sand':wet?'mud':'soil'
    const lane=Math.min(Math.abs(Math.abs(u)-7),Math.abs(v-4.75-13*T.MathUtils.clamp(Math.round((v-4.75)/13),0,2)))
    const road=lane<1.41&&u> -21&&u<37&&v<32&&v> -6
-   const pier=u< -25.3&&Math.abs(v-17.75)<1.56
+   const pier=u< -25.3&&u> -34&&Math.abs(v-17.75)<1.56
    const poolLevel=.64*noise(u*.87,v*.87)+.24*noise(u*3.4,v*3.4)+.12*noise(u*15,v*15)
    const splash=!pier&&(shore<.56||(!snow&&wet&&road&&poolLevel>.33))
    if(splash)stats.catWater++

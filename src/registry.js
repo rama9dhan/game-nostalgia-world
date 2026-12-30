@@ -2,7 +2,7 @@ import { catalog } from './catalog.js'
 // Each activity position is relative to the area's center. +Z points down the lane.
 export const zones = [
   ['home', 'Rumahku', 'Home', 0, 0, {}],
-  ['shop', 'Warung Bu Sari', 'Corner Store', 14, 0, { congklak: [-2.3, 0] }],
+  ['shop', 'Warung Nostalgia', 'Nostalgia Stall', 14, 0, { congklak: [-2.3, 0] }],
   [
     'field',
     'Lapangan',
@@ -14,15 +14,15 @@ export const zones = [
   [
     'post',
     'Pos Ronda',
-    'Watch Post',
+    'Night Watch Post',
     -14,
     0,
     { catur: [-4, 0], domino: [-1.4, 0], remi: [1.4, 0], karambol: [4, 0] },
   ],
   [
     'school',
-    'SD Tunas Jaya',
-    'Primary School',
+    'SD Nostalgia',
+    'Nostalgia Elementary',
     -14,
     13,
     { sos: [-3, 0], tutup: [0, 0], ulartangga: [3, 0] },

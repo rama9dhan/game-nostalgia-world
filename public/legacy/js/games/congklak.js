@@ -604,7 +604,7 @@
           document.getElementById('cg-end-badge').textContent = `${cgModeLabel()} • ${cg.N} ${settings.lang === 'en' ? 'Holes' : 'Lubang'}`;
         }
 
-        sound.playEnd(isWin || isDraw);
+        window.gnReportWin?.('congklak',!!(isWin)); sound.playEnd(isWin || isDraw);
 
         const _cgEndNames = (Array.isArray(window._cgPartyNames) && window._cgPartyNames.length >= 2) ? window._cgPartyNames : [t('cgP1Turn'), t('cgP2Turn')];
         const _cgEndP1 = _cgEndNames[0] || t('cgP1Turn'), _cgEndP2 = _cgEndNames[1] || t('cgP2Turn');

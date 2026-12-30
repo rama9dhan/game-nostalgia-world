@@ -314,7 +314,7 @@
           const fullWin = by.score >= by.target;
           const partial = !fullWin && by.mode === 'level' && by.score >= passTarget; // intentional: >=45% clears with 1 star cap
           const isWin = fullWin || partial;
-          if (isWin) sound.playEnd(true);
+          if (isWin) { window.gnReportWin?.('buaya',true); sound.playEnd(true); }
           else sound.playBuzzer();
           let earned = 0;
           if (isWin) {

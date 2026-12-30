@@ -49,6 +49,6 @@ try{
  const tracks=await page.evaluate(()=>worldStats.tracks);console.log('dry paws',tracks);assert.equal(tracks.catWater,0)
  await until(()=>worldStats.dolphins.air>0&&worldStats.dolphins.foam>0)
  console.log('pod',await page.evaluate(()=>worldStats.dolphins))
- assert.equal(await page.evaluate(()=>worldStats.dolphins.count),4)
+ assert.equal(await page.evaluate(()=>worldStats.dolphins.count),12)
 assert.deepEqual(errors,[])
 }catch(e){console.log(await stats().catch(()=>[]),errors);await snap('error'+process.argv[1].split(/[\\/]/).pop()).catch(()=>{});throw e}finally{await browser.close()}

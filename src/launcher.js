@@ -94,7 +94,7 @@ export function leave() {
   surface.hidden = true
   session = null
   window.focus()
-  s.done()
+  s.done(s.won===true)
 }
 addEventListener('message', (e) => {
   const s = session,
@@ -107,7 +107,8 @@ addEventListener('message', (e) => {
     d.id !== s.id
   )
     return
-  if (d.type === 'exit' && s.phase === 'active') leave()
+  if(d.type==='win'&&s.phase==='active')s.won=true
+  else if (d.type === 'exit' && s.phase === 'active') leave()
   else if (d.type === 'error') s.fail()
   else if (d.type === 'ready' && s.phase === 'launching') {
     s.phase = 'active'

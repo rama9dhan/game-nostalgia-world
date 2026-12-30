@@ -24,7 +24,7 @@ function snowCover(scene,amount,texture) {
     const mat=o.material
     if(!mode || !mat || patched.has(mat)) return
     const prev=mat.onBeforeCompile, key=mat.customProgramCacheKey
-    const cache=key.call(mat)+'-melati-frost-'+mode
+    const cache=key.call(mat)+'-nostalgia-frost-'+mode
     patched.set(mat,()=>{mat.onBeforeCompile=prev; mat.customProgramCacheKey=key; mat.needsUpdate=true})
     mat.customProgramCacheKey=()=>cache
     mat.onBeforeCompile=function(shader,renderer){

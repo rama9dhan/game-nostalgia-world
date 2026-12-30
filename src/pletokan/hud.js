@@ -1,3 +1,5 @@
+import {records} from '../storage.js'
+import { arenaRecord } from "../../save-compat.js"
 import {createElement, ChevronsRight, ShieldHalf, Tornado, Pause, ArrowLeft, Play, RotateCw, Crosshair, ChevronUp, ChevronDown, Trophy, Repeat2, Target, Shield, Wind, Zap, Check, X, Sparkles} from 'lucide'
 import {Vector3} from 'three'
 import {duration,winAt,arsenal,skills,cooldown,names} from './duel.js'
@@ -9,8 +11,8 @@ const signs=[ChevronsRight,ShieldHalf,Tornado]
 const keys=['Q','E','F']
 const labels=['Turbo','Mika','Badai']
 const logo='<strong class="pc-title">PLETOKAN<span>CLASH</span></strong>'
-const record='melati.pletokan.v1'
-const best=()=>{try{return JSON.parse(localStorage.getItem(record))||{}}catch{return {}}}
+const record=arenaRecord
+const best=()=>{try{return JSON.parse(records.getItem(record))||{}}catch{return {}}}
 const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 const press=(act,text,symbol,m='')=>`<button class="${m}" data-go="${act}">${icon(symbol)}${text}</button>`
 const exit=press('exit','Kembali',ArrowLeft,'pc-exit')
@@ -83,7 +85,7 @@ export function hud(root,touch,prefs){
    let personal=a.kills>(b.kills||0)
    b.kills=Math.max(a.kills,b.kills||0);b.wins=(b.wins||0)+Number(blue>red);b.matches=(b.matches||0)+1
    b.damage=Math.max(b.damage||0,Math.round(a.damage))
-   try{localStorage.setItem(record,JSON.stringify(b))}catch{}
+   try{records.setItem(record,JSON.stringify(b))}catch{}
    layer.innerHTML=`<article>${tagline}<h1>${blue>red?'Tim biru menang!':blue===red?'Duel seri':'Tim jingga menang'}</h1><div class="pc-total"><b class="pc-t0">${blue}</b> – <b class="pc-t1">${red}</b></div>
    <div class="pc-line">${icon(personal?Sparkles:Trophy)} ${personal?'REKOR BARU':'REKOR'} · ${b.kills} ELIMINASI</div>
    <div class="pc-results">${[a.kills,Math.round(a.damage),a.blocks].map((v,i)=>`<span><b>${v}</b>${['Eliminasi','Kerusakan','Diblokir'][i]}</span>`).join('')}</div>

@@ -1,4 +1,4 @@
-KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V18
+PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V19
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,13 +8,25 @@ KAMPUNG MELATI    /    GAME NOSTALGIA WORLD    /    V18
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Yang baru di V18
+Yang baru di V19
+
+• Tekan T di tempat terbuka atau ketuk Baling-Baling untuk terbang.
+  WASD atau analog mengatur arah. Spasi naik, Shift turun. T untuk mendarat.
+• Berenanglah sampai keluar dari air dangkal lalu tekan T atau ketuk Selam.
+  Naik dan turun dengan Spasi dan Shift atau panah di layar. Tekan T kembali
+  untuk muncul ke permukaan. Di dekat pantai karakter otomatis naik.
+• Y berganti antara kamera bebas dan sudut pandang mata pemain.
+  Seret untuk melihat sekeliling. Buka menu kamera dengan C.
+• Coba Fall di lapangan dan bandingkan daun jingga dengan kelapa hijau.
+  Snow menyelimuti bagian atas daun. Coba juga mode English untuk papan 3D.
+
+Wisata pulau
 
 • Di Pasar Malam, dekati gerbang bianglala dengan tangan kosong.
   Ketuk Naik Bianglala atau tekan E. Seret layar untuk melihat sekeliling.
-  Kamera POV dan Sinematik bisa ditukar dengan C. Gunakan Turun atau E
+  Ganti sudut pandang kabin dengan C. Gunakan Turun atau E
   untuk kembali ke pintu masuk.
-• Di pantai dekat dermaga, lihat ke arah laut untuk memotret empat lumba-lumba.
+• Di pantai dekat dermaga, lihat ke arah laut untuk memotret tiga kelompok lumba-lumba.
 • Di Jeda, pilih Efek Habis Hujan untuk melihat jalan memantulkan cahaya.
 • Dekati Vespa di Rumahku lalu ketuk Naik Vespa, atau tekan V.
   Gunakan WASD atau analog untuk mengemudi, K untuk klakson, X untuk rem.
@@ -38,7 +50,7 @@ Pletokan Clash
 • Q melesat, E memasang perisai, F meluncurkan pusaran.
 • Di HP, gunakan analog kiri, seret sisi kanan untuk membidik atau tahan
   tombol tembak. Ketuk amunisi untuk mengisi ulang.
-• Di kampung, buka Pintu Ajaib atau dekati stand di halaman SD Tunas Jaya.
+• Di kampung, buka Pintu Ajaib atau dekati stand di halaman SD Nostalgia.
 
 • Setelah 5 detik tanpa kena tembak, HP pulih 6 per detik. Dua bola
   bercahaya di balkon memulihkan 35 HP dan muncul lagi setelah 20 detik.
@@ -82,7 +94,7 @@ Keliling kampung
 • Dari Rumahku, lewati Lapangan sampai Pasar Malam. Jam dan cahaya berubah
   otomatis dari pagi, siang, sore hingga malam. Ketuk jam untuk mengunci waktu.
   Setelah Malam, ketukan berikutnya mengembalikan mode Otomatis.
-• Dekati ayam di sisi Warung Bu Sari. Pilih Gendong ayam atau tekan E.
+• Dekati ayam di sisi Warung Nostalgia. Pilih Gendong ayam atau tekan E.
   Tekan F atau Lepaskan untuk menurunkannya. Coba juga mendekati kucing.
 • Gunakan V untuk Vespa, Q untuk sepeda, B untuk skateboard dan J untuk melompat. V, B dan Q mengarahkan
   pemain ke kendaraan yang ditinggalkan. Tempat parkir awal di Rumahku.
@@ -93,7 +105,7 @@ Keliling kampung
 • Ketapel Buah ada di Lapangan. Metro Mini Drift bisa dimainkan dari
   Pasar Malam, Pintu Ajaib atau Main Langsung. Ujung dermaga menjadi titik awal
   Speedboat. Bajaj Express bisa diakses di samping Toko Mainan.
-• Masuk kamar dari pintu Rumahku. Di MelatiNet, buka Catatan untuk
+• Masuk kamar dari pintu Rumahku. Di NostalgiaNet, buka Catatan untuk
   menulis rencana sendiri, atau Galeri untuk melihat foto.
 
 • Dekati lemari untuk berganti pakaian, atau poster untuk memasang foto.

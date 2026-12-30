@@ -1371,7 +1371,7 @@
   function rmFinishMatch(won, subMsg) {
     rm.phase = 'ended';
     rmUpdateDock();
-    sound.playEnd(won);
+    window.gnReportWin?.('remi',!!(won)); sound.playEnd(won);
 
     const p0 = rm.players[0];
     if (won) {

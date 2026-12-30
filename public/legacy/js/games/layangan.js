@@ -242,7 +242,7 @@
         const hpPct = ly.player ? Math.max(0, Math.round(ly.player.hp)) : 0;
 
         if (ly.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('layangan',!!(isWin)); sound.playEnd(isWin);
           if (ly.cuts > meta.lyEndless.bestCuts) meta.lyEndless.bestCuts = ly.cuts;
           saveMeta();
           document.getElementById('ly-end-badge').textContent = 'Langit Endless';
@@ -256,7 +256,7 @@
           const rvDmg = (ly.rival && ly.rival.maxHp > 0 && !ly.rival.cut) ? Math.max(0, 1 - ly.rival.hp / ly.rival.maxHp) : 0;
           const prog = ly.rivalsReq > 0 ? Math.min(1, (ly.cuts + rvDmg) / ly.rivalsReq) : 0;
           const partial = false;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('layangan',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (ly.mode === 'daily') { earned = 3; claimDailyBonus('layangan'); }

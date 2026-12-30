@@ -46,7 +46,11 @@ export function sea(scene,coast=false){
    vec3 mirror=reflect(-eye,N);
    vec3 aurora=curtains(mirror,t);
    c=mix(vec3(.003,.029,.087),vec3(.009,.327,.299),shallow)*(.85-.69*night);
-   vec3 twilight=mix(vec3(.31,.49,.77),vec3(.42,.205,.145),dusk);
+   float daylight=(1.-smoothstep(.03,.88,dusk))*(1.-night);
+   vec3 reef=mix(vec3(.005,.115,.31),vec3(.006,.516,.568),smoothstep(-19.,-3.,-shore));
+   reef=mix(reef,vec3(.163,.764,.624),1.-smoothstep(.15,3.85,shore));
+   c=mix(c,reef,daylight);
+   vec3 twilight=mix(vec3(.165,.519,.89),vec3(.42,.205,.145),dusk);
    twilight=mix(twilight,vec3(.018,.041,.086)+aurora*.75,night);
    c=mix(c,twilight,.075+.66*f);
    vec2 bearing=normalize(-eye.xz+vec2(.0001));
@@ -62,12 +66,16 @@ export function sea(scene,coast=false){
    c+=vec3(.064,.194,.125)*shallow*(.33+.085*caustic)*smoothstep(.2,2.,shore)*(1.-night);
    c+=vec3(.115,.23,.185)*caustic*(1.-smoothstep(1.,5.,shore))*(1.-night);
    c+=vec3(.012,.044,.079)*night*shallow;
+   float crest=smoothstep(.62,.88,micro+.17*s.y);
+   c+=vec3(.88,1.,1.12)*daylight*(crest*pow(max(.0,1.-angle*.49),9.)*.46 + .125*caustic*shallow);
+   foam*=.64+.53*micro;
    sky=twilight;
    `:''}
    c=mix(c,vec3(.87,.97,1.)*(1.-.72*night),clamp(foam,0.,.96));
    c+=${coast?'.165*(1.-.85*night)':'1.7'}*spec*mix(vec3(1.,.93,.77),sky,.55);
    c=mix(c,sky,smoothstep(52.,158.,d)*.8);
    c=mix(c,sky*.84,smoothstep(39.,88.,d));
+   ${coast?'c+=sky*(.095*micro-.048)*smoothstep(33.,63.,d)*(1.-smoothstep(69.,115.,d));':''}
    gl_FragColor=vec4(c*(1.-.57*cloud),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>

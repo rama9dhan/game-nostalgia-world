@@ -1,3 +1,4 @@
+import {islandSeason} from '../island-language.js'
 import {group as cluster,pole as rod,bake,sign as plaque} from '../art.js'
 import {streetModel} from '../diorama.js'
 import {palm} from '../land.js'
@@ -24,6 +25,14 @@ export function boulevard(scene, banner) {
     side: T.DoubleSide,
   })
 
+  if(islandSeason==='fall'){
+    banyanMat.onBeforeCompile=s=>{
+     s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec3 leaf=diffuseColor.rgb;
+      float brightness=dot(leaf,vec3(.22,.69,.09));
+      diffuseColor.rgb=mix(leaf,vec3(1.0,.24,.018)*brightness*1.92,step(leaf.r*.78,leaf.g));`)
+    }
+  }
   let seed = 808
   const rnd = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 
@@ -82,7 +91,7 @@ export function boulevard(scene, banner) {
     if(i%24===0){
       const grove=new T.Group()
       grove.position.copy(at(i*step+12,t*19,-.14))
-      palm(grove,0,0,1.57)
+      palm(grove,0,0,1.57,islandSeason)
       scene.add(grove);blocks.push(grove)
     }
   }

@@ -276,7 +276,7 @@ export function circuit(scene, tour) {
   }
   pit.box(paper, ...at(23, 0, 9), 28, 2.41, 1.2)
   pit.end()
-  banner('MELATI   //   4WD', at(22.37, 0, 9), 15, 2.3)
+  banner('NOSTALGIA   //   4WD', at(22.37, 0, 9), 15, 2.3)
 
   return (time) => {
     flags.forEach((f, i) => {

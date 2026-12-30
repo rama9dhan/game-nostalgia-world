@@ -17,7 +17,7 @@ export function coast(scene,actors,street){
  activities(scene)
  activityBounds(street)
  const animate=sea(actors,true),shore=group(scene)
- const birds=coastline(scene,actors,street),flags=[[-4.46,10.3]].map(([x,z])=>flag(actors,x,z,3.71))
+ const birds=coastline(scene,actors,street),flags=[[-13.60,9.665]].map(([x,z])=>flag(actors,x,z,4.38))
 
   for(let i=0;i<30;i++){
   const x=-25.55-i*.285
@@ -44,7 +44,7 @@ export function coast(scene,actors,street){
  const board=group(shore,-32.1,2,16.42)
  board.rotation.y=.24
  board.translateZ(.203)
- sign(board,'TELUK MELATI',0,0,0,2.17,.38,0x0a6469)
+ sign(board,'TELUK NOSTALGIA',0,0,0,2.17,.38,0x0a6469)
  const door=group(shore,-19.83,0,.24)
  const teal=0x138984
  // Fixed back and recessed threshold seal the opening from every rear angle.
@@ -70,7 +70,7 @@ export function coast(scene,actors,street){
  }),-19.83,1.332,.235)
  bake(shore)
  return (t,period,x,z,cloud,weather)=>{
-  birds(t);flags.forEach(fn=>fn(t,weather))
+  birds(t,x,z);flags.forEach(fn=>fn(t,weather))
   animate(t,period,.068,cloud,scene.userData)
   const f=1-T.MathUtils.smoothstep(Math.hypot(x+19.83,z-.24),1.22,3.21)
   hinge.rotation.y=-1.47*f

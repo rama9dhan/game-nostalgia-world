@@ -12,10 +12,10 @@ export function companions(parent, street, onMeow, floorY) {
   // Six patrols independent of the resident switch.
   const strayDefs = [
     { id: 'stray-0', coat: 'cat-calico', speed: 1.05, pts: [[-6.5, 4.6], [6.5, 4.6], [6.5, 5.8], [-6.5, 5.8]] }, // Belang Tiga — Jalan Utama
-    { id: 'stray-1', coat: 'cat-tuxedo', speed: 1.12, pts: [[10.5, 4.4], [18.5, 4.4], [18.5, 5.6], [10.5, 5.6]] }, // Tuxedo — Warung Bu Sari
+    { id: 'stray-1', coat: 'cat-tuxedo', speed: 1.12, pts: [[10.5, 4.4], [18.5, 4.4], [18.5, 5.6], [10.5, 5.6]] }, // Tuxedo — Warung Nostalgia
     { id: 'stray-2', coat: 'cat-grey',   speed: 0.98, pts: [[-17.5, 4.6], [-9.5, 4.6], [-9.5, 5.8], [-17.5, 5.8]] }, // Abu-Abu — Pos Ronda
     { id: 'stray-3', coat: 'cat-calico', speed: 1.08, pts: [[-5.0, 17.6], [5.5, 17.6], [5.5, 16.0], [-5.0, 16.0]] }, // Belang Tiga — Lapangan
-    { id: 'stray-4', coat: 'cat-silver',   speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 18.8], [-17.2, 18.8]] }, // Abu-Abu Polos — SD Tunas Jaya
+    { id: 'stray-4', coat: 'cat-silver',   speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 18.8], [-17.2, 18.8]] }, // Abu-Abu Polos — SD Nostalgia
     { id: 'stray-5', coat: 'cat-tuxedo', speed: 1.15, pts: [[-4.5, 30.4], [5.0, 30.4], [13.5, 30.4], [5.0, 31.0]] }, // Tuxedo — Pasar Malam & Arena Ceria
   ]
   const strays = strayDefs.map((d, idx) => {
@@ -177,7 +177,11 @@ export function companions(parent, street, onMeow, floorY) {
     const {x,z}=hero.position, yaw=hero.rotation.y
     for (const o of all) {
       const root = o.rig.root
+      const ox=o.x,oz=o.z
       const dist = hypot(o.x-x,o.z-z)
+      const pursuing=o===cat&&!o.from&&!o.active
+      const fast=pursuing&&(dist>2.5||hero.userData.riding||hero.userData.board||hero.userData.speed>3.25)
+      if(pursuing&&dist>1.62)o.pause=0
       o.pause = Math.max(0,o.pause-dt)
       let pace = 0
       if (o.active) {
@@ -188,19 +192,20 @@ export function companions(parent, street, onMeow, floorY) {
         else if (o===cat) {
           if (!o.from && !street.free(o.x,o.z)) {
             place(o,x,z,yaw,1.04)
-          } else if(dist>4.2&&!o.from){
-            if(o.route?.length&&t>(o.repath||0)){o.route=null;o.repath=t+1.5}
-            pace=roam(o,x,z,dt,t)
-            if(pace>0&&dist>5.1){
-             const next=o.route?.[0]||[x,z]
-             pace=step(o,...next,dt,Math.min(8,dist))
+          } else if((dist>4.2||o.route?.length||o.stuck>.21)&&!o.from){
+            if(o.stuck>.21&&t>(o.plan||0)){
+             o.route=street.route(o.x,o.z,{x,z,parking:true});o.plan=t+.55;o.stuck=0
             }
-          } else if(hero.userData.riding){
+            if(o.route?.length&&t>(o.repath||0)){o.route=null;o.repath=t+1.5}
+            o.speed=Math.min(11,Math.max(1.24,dist*1.75))
+            if(dist<1.12){o.route=null;o.stuck=0}
+            else pace=roam(o,x,z,dt,t)
+          } else if(hero.userData.riding||hero.userData.board){
             const u=sin(yaw),v=cos(yaw)
             const side=(o.x-x)*v-(o.z-z)*u>=0?1:-1
             pace=step(o,x-1.32*u+.69*side*v,z-1.32*v-.69*side*u,dt,Math.min(6.2,2.55*dist))
           } else if (!o.pause && dist>1.22) {
-            pace=step(o,x-.73*sin(yaw)+.42*cos(yaw),z-.73*cos(yaw)-.42*sin(yaw),dt,Math.min(5.4,dist*1.6))
+            pace=step(o,x-.73*sin(yaw)+.42*cos(yaw),z-.73*cos(yaw)-.42*sin(yaw),dt,Math.min(6.4,dist*(fast?2.34:1.06)))
           } else if (!o.pause) o.yaw=atan2(x-o.x,z-o.z)
         } else if (!o.pause) {
           const [tx,tz]=o.pts[o.wp]
@@ -210,7 +215,9 @@ export function companions(parent, street, onMeow, floorY) {
             o.pause=.63+.39*(o.wp%5);o.route=null
           }
         }
-        root.position.set(o.x,floorY(o.x,o.z),o.z)
+        const ground=floorY(o.x,o.z)
+        const adjusted=Math.abs(ground-root.position.y)>.09||o.from?ground:T.MathUtils.damp(root.position.y,ground,39,dt)
+        root.position.set(o.x,Math.max(ground,adjusted),o.z)
       }
       if (!o.wasNear && dist<1.25 && !o.active) {
         o.wasNear=true; o.love=1.4
@@ -238,7 +245,10 @@ export function companions(parent, street, onMeow, floorY) {
       if(!o.from)root.rotation.y+=atan2(sin(angle),cos(angle))*(1-Math.exp(-dt*17))
       o.rig.shade.visible=!o.active && !o.from
       o.love=Math.max(0,o.love-dt)
-      o.rig.animate(dt,pace>0,contact,pace,true,o.love)
+      const actual=dt>0?hypot(o.x-ox,o.z-oz)/dt:0
+      o.stuck=pursuing&&dist>1.53&&actual<.1?(o.stuck||0)+dt:0
+      o.rate=T.MathUtils.damp(o.rate||0,pace>0&&actual<16?actual:0,21,dt)
+      o.rig.animate(dt,o.rate>.081&&!o.from,contact,o.rate,true,o.love,fast||actual>2.41||!!o.shelter)
     }
   }
   return {items,strays,cat,all,save,restore,update,toggle,petStray,poseBeside,

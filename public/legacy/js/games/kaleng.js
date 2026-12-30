@@ -430,7 +430,7 @@
         nextBtn.style.display = 'none';
 
         if (kn.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('kaleng',!!(isWin)); sound.playEnd(isWin);
           if (kn.wave > meta.knEndless.bestWave) meta.knEndless.bestWave = kn.wave;
           if (kn.endlessCans > meta.knEndless.bestCans) meta.knEndless.bestCans = kn.endlessCans;
           saveMeta();
@@ -444,7 +444,7 @@
           const prog = kn.totalCans > 0 ? (kn.fallenCans / kn.totalCans) : 0;
           const partial = !isWin && kn.mode === 'level' && prog >= 0.45;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('kaleng',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (kn.mode === 'daily') {

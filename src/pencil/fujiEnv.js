@@ -4,7 +4,7 @@ import * as T from 'three'
 // - Mini 4WD (Tamiya): Luminous Makoto Shinkai spring sakura sunrise + abundant falling petals
 // - Balap Bajaj: Dramatic cinematic golden-emerald valley twilight + falling emerald Banyan leaves
 const THEMES = {
-  melati: {
+  nostalgia: {
     skyTint: '#ffffff',
     zenith: '#3e84d4',
     ground: '#5d8a55',
@@ -197,7 +197,7 @@ function buildPmremEnv(renderer, tour) {
 }
 
 export function createFujiEnv(scene, renderer, tour) {
-  const defaultTheme = tour ? BAJAJ_DEFAULT : THEMES.melati
+  const defaultTheme = tour ? BAJAJ_DEFAULT : THEMES.nostalgia
   const envRT = buildPmremEnv(renderer, tour)
   scene.environment = envRT.texture
 
@@ -310,8 +310,8 @@ export function createFujiEnv(scene, renderer, tour) {
   const camForward = new T.Vector3()
 
   function setTheme(map) {
-    const id = map?.id || 'melati'
-    const base = tour && id === 'melati' ? BAJAJ_DEFAULT : THEMES[id] || THEMES.melati
+    const id = map?.id || 'nostalgia'
+    const base = tour && id === 'nostalgia' ? BAJAJ_DEFAULT : THEMES[id] || THEMES.nostalgia
     activeTheme = base
     const daylight=1-(base.night||0)
     skyMat.color.set(base.skyTint).multiplyScalar(1+.069*daylight)
@@ -329,7 +329,7 @@ export function createFujiEnv(scene, renderer, tour) {
     rim.intensity = base.night > 0.5 ? 0.45 : base.rimIntensity
   }
 
-  setTheme({ id: 'melati' })
+  setTheme({ id: 'nostalgia' })
 
   const spanXZ = 58
   const spanY = 24

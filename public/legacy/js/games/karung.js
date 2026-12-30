@@ -562,7 +562,7 @@
         kr.phase = 'ended';
         if (window.MangaFX) window.MangaFX.banner('karung', 'FINISH!!', rank === 1 ? (settings.lang === 'en' ? '1ST PLACE!' : 'JUARA 1!') : (settings.lang === 'en' ? 'RACE DONE!' : 'GARIS FINIS!'), { icon: 'star', color: rank === 1 ? '#ff2e3b' : '#f59e0b', dur: 0.88 });
         krClearInputState();
-        sound.playEnd(isWin || kr.mode === 'pvp' || (kr.mode !== 'endless' && rank >= 1 && rank <= 3));
+        window.gnReportWin?.('karung',!!(isWin)); sound.playEnd(isWin || kr.mode === 'pvp' || (kr.mode !== 'endless' && rank >= 1 && rank <= 3));
         const nextBtn = document.getElementById('btn-kr-end-next');
         nextBtn.style.display = 'none';
         const distM = Math.floor(kr.player.x / 22);

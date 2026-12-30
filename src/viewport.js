@@ -11,7 +11,7 @@ function layout(){
  if(document.hidden)return
  const {height}=viewport()
  document.documentElement.style.setProperty('--app-height',height+'px')
- window.dispatchEvent(new Event('melati-layout'))
+ window.dispatchEvent(new Event('nostalgia-layout'))
 }
 function restore(){
  timers.forEach(clearTimeout)

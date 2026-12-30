@@ -436,7 +436,7 @@
           document.getElementById('end-collected').textContent = `${p1} : ${p2}`;
           document.getElementById('end-shots').textContent = '1 vs 1';
           const _klNx = document.getElementById('btn-end-next'); if (_klNx) _klNx.style.display = 'none';
-          sound.playEnd(isVictory);
+          window.gnReportWin?.('kelereng',!!(isVictory)); sound.playEnd(isVictory);
           document.getElementById('overlay-end').classList.remove('hidden');
           return;
         }
@@ -514,7 +514,7 @@
             nextBtn.style.display = 'none';
           }
         }
-        sound.playEnd(isVictory);
+        window.gnReportWin?.('kelereng',!!(isVictory)); sound.playEnd(isVictory);
         document.getElementById('overlay-end').classList.remove('hidden');
       }
 

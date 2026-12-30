@@ -1,3 +1,7 @@
+import {runner} from './runner.js'
+import './v19.css'
+import {clearProgress} from './storage.js'
+import {language,tr} from './island-language.js'
 import {words} from './actions18.js'
 import {symbol} from './vectors.js'
 import './v11.css'
@@ -11,7 +15,7 @@ import { mini, bajajGame, quickGames as activities } from './registry.js'
 import '@fontsource/nunito/latin-900.css'
 import '@fontsource/titan-one/latin-400.css'
 import './ui.css'
-import './melati.css'
+import './nostalgia.css'
 import './album.css'
 import './portal.css'
 import { menu } from './menu.js'
@@ -46,9 +50,19 @@ const defaults = {
   music: 0.4,
 }
 const key = 'gnw:world:1'
-let data = {}
+let data = {},snapshot=null,stale=false,failed=null,updateQuick
+function conflict(){
+ if(stale)return
+ stale=true
+ const note=document.createElement('div')
+ note.className='gn-toast'
+ note.setAttribute('role','alert')
+ note.textContent=opt.lang==='en'?'A newer save exists in another tab. Reload to continue saving.':'Ada simpanan lebih baru di tab lain. Muat ulang untuk menyimpan lagi.'
+ document.body.append(note)
+}
+addEventListener('storage',e=>{if(e.key===key||e.key===null)try{if(localStorage.getItem(key)!==snapshot)conflict()}catch{}})
 try {
-  const raw = JSON.parse(localStorage.getItem(key))
+  const raw = JSON.parse(snapshot=localStorage.getItem(key))
   if (raw?.version === 1) data = raw
 } catch {}
 const opt = { ...defaults }
@@ -60,7 +74,7 @@ for (const k in defaults) {
     k === 'lang'
       ? ['en', 'id'].includes(v)
       : k === 'camera'
-        ? ['third', 'close', 'wide'].includes(v)
+        ? ['third', 'close', 'wide','pov'].includes(v)
         : k === 'quality'
           ? ['low', 'mid', 'high'].includes(v)
             : k === 'weather' ? ['clear','rain','storm','cloud'].includes(v) : k === 'season'
@@ -110,10 +124,14 @@ function showStorageNotice() {
   setTimeout(() => note.remove(), 4800)
 }
 const save = () => {
-  if (resetting) return
+  if (resetting||stale||screen()==='avatar'||screen()==='loading') return
   if (active) data.position = world.position()
   try {
-    localStorage.setItem(key, JSON.stringify(data))
+    if(localStorage.getItem(key)!==snapshot){conflict();return false}
+    const json=JSON.stringify(data)
+    if(json===snapshot)return true
+    localStorage.setItem(key,json)
+    snapshot=json
     return true
   } catch {
     showStorageNotice()
@@ -139,9 +157,12 @@ function pills(opt){
  const l=(id,en)=>opt.lang==='en'?en:id
  const section=(k,label,set)=>'<div class="climate"><strong>'+label+'</strong><div>'+Object.entries(set).map(([v,[icon,text]])=>'<button data-'+k+'="'+v+'" aria-pressed="'+(opt[k]===v)+'"><i>'+icon+'</i>'+text+'</button>').join('')+'</div></div>'
  return section('season',l('Ubah Musim','Season'),{spring:[symbol('flower'),l('Semi','Spring')],summer:[symbol('morning'),l('Panas','Summer')],fall:[symbol('leaf'),l('Gugur','Autumn')],winter:[symbol('snow'),l('Salju','Winter')]})+
- section('weather',l('Ubah Cuaca','Weather'),{clear:[symbol('clear'),l('Cerah','Clear')],rain:[symbol('rain'),l('Hujan','Rain')],storm:[symbol('storm'),l('Badai Petir','Thunderstorm')],cloud:[symbol('cloud'),l('Mendung Suram','Cloudy')]})
+ section('weather',l('Ubah Cuaca','Weather'),{clear:[symbol('clear'),l('Cerah','Clear')],rain:[symbol('rain'),l('Hujan','Rain')],storm:[symbol('storm'),l('Badai Petir','Storm')],cloud:[symbol('cloud'),l('Mendung Suram','Cloudy')]})
 }
 function refresh() {
+ language(opt.lang,opt.season)
+ document.title=opt.lang==='en'?'Nostalgia Island · Game Nostalgia World':'Pulau Nostalgia · Game Nostalgia World'
+ updateQuick=null
  if(handset){handset.close();handset=null}
   sync()
   const { t, btn, panel, title, settings, quick, cards } = menu(opt)
@@ -169,8 +190,8 @@ function refresh() {
       html += panel(
         'pause',
         '<div class="column">' +
-          btn('avatar', 'wide') +pills(opt)+
-          '<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>'+
+          (world.onWheel||world.inWater?'':btn('avatar', 'wide')) +pills(opt)+
+          (world.onWheel?'':'<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>')+
           '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+words(opt,'wet')+'</span><i></i></button>'+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
@@ -179,13 +200,13 @@ function refresh() {
       break
     case 'reset':
     case 'start':
-      html += panel(screen(), btn(screen() === 'reset' ? 'yes' : 'ok', 'gold') + btn('cancel'))
+      html += panel(screen(), (screen()==='reset'?'<p>'+t('confirm')+' '+t(['Album tetap disimpan.','Your album will be kept.'])+'</p>':'')+btn(screen() === 'reset' ? 'yes' : 'ok', 'gold') + btn('cancel'))
       break
     case 'error':
-      html += panel('error', btn('retry', 'gold') + btn('quick'))
+      html += panel('error', '<p>'+t(['Data terakhir tetap aman. Periksa koneksi atau server lokal.','Last save preserved. Check the connection or local server.'])+'</p>'+btn('retry','gold')+btn('close','', 'back',t(['Kembali','Back'])))
       break
     case 'loading':
-      html+='<div id="postcard"><article><strong>KAMPUNG MELATI</strong><div class="view"></div><h2>Memasuki kampung…</h2><div class="trail"><i><svg viewBox="0 0 56 35"><path fill="#e78528" d="M18 17 Q3 18 6 4 Q4 0 2 5 Q-3 19 15 22"/><ellipse fill="#e58b2a" cx="27" cy="20" rx="16" ry="9"/><path fill="#f39a34" d="M32 17 L33 1 L40 7 L47 6 L53 1 L54 16 Q48 28 34 21"/><path stroke="#573321" stroke-width="2.6" d="M41 12v3M50 12v3"/><path stroke="#d87b21" stroke-width="5" d="M18 24l-5 7M35 24l6 7"/></svg></i></div><small>0%</small><p id="tip">Temui si oren di depan Rumahku.</p></article></div>'
+      html+=runner(opt.lang==='en')
       break
   }
   app.classList.toggle('lookAtWorld',active&&screen()==='settings')
@@ -217,6 +238,13 @@ function refresh() {
         qEl.focus()
       }
     }
+    updateQuick=()=>{
+      const top=cardsEl.scrollTop
+      const count=new Set(data.recent.filter(id=>activities.some(g=>g.id===id))).size
+      app.querySelector('.quick-progress').textContent=t([count+' / '+activities.length+' permainan dicoba',count+' / '+activities.length+' games played'])
+      if(fEl.value==='recent')update()
+      cardsEl.scrollTop=top
+    }
     qEl.oninput = fEl.onchange = update
     update()
   }
@@ -224,6 +252,7 @@ function refresh() {
 function open(k) {
   if (k) {
     if (k === 'avatar') {
+      if(!world?.prepareAvatar())return
       avatarBackup = { ...opt.avatar, tint: [...opt.avatar.tint] }
       avatarYaw = 0
       avatarPitch = 0
@@ -246,6 +275,9 @@ function back() {
   if (screen() === 'world') {
     if (world.escape()) return
     return open('pause')
+  }
+  if(screen()==='avatar'&&avatarBackup){
+    opt.avatar=avatarBackup;avatarBackup=null;world.customize(opt.avatar)
   }
   if (stack.length > 1) stack.pop()
   refresh()
@@ -276,30 +308,21 @@ async function startGame(id) {
       ride = null
       save()
       sync()
-      if (screen() === 'quick') {
-        const count = new Set(data.recent.filter((g) => activities.some((a) => a.id === g))).size
-        const qp = app.querySelector('.quick-progress')
-        if (qp)
-          qp.textContent = menu(opt).t([
-            count + ' / ' + activities.length + ' permainan dicoba',
-            count + ' / ' + activities.length + ' games played',
-          ])
-      }
+      updateQuick?.()
     }
     pendingLegacy=true;sync()
     try{
     const raceOpt = { ...opt, fromTitle: !active }
     if (id === bajajGame.id) {
-      markPlayed()
       world?.pause?.()
       sound.stop()
       const {adventure:openBajaj}=await import('./adventures/bajaj/session.js')
-      ride = openBajaj(world, raceOpt, onDone)
+      ride = openBajaj(world, raceOpt, onDone);markPlayed()
     } else {
       const {openPencil}=await import('./pencil/session.js')
       ride = openPencil(raceOpt, markPlayed, onDone)
     }
-    }catch(e){console.error(e);open('error')}finally{pendingLegacy=false;sync()}
+    }catch(e){failed=()=>startGame(id);open('error')}finally{pendingLegacy=false;sync()}
     return
   }
   // Pause before the iris animation, even if a key or joystick is still held.
@@ -310,18 +333,17 @@ async function startGame(id) {
     save()
     world?.pause()
     sound.stop()
-    const startedAt = performance.now()
     launch(
       id,
       opt,
       screen() === 'world',
-      () => {
-        if (performance.now() - startedAt > 7500) {
+      won => {
+        if (won) {
           data.won = Array.isArray(data.won) ? data.won : []
           if (!data.won.includes(id)) data.won.push(id)
           save()
         }
-        irisWipe(sync)
+        updateQuick?.();irisWipe(sync)
       },
       (gid) => {
         data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, activities.length)
@@ -455,7 +477,7 @@ app.onclick = (e) => {
   if(b.hasAttribute('data-wet')){
    opt.wet=!opt.wet;b.setAttribute('aria-pressed',opt.wet);save();world?.refreshView();return
   }
-  if(b.dataset.side){if(active)stack=['world'];else stack=['title'];refresh();return special(b.dataset.side)}
+  if(b.dataset.side)return special(b.dataset.side)
   if(b.dataset.portal){
    const dest=portalGames.find(o=>o.id===b.dataset.portal)
    back()
@@ -512,21 +534,13 @@ app.onclick = (e) => {
       break
     case 'close':
     case 'cancel':
-      if (k === 'close') avatarBackup = null
+      if(k==='close'&&screen()==='avatar'){avatarBackup=null;back();save();break}
       back()
       break
     case 'yes':
-      resetting = true
-      try {
-        Object.keys(localStorage)
-          .filter((k) => k.startsWith('gnw:242:') || k === key || k === 'gnw:adventure:bajaj:1' || k === 'gnw:mini4wd:1' || k === 'gnw:bajaj-race:1')
-          .forEach((k) => localStorage.removeItem(k))
-      } catch {}
-      try {
-        Object.keys(sessionStorage)
-          .filter((k) => k.startsWith('gnw:242:'))
-          .forEach((k) => sessionStorage.removeItem(k))
-      } catch {}
+      if(stale){location.reload();break}
+      resetting=true
+      if(!clearProgress()){resetting=false;showStorageNotice();break}
       location.reload()
       break
     case 'title':
@@ -535,10 +549,12 @@ app.onclick = (e) => {
       stack = ['title']
       refresh()
       break
+    case 'retry': {
+      const retry=failed;failed=null;back();retry?.();break
+    }
     case 'explore':
     case 'continue':
     case 'ok':
-    case 'retry':
       begin(k)
       break
     default:
@@ -571,17 +587,17 @@ async function special(id){
  }
  try{
   const side=['metro','ketapel','pletokan'].includes(id)
-  if(side||id==='speedboat')data.recent=[id,...data.recent.filter(g=>g!==id)].slice(0,activities.length)
   const mod=await (id==='pletokan'?import('./pletokan/session.js'):side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
    if(id==='bedroom'&&active)world.leaveRoom()
    ride=null
    if(won&&!data.won.includes(id))data.won.push(id)
-   save();sync()
+   save();sync();updateQuick?.()
   }
-  const sceneOpt=active?{...opt,timeOfDay:world.period()}:opt
+  const sceneOpt={...opt,timeOfDay:active?world.period():opt.timeOfDay,fromQuick:screen()==='quick'}
   ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done,config=>{opt.avatar=appearance(config);world?.customize(opt.avatar);save()})
- }catch(e){console.error(e);open('error')}
+  if(side||id==='speedboat'){data.recent=[id,...data.recent.filter(g=>g!==id)].slice(0,activities.length);save()}
+ }catch(e){failed=()=>special(id);open('error')}
  finally{
   pendingLegacy=false;sync()
   if(curtain)requestAnimationFrame(()=>curtain.animate([{opacity:1},{opacity:0}],{duration:540,delay:135,fill:'forwards'}).finished.then(()=>curtain.remove()))
@@ -604,7 +620,6 @@ async function begin(k) {
      if(goal===100&&shown>99.4)shown=100
      box.querySelector('.trail i').style.width=shown+'%'
      box.querySelector('small').textContent=Math.floor(shown)+'%'
-     if(shown>50)box.querySelector('p').textContent='Cari papan seluncur di pantai barat.'
      if(shown<100)requestAnimationFrame(drawBar)
     }
     requestAnimationFrame(drawBar)
@@ -642,7 +657,7 @@ async function begin(k) {
     refresh()
     save()
   } catch (e) {
-    console.error(e)
+    failed=()=>begin(k)
     active = false
     stack = ['title', 'error']
     refresh()
@@ -655,17 +670,17 @@ addEventListener('keydown', (e) => {
   }
 })
 addEventListener('pagehide', () => {
-  save()
+  if(active)save()
   sound.stop()
   world?.pause()
 })
 addEventListener('pageshow', sync)
 document.addEventListener('visibilitychange', () => {
-  save()
+  if(active&&document.hidden)save()
   sync()
 })
 setInterval(() => {
-  if (active && !playing()) save()
+  if (active && !playing()&&!document.hidden) save()
 }, 3000)
 if (!history.state?.world) history.replaceState({ base: true }, '')
 addEventListener('popstate', () => {

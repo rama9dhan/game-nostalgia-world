@@ -57,3 +57,10 @@
 #gondola button{display:flex;gap:9px;align-items:center;padding:12px 18px;min-height:46px;color:#fff8dc;background:#0e5959;border:2px solid #ffedbd;border-radius:28px;box-shadow:0 3px 0 #44302288;font:900 15px Nunito,sans-serif}
 #gondola [data-land]{color:#502b1c;background:#ffca62}
 #gondola svg{width:21px;height:21px}
+
+#gondola :is([data-rest],[data-shot]){position:absolute;top:max(env(safe-area-inset-top),14px);right:16px;padding:11px;justify-content:center;background:#173935ee;border-radius:50%}
+#gondola [data-shot]{right:73px}
+#hud button#action.round.longLabel:not(:disabled)::after{font-size:clamp(8.6px,1.45vmin,11px);line-height:1.04;width:94%;text-wrap:balance}
+#hud #action.longLabel svg{width:29%;height:29%}
+#app .clockHelp{display:block;font-size:.8em;margin:0 auto 10px;text-align:center}
+@media(max-width:380px){#gondola button{font-size:12px;padding:10px 13px;gap:4px}}

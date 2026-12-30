@@ -1,3 +1,4 @@
+import {records} from '../storage.js'
 import { MAPS } from './track.js'
 
 export const levels = ['Easy', 'Medium', 'Hard']
@@ -312,7 +313,7 @@ export function load(quality = 'mid', minimal = false, storage = key) {
   const counts = { level: 3, sensitivity: 3, quality: 3, endlessMap: MAPS.length, upEngine: 4, upGrip: 4, upNitro: 4 }
   let data = {}
   try {
-    data = JSON.parse(localStorage.getItem(storage)) || {}
+    data = JSON.parse(records.getItem(storage)) || {}
   } catch {}
   for (const k in defaults) {
     const v = data[k]
@@ -345,6 +346,6 @@ export function save(p) {
   try {
     const clean = { ...p }
     delete clean.tour
-    localStorage.setItem(p.tour?.key || key, JSON.stringify(clean))
+    records.setItem(p.tour?.key || key, JSON.stringify(clean))
   } catch {}
 }

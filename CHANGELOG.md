@@ -1,4 +1,4 @@
-# Dua sirkuit di Kampung Melati
+# Dua sirkuit di Pulau Nostalgia
 
 - Tambah Mini 4WD, bengkel fisik, kartu Main Langsung dan rute dari Toko Mainan. Hitungan permainan di menu berasal dari daftar aktivitas. Katalog iframe v242 tetap terpisah.
 - Ubah Bajaj menjadi Piala Jakarta dengan sirkuit, kendaraan, suara, garasi, antarmuka dan gaya gambar sendiri. Pertahankan titik interaksi, animasi naik, warna tersimpan dan kepulangan ke posisi semula.

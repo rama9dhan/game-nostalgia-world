@@ -78,7 +78,7 @@ export function jet(parent,color){
  mesh(handle,new T.CylinderGeometry(.063,.063,.063,24),steel,0,.014,-.018).rotation.x=1.571
  const decal=tex((c,w,h)=>{
   c.fillStyle='#163546';c.fillRect(0,0,w,h)
-  c.fillStyle='#fff';c.font='italic 900 62px Arial';c.fillText('MELATI   /   18',49,83)
+  c.fillStyle='#fff';c.font='italic 900 62px Arial';c.fillText('NOSTALGIA   /   19',49,83)
  },512,128)
  const sign=mesh(g,new T.PlaneGeometry(.495,.119),new T.MeshBasicMaterial({map:decal}),0,.6,-1.915)
  sign.rotation.y=Math.PI;g.userData.handle=handle

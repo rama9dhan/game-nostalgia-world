@@ -45,14 +45,16 @@ export function cabin(hinge,car,i){
 }
 
 export const gate={kind:'wheel',id:'wheel',x:-12.66,z:24.48,title:['Naik Bianglala','Ride Ferris wheel']}
-export function passenger(hud,cam,spin,say,leave){
+export function passenger(hud,cam,spin,say,leave,snap,pause){
  const pad=document.createElement('div')
  pad.id='gondola';pad.hidden=true;hud.append(pad)
- pad.innerHTML='<button data-lens></button><button data-land></button>'
- const [toggle,exit]=pad.children
+ pad.innerHTML='<button data-lens></button><button data-land></button><button data-shot></button><button data-rest></button>'
+ const [toggle,exit,photo,rest]=pad.children
  let car=null,pov=false,az=.47,pitch=.13,drag,elapsed=0,boarding=false
  const origin=new T.Vector3(),target=new T.Vector3(),eye=new T.Vector3()
  function label(){
+  photo.innerHTML=symbol('camera');photo.setAttribute('aria-label',say('snap'))
+  rest.innerHTML=symbol('pause');rest.setAttribute('aria-label',say('pause'))
   toggle.innerHTML=symbol(pov?'orbit':'pov')+say(pov?'orbit':'pov')
   toggle.setAttribute('aria-pressed',String(pov))
   exit.innerHTML=symbol('door')+say('down')
@@ -61,7 +63,7 @@ export function passenger(hud,cam,spin,say,leave){
    pov=!pov;az=pov?-.98:.47;pitch=pov?-.10:.13
    label()
  }
- pad.onclick=e=>{e.stopPropagation();if(toggle.contains(e.target))switchView();if(exit.contains(e.target))leave()}
+ pad.onclick=e=>{e.stopPropagation();if(toggle.contains(e.target))switchView();if(exit.contains(e.target))leave();if(photo.contains(e.target))snap();if(rest.contains(e.target))pause()}
  pad.onpointerdown=e=>{
   if(e.target!==pad)return
   drag={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -85,6 +87,7 @@ export function passenger(hud,cam,spin,say,leave){
      car=null;pad.hidden=true;hud.classList.remove('onWheel')
    },
    update(t,dt,player,night){
+     if(rest.getAttribute('aria-label')!==say('pause'))label()
      elapsed+=dt
      car.getWorldPosition(origin)
      player.contact.visible=false
@@ -101,11 +104,14 @@ export function passenger(hud,cam,spin,say,leave){
        target.copy(cam.position).add(eye)
      }else{
        target.copy(origin);target.y+=.703
-       const r=cam.aspect<.8?3.55:2.68
+       const lift=T.MathUtils.smoothstep(origin.y,.94,2.85)
+      const r=T.MathUtils.lerp(cam.aspect<.8?2.18:2.40,cam.aspect<.8?3.22:2.68,lift)
+      // The track table sits just in front of the boarding gate.
+      if(lift<1)eye.y=Math.max(eye.y,.16*(1-lift)-.8*lift)
        cam.position.copy(target).addScaledVector(eye,r)
-       cam.position.y=Math.max(.48,cam.position.y)
+       cam.position.y=Math.max(1.52,cam.position.y)
      }
-     cam.fov=pov?79:cam.aspect<1?57:48
+     cam.fov=pov?79:cam.aspect<1?T.MathUtils.lerp(79,59,T.MathUtils.smoothstep(origin.y,.9,2.85)):48
      cam.lookAt(target);cam.updateProjectionMatrix()
    },
    stats:()=>car?{index:spin.cabs.indexOf(car),height:origin.y,pov,az}:null

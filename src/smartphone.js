@@ -1,3 +1,5 @@
+import {tr} from './island-language.js'
+import { albumDB } from "../save-compat.js"
 function confirmErase(parent){
  return new Promise(resolve=>{
   const wrap=document.createElement('div')
@@ -14,7 +16,7 @@ import {publishMedia,platforms,download} from './social-share.js'
 const memory=[], keys=new WeakMap()
 function database(){
  return new Promise((ok,fail)=>{
-  const r=indexedDB.open('melati-foto',1)
+  const r=indexedDB.open(albumDB,1)
   r.onupgradeneeded=()=>r.result.createObjectStore('album',{autoIncrement:true})
   r.onerror=()=>fail(r.error);r.onsuccess=()=>ok(r.result)
  })
@@ -23,14 +25,24 @@ async function album(file){
  try{
   const db=await database()
   return await new Promise((ok,fail)=>{
-   const tx=db.transaction('album','readwrite'),store=tx.objectStore('album')
+   const tx=db.transaction('album',file?'readwrite':'readonly'),store=tx.objectStore('album')
    if(file)store.add(file)
-   const all=store.getAll()
    const ids=store.getAllKeys()
-   tx.oncomplete=()=>{all.result.forEach((f,i)=>keys.set(f,ids.result[i]));ok([...all.result,...memory].reverse());db.close()}
+   tx.oncomplete=()=>{ok([...memory].reverse().concat(ids.result.reverse().map(id=>({id}))));db.close()}
    tx.onabort=()=>{db.close();fail(tx.error)}
   })
  }catch{if(file)memory.push(file);return [...memory].reverse()}
+}
+async function loadFile(entry){
+ if(!entry||entry instanceof Blob)return entry
+ const db=await database()
+ try{
+  return await new Promise((resolve,reject)=>{
+   const r=db.transaction('album').objectStore('album').get(entry.id)
+   r.onsuccess=()=>{if(r.result)keys.set(r.result,entry.id);resolve(r.result)}
+   r.onerror=()=>reject(r.error)
+  })
+ }finally{db.close()}
 }
 async function erase(file){
  if(!file)return
@@ -51,8 +63,10 @@ function notice(file){
  return '<strong role="status" class="tempMedia">'+(en?'Temporary '+(movie?'video':'photo')+' — download before leaving':(movie?'Video':'Foto')+' sementara — unduh sebelum keluar')+'</strong>'
 }
 export async function gallery(container){
+ const session=container.albumSession=Symbol()
  const files=await album()
- if(!container.isConnected)return
+ const stale=()=>!container.isConnected||container.albumSession!==session
+ if(stale())return
  const resources=new globalThis.Map()
  const clean=()=>{
   for(const [el,src] of resources)if(!el.isConnected||!container.contains(el)||container.closest('[hidden]')){
@@ -61,31 +75,44 @@ export async function gallery(container){
   if(!resources.size)watch.disconnect()
  }
  const watch=new MutationObserver(clean)
- if(files.length)watch.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})
- container.textContent=files.length?'':'Album masih kosong. Coba ambil foto lewat Hape.'
- for(const file of files){
-  const btn=document.createElement('button');btn.textContent='Unduh '+file.name;btn.onclick=()=>download(file)
+ const observe=()=>watch.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})
+ container.textContent=files.length?'':tr('Album masih kosong. Coba ambil foto lewat Hape.','Your album is empty. Take a photo on your phone.')
+ let offset=0
+ async function more(){
+ for(const entry of files.slice(offset,offset+8)){
+  const file=await loadFile(entry).catch(()=>null)
+  if(stale())return
+  if(!file)continue
+  observe()
+  const btn=document.createElement('button');btn.textContent=tr('Unduh ','Download ')+file.name;btn.onclick=()=>download(file)
   const media=document.createElement(file.type.startsWith('video')?'video':'img')
   media.controls=true;media.src=URL.createObjectURL(file);media.style.maxWidth='100%'
   resources.set(media,media.src)
   if(notice(file))btn.insertAdjacentHTML('afterbegin',notice(file))
   const remove=document.createElement('button')
-  remove.textContent='Hapus';remove.dataset.erase=''
+  remove.textContent=tr('Hapus','Delete');remove.dataset.erase=''
   remove.onclick=async()=>{
    if(!await confirmErase(container))return
-   try{await erase(file)}catch{remove.textContent='Gagal menghapus';return}media.remove();btn.remove();remove.remove()
-   if(!container.childElementCount)container.textContent='Album kosong.'
+   try{await erase(file)}catch{remove.textContent=tr('Gagal menghapus','Could not delete');return}media.remove();btn.remove();remove.remove()
+   if(!container.childElementCount)container.textContent=tr('Album kosong.','Empty album.')
   }
   container.append(media,btn,remove)
  }
+ offset+=8
+ if(offset<files.length){
+  const next=document.createElement('button');next.textContent=tr('Lihat lainnya','Show more')
+  next.onclick=()=>{next.remove();more()};container.append(next)
+ }
+ }
+ await more()
 }
 export function phone(canvas,exit,effect,lens,open){
  const el=document.createElement('section')
  el.id='phone';el.className='handset'
- el.innerHTML=`<div class="glass"><header><strong></strong><i></i><span>${glyph(Signal)} ${glyph(Wifi)} ${glyph(BatteryFull)}</span></header><main></main><button data-close aria-label="Tutup hape">${glyph(X)}</button><button data-home aria-label="Beranda">${glyph(House)}</button></div>`
+ el.innerHTML=`<div class="glass"><header><strong></strong><i></i><span>${glyph(Signal)} ${glyph(Wifi)} ${glyph(BatteryFull)}</span></header><main></main><button data-close aria-label="${tr('Tutup hape','Close phone')}">${glyph(X)}</button><button data-home aria-label="Beranda">${glyph(House)}</button></div>`
  document.body.append(el)
  const area=el.querySelector('main'),q=s=>area.querySelector(s)
- const caption='Hari ini di Kampung Melati  #GameNostalgiaWorld'
+ const caption=tr('Hari ini di Pulau Nostalgia','Today on Nostalgia Island')+'  #GameNostalgiaWorld'
  let video=false,raf,url,rec,stream,start,files=[],i=0,closed=false,front=false,drag=null,joy=null
  const tick=()=>el.querySelector('header strong').textContent=lens.clock.replace('.',':')
  const clock=setInterval(tick,500);tick()
@@ -93,7 +120,9 @@ export function phone(canvas,exit,effect,lens,open){
  const filters={'Normal':'none','Nostalgia 2000-an':'sepia(.38) contrast(1.09) saturate(.84) brightness(1.06)','Hangat Sunset':'sepia(.39) saturate(1.62) hue-rotate(-14deg)','B&W':'grayscale(1) contrast(1.18)','Malam Neon':'hue-rotate(38deg) saturate(1.88) contrast(1.25) brightness(.83)'}
  const tint=()=>filters[retro]
  
+ let generation=0,selected
  function reset(){
+  ++generation;selected=null
   lens.drive(0,0);lens.capture=null;canvas.style.filter='';lens.zoom=1
   surface=null;copy=null
   cancelAnimationFrame(raf);if(url)URL.revokeObjectURL(url);url=null
@@ -102,14 +131,14 @@ export function phone(canvas,exit,effect,lens,open){
  }
  function home(){
   reset();el.dataset.page='home'
-  area.innerHTML=`<div class="sunset"><div><small>KEPULAUAN MELATI</small><h1>Kampung Melati</h1><p>${glyph(Sun)} Hari ini di kampung</p></div>
-   <nav>${[['Kamera','live',Camera,'#455265'],['Video','video',Video,'#ed7052'],['Galeri','library',Images,'#ac62b3'],['Peta','map',Map,'#07857c'],['Pengaturan','settings',Settings,'#5476ab']].map(([name,key,g,color])=>`<button data-${key}><i style="background:${color}">${glyph(g)}</i>${name}</button>`).join('')}</nav></div>`
+  area.innerHTML=`<div class="sunset"><div><small>${tr('PULAU NOSTALGIA','NOSTALGIA ISLAND')}</small><h1>${tr('Pulau Nostalgia','Nostalgia Island')}</h1><p>${glyph(Sun)} ${tr('Hari ini di kampung','Today in the village')}</p></div>
+   <nav>${[[tr('Kamera','Camera'),'live',Camera,'#455265'],['Video','video',Video,'#ed7052'],[tr('Galeri','Gallery'),'library',Images,'#ac62b3'],[tr('Peta','Map'),'map',Map,'#07857c'],[tr('Pengaturan','Settings'),'settings',Settings,'#5476ab']].map(([name,key,g,color])=>`<button data-${key}><i style="background:${color}">${glyph(g)}</i>${name}</button>`).join('')}</nav></div>`
  }
  function live(){
   reset();el.dataset.page='live';lens.open(front,true)
-  area.innerHTML=`<div class="optics"><select data-retro aria-label="Filter warna">${Object.keys(filters).map(s=>'<option>'+s+'</option>').join('')}</select><label><output>${zoom.toFixed(1)}×</output><input type="range" min="1" max="2.5" step="0.1" value="${zoom}" aria-label="Zoom"></label></div><span class="meter"></span><small class="recClock"></small>
-  <div class="aimModes"><button data-mode class="${video?'':'active'}">Foto</button><button data-mode="video" class="${video?'active':''}">Video</button></div>
-  <div data-pad><i></i></div><nav><button data-library aria-label="Galeri">${glyph(Images)}</button><button data-capture aria-label="${video?'Rekam video':'Ambil foto'}" class="${video?'video':''}"><i></i></button><button data-view aria-label="Balik kamera">${glyph(SwitchCamera)}</button></nav>`
+  area.innerHTML=`<div class="optics"><select data-retro aria-label="${tr('Filter warna','Color filter')}">${Object.keys(filters).map(s=>'<option>'+s+'</option>').join('')}</select><label><output>${zoom.toFixed(1)}×</output><input type="range" min="1" max="2.5" step="0.1" value="${zoom}" aria-label="Zoom"></label></div><span class="meter"></span><small class="recClock"></small>
+  <div class="aimModes"><button data-mode class="${video?'':'active'}"${tr('>Foto<','>Photo<')}/button><button data-mode="video" class="${video?'active':''}">Video</button></div>
+  <div data-pad><i></i></div><nav><button data-library ${tr('aria-label="Galeri"','aria-label="Gallery"')}>${glyph(Images)}</button><button data-capture aria-label="${video?tr('Rekam video','Record video'):tr('Ambil foto','Take photo')}" class="${video?'video':''}"><i></i></button><button data-view aria-label="${tr('Balik kamera','Switch camera')}">${glyph(SwitchCamera)}</button></nav>`
   const select=area.querySelector('[data-retro]');select.value=retro
   select.onchange=()=>{retro=select.value;canvas.style.filter=tint()}
   canvas.style.filter=tint();lens.zoom=zoom
@@ -160,27 +189,30 @@ export function phone(canvas,exit,effect,lens,open){
   if(joy===e.pointerId){joy=null;lens.drive(0,0);if(q('[data-pad] i'))q('[data-pad] i').style.transform=''}
   if(drag?.id===e.pointerId)drag=null
  }
- function show(){
+ async function show(){
   reset();el.dataset.page='gallery'
-  const file=files[i]
-  if(!file){area.innerHTML='<p>Belum ada foto atau video.</p><button data-live>Kamera</button>';return}
+  const version=generation
+  const file=await loadFile(files[i]).catch(()=>null)
+  if(closed||version!==generation)return
+  selected=file
+  if(!file){area.innerHTML='<p>'+tr('Belum ada foto atau video.','No photos or videos yet.')+'</p><button data-live'+tr('>Kamera<','>Camera<')+'/button>';return}
   url=URL.createObjectURL(file)
   area.innerHTML=(file.type.startsWith('video')?'<video autoplay muted controls playsinline preload="auto" src="'+url+'"></video>':'<img src="'+url+'">')+
-   notice(file)+'<nav><button data-prev>‹</button><small>'+(i+1)+' / '+files.length+'</small><button data-next>›</button><button data-save>Unduh</button><button data-erase>Hapus</button><button data-live>Kamera</button></nav>'+
-   '<h3>Bagikan ke Sosial Media</h3><div class="shareTo">'+Object.entries(platforms).map(([name,[,color]])=>'<button style="background:'+color+'" data-to="'+name+'">'+name+'</button>').join('')+'</div><p></p>'
+   notice(file)+'<nav><button data-prev>‹</button><small>'+(i+1)+' / '+files.length+'</small><button data-next>›</button><button data-save'+tr('>Unduh<','>Download<')+'/button><button data-erase'+tr('>Hapus<','>Delete<')+'/button><button data-live'+tr('>Kamera<','>Camera<')+'/button></nav>'+
+   '<h3>'+tr('Bagikan ke Sosial Media','Share on social media')+'</h3><div class="shareTo">'+Object.entries(platforms).map(([name,[,color]])=>'<button style="background:'+color+'" data-to="'+name+'">'+name+'</button>').join('')+'</div><p></p>'
  }
  async function add(blob){
   if(!blob||blob.size<256){
-   if(!closed&&q('.recClock')){q('.recClock').textContent='Rekam lebih lama';q('[data-capture]').classList.remove('active')}
+   if(!closed&&q('.recClock')){q('.recClock').textContent=tr('Rekam lebih lama','Record a longer clip');q('[data-capture]').classList.remove('active')}
    return
   }
   const ext=blob.type.includes('webm')?'webm':blob.type.includes('mp4')?'mp4':'jpg'
-  files=await album(new File([blob],'Melati-'+Date.now()+'.'+ext,{type:blob.type}))
+  files=await album(new File([blob],'Nostalgia-'+Date.now()+'.'+ext,{type:blob.type}))
   if(!closed){i=0;show()}
  }
  function record(){
   if(rec){if(rec.state!=='inactive')rec.stop();return}
-  if(!canvas.captureStream||!window.MediaRecorder){q('small').textContent='Video tidak didukung';return}
+  if(!canvas.captureStream||!window.MediaRecorder){q('small').textContent=tr('Video tidak didukung','Video unsupported');return}
   try{
    const type=['video/webm;codecs=vp8','video/webm','video/mp4','video/webm;codecs=vp9'].find(t=>MediaRecorder.isTypeSupported(t))
    stream=copy().captureStream(24)
@@ -194,7 +226,7 @@ export function phone(canvas,exit,effect,lens,open){
    }
    start=performance.now();rec.start(700);stream.getVideoTracks()[0]?.requestFrame?.()
    q('[data-capture]').classList.add('active')
-  }catch{stream?.getTracks().forEach(t=>t.stop());rec=null;q('small').textContent='Video tidak tersedia'}
+  }catch{stream?.getTracks().forEach(t=>t.stop());rec=null;q('small').textContent=tr('Video tidak tersedia','Video unavailable')}
  }
  el.onclick=async e=>{
   const b=e.target.closest('button')
@@ -221,15 +253,15 @@ export function phone(canvas,exit,effect,lens,open){
   if('next'in d||'prev'in d){i=(i+files.length+('next'in d?1:-1))%files.length;return show()}
   if('erase'in d){
    if(!await confirmErase(el))return
-   try{await erase(files[i])}catch{b.textContent='Gagal menghapus';return}files.splice(i,1);i=Math.max(0,Math.min(i,files.length-1));if(!closed)show();return
+   try{await erase(selected)}catch{b.textContent=tr('Gagal menghapus','Could not delete');return}files.splice(i,1);i=Math.max(0,Math.min(i,files.length-1));if(!closed)show();return
   }
-  if('save'in d)return download(files[i])
-  if('copy'in d){try{await navigator.clipboard.writeText(caption);b.textContent='Tersalin'}catch{q('p').textContent=caption}}
+  if('save'in d)return download(selected)
+  if('copy'in d){try{await navigator.clipboard.writeText(caption);b.textContent=tr('Tersalin','Copied')}catch{q('p').textContent=caption}}
   if(d.to){
-   const res=await publishMedia(d.to,files[i],caption)
+   const res=await publishMedia(d.to,selected,caption)
    if(res){q('p').textContent=res;return}
-   download(files[i])
-   q('p').innerHTML='Berkas diunduh. Pilih berkas itu di <a href="'+platforms[d.to][0]+'" target="_blank" rel="noopener">'+d.to+'</a>. <button data-copy>Salin caption</button>'
+   download(selected)
+   q('p').innerHTML=''+tr('Berkas diunduh. Pilih berkas itu di ','File downloaded. Choose the file on ')+'<a href="'+platforms[d.to][0]+'" target="_blank" rel="noopener">'+d.to+'</a>. <button data-copy>'+tr('Salin caption','Copy caption')+'</button>'
   }
  }
  home()

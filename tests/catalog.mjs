@@ -2,7 +2,7 @@ import { page, browser } from './browser.mjs'
 import fs from 'node:fs'
 fs.mkdirSync('evidence', {recursive:true})
 import assert from 'node:assert/strict'
-import { activities } from '../src/registry.js'
+import { quickGames as activities } from '../src/registry.js'
 const data = []
 try {
   await page.click('[data-act=quick]')

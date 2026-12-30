@@ -1,3 +1,5 @@
+import {restoreArchitecture,roof,snacks as stockShop} from './architecture.js'
+import {bilingual,lettering} from './island-language.js'
 import {cabin} from './wheel-ride.js'
 import {samplePorch} from './walkable.js'
 import {terrainY} from './shore.js'
@@ -10,18 +12,26 @@ import { mini, bajajGame, clash, metroGame, games, tokoSpots } from './registry.
 import { saved, paints } from './adventures/bajaj/model.js'
 
 const names = ["01_rumahku","02_warung_bu_sari","03_pos_ronda","04_jembatan_bambu","05_sd_tunas_jaya","06_toko_mainan","07_bajaj_express","08_mini4wd_hero_car","09_mini4wd_track_table","10_mini_bianglala","11_tenda_pasar_malam","12_gerobak_bakso_pasar_malam"]
-const assets = new Map()
-export const streetModel=id=>assets.get(id)?.clone()
+const assets = new Map(),streetAssets=new Map()
+export const streetModel=id=>(streetAssets.get(id)||assets.get(id))?.clone()
 let ready
 export function loadSet() {
   if (!ready) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     ready = Promise.all(names.map(async (name, i) => {
       const { scene } = await loader.loadAsync('/models/' + name + '.glb')
+      // Standalone mini-game sets use the original complete roofs. Keep
+      // uncut index buffers for those views, sharing the original textures.
+      if([1,2,6].includes(i+1)){
+        const whole=scene.clone()
+        whole.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone()})
+        streetAssets.set(i+1,whole)
+      }
       scene.updateMatrixWorld(true)
       scene.traverse(o => {
         if (!o.isMesh) return
         o.castShadow = o.receiveShadow = true
+        restoreArchitecture(o,i+1)
         // Retire only the old moulded cars/rails and the shop kite. Decoded
         // quantized positions need the node transform before testing extents.
         if((i===8||i===5)&&o.geometry.index){
@@ -57,9 +67,12 @@ function ferris(model) {
     const g=frame.geometry,a=g.attributes.position
     const p=new T.Vector3(),dst=new Float32Array(a.count*3)
     frame.updateWorldMatrix(true,false)
-    const inv=frame.matrixWorld.clone().invert()
+    // Only compress the front half in local space. World-space Z includes
+    // the ride's 21.77 m translation and used to put the frame in the school.
+    const local=model.matrixWorld.clone().invert().multiply(frame.matrixWorld)
+    const inv=local.clone().invert()
     for(let i=0;i<a.count;i++){
-      p.fromBufferAttribute(a,i).applyMatrix4(frame.matrixWorld)
+      p.fromBufferAttribute(a,i).applyMatrix4(local)
       if(p.z>-.24)p.z=-.24+(p.z+.24)*.445
       p.applyMatrix4(inv).toArray(dst,i*3)
     }
@@ -149,6 +162,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
   function building(id,x,z,w,h,d) {
     const g = model(id,x,z,0,w,h,d)
     const size = new T.Box3().setFromObject(g).getSize(new T.Vector3())
+    if(id===1||id===2)roof(scene,props,id,x,z,w,h,d)
     const bounds=samplePorch(g,x,z,size)
     street.fuel?.(({1:'rumah',2:'warung',3:'pos',5:'sekolah',6:'toko'})[id],x,z,size.x,size.z,size.y)
     surfaces.push(bounds)
@@ -172,7 +186,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
   building(5,-14,8.78,.745,.88,.545)
   building(6,14,9.59,1,1,1)
   building(1,24,-4,.95,.89,.98)
-  building(2,34,-3.84,1.08,.92,1)
+  building(1,34,-3.84,.84,.87,.84)
   for(const [i,x] of [10,12.35,15,18].entries()){
     const booth=model(11,x,24.03,0,[.63,.62,.71,.83][i],1,.81)
     booth.traverse(o=>{if(o.isMesh)o.material.color.setHex([0xcffff8,0xffdfdc,0xffecc1,0xe1ecff][i])})
@@ -202,70 +216,52 @@ export function assemble(scene, street, obstacle, templates = assets) {
     sign(stand,'PLETOKAN CLASH',0,2.02,.5,2.19,.4,0x1b5062)
     sign(stand,'DUEL UDARA   4 v 4',0,.48,.515,1.72,.34,0xae4821)
   }
-  const marquee=tex((c,w,h)=>{
-   c.fillStyle='#075751';c.fillRect(0,0,w,h)
-   c.fillStyle='#ffcc60';c.fillRect(0,h-17,w,17)
-   c.lineWidth=5;c.strokeStyle='#ffe3ae';c.strokeRect(9,9,w-18,h-28)
-   c.font='900 123px Nunito, sans-serif';c.textAlign='center'
-   c.fillStyle='#422118';c.fillText('WARUNG BU SARI',w/2,146,w-92)
-   c.fillStyle='#fff1cb';c.fillText('WARUNG BU SARI',w/2,139,w-92)
-  },1152,204)
-  const snacks=tex((c,w,h)=>{
-   c.scale(w/960,h/884)
-   for(let i=0;i<6;i++)for(let j=0;j<4;j++){
-    c.save();c.translate(80+160*i,114+221*j)
-    c.fillStyle=['#cf3426','#e5a51c','#406dba','#cc4117','#64a52e','#a34c93'][i]
-    c.fillRect(-75,-109,150,216)
-    c.fillStyle='#ffffff60';for(const y of [-102,-96,91,97])c.fillRect(-75,y,150,3)
-    c.rotate(-.11);c.textAlign='center';c.fillStyle='#fff19e';c.font='900 italic 49px Nunito'
-    c.strokeStyle='#492121';c.lineWidth=7
-    const name=['Kriuk','Rasa','Susu','Mie','Lidi','Ubi'][i]
-    c.strokeText(name,0,-17,126);c.fillText(name,0,-17,126)
-    for(let k=0;k<4;k++){c.fillStyle=k%2?'#ffb443':'#ffe295';c.beginPath();c.ellipse(19*Math.sin(k*6.8),21+k*11,31,15,k*.3,0,6.29);c.fill()}
-    c.restore()
-   }
-  },1024,1024)
-  // Recessed shelves cover the low-density baked counter detail.
+  stockShop(scene,props)
+  sign(props,'WARUNG NOSTALGIA',14,2.68,-.846,3.77,.585,0x075751,0xffedbb)
   const glass=new T.MeshPhysicalMaterial({color:0xe1fbfb,roughness:.13,clearcoat:.9,transparent:true,opacity:.22,depthWrite:false})
   const lid=new T.MeshStandardMaterial({color:0xde4930,metalness:.29,roughness:.27})
-  const treats=new T.InstancedMesh(new T.TorusGeometry(.036,.013,5,9),new T.MeshStandardMaterial({roughness:.82}),2*2*3*44)
+  const bins=[
+    new T.TorusGeometry(.034,.014,4,9),
+    new T.IcosahedronGeometry(.035,0).scale(.78,1.24,.82),
+    new T.OctahedronGeometry(.043,0),
+    new T.CylinderGeometry(.052,.052,.023,10),
+  ].map(geo=>{
+    const bin=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.63}),88)
+    bin.count=0;scene.add(bin);return bin
+  })
   const crumb=new T.Object3D()
-  let snackCount=0
-  scene.add(treats)
-  const label=tex((c,w,h)=>{
-   c.fillStyle='#176456';c.fillRect(0,0,w,h);c.strokeStyle='#ffd591';c.lineWidth=11;c.strokeRect(7,7,w-14,h-14)
-   c.fillStyle='#fff1bd';c.font='900 63px Nunito';c.textAlign='center';c.fillText('KERUPUK',w/2,87)
-  },384,120)
-  const print=new T.MeshStandardMaterial({map:label})
-  for(const [x,dy,dz] of [[14,0,0],[34,-.2,-.18]]){
-   slab(scene,wood,x,2.683+dy,-.927+dz,3.61,.657,.1)
-   mesh(scene,new T.PlaneGeometry(3.55,.61),new T.MeshStandardMaterial({map:marquee}),x,2.68+dy,-.866+dz)
-   const bunch=new T.MeshStandardMaterial({map:snacks,transparent:true,alphaTest:.33,side:T.DoubleSide})
-   mesh(scene,new T.PlaneGeometry(.867,.716),bunch,x,1.913+dy,-.83+dz)
+  const flavours=[[0xffefcf,0xfffcdd],[0xb25619,0xf2a446],[0xf33a5d,0xffba32,0x52dcc6,0x7d98ff],[0xe59e42,0xf8bc75]]
+  const labels=['KERUPUK','KACANG','PERMEN','BISKUIT'].map(word=>{
+   const label=bilingual(tex(()=>{},384,120),(c,w,h)=>{
+    c.fillStyle='#176456';c.fillRect(0,0,w,h);c.strokeStyle='#ffd591';c.lineWidth=11;c.strokeRect(7,7,w-14,h-14)
+    c.fillStyle='#fff1bd';c.font='900 63px Nunito';c.textAlign='center';c.fillText(lettering(word),w/2,87,w-29)
+   })
+   return new T.MeshStandardMaterial({map:label})
+  })
+  const gold=lid.clone();gold.color.setHex(0xf6bd38)
+  {
+   const x=14,dy=0,dz=0
    for(const s of [-1,1]){
-    const hang=mesh(scene,new T.PlaneGeometry(.92,.881),bunch,x+s*1.55,1.833+dy,-.913+dz)
-    hang.rotation.y=-s*.116
-    const px=x+s*1.566,pz=-.82+dz
-    const rack=mesh(scene,new T.PlaneGeometry(.758,.919),bunch,x+s*2.391,1.87+dy,pz)
-    rack.rotation.y=-s*.048
-    pole(props,dark,[x+s*2.391-.413,2.34+dy,pz],[x+s*2.391+.413,2.34+dy,pz],.051)
-    box(props,0x75432b,px,.416+dy*.5,pz-.131,1.854,.831+dy,.38,.03)
+     const px=x+s*1.566,pz=-.82
+     box(props,0x75432b,px,.416+dy*.5,pz-.131,1.854,.831+dy,.38,.03)
     box(props,0xe4a45e,px,.84+dy,pz-.102,1.89,.068,.521,.039)
     box(props,0x543527,px,1.154+dy,pz-.243,1.854,.58,.046)
     for(let j=-1;j<=1;j++){
       const u=px+j*.466,v=.874+dy,z=pz-.011
       mesh(scene,new T.CylinderGeometry(.164,.17,.418,20),glass,u,v+.222,z).castShadow=false
-      mesh(scene,new T.CylinderGeometry(.171,.173,.049,24),lid,u,v+.447,z)
+      mesh(scene,new T.CylinderGeometry(.171,.173,.049,24),j?lid:gold,u,v+.447,z)
       cyl(props,0xffd58a,u,v+.485,z,.088,.033)
       cyl(props,0xb4ad8c,u,v+.016,z,.328,.032)
-      mesh(scene,new T.PlaneGeometry(.235,.072),print,u,v+.183,z+.176)
+      const kind=s<0?j+1:2-j,bin=bins[kind],colors=flavours[kind]
+      mesh(scene,new T.PlaneGeometry(.235,.072),labels[kind],u,v+.183,z+.176)
       for(let k=0;k<44;k++){
        const a=k*2.4,r=.112*Math.sqrt((k*17%43)/43)
        crumb.position.set(u+Math.cos(a)*r,v+.054+.325*k/44,z+Math.sin(a)*r)
        crumb.rotation.set(k*.77,k*.159,a)
+       if(kind===3)crumb.rotation.set(.061*k,.285*k,.06)
        crumb.updateMatrix()
-       treats.setMatrixAt(snackCount,crumb.matrix)
-       treats.setColorAt(snackCount++,new T.Color([0xffdf96,0xffebab,0xe4a358,0xffcb77][(k+1+j)%4]))
+       bin.setMatrixAt(bin.count,crumb.matrix)
+       bin.setColorAt(bin.count++,new T.Color(colors[k%colors.length]))
       }
     }
     pole(props,wood,[x+s*1.05,2.276+dy,-.915+dz],[x+s*2.08,2.276+dy,-.915+dz],.037)
@@ -274,11 +270,14 @@ export function assemble(scene, street, obstacle, templates = assets) {
   const signs = [
 
     ['POS RONDA',-14,1.85,-1.09,2.23,.39,0x7a4025],
-    ['SD TUNAS JAYA',-13.12,1.47,12.13,2.6,.4,0x994630],
+    ['SD NOSTALGIA',-11.5,1.91,12.075,2.58,.50,0x994630],
+    ['SD NOSTALGIA',-16.73,2.68,11.64,3.68,.54,0x923d2a],
+    ['TOKO MAINAN',14,3.315,11.57,5.15,.88,0x195f80],
     ['PUSAT HIBURAN',14,3.28,25.18,4.23,.57,0x245d58],
   ]
   for(const [s,x,y,z,w,h,col] of signs){
     sign(props,s,x,y,z,w,h,col)
+    if(s==='SD NOSTALGIA'||s==='TOKO MAINAN')continue
     for(const dir of [-1,1]) pole(props,dark,[x+dir*w*.4,y,z-.06],[x+dir*w*.4,y+.64,z-.34],.04)
   }
   for (const [x,z] of carts) {
@@ -302,6 +301,12 @@ export function assemble(scene, street, obstacle, templates = assets) {
   const spin=ferris(wheel)
   const bridges = []
   for (const x of [25,35]) {
+    if(x===25){
+      const sx=x-1.45
+      pole(props,wood,[sx,0,8.97],[sx,1.66,8.97],.109)
+      sign(props,'JEMBATAN BAMBU',sx,1.51,9,2.1,.405,0x965631)
+      street.block(sx,8.97,.13,.13)
+    }
     const bridge=model(4,x,7.24,pi/2,.77,.86,.98)
     bridge.position.y=-.16
     bridge.updateMatrixWorld(true)

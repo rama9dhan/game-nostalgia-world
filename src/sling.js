@@ -65,7 +65,7 @@ export function sling(opt,done){
   const z=-1.47-rand()*2.25
   ball(grove,palette[j%4],x,y,z,1.66+rand(),1.4+rand(),2,9)
  }
- const leaf=(parent,x,y,z,angle,color)=>{ball(parent,color,x,y,z,.39,.138,.12,8).rotation.z=angle}
+ const leaf=(parent,x,y,z,angle,color)=>{ball(parent,fall?0xf68626:color,x,y,z,.39,.138,.12,8).rotation.z=angle}
  const layout=[[-3.45,4.18],[-2.31,4.89],[-1.19,4.08],[-.19,4.87],[.95,4.29],[2.18,4.9],[3.43,4.12],[-2.12,3.32],[-.57,2.94],[1.56,3.24],[-3.32,2.67,'nest'],[2.68,3.63,'nest'],[3.29,2.03,'glass'],[-1.98,1.77,'glass']]
  const targets=layout.map(([x,y,type],i)=>{
   const z=type==='glass'?-.69:.21+rand()*.2,g=group(scene,x,y,z)

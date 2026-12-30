@@ -32,7 +32,7 @@ The user supplied Game Nostalgia v242. The playable runtime, original art, sprit
 Created for this project
 
 - Models, character rig, procedural geometry, vertex colors, landscaping canvas, signs, effects and shadow decals are generated from the code in src. No commercial game models or extracted game music. The living-area details are simplified prototype assets. There are no placeholder game engines.
-- The v0.2 title illustration (public/melati.webp) was created with OpenAI ImageGen using the new teal hoodie and yellow hood as the wardrobe reference. The original environment atlas, transparent foliage texture and panoramic sky (surfaces.webp, leaf.webp and hills.webp) were created with OpenAI ImageGen. Typography is a separate HTML layer. The earlier title illustration sore.png is retained for the project archive. Screenshots in evidence come from Chromium. No reference videos are shipped.
+- The v0.2 title illustration (public/nostalgia.webp) was created with OpenAI ImageGen using the new teal hoodie and yellow hood as the wardrobe reference. The original environment atlas, transparent foliage texture and panoramic sky (surfaces.webp, leaf.webp and hills.webp) were created with OpenAI ImageGen. Typography is a separate HTML layer. The earlier title illustration sore.png is retained for the project archive. Screenshots in evidence come from Chromium. No reference videos are shipped.
 - The shell generates audio with Web Audio. The plucked melody, bird calls, footsteps, bell, breeze and fair chimes are synthesized. There are no sampled voices, recordings of residents or Freesound files.
 - Three.js (MIT), Lucide icons (ISC and MIT notices), Nunito and Titan One (SIL Open Font License) are local npm dependencies. Bundled notices are in public/licenses. Vite and Playwright Core are development tools.
 
@@ -46,7 +46,7 @@ Inspected C03, C08, D02, D05 and D08 for hanging goods, red and white uniforms, 
 
 Visual review led to a shorter porch canopy, moving the trees by the fair, smaller vegetation clusters, angled power lines, a ginger kitten, painted ground, sidewalk drains, period furniture and an old motorbike. Limits include repeated building structure, blocky palm fronds, simple facial animation and occasional intersecting canopies. The title illustration has more detail than the in-engine world.
 
-## Kampung Melati V13
+## Pulau Nostalgia V13
 
 Tiga poster untuk Main Langsung berasal dari paket revisi V13 yang diberikan pengguna. Langit dan genangan dibuat khusus untuk proyek ini. Gambar tab render berasal dari tampilan WebGL kampung. Musik instrumental dibuat untuk kampung ini dengan Sound. Modul bed0, bed1 dan bed2 berisi data MP3 untuk tiga bagian waktu. Efek spasial dibuat saat bermain dengan Web Audio. Semua model GLB berasal dari proyek V12. Video referensi dan foto pribadi pemain tidak disertakan.
 
@@ -55,3 +55,12 @@ Tiga poster untuk Main Langsung berasal dari paket revisi V13 yang diberikan pen
 - Vespa biru muda dibuat secara parametrik dari referensi empat tampak yang disertakan pengguna. Sumber bentuk di src/scooter-model.js, versi aktif di public/models/vespa_biru.glb. Geometri memakai Meshopt dan warna vertex. Tidak ada tekstur eksternal atau tugas Meshy baru.
 - Papan nama dan jajanan warung, lantai sirkuit, efek api, tapak kucing, dan pencahayaan kamar dibuat dalam kode. Gambar kartu pulang diambil dari tampilan Rumahku di permainan. Empat poster dekat pintu memakai gambar permainan lokal.
 - Kompresi ulang kartu pemuatan postcard.webp ke 1824 × 1026. Semua model lama dan berkas musik tetap dari paket V16.
+
+## V19 • Pulau Nostalgia
+
+Kloofendal 48d Partly Cloudy (Pure Sky), Greg Zaal dan Jarod Guest, Poly Haven, CC0. Hemisfer langit dikemas sebagai cumulus.webp dengan penyesuaian cahaya waktu nyata.
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+
+Foto jajanan diolah dari paket referensi V19 milik pengguna. Model ikan, penyu, karang, baling-baling dan layangan dibuat secara prosedural di Three.js. Inspirasi warna ikan berasal dari Australian Museum dan Aquarium of the Pacific. Foto ikan tidak dimasukkan ke game.
+https://australian.museum/learn/animals/fishes/regal-angelfish-pygoplites-diacanthus-boddaert-1772/
+https://www.aquariumofpacific.org/onlinelearningcenter/species/mandarin_goby

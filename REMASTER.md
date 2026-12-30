@@ -1,4 +1,4 @@
-# Game Nostalgia World • Kampung Melati 2005
+# Game Nostalgia World • Pulau Nostalgia 2005
 
 ## Cara mencoba
 
@@ -18,10 +18,10 @@ Versi ini mempertahankan stack, koordinat aktivitas, ID, format penyimpanan dan 
 | Karakter | src/actor.js, sculpt.js, pose.js | Kontur tubuh, wajah dengan warna vertex, rambut melengkung, ekspresi, hoodie Surya, tas, jam tangan dan sepatu |
 | Interaksi | src/companions.js, motion.js, world.js | Sepeda, keranjang, kucing, input analog, rute dan interaksi terdekat |
 | Kamera dan cerita | src/camera.js, labels.js, audio.js | Empat mode, orbit, zoom, tumbukan, percakapan dan film Uang Kembalian |
-| Antarmuka | src/main.js, wardrobe.js, menu.js, map.js, map.css, melati.css | Kustomisasi tujuh kategori dan warna, peta interaktif, kartu Polaroid radius 3 px dan foto 1,5 px |
+| Antarmuka | src/main.js, wardrobe.js, menu.js, map.js, map.css, nostalgia.css | Kustomisasi tujuh kategori dan warna, peta interaktif, kartu Polaroid radius 3 px dan foto 1,5 px |
 | Render | src/renderer.js, world.js | Batas resolusi berdasarkan layar, sentuh dan memori, kualitas grafis manual, bayangan statis, instancing, detail padi berdasarkan jarak, cache warna dan kedalaman saat kamera diam di renderer perangkat lunak |
 | Lobi | src/launcher.js, public/legacy/isolate.js, bridge.js, js/core.js | Prefetch selektif, pemuatan awal modul tujuan, melewati animasi pembuka hub tersembunyi dan membatasi pembuatan kartunya |
-| Aset | public/melati.webp, hills.webp, leaf.webp, surfaces.webp | Ilustrasi judul, panorama, dedaunan dan tekstur lingkungan |
+| Aset | public/nostalgia.webp, hills.webp, leaf.webp, surfaces.webp | Ilustrasi judul, panorama, dedaunan dan tekstur lingkungan |
 
 ## Gerak dan 12 prinsip animasi
 

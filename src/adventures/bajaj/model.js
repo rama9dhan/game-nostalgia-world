@@ -1,3 +1,4 @@
+import {records} from '../../storage.js'
 import {mesh} from '../../village.js'
 import {playerActor} from '../../player.js'
 import { complexions } from '../../wardrobe.js'
@@ -29,7 +30,7 @@ export function validate(raw) {
 }
 export function saved() {
   try {
-    return validate(JSON.parse(localStorage.getItem(key)))
+    return validate(JSON.parse(records.getItem(key)))
   } catch {
     return validate()
   }

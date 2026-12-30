@@ -117,7 +117,7 @@ export function buildHall(scene,renderer,opt){
  const paper=canvasMap(512,300,c=>{
   c.fillStyle='#f9ebd6';c.fillRect(0,0,512,300)
   c.fillStyle='#9a452e';c.font='bold 46px Georgia';c.fillText('BUKU SD',38,78)
-  c.fillStyle='#80684b';c.font='bold 26px Arial';c.fillText('TUNAS JAYA   •   KELAS VI',38,124)
+  c.fillStyle='#80684b';c.font='bold 26px Arial';c.fillText('SD NOSTALGIA   •   KELAS VI',38,124)
   for(let i=0;i<95;i++)c.fillRect(37+4*i,175,rand()*3,72)
  })
  const notice=canvasMap(1536,426,c=>{
@@ -126,7 +126,7 @@ export function buildHall(scene,renderer,opt){
   for(let i=0;i<1200;i++){
    c.lineWidth=rand()*9;c.beginPath();c.moveTo(rand()*1536,rand()*426);c.lineTo(rand()*1536,rand()*426);c.strokeStyle='#eafada04';c.stroke()
   }
-  c.textAlign='center';c.fillStyle='#ffe9ac';c.font='italic bold 86px Georgia';c.fillText('★   SD TUNAS JAYA   ★',768,162)
+  c.textAlign='center';c.fillStyle='#ffe9ac';c.font='italic bold 86px Georgia';c.fillText('★   SD NOSTALGIA   ★',768,162)
   c.fillStyle='#e2e6ce';c.font='italic 52px Georgia';c.fillText('Bermain jujur, menang bersama!',768,258)
   c.strokeStyle='#e8dfb7';c.lineWidth=4;c.beginPath();c.moveTo(311,295);c.quadraticCurveTo(724,280,1249,302);c.stroke()
   for(const x of [120,1410]){

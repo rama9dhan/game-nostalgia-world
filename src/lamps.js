@@ -2,7 +2,7 @@ export const extraPosts = [
     // Main northern lane curb edges (z = 3.05 north curb, z = 6.35 south curb)
     [-18.8, 3.05], [-9.2, 3.05], [-5.2, 3.05], [5.2, 3.05], [9.2, 3.05], [19.2, 3.05],
     [-16.5, 6.35], [-6.5, 6.35], [6.5, 6.35], [13.5, 6.35], [21.8, 6.15],
-    // Middle lane curb edges (SD Tunas Jaya / Lapangan / Toko Mainan: z = 16.05 & z = 19.35)
+    // Middle lane curb edges (SD Nostalgia / Lapangan / Toko Mainan: z = 16.05 & z = 19.35)
     [-18.8, 16.05], [-9.2, 16.05], [9.2, 16.05], [18.8, 16.05],
     [-16.5, 19.35], [-6.8, 19.35], [6.8, 19.35], [16.5, 19.35],
     // Lapangan outer corners (never in field center)

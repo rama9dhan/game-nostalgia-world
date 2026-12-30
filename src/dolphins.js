@@ -64,29 +64,39 @@ export function dolphins(parent,water){
  foam.frustumCulled=drops.frustumCulled=false
  parent.add(foam,drops)
  const p=new T.Vector3(),dir=new T.Vector3()
- for(let i=0;i<4;i++){
+ for(let i=0;i<12;i++){
   const fish=dolphin()
-  fish.body.scale.setScalar([1,.92,.78,1.03][i]);parent.add(fish.body)
+  fish.body.scale.setScalar([1,.92,.78,1.03][i%4]);parent.add(fish.body)
   pod.push(fish)
  }
- function update(t){
+ const frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere(new T.Vector3(),2.45)
+ let lastSplash=-1
+ function update(t,cam,x=0,z=0,sound){
+  if(cam){cam.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))}
   const u=(speed*t/circuit)%1
   for(const [i,o] of pod.entries()){
-   const f=(u+1-(i*1.85)/circuit)%1
+   const f=(u+1+Math.floor(i/4)/3-((i%4)*1.85)/circuit)%1
    route.getPointAt(f,p);route.getTangentAt(f,dir)
-   const side=[0,-2.05,1.74,-.41][i]+.48*Math.sin(.69*t+i)
+   const side=[0,-2.05,1.74,-.41][i%4]+.48*Math.sin(.69*t+i)
    p.x+=dir.z*side;p.z-=dir.x*side
    const phase=(t+4.2-i*.22)%4.95
    const a=Math.min(1,phase/1.61),lift=4*a*(1-a)
    const h=1.53+.22*Math.cos(i*1.7)
    p.y=water(p.x,p.z,t)-.338+lift*h-.31*Math.sin(PI*Math.max(0,phase-1.61)/3.34)
    const out=lift*h>.31
-   if(o.out!==undefined&&o.out!==out)bursts.push({x:p.x,z:p.z,t})
+   const near=Math.hypot(x-p.x,z-p.z)
+   sphere.center.copy(p)
+   const visible=near<57&&(!cam||frustum.intersectsSphere(sphere))
+   if(o.out!==undefined&&o.out!==out&&near<48){
+    bursts.push({x:p.x,z:p.z,t})
+    if(near<24&&t-lastSplash>.32){sound?.('dolphin',1-near/24);lastSplash=t}
+   }
+   o.body.visible=visible
    o.out=out
    o.body.position.copy(p)
    const slope=phase<1.61?4*h*(1-2*a)/1.61:-.72*Math.cos((phase-1.61)*PI/3.34)
    o.body.rotation.set(-Math.atan2(slope,speed),Math.atan2(dir.x,dir.z),.189*sin(t*3+i),'YXZ')
-   o.flex(7.48*t+.93*i,lift)
+   if(visible)o.flex(7.48*t+.93*i,lift)
   }
   while(bursts.length&&t-bursts[0].t>1.12)bursts.shift()
   foam.count=drops.count=0

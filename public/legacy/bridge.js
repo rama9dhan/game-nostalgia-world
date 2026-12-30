@@ -1,10 +1,11 @@
 ;(() => {
   const { sid, id, menu } = frameElement.dataset
   const send = (type, detail) => parent.postMessage({ type, id, sid, detail }, location.origin)
+  window.gnReportWin = (game,won) => { if (game===id && won===true) send('win') }
   try {
     if (typeof worldOptions === 'undefined' || typeof HUB_GAMES === 'undefined') return send('error', 'missing-globals')
     if (!HUB_GAMES.some((g) => g.id === id) || gnViewToGameId(menu) !== id) return send('error', 'invalid-game')
-    // Ensure capsule never locks any game inside Kampung Melati World
+    // Ensure capsule never locks any game inside Pulau Nostalgia World
     try {
       if (typeof gnCap !== 'undefined' && gnCap) gnCap.mode = 'all'
       if (typeof settings !== 'undefined' && settings) settings.unlockAll = true

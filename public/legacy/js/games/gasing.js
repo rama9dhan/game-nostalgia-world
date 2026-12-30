@@ -547,7 +547,7 @@
           return;
         }
         if (gs.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('gasing',!!(isWin)); sound.playEnd(isWin);
           if (gs.wave > meta.gsEndless.bestWave) meta.gsEndless.bestWave = gs.wave;
           if (gs.endlessKO > meta.gsEndless.bestKO) meta.gsEndless.bestKO = gs.endlessKO;
           saveMeta();
@@ -565,7 +565,7 @@
           const prog = gs.totalEnemies > 0 ? Math.min(1, (gs.koCount + dmgPart) / gs.totalEnemies) : 0;
           const partial = !isWin && gs.mode === 'level' && prog >= 0.45;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('gasing',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (gs.mode === 'daily') {

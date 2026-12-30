@@ -341,7 +341,7 @@
         const nextBtn = document.getElementById('btn-km-end-next');
         nextBtn.style.display = 'none';
         if (km.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('karambol',!!(isWin)); sound.playEnd(isWin);
           if (km.endlessPocketed > meta.kmEndless.bestPocketed) meta.kmEndless.bestPocketed = km.endlessPocketed;
           saveMeta();
           document.getElementById('km-end-badge').textContent = settings.lang === 'en' ? 'Endless Table' : 'Meja Endless';
@@ -354,7 +354,7 @@
           const prog = km.totalCoins > 0 ? km.pocketedCount / km.totalCoins : 0;
           const partial = !isWin && km.mode === 'level' && prog >= 0.45;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('karambol',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (km.mode === 'daily') { earned = 3; claimDailyBonus('karambol'); }

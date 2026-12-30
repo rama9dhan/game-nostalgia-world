@@ -86,7 +86,7 @@ tick(r, { throttle: 1 })
 assert.equal(c.laps.length, 1)
 recover(c)
 assert.equal(c.gate, 35)
-// The current Melati course is a continuous non-crossing loop.
+// The current Nostalgia course is a continuous non-crossing loop.
 assert(nodes.every(n=>!n.bridge))
 for(let i=0;i<nodes.length;i++)for(let j=i+12;j<nodes.length&&j-i<nodes.length-11;j++){
   const a=nodes[i].p,b=nodes[j].p

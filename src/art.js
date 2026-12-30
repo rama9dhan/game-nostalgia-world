@@ -1,3 +1,4 @@
+import {bilingual,lettering} from './island-language.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -242,7 +243,8 @@ export function shadow(p, x, z, w, d = w, y = 0.018) {
   return o
 }
 export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
-  const tx = paint(512, Math.max(64, Math.round((512 * h) / w)), (a, W, H) => {
+  const tx = bilingual(paint(1024, Math.max(128, Math.round((1024 * h) / w)),()=>{}),(a,W,H)=>{
+    const word=lettering(text)
     a.fillStyle = '#' + bg.toString(16).padStart(6, '0')
     a.fillRect(0, 0, W, H)
     const grad = a.createLinearGradient?.(0, 0, 0, H)
@@ -276,9 +278,9 @@ export function sign(p, text, x, y, z, w, h, bg = teal, fg = white) {
     a.textAlign = 'center'
     a.textBaseline = 'middle'
     a.fillStyle = 'rgba(24,14,10,0.34)'
-    a.fillText(text, W / 2 + 2, H * 0.56 + 2, W - 40)
+    a.fillText(word, W / 2 + 2, H * 0.56 + 2, W - 40)
     a.fillStyle = '#' + fg.toString(16).padStart(6, '0')
-    a.fillText(text, W / 2, H * 0.54, W - 40)
+    a.fillText(word, W / 2, H * 0.54, W - 40)
   })
   const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx }))
   o.position.set(x, y, z)

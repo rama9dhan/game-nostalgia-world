@@ -334,7 +334,7 @@
         nextBtn.style.display = 'none';
 
         if (ar.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('air',!!(isWin)); sound.playEnd(isWin);
           if (ar.stage > meta.arEndless.bestStage) meta.arEndless.bestStage = ar.stage;
           if (ar.endlessRings > meta.arEndless.bestRings) meta.arEndless.bestRings = ar.endlessRings;
           saveMeta();
@@ -348,7 +348,7 @@
           const prog = ar.totalRings > 0 ? (ar.hookedCount / ar.totalRings) : 0;
           const partial = !isWin && ar.mode === 'level' && prog >= 0.55;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('air',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (ar.mode === 'daily') { earned = 3; claimDailyBonus('air'); }

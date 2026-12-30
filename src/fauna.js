@@ -87,7 +87,7 @@ export function fauna(actors,street,floorY){
     }
     o.freeTime=(o.freeTime||0)+dt
     o.phase=(o.phase??i*.74)+((dist>1.36||o.air)?dt:0)
-    const phase=o.phase%12,air=o.bird&&phase>6&&o.freeTime>1,f=air?(phase-6)/6:0
+    const phase=o.phase%12,air=o.bird&&phase>6&&o.freeTime>1,f=air?T.MathUtils.smoothstep(phase,6,12):0
     const walk=!o.bird&&dist>1.36&&phase<6
     o.air=air
     if(walk||o.bird){
@@ -104,7 +104,10 @@ export function fauna(actors,street,floorY){
      root.position.lerpVectors(o.start,new T.Vector3(o.x,floorY(o.x,o.z),o.z),T.MathUtils.smoothstep(o.freeTime,0,.44))
      o.homeChanged=true
     }else root.position.set(o.x,height+floorY(o.x,o.z),o.z)
-    root.rotation.set(0,air?atan(f):o.bird?-.62:cos(o.phase*1.05)>0?1.62:-1.62,air?.3*sin(f*PI*2):0)
+    const heading=air?atan(f):o.bird?-.62:cos(o.phase*1.05)>0?1.62:-1.62
+     const turn=heading-root.rotation.y
+     root.rotation.y+=Math.atan2(sin(turn),cos(turn))*(1-Math.exp(-8*dt))
+     root.rotation.z=air?.3*sin(f*PI*2):0
     o.clip=o.bird?'ArmatureAction':walk?'Run':dist<1.36||phase>10?'Idle':'Idle_Peck'
     animate(o.clip,dt,o.bird?(air?1.9:0):walk?1.15:1)
     o.unreachable=air

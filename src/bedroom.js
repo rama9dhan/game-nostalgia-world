@@ -1,3 +1,4 @@
+import {records} from './storage.js'
 import {outfits,appearance,complexions,hairColors} from './wardrobe.js'
 import {createElement,Bed,Monitor,DoorOpen,Shirt,BookOpen,Fan,Image as Photo,Footprints} from 'lucide'
 import {decor} from './decor.js'
@@ -164,7 +165,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  slab(scene,0xede7cb,1.08,1.081,-1.71,.72,.506,.382)
  const screen=new T.MeshBasicMaterial({map:tex((c,w,h)=>{
   const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#194772');g.addColorStop(1,'#40b9a8');c.fillStyle=g;c.fillRect(0,0,w,h)
-  c.fillStyle='white';c.font='bold 58px Arial';c.fillText('MelatiNet',127,154)
+  c.fillStyle='white';c.font='bold 58px Arial';c.fillText('NostalgiaNet',127,154)
   for(let i=0;i<4;i++)c.fillRect(20,20+i*54,36,32)
  })})
  mesh(scene,new T.PlaneGeometry(.624,.394),screen,1.08,1.08,-1.51)
@@ -275,7 +276,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
    const panel=document.createElement('aside')
    panel.id='readable'
    const tones=(colors,key,title,selected)=>'<div class="tones">'+title+colors.map((c,i)=>'<button aria-label="'+title+' '+(i+1)+'" data-'+key+'="'+i+'" aria-pressed="'+(selected===i)+'" style="background:#'+c.toString(16).padStart(6,'0')+'"></button>').join('')+'</div>'
-   const labels=['Melati','Merah putih','Rimba','Langit','Jeruk','Mawar']
+   const labels=['Nostalgia','Merah putih','Rimba','Langit','Jeruk','Mawar']
    panel.innerHTML='<h2>Lemari pakaian</h2><div class="looks">'+outfits.map((colors,i)=>'<button data-look="'+i+'" aria-pressed="'+(opt.avatar.suit===i)+'"><i style="background:linear-gradient(145deg,'+colors.map(v=>'#'+v.toString(16).padStart(6,'0')).join(',')+')">'+createElement(Shirt).outerHTML+'</i>'+labels[i]+'</button>').join('')+'</div>'+tones(hairColors,'hair','Rambut',opt.avatar.hairColor)+tones(complexions,'skin','Kulit',opt.avatar.skin)+'<button data-dismiss>Selesai</button>'
    el.append(panel);return
   }
@@ -284,11 +285,11 @@ export async function bedroom(data,save,done,wear=()=>{}){
  function desktop(tab='Kabar'){
   pc.hidden=false
   const tabs=['Kabar','Buka Tautan','Cuaca','Permainan','Galeri','Catatan']
-  pc.innerHTML='<header><strong>MelatiNet / '+tab+'</strong><button data-return>Tutup</button></header><nav>'+tabs.map(s=>'<button data-app="'+s+'">'+s+'</button>').join('')+'</nav><div></div>'
+  pc.innerHTML='<header><strong>NostalgiaNet / '+tab+'</strong><button data-return>Tutup</button></header><nav>'+tabs.map(s=>'<button data-app="'+s+'">'+s+'</button>').join('')+'</nav><div></div>'
   pc.querySelectorAll('[data-app]').forEach(b=>b.toggleAttribute('data-current',b.dataset.app===tab))
   const body=pc.querySelector('div')
   if(tab==='Buka Tautan')links(body)
-  if(tab==='Kabar')body.innerHTML='<h2>Selamat datang di MelatiNet</h2><p>Hari '+data.day+' • Kabar dari dermaga</p><p>Balap dua putaran Teluk Melati dibuka! Pilih Dermaga di peta, lalu cari pelampung jingga.</p><p>Kucing abu-abu terlihat di depan SD Tunas Jaya.</p>'
+  if(tab==='Kabar')body.innerHTML='<h2>Selamat datang di NostalgiaNet</h2><p>Hari '+data.day+' • Kabar dari dermaga</p><p>Balap dua putaran Teluk Nostalgia dibuka! Pilih Dermaga di peta, lalu cari pelampung jingga.</p><p>Kucing abu-abu terlihat di depan SD Nostalgia.</p>'
   if(tab==='Cuaca')body.textContent='Cuaca hari ini • '+({clear:'Cerah',rain:'Hujan',storm:'Badai petir',cloud:'Mendung suram'})[opt.weather]+' • Besok pagi diperkirakan sama.'
   if(tab==='Permainan'){
    body.innerHTML='<h2>Catatan bermain</h2><p></p><p>Di peta, pilih permainan untuk menunjukkan jalan. Dekati cincin lalu tekan E. Coba balapan di Toko Mainan atau ikuti pelampung jingga di dermaga.</p>'
@@ -296,7 +297,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
    for(const [i,n] of ['Klasik','Sedang','Besar'].entries()){
     const p=document.createElement('p');body.append(p)
     let best=0
-    try{best=Number(localStorage.getItem('gnw:speedboat:'+[.64,1.35,2.55][i]))}catch{}
+    try{best=Number(records.getItem('gnw:speedboat:'+[.64,1.35,2.55][i]))}catch{}
     p.textContent='Speedboat '+n+' • '+(best?best.toFixed(2)+' detik':'Belum ada catatan waktu')
    }
   }

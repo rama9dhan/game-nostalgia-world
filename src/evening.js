@@ -33,7 +33,7 @@ export function evening(scene, renderer) {
   scene.background = new T.Color(0x729ec5)
   scene.fog = new T.FogExp2(0xffcfa0, 0.017)
   const hemi = new T.HemisphereLight(0xe6f4ff, 0x9e9478, 1.32)
-  const sun = new T.DirectionalLight(0xfff4dc, 2.15)
+  const sun = new T.DirectionalLight(0xfffaf0, 2.15)
   sun.position.set(38, 29, 42)
   sun.target.position.set(6, 0, 13)
   sun.castShadow = true
@@ -70,7 +70,7 @@ export function evening(scene, renderer) {
   // The skydome, reflected glints and key light share one direction.
   const keyAxis=skyUniforms.keyAxis.value
   scene.userData.keyAxis=keyAxis
-  const forward=new T.Vector3(),honey=new T.Color(0xffd19c),blueShade=new T.Color(0xaccdfa)
+  const forward=new T.Vector3(),honey=new T.Color(0xffd19c),blueShade=new T.Color(0x9ccfff)
   const moonShade=new T.Color(0x9fbfff)
   const heroLight = new T.PointLight(0xfff8ee, 0, 8.5, 1.45)
   heroLight.castShadow = false
@@ -153,7 +153,7 @@ export function evening(scene, renderer) {
       }
     }
   }
-  sign(lamp, 'PASAR MALAM MELATI', 0, 5.32, 31.65, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
+  sign(lamp, 'PASAR MALAM NOSTALGIA', 0, 5.32, 31.65, 4.4, 0.56, 0x8f2d24, 0xfff1c6)
   for (const s of [-1, 1]) {
     pole(lamp, ink, [s * 2.18, 5.60, 31.65], [s * 2.18, 5.13, 31.65], 0.016)
     bulb(s * 2.24, 5.32, 31.73, 0xffd272, 0.85, false)
@@ -437,7 +437,7 @@ export function evening(scene, renderer) {
     [17.0, 2.75, 28.0, 0xffd08c, 15.0, 1.4, 0, 11.0, 2.7], // Arena Ceria east festive glow
     [0.0, 2.95, 31.2, 0xffdca0, 15.0, 1.4, 0, 9.5, 0.5], // Pasar Malam front entrance
     [13.5, 2.95, 31.2, 0xffdca0, 15.0, 1.4, 0, 9.5, 2.1], // Arena Ceria front entrance
-    [14, 2.3, 1.15, 0xffcb82, 9.5, 1.5, 0, 3.2, 3.1], // Warung Bu Sari porch
+    [14, 2.3, 1.15, 0xffcb82, 9.5, 1.5, 0, 3.2, 3.1], // Warung Nostalgia porch
     [-14, 2.35, 1.0, 0xffc87d, 9.5, 1.5, 1, 3.2, 1.4], // Pos Ronda warm bulb
     [0, 2.75, 27.65, 0xffdca4, 14.5, 1.4, 1, 10.0, 0.8], // Central Pasar Malam aisle
     [-2.5, 2.45, 23.65, 0xffc57a, 13.5, 1.45, 1, 9.2, 2.4], // Martabak & Sate Ayam
@@ -445,8 +445,8 @@ export function evening(scene, renderer) {
     [-8.0, 2.65, 27.8, 0xffcf8a, 13.5, 1.45, 1, 8.8, 1.6], // West Pasar Malam flank
     [0.0, 2.6, 0.4, 0xffe0a8, 15.0, 1.3, 0, 8.2, 0.4], // Rumahku porch lamp
     [-14.0, 2.6, 1.2, 0xffe0a8, 15.0, 1.3, 0, 8.2, 1.2], // Pos Ronda area lamp
-    [14.0, 2.6, 1.2, 0xffe0a8, 15.0, 1.3, 0, 8.2, 2.0], // Warung Bu Sari area lamp
-    [-14.0, 2.7, 13.2, 0xffe0a8, 15.5, 1.3, 0, 8.5, 2.8], // SD Tunas Jaya lamp
+    [14.0, 2.6, 1.2, 0xffe0a8, 15.0, 1.3, 0, 8.2, 2.0], // Warung Nostalgia area lamp
+    [-14.0, 2.7, 13.2, 0xffe0a8, 15.5, 1.3, 0, 8.5, 2.8], // SD Nostalgia lamp
     [14.0, 2.7, 13.2, 0xffe0a8, 15.5, 1.3, 0, 8.5, 3.6], // Toko Mainan lamp
     [-26.0, 2.6, 0.5, 0xffdca0, 16.0, 1.3, 1, 8.5, 0.9], // Rumah Barat 1
     [-26.0, 2.6, 13.0, 0xffdca0, 16.0, 1.3, 1, 8.5, 1.7], // Rumah Barat 2
@@ -457,13 +457,13 @@ export function evening(scene, renderer) {
     [29.0, 2.7, 16.0, 0xffe0a0, 16.5, 1.3, 1, 8.8, 2.3], // Pematang Sawah lamp
     [25.0, 2.7, 19.6, 0xffe0a0, 16.5, 1.3, 1, 8.8, 3.1], // Kebun Cabai lamp
     // Perimeter border warm PointLights
-    [-19.4, 2.8, 8.6, 0xfff4dc, 18.0, 1.25, 1, 9.0, 0.5], // West edge mid
-    [-19.4, 2.8, 22.8, 0xfff4dc, 18.0, 1.25, 1, 9.0, 1.3], // West edge south
-    [35.2, 2.8, 8.6, 0xfff4dc, 18.0, 1.25, 1, 9.0, 2.1], // East edge mid
-    [35.2, 2.8, 21.0, 0xfff4dc, 18.0, 1.25, 1, 9.0, 2.9], // East edge south
+    [-19.4, 2.8, 8.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 0.5], // West edge mid
+    [-19.4, 2.8, 22.8, 0xfffaf0, 18.0, 1.25, 1, 9.0, 1.3], // West edge south
+    [35.2, 2.8, 8.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 2.1], // East edge mid
+    [35.2, 2.8, 21.0, 0xfffaf0, 18.0, 1.25, 1, 9.0, 2.9], // East edge south
     [0.0, 2.8, -5.2, 0xffe4aa, 18.0, 1.25, 1, 8.5, 1.1], // North edge center
-    [26.5, 2.8, 31.6, 0xfff4dc, 18.0, 1.25, 1, 9.0, 3.4], // South-east edge
-    [-14.5, 2.8, 31.6, 0xfff4dc, 18.0, 1.25, 1, 9.0, 2.6], // South-west edge
+    [26.5, 2.8, 31.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 3.4], // South-east edge
+    [-14.5, 2.8, 31.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 2.6], // South-west edge
   ]
   lanternDefs.push([-14.4,2,26.12],[-10.55,1.1,27.5],[-18,1.45,26.6],[-12,4,23.2],[10.2,2.12,10.5],[18.35,1.1,12])
   const emitters=lanternDefs.map(([x,y,z])=>({pos:new T.Vector3(x,y,z),d:0}))
@@ -478,13 +478,13 @@ export function evening(scene, renderer) {
     morning: {
       // PAGI: Luminous golden-pastel morning sunrise with warm atmospheric glow
       skyRgb: [1.09, 1.02, 0.96],
-      bg: new T.Color(0x98d4f8),
-      fog: new T.Color(0xf5ecdf),
+      bg: new T.Color(0x51b9fd),
+      fog: new T.Color(0xd5f0ff),
       fogDensity: 0.010,
-      hemiSky: new T.Color(0xfff3de),
-      hemiGround: new T.Color(0xa89b7c),
+      hemiSky: new T.Color(0xe1f3ff),
+      hemiGround: new T.Color(0xa6a49a),
       hemiI: 1.38,
-      sunCol: new T.Color(0xfff4dc),
+      sunCol: new T.Color(0xfffaf0),
       sunI: 2.78,
       sunPos: [48, 25, 30],
       nightAmt: 0.0,
@@ -504,7 +504,7 @@ export function evening(scene, renderer) {
       nightAmt: 0.0,
     },
     evening: {
-      // SORE: Dramatic cinematic golden-amber sunset glow across Kampung Melati
+      // SORE: Dramatic cinematic golden-amber sunset glow across Pulau Nostalgia
       skyRgb: [1.20, 0.80, 0.56],
       bg: new T.Color(0xdf7c44),
       fog: new T.Color(0xf6b882),
@@ -642,7 +642,7 @@ export function evening(scene, renderer) {
   scene.add(cloudMesh)
   const lifeObj = new T.Object3D()
 
-  // 5. Localized 3D falling Sakura petals drifting gently through Kampung Melati's Sakura Grove
+  // 5. Localized 3D falling Sakura petals drifting gently through Pulau Nostalgia's Sakura Grove
   const sakuraTex = paint(64, 64, (c) => {
     c.clearRect(0, 0, 64, 64)
     const g = c.createRadialGradient(28, 28, 4, 32, 32, 28)
@@ -681,7 +681,7 @@ export function evening(scene, renderer) {
   }))
   scene.add(sakuraMesh)
 
-  // 6. Localized 3D falling Canadian Red Maple leaves drifting across the left Maple zone (SD Tunas Jaya & Pos Ronda)
+  // 6. Localized 3D falling Canadian Red Maple leaves drifting across the left Maple zone (SD Nostalgia & Pos Ronda)
   const mapleTex = paint(64, 64, (c) => {
     c.clearRect(0, 0, 64, 64)
     const g = c.createRadialGradient(30, 26, 4, 32, 32, 28)
@@ -884,7 +884,7 @@ export function evening(scene, renderer) {
           tgtHemiI *= 1 + 0.08 * dayGrade
         } else if (season === 'fall') {
           // Dramatic golden-amber Canadian autumn light making red maples glow like fire
-          tgtSunCol.lerp(new T.Color(0xffc978), 0.58 * dayGrade)
+          tgtSunCol.lerp(new T.Color(0xffdcad), 0.34 * dayGrade)
           tgtHemiSky.lerp(new T.Color(0xffe6c8), 0.38 * dayGrade)
           tgtHemiGnd.lerp(new T.Color(0xa6633e), 0.44 * dayGrade)
           tgtFog.lerp(new T.Color(0xf8d8b8), 0.42 * dayGrade)
@@ -893,7 +893,7 @@ export function evening(scene, renderer) {
           tgtSunPos = [tgtSunPos[0] * 1.12, Math.max(18, tgtSunPos[1] * 0.78), tgtSunPos[2]]
         } else {
           // Radiant crisp tropical summer sunshine with vivid sky & deep shadow contrast
-          tgtSunCol.lerp(new T.Color(0xfff7dc), 0.36 * dayGrade)
+          tgtSunCol.lerp(new T.Color(0xf7fbff), 0.36 * dayGrade)
           tgtHemiSky.lerp(new T.Color(0xeaf8ff), 0.25 * dayGrade)
           tgtFog.lerp(new T.Color(0xdaf2ff), 0.24 * dayGrade)
           tgtSunI *= 1 + 0.18 * dayGrade
@@ -943,7 +943,7 @@ export function evening(scene, renderer) {
       const haze=Math.pow(Math.max(0,forward.dot(keyAxis)),3)
       const day=1-T.MathUtils.smoothstep(k,.22,1)
       // Cool the open shade, keeping a warm mist only when looking into the light.
-      hemi.color.lerp(blueShade,(.175+.135*curMix)*day)
+      hemi.color.lerp(blueShade,(.245+.069*curMix)*day)
       scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
       scene.fog.density*=1+.21*haze*day
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
@@ -958,7 +958,7 @@ export function evening(scene, renderer) {
       if (heroPos) {
         heroLight.position.set(heroPos.x-forward.x*1.05, heroPos.y+2.01, heroPos.z-forward.z*1.05)
         heroLight.color.setHex(0xfff5de).lerp(moonShade,.31*k)
-        heroLight.intensity = .37 + k * 1.09
+        heroLight.intensity = .49 + k * 1.04
       } else {
         heroLight.intensity = 0
       }

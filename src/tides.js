@@ -150,9 +150,9 @@ export function shoreline(parent){
    player.contact.visible=false
    if(!r)this.swimmer={x,z,yaw}
    const boat=r?.id==='boat'
-   state.water=r?.id||'swim';this.effort=T.MathUtils.damp(this.effort,T.MathUtils.smoothstep(speed,.11,1.39),4.8,dt)
+   state.water=r?.id||'swim';this.effort=T.MathUtils.damp(this.effort,T.MathUtils.smoothstep(speed,.09,1.62),3.75,dt)
    // Integrate the stroke instead of multiplying the global clock by speed.
-   this.stroke=(this.stroke+dt*(2.49+this.effort*2.32))%(Math.PI*4)
+   this.stroke=(this.stroke+dt*(1.86+this.effort*2.78))%(Math.PI*4)
    state.stroke=this.stroke;state.swimming=this.effort
    state.inhale=T.MathUtils.smoothstep(Math.sin(this.stroke*.5-.64),.5,1)*this.effort
    state.depth=d;state.lean=r?.lean||0
@@ -163,11 +163,11 @@ export function shoreline(parent){
      r.model.position.set(x,base-.094,z)
      r.model.rotation.set(.026*sin(1.93*t),yaw,.038*cos(2.36*t)+(r.lean||0),'YXZ')
      state.handle=r.model.userData.handle
-     state.handle.rotation.z=r.lean*1.2
+     state.handle.rotation.z=state.lean*1.2
      state.hull=r.model
      player.root.position.set(0,.005,-.251).applyQuaternion(r.model.quaternion).add(r.model.position)
     }
-   }else player.root.position.y=T.MathUtils.lerp(player.root.position.y,base-.931+.041*sin(this.stroke*2-.25)+.162*this.effort+.041*state.inhale,d)
+   }else player.root.position.y=T.MathUtils.lerp(player.root.position.y,base-.931+.026*sin(this.stroke*2-.25)+.012*sin(this.stroke-.36)+.162*this.effort+.041*state.inhale,d)
    state.waterLevel=base-player.root.position.y
    spent+=dt*(.21+speed)
    if(spent>(r?.17:.29)){
@@ -180,8 +180,8 @@ export function shoreline(parent){
    return yaw+(r&&!boat?1.15:0)
   },
   dolphins:pod.stats,
-  draw(t,dt){
-   pod.update(t)
+  draw(t,dt,cam,x,z,sound){
+   pod.update(t,cam,x,z,sound)
    for(const o of spots){
     const {x,z,model}=o
     model.position.set(x,waterY(x,z,t)-(o.id==='boat'?.094:0),z)

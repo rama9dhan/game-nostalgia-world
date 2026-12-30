@@ -19,7 +19,7 @@ Rig asli digerakkan oleh klip dasar dan lapisan pose prosedural di `player.js`, 
 
 # Gerak pemain dan kucing
 
-Coba aktifkan Salju, lalu cari kucing abu-abu polos dekat SD Tunas Jaya. Elus untuk melihat reaksi hati. Gendong, berjalan, lalu tahan Shift. Putar kamera ke depan untuk melihat posisi kedua tangan. Si oren tetap mengejar pemain. Tekan F untuk melihat gerakan menurunkan kucing.
+Coba aktifkan Salju, lalu cari kucing abu-abu polos dekat SD Nostalgia. Elus untuk melihat reaksi hati. Gendong, berjalan, lalu tahan Shift. Putar kamera ke depan untuk melihat posisi kedua tangan. Si oren tetap mengejar pemain. Tekan F untuk melihat gerakan menurunkan kucing.
 
 ## Asal model
 
@@ -29,9 +29,9 @@ V10 memakai kelima GLB dari paket Kucing-Meshy-GLB milik pengguna tanpa ekspor u
 | --- | ---: | --- |
 | Oren | 1 | Dekat Rumahku, mengikuti pemain |
 | Belang tiga | 2 | Jalan Utama dan Lapangan |
-| Hitam putih | 2 | Warung Bu Sari dan Pasar Malam |
+| Hitam putih | 2 | Warung Nostalgia dan Pasar Malam |
 | Abu-abu belang | 1 | Pos Ronda |
-| Abu-abu polos | 1 | SD Tunas Jaya |
+| Abu-abu polos | 1 | SD Nostalgia |
 
 ## Penerapan 12 prinsip animasi
 

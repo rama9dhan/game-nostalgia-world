@@ -51,20 +51,20 @@ function tint(material, style) {
   const hard=material.userData.hard={value:new T.Vector2()}
   const close=material.userData.close={value:new T.Vector2()}
   const glance=material.userData.glance={value:0}
-  const sway=material.userData.sway={value:new T.Vector3()}
+  const eyes=material.userData.eyes={value:0}
   const face=material.userData.face={value:new T.Vector3()}
   material.onBeforeCompile = shader => {
-    shader.uniforms.cottonTex={value:layers.cotton}
+    shader.uniforms.eyes=eyes;shader.uniforms.cottonTex={value:layers.cotton}
     shader.uniforms.threadTex={value:layers.weave}
-    shader.uniforms.hardGrip=hard;shader.uniforms.closeHand=close;shader.uniforms.glance=glance;shader.uniforms.emotion=face;shader.uniforms.tuft=sway
+    shader.uniforms.hardGrip=hard;shader.uniforms.closeHand=close;shader.uniforms.glance=glance;shader.uniforms.emotion=face
     for (const [key, value] of Object.entries({ shirt, trim, denim, skin, hair }))
       shader.uniforms[key] = { value }
-    shader.vertexShader = 'attribute vec3 grasp,tucked;uniform vec2 closeHand,hardGrip;uniform vec3 tuft; varying vec3 restPoint;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint=position;transformed+=mix(grasp*(position.x>0.?closeHand.x:closeHand.y),tucked,position.x>0.?hardGrip.x:hardGrip.y); transformed+=tuft*smoothstep(1.203,1.386,position.y)*(.68+.32*sin(35.*position.x+18.*position.z));')
+    shader.vertexShader = 'attribute vec3 grasp,tucked;uniform vec2 closeHand,hardGrip; varying vec3 restPoint;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nrestPoint=position;transformed+=mix(grasp*(position.x>0.?closeHand.x:closeHand.y),tucked,position.x>0.?hardGrip.x:hardGrip.y);')
     shader.fragmentShader = `
       varying vec3 restPoint;
       uniform sampler2D cottonTex,threadTex;
-      uniform float glance; uniform vec3 emotion; uniform vec3 shirt, trim, denim, skin, hair;
+      uniform float eyes,glance; uniform vec3 emotion; uniform vec3 shirt, trim, denim, skin, hair;
       vec3 dyeCloth(vec3 base, vec3 dye, float intensity) {
         if (dye.r < 0.0) return base;
         return dye * clamp(intensity, 0.1, 1.9) + vec3(max(0.0, intensity - 1.0) * 0.06);
@@ -72,6 +72,7 @@ function tint(material, style) {
     ` + shader.fragmentShader
       .replace('#include <map_fragment>', `
         #include <map_fragment>
+        if(eyes>.5&&restPoint.y>1.006)discard;
         vec3 c = diffuseColor.rgb;
 
         float skinArea=smoothstep(.24,.56,c.r)*smoothstep(.055,.23,c.r-c.g)*(1.-smoothstep(.75,1.08,c.b/max(.001,c.r)));
@@ -91,6 +92,20 @@ function tint(material, style) {
           c = dyeCloth(c, shirt, c.g / 0.35);
         vec3 flesh=skin.r<0.?vec3(.79,.371,.17):skin;
         if (restPoint.z>.077 && h>1.02){
+          // Symmetric brow in bind space. Keep the fringe (in front of the
+          // forehead) and the eyelids outside the correction patch.
+          if(w>.019 && w<.104 && h>1.182 && h<1.211 && restPoint.z<.142-3.32*w*w){
+            float u=clamp((w-.028)/.064,0.,1.);
+            float profile=1.1972+.005*sin(3.14159*u)-.0081*u*u+.0015*emotion.y;
+            float width=.0068*(1.-.78*smoothstep(.4,1.,u));
+            float edge=length(vec2(max(0.,max(.029-w,w-.091)),h-profile));
+            float curve=1.-smoothstep(width-.0008,width+.00085,edge);
+            float zone=smoothstep(.019,.024,w)*(1.-smoothstep(.094,.103,w))
+              *smoothstep(1.182,1.186,h)*(1.-smoothstep(1.207,1.211,h));
+            vec3 skinBase=mix(flesh*.98,c,smoothstep(.28,.64,c.r));
+            vec3 browColor=hair.r<0.?vec3(.030,.012,.005):hair*.78;
+            c=mix(c,mix(skinBase,browColor,curve),zone);
+          }
           vec2 eye=vec2((w-.060)/.034,(h-1.151)/.026);
           if(length(eye)<1.12 && emotion.x>.01){
             float lash=1.-smoothstep(.075,.164,abs(eye.y-.055+.26*eye.x*eye.x));
@@ -300,35 +315,19 @@ export function dress(model, config) {
   bendFingers(mesh)
   tint(material, settings)
   const fitted=fittedHands(mesh,settings.skin?complexions[settings.skin]:0xea9c6a)
-  const velocity=new T.Vector3(),goal=new T.Vector3()
   let blinkAge=0,nextBlink=2.12,blinks=0,breathing=0
-  let prevYaw=0,prevAir=0
   const head=model.getObjectByName('mixamorigHead')
   const gear = accessories(model, settings)
   return {
+    view(pov){material.userData.eyes.value=pov?1:0;if(gear)gear.visible=!pov},
     react(t,state,pace,dt){
-      // Critically damped secondary motion in bind space. The crown mask
-      // leaves eyebrows, ears and skin unaffected as the head turns.
       const grip=state.wheel||state.cycle||state.water==='boat'||state.drive?1:state.wild==='bird'?.27:state.wild==='hen'?.44:state.catCam?.49:state.grip?.54:state.phone?.68:0
-      fitted.update(state,material.userData.hard.value)
+      fitted.update(state,material.userData.hard.value,settings.skin?complexions[settings.skin]:0xea9c6a)
       const hand=material.userData.close.value
       hand.x=T.MathUtils.damp(hand.x,grip,18,dt)
       hand.y=T.MathUtils.damp(hand.y,state.torch?1:grip,18,dt)
       const gaze=state.selfie?0:Math.sin(t*1.27)*.065+Math.tanh(Math.sin(t*.94)*6)*.068
       material.userData.glance.value=T.MathUtils.damp(material.userData.glance.value,gaze,9,dt)
-      const yaw=model.parent.rotation.y+head.rotation.y
-      const rate=T.MathUtils.clamp(Math.atan2(Math.sin(yaw-prevYaw),Math.cos(yaw-prevYaw))/Math.max(.005,dt),-6,6)
-      const lift=(state.air||0)-prevAir
-      prevYaw=yaw;prevAir=state.air||0
-      const moving=state.cycle?.speed??(state.board?state.speed:pace)
-      const wind=(.002+.011*(state.breeze||0))*Math.sin(t*3.2+.4*Math.sin(t*4.2))
-      goal.set(wind-.003*rate,Math.min(.011,(moving||0)*.0017)*Math.sin(t*14)-T.MathUtils.clamp(lift*.004/Math.max(.004,dt),-.015,.015)+.0015*Math.sin(t*6.3),-Math.min(.025,(moving||0)*.004)+.49*wind)
-      const tuft=material.userData.sway.value
-      for(let left=Math.min(.09,dt);left>0;left-=.008){
-       const delta=Math.min(left,.008)
-       velocity.addScaledVector(goal,delta*224).addScaledVector(tuft,-224*delta).multiplyScalar(Math.exp(-delta*15))
-       tuft.addScaledVector(velocity,delta).clampLength(0,.031)
-      }
       const u=material.userData.face.value
       blinkAge+=dt
       if(blinkAge>nextBlink+.17){
@@ -338,7 +337,7 @@ export function dress(model, config) {
       const blink=T.MathUtils.smoothstep(blinkAge,nextBlink-.072,nextBlink)*(1-T.MathUtils.smoothstep(blinkAge,nextBlink+.019,nextBlink+.161))
       breathing+=dt*(2.19+.42*Math.min(4,pace))
       const breath=state.inhale||0
-      const grin=state.selfie||state.pet?.98:state.grip?.78:state.water==='surf'||state.vault?.86:state.water==='swim'?.46:state.mood==='curious'?.35:.27
+      const grin=state.flight?.86:state.selfie||state.pet?.98:state.grip?.78:state.water==='surf'||state.vault?.86:state.water==='swim'?.46:state.mood==='curious'?.35:.27
       u.x=Math.max(blink,.086*breath)
       u.y=T.MathUtils.damp(u.y,grin+.069*Math.sin(1.39*t)+.09*Math.sin(.69*t),5.6,dt)
       u.z=T.MathUtils.damp(u.z,Math.max(breath,((pace>3.2||state.selfie)?.38:.054)*(.5+.5*Math.sin(breathing))),8,dt)

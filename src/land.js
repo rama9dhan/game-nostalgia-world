@@ -37,6 +37,12 @@ function addWindSway(mat, amp = 0.09, freq = 1.35) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniforms.uTime
     shader.uniforms.uWind = windUniforms.uWind
+    shader.vertexShader='varying vec3 leafView;\n'+shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nleafView=mvPosition.xyz;')
+    shader.fragmentShader='varying vec3 leafView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      // Open a sightline through foreground leaves as the camera orbits a tree.
+      float cut=1.-smoothstep(1.42,2.92,-leafView.z);
+      cut*=1.-smoothstep(.62,1.61,length(leafView.xy));
+      if(cut>fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))))discard;`)
     shader.vertexShader =
       'uniform float uTime, uWind;\n' +
       shader.vertexShader.replace(
@@ -236,29 +242,19 @@ export function plant(p, x, z, pot = false, y = 0) {
     )
     l.rotation.set(i * 0.17, a, 0, 'YXZ')
   }
-  if (rnd() > 0.36)
+  if (rnd() > 0.15)
     for (let i = 0; i < 3; i++) {
       const a = x + rnd() * 0.34 - 0.17,
         b = z + rnd() * 0.31 - 0.155
-      const color = pick([white, red, yellow, 0xfd6991])
-      if (pot || i === 0) {
-        pole(p, 0x597b37, [x, y, z], [a, y + 0.36, b], 0.014)
-        for (let j = 0; j < 5; j++) {
-          const angle = j * 1.257
-          ball(
-            p,
-            color,
-            a + 0.056 * Math.sin(angle),
-            y + 0.377,
-            b + 0.056 * Math.cos(angle),
-            0.083,
-            0.061,
-            0.102,
-            5,
-          ).rotation.y = angle
-        }
-      } else ball(p, color, a, y + 0.337, b, 0.139, 0.122, 0.148, 6)
-      ball(p, yellow, a, y + 0.393, b, 0.062, 0.041, 0.06, 5)
+      const color=pick([0xfff9dc,0xe33037,0xffae1c,0xf64e9c,0xa867f3,0xff592c])
+      const h=y+.36+.08*rnd()
+      pole(p,0x488633,[x,y,z],[a,h,b],.014)
+      for(let j=0;j<13;j++){
+        const angle=j*2.39996,r=j<8?.065:.034
+        const petal=ball(p,color,a+r*Math.sin(angle),h+(j<8?0:.023),b+r*Math.cos(angle),.076,.032,.103,7)
+        petal.rotation.set(j<8?-.29:-.68,angle,0,'YXZ')
+      }
+      ball(p,0xffbd39,a,h+.035,b,.066,.053,.066,8)
     }
 }
 
@@ -300,7 +296,7 @@ function getMapleFoliage() {
   mapleFoliageTex = paint(256, 256, (c, W) => {
     c.clearRect(0, 0, W, W)
     // Lush Canadian Red Maple leaf clusters (vibrant scarlet, crimson, vermilion & deep maple red)
-    const shades = ['#d92323', '#ef3b2d', '#b81920', '#ff5436', '#c71f24', '#e32b2b', '#ff6b3d']
+    const shades = ['#fffdf7','#ead7c3','#ecded5','#fff3ed','#ffefcf','#fffefa','#d3b8a7']
     for (let i = 0; i < 66; i++) {
       const a = (i * 2.39996) % (pi * 2)
       const rad = Math.sqrt((i + 0.5) / 66) * (W * 0.37)
@@ -379,6 +375,8 @@ function getSummerFoliage() {
   return summerFoliageTex
 }
 
+let treeSeason='spring'
+const seasonal=new Set()
 export function canopy(scene, dynamic = false) {
   const cards = []
   const mat = new T.MeshLambertMaterial({
@@ -391,9 +389,9 @@ export function canopy(scene, dynamic = false) {
   addWindSway(mat, dynamic ? 0.066 : 0.052, dynamic ? 1.35 : 1.2)
   const palettes = {
     spring: [0xffcfe2, 0xffe6f0, 0xffb5d3, 0xfff4f8, 0xffa0c7],
-    summer: [0x98b45d, 0xb6c357, 0x7da555, 0xa7c96c, 0x8bba67],
+    summer: [0xc3ef9d,0xe1ff87,0x67c9a3,0xa3ec8b,0x46b285],
     winter: [0xcce3e8, 0x90b2aa, 0xf1fcff, 0x8bacb0, 0x9ac0c5],
-    fall: [0xe82525, 0xff4230, 0xc4141c, 0xff5a2e, 0xd61e24],
+    fall: [0xed3321,0xffb621,0xff7024,0xae441f,0xd01928,0xffcc50,0xe6821c,0xad3921],
   }
   let meshRef = null
   let curSeason = null
@@ -421,7 +419,10 @@ export function canopy(scene, dynamic = false) {
     const col = new T.Color()
     for (let i = 0; i < cards.length; i++) {
       const sd = seeds[i]
-      col.setHex(pal[sd.pi % pal.length]).multiplyScalar(multBase + sd.r * multSpan)
+      const tier=T.MathUtils.clamp((cards[i].elements[13]-2.15)/2.8,0,1)
+      const index=mode==='fall'?((Math.floor(i/27)*5+Math.floor((i%27)/12))%pal.length):sd.pi%pal.length
+      col.setHex(pal[index]).multiplyScalar((multBase+sd.r*multSpan)*(dynamic?.70+.54*tier:1.03))
+      if(mode==='spring')col.lerp(new T.Color(0xf461a6),(1-tier)*.35)
       meshRef.setColorAt(i, col)
     }
     if (meshRef.instanceColor) meshRef.instanceColor.needsUpdate = true
@@ -438,15 +439,23 @@ export function canopy(scene, dynamic = false) {
     },
     finish() {
       if (!cards.length) return
-      // Rounded clusters with irregular lobes. Retain the seasonal leaf mask and wind.
-      const crown=new T.SphereGeometry(.536,16,12)
-      const {position:p,uv}=crown.attributes
-      for(let i=0;i<p.count;i++){
-       const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-       const s=1+.074*Math.sin(9*x+2*y)*Math.cos(7*z)+.037*Math.sin(11*z+6*y)
-       p.setXYZ(i,s*x,s*y,s*z)
-       uv.setXY(i,uv.getX(i)*3,uv.getY(i)*2)
+      // Broad, bowed leaf sprays around an open centre. All sprays
+      // in a grove share one instanced geometry and one wind uniform.
+      const pos=[],uvs=[],idx=[],crown=new T.BufferGeometry()
+      for(let j=0;j<10;j++){
+       const a=j*2.39996,r=j<7?.26:.10,l=j<7?.39:.47
+       const ca=Math.cos(a),sa=Math.sin(a),offset=pos.length/3
+       for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+        const u=x-1,v=y-1
+        const out=r-.19*v+.083*(1-u*u)*(1-v*v)
+        pos.push(ca*out-sa*u*l,(j%3-1)*.128+v*.35-.07*u*u,sa*out+ca*u*l)
+        uvs.push(x*.5,y*.5)
+        if(x<2&&y<2){const n=offset+y*3+x;idx.push(n,n+3,n+1,n+3,n+4,n+1)}
+       }
       }
+      crown.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+      crown.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
+      crown.setIndex(idx)
       crown.computeVertexNormals()
       mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping
       meshRef = new T.InstancedMesh(crown, mat, cards.length)
@@ -459,7 +468,8 @@ export function canopy(scene, dynamic = false) {
       meshRef.userData.snow=5
       meshRef.castShadow = meshRef.receiveShadow = true
       scene.add(meshRef)
-      if (dynamic) applySeason('spring')
+      seasonal.add(applySeason)
+      applySeason(treeSeason)
     },
     setSeason: applySeason,
   }
@@ -486,7 +496,7 @@ export function palm(scene, x, z, s) {
       5.65 + u * slope + u * (1 - u) * 3.4 - drop,
       Math.sin(angle) * u * len + Math.cos(angle) * w,
     ]
-    for (let k = 0; k < 5; k++) pole(g, 0x727834, tip(k / 5), tip((k + 1) / 5), 0.053 - 0.009 * k, 0.7, 4)
+    for (let k = 0; k < 5; k++) pole(g, 0x80532d, tip(k / 5), tip((k + 1) / 5), 0.053 - 0.009 * k, 0.7, 4)
     for (let j = 0; j < 24; j++) {
       const t = j / 24
       const w = 0.13 + 0.43 * Math.sin(t * pi) ** 0.66
@@ -570,7 +580,7 @@ export function garden(scene, block, hide, detail) {
     hide({ position: { x, z } }, .51*s, 3.1*s)
     hide({ position: { x, z } }, 2.3*s, 6.9*s, 2.3*s)
   }
-  // Coconut palms shown in Summer (framing Lapangan & outer Sawah/Pasar Malam, zero roof clipping)
+  // Evergreen coconut palms (framing Lapangan & outer Sawah/Pasar Malam, zero roof clipping)
   const palmsGroup = group(scene)
   for (const [x, z, s] of [
     [-5.4, 9.2, 1.14],
@@ -606,7 +616,7 @@ export function garden(scene, block, hide, detail) {
             6,
           ).rotation.z = rnd() * 0.1 - 0.05
           cyl(g, dark, a, 0.655, z + 2.57, 0.097, 0.034)
-          leaves.add(a, 0.28, z + 2.34, 0.84, 0.73, rnd() * 3, 0.22)
+          leaves.add(a, 0.28, z + 2.055, 0.69, 0.58, rnd() * 3, 0.22)
           if (i % 2 === 0) plant(g, a, z + 2.84)
         }
         block(X, z + 2.56, 2.33, 0.11,'pagar',.8)
@@ -632,14 +642,17 @@ export function garden(scene, block, hide, detail) {
   leaves.finish()
   seasonalTrees.finish()
   lushUndergrowth(scene)
+  const scatter=seasonFloor(scene,trees)
   let activeSeason = null
   return {
     setSeason(season = 'spring') {
       const next = ['spring', 'summer', 'fall', 'winter'].includes(season) ? season : 'spring'
       if (activeSeason === next) return
-      activeSeason = next
-      seasonalTrees.setSeason(next)
-      palmsGroup.visible = next === 'summer' || next === 'winter'
+      activeSeason = treeSeason = next
+      for(const set of seasonal)set(next)
+      // Evergreen palms receive snow through their surface normals only.
+      scatter(next)
+      palmsGroup.visible = true
     },
   }
 }
@@ -786,3 +799,37 @@ function lushUndergrowth(scene) {
   bake(stones)
 }
 const inkColor = 0x302b29
+
+function seasonFloor(scene,trees){
+ const amount=2480
+ const shape=new T.Shape()
+ shape.moveTo(0,.36);shape.bezierCurveTo(-.41,.84,-.62,-.18,0,-.57);shape.bezierCurveTo(.62,-.18,.41,.84,0,.36)
+ const petals=new T.ShapeGeometry(shape,4).rotateX(-pi/2)
+ const maple=new T.Shape()
+ ;[[0,.58],[-.14,.24],[-.37,.33],[-.31,.07],[-.56,.04],[-.29,-.21],[-.35,-.39],[0,-.28],[.35,-.39],[.29,-.21],[.56,.04],[.31,.07],[.37,.33],[.14,.24]].forEach(([x,y],i)=>i?maple.lineTo(x,y):maple.moveTo(x,y))
+ const leaf=new T.ShapeGeometry(maple).rotateX(-pi/2)
+ const litter=new T.InstancedMesh(petals,new T.MeshLambertMaterial({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),amount)
+ litter.receiveShadow=true;litter.visible=false;scene.add(litter)
+ const transform=new T.Object3D()
+ return season=>{
+  litter.visible=season==='spring'||season==='fall'
+  if(!litter.visible)return
+  const autumn=season==='fall'
+  litter.geometry=autumn?leaf:petals
+  let seed=391
+  const random=()=>((seed=(seed*16807)%2147483647)/2147483647)
+  const palette=autumn?[0xff8f23,0xde3919,0xffb63b,0xa84325,0xcf3b12]:[0xffb4ce,0xffedf5,0xff97ad,0xffdbed]
+  let count=0
+  for(let i=0;i<amount;i++){
+    const [cx,cz]=trees[i%trees.length],a=random()*pi*2,r=.28+random()**1.35*5.68
+    const x=cx+r*Math.sin(a),z=cz+r*Math.cos(a)
+    if(x< -20.6||z>32||z< -6||Math.abs(z-7.27)<1.24)continue
+    const s=(autumn?.138:.077)*(.48+random())
+    transform.position.set(x,.024+random()*.009,z)
+    transform.scale.set(s*.79,1,s);transform.rotation.set(.081*random(),random()*pi*2,.136*random())
+    transform.updateMatrix();litter.setMatrixAt(count,transform.matrix)
+    litter.setColorAt(count++,new T.Color(palette[i%palette.length]))
+  }
+  litter.count=count;litter.instanceColor.needsUpdate=litter.instanceMatrix.needsUpdate=true;litter.computeBoundingSphere()
+ }
+}

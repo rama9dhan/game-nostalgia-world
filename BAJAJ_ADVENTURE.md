@@ -2,7 +2,7 @@
 
 ![Dua lawan di depan pangkalan](evidence/prix-chase.jpg)
 
-Di Kampung Melati, buka **Peta → Bajaj → Balap Bajaj Jakarta**. Ikuti rute ke pangkalan dekat Pasar Malam atau pakai pindah langsung. Hadap bajaj, tekan **E** atau ketuk tombol main. Pilih skin dan tingkat kesulitan. Buka Garasi untuk mengganti warna bodi, atap, lis dan menyetel komponen. Geser pratinjau untuk memutar kendaraan. **Mulai Balap** menjalankan animasi naik sebelum lima lampu start.
+Di Pulau Nostalgia, buka **Peta → Bajaj → Balap Bajaj Jakarta**. Ikuti rute ke pangkalan dekat Pasar Malam atau pakai pindah langsung. Hadap bajaj, tekan **E** atau ketuk tombol main. Pilih skin dan tingkat kesulitan. Buka Garasi untuk mengganti warna bodi, atap, lis dan menyetel komponen. Geser pratinjau untuk memutar kendaraan. **Mulai Balap** menjalankan animasi naik sebelum lima lampu start.
 
 Ada dua lawan, tiga lap dan tiga kamera. C berpindah dari belakang ke kursi pengemudi lalu bumper. Gunakan WASD atau panah, Spasi untuk nitro, T untuk pulih, R untuk ulang, M untuk suara, Esc untuk jeda. Kontrol sentuh dan gamepad dijelaskan di [panduan balapan](RACING.md). Pilih **Kembali ke Kampung** dari menu, jeda atau hasil untuk pulang ke tempat naik. Kucing tetap di kampung. Tombol Back browser mengakhiri sesi.
 

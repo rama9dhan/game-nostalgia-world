@@ -1,3 +1,5 @@
+import {records} from '../storage.js'
+import { arenaControls } from "../../save-compat.js"
 import * as T from 'three'
 import {Duel,arsenal,forward,right,skills} from './duel.js'
 import {cast,clear} from './floorplan.js'
@@ -36,9 +38,9 @@ export async function start(id,opt,done){
  const root=document.createElement('div')
  root.id='clash'
  const prefs={aim:1,auto:true}
- const key='melati.pletokan.controls'
+ const key=arenaControls
  try{
-  const p=JSON.parse(localStorage.getItem(key))
+  const p=JSON.parse(records.getItem(key))
   if(p&&p.aim>=.35&&p.aim<=2.5){prefs.aim=+p.aim;prefs.auto=p.auto!==false}
  }catch{}
  const touch=matchMedia('(pointer:coarse)').matches
@@ -85,7 +87,7 @@ export async function start(id,opt,done){
   const ui=hud(root,touch,prefs)
   document.body.append(root)
   resize()
-  for(const event of ['resize','orientationchange','pageshow','melati-layout'])on(window,event,resize)
+  for(const event of ['resize','orientationchange','pageshow','nostalgia-layout'])on(window,event,resize)
   if(window.visualViewport)on(visualViewport,'resize',resize)
   on(document,'visibilitychange',resize)
   on(root,'input',e=>{
@@ -94,7 +96,7 @@ export async function start(id,opt,done){
     prefs.aim=el.valueAsNumber;root.querySelector('output').textContent=Math.round(prefs.aim*100)+'%'
    }else if(el.matches('[data-auto]'))prefs.auto=c.auto=el.checked
    else return
-   try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}
+   try{records.setItem(key,JSON.stringify(prefs))}catch{}
   })
   ctrl=controls(root,canvas,on,()=>mode==='play',command,touch,prefs)
   const {c}=ctrl

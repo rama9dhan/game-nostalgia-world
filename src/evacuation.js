@@ -4,6 +4,14 @@ export function coastPaths(street){
  const width=320,n=width*240,parent=new Int32Array(n).fill(-1),queue=new Int32Array(n)
  let head=0,tail=0
  const id=(x,z)=>Math.round((z+16)*4)*width+Math.round((x+30)*4)
+ const neighbors=k=>{
+   const a=[],gx=k%width
+   if(gx>0)a.push(k-1)
+   if(gx<width-1)a.push(k+1)
+   if(k>=width)a.push(k-width)
+   if(k<n-width)a.push(k+width)
+   return a
+ }
  const x=i=>(i%width)*.25-30,z=i=>Math.floor(i/width)*.25-16
  for(const v of [3.75,5,9,14,17,21,23,27,29,30]){
   const k=id(-22.5,v)
@@ -15,7 +23,7 @@ export function coastPaths(street){
    const end=performance.now()+1.15
    do{
     const k=queue[head++]
-    for(const next of [k-1,k+1,k-width,k+width]){
+    for(const next of neighbors(k)){
      if(parent[next]!==-1)continue
      if(!street.free(x(next),z(next))){parent[next]=-2;continue}
      parent[next]=k
@@ -28,9 +36,9 @@ export function coastPaths(street){
    if(!Number.isFinite(u)||!Number.isFinite(v)||u< -30||u>=49.875||v< -16||v>=43.875)return []
    let k=id(u,v)
    if(parent[k]<0){
-    const found=[1,-1,width,-width].find(d=>parent[k+d]>=0)
-    if(!found)return []
-    k+=found
+    const found=neighbors(k).find(j=>parent[j]>=0)
+    if(found===undefined)return []
+    k=found
    }
    const points=[]
    for(;;){

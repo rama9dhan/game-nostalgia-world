@@ -3,7 +3,7 @@ import { icon, menu } from './menu.js'
 
 const modes = {
   third: [6.4, 0.29, 1.18, 48],
-  close: [4.24, 0.175, .91, 43],
+  close: [4.38, 0.162, .976, 44],
   wide: [6.95, 0.397, 1.05, 48],
 
 }
@@ -18,7 +18,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
   const hint = hud.querySelector('#hint')
   let spin=0,lift=0,stamp=0
   let roll=0,lastAz=0
-  const mode = () => modes[opt.camera] || modes.wide
+  const mode = () => modes[opt.camera] || modes.third
   let clean = false,
     az = 0,
     pitch = 0,
@@ -28,7 +28,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     height,
     fov,
     arm = 100
-  let shoulderOffset=0
+  let shoulderOffset=0,freeMode=opt.camera==='pov'?'third':opt.camera,targetYaw=0,targetPitch=0
   let leadX = 0, leadZ = 0, drifting = false
   let dragging = false,
     active = false
@@ -38,7 +38,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     hit = new T.Vector3()
   const ray = new T.Ray(origin, dir)
   function align(yaw) {
-    spin=lift=0;az = wrap(yaw - Math.PI)
+    spin=lift=shoulderOffset=targetPitch=0;targetYaw=az = wrap(yaw - Math.PI)
     pitch = 0
     zoom = 1
     ;[range, tilt, height, fov] = mode()
@@ -60,27 +60,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
       '">' +
       icon('close') +
       '</button></header>' +
-      '<div class="zoom"><button data-cam="out" aria-label="Zoom out">−</button><button data-cam="reset">' +
-      t('recenter') +
-      '</button><button data-cam="in" aria-label="Zoom in">+</button></div>' +
-      '<label>' +
-      t('sensitivity') +
-      '<input type="range" min="0" max="1" step=".05" value="' +
-      opt.sensitivity +
-      '"></label>' +
-      '<button data-cam="live" class="polaroid-btn">' + icon('phone') + ' ' + t('phone') + ' · ' + t('camera') + '</button>' +
-      '<button data-cam="polaroid" class="polaroid-btn">' +
-      icon('camera') +
-      ' ' +
-      t('polaroid') +
-      '</button>' +
-      '<button data-cam="clean">' +
-      t('clean') +
-      '</button>'
-    panel.querySelector('input').oninput = (e) => {
-      opt.sensitivity = Number(e.target.value)
-      save()
-    }
+      ['third','pov'].map((code,i)=>'<button data-cam="'+code+'" aria-pressed="'+((opt.camera==='pov')===!!i)+'">'+icon(i?'camera':'map')+' '+(opt.lang==='en'?['Free orbit','First person (POV)']:['Kamera Bebas','Kamera POV'])[i]+'</button>').join('')
   }
   function stop() {
     const busy = !panel.hidden || clean
@@ -89,10 +69,20 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     panel.hidden = true
     return busy
   }
-  const adjust = (n) => (zoom = clamp(zoom * n, 0.5, 2.0))
+  const adjust=n=>{
+    const lo=.225,hi=2.64
+    const u=(zoom-lo)/(hi-lo)
+    zoom=lo+(hi-lo)/(1+(1-u)/Math.max(.0001,u)*Math.pow(n,-1.8))
+  }
   function command(k, yaw) {
     hint.hidden = true
-    if (k === 'clean') {
+    if(k==='pov'||k==='third'){
+      if(opt.camera!=='pov')freeMode=opt.camera
+      opt.camera=k==='pov'?'pov':freeMode
+      targetPitch=pitch=spin=lift=0
+      targetYaw=az
+      stop();save()
+    } else if (k === 'clean') {
       clean = true
       panel.hidden = true
       hud.classList.add('clean')
@@ -145,8 +135,8 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
       stamp=e.timeStamp
       spin=.55*spin-.45*clamp(dx*factor/sec,-4,4)
       lift=.55*lift+.45*clamp(dy*factor*.63/sec,-2.1,2.1)
-      az = wrap(az - dx * factor)
-      pitch = clamp(pitch + dy * factor * 0.63, -.137 - mode()[1], 1.37 - mode()[1])
+      targetYaw = wrap(targetYaw - dx * factor)
+      targetPitch=clamp(targetPitch+dy*factor*.63,-1.9,1.9)
     }
   }
   hud.onlostpointercapture = hud.onpointercancel = hud.onpointerup = (e) => touches.delete(e.pointerId)
@@ -168,6 +158,8 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
       dragging = false
       if (!on) panel.hidden = true
     },
+    get pitch(){return pitch},
+    get pov(){return opt.camera==='pov'},
     get az() {
       return az
     },
@@ -195,13 +187,18 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
         const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, 10, dt))
         if(!touches.size){
           const decay=Math.exp(-dt*9.6)
-          az=wrap(az+spin*(1-decay)/9.6)
-          pitch=clamp(pitch+lift*(1-decay)/9.6,-.137-m[1],1.37-m[1])
+          targetYaw=wrap(targetYaw+spin*(1-decay)/9.6)
+          targetPitch=clamp(targetPitch+lift*(1-decay)/9.6,-1.9,1.9)
           spin*=decay;lift*=decay
         }else if(performance.now()-stamp>92)spin=lift=0
+        const pov=opt.camera==='pov'
+        const lag=1-Math.exp(-dt*(touches.size?33:20))
+        az=wrap(az+wrap(targetYaw-az)*lag)
+        const limit=pov?1.47:targetPitch<0?.76:1.42
+        pitch=damp(pitch,limit*Math.tanh(targetPitch/limit),24,dt)
         const cycling = hero.userData.riding
-        range = ease(range, (cycling ? m[0]*.91 : m[0]) * zoom)
-        tilt = ease(tilt, clamp(m[1] + pitch, -.137, 1.37))
+        range = ease(range, (cycling ? m[0]*.99 : m[0]) * zoom)
+        tilt = ease(tilt, 1.51*Math.tanh((m[1]+pitch)/1.51))
         height = ease(height, cycling ? .76 : m[2])
         const motion=Math.min(1,(hero.userData.speed||0)/6)
         fov = ease(fov, m[3]+2.5*motion)
@@ -219,9 +216,11 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
           const dx=px-origin.x,dz=pz-origin.z,d=dx*ux+dz*uz
           if(d<.38||d>reach*Math.cos(tilt)+r)continue
           const lateral=dx*uz-dz*ux
-          if(Math.abs(lateral)>r+.18)continue
+          // Clearance grows near the camera to keep poles outside the face.
+          const margin=.20+.072*d
+          if(Math.abs(lateral)>r+margin)continue
           const side=Math.abs(lateral)<.075&&shoulderOffset?Math.sign(shoulderOffset):lateral>=0?-1:1
-          const turn=side*Math.atan2(r+.18-Math.abs(lateral),d)
+          const turn=side*Math.atan2(r+margin-Math.abs(lateral),d)
           if(Math.abs(turn)>Math.abs(adjust))adjust=turn
         }
         shoulderOffset=ease(shoulderOffset,clamp(adjust,-.59,.59))

@@ -1,3 +1,4 @@
+import {bilingual,lettering} from './island-language.js'
 import {canopy} from './land.js'
 import * as T from 'three'
 import {paint,group,ball,pole,cyl,box,hoop,bake,shadow,sign} from './art.js'
@@ -40,14 +41,14 @@ function crest(a,kind){
 }
 export function badge(g,id,label,y,z,w,field){
  const [color,kind]=patterns[id]
- const tx=paint(640,128,(a,W,H)=>{
+ const tx=bilingual(paint(640,128,()=>{}),(a,W,H)=>{
   a.fillStyle=color;a.fillRect(0,0,W,H)
   a.strokeStyle='#ffe994';a.lineWidth=4;a.strokeRect(6,6,W-12,H-12)
   for(let i=0;i<18;i++){a.fillStyle='#fff1';a.fillRect(i*39,10,2,108)}
   crest(a,kind)
   a.textAlign='center';a.font='900 63px "Nunito",sans-serif'
-  a.fillStyle='#15182266';a.fillText(label.toUpperCase(),367,89,460)
-  a.fillStyle='#fff6d9';a.fillText(label.toUpperCase(),367,85,460)
+  a.fillStyle='#15182266';a.fillText(lettering(label.toUpperCase()),367,89,460)
+  a.fillStyle='#fff6d9';a.fillText(lettering(label.toUpperCase()),367,85,460)
  })
  const panel=group(g,0,y,z)
  if(field){

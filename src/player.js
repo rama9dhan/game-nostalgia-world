@@ -81,9 +81,16 @@ function gestures(model) {
     const basis = o.parent.getWorldQuaternion(new T.Quaternion())
     joints[name] = { bone: o, basis, inv: basis.clone().invert(), saved: o.quaternion.clone() }
   })
+  const head=joints.Head
+  // The base is fitted to the actual crown of the bind mesh. Store its
+  // tangent frame in bone space so head tilts move the whole toy together.
+  head.crown=head.bone.worldToLocal(new T.Vector3(0,1.365,.013))
+  head.crownBasis=head.bone.getWorldQuaternion(new T.Quaternion()).invert()
+  head.eyes=head.bone.worldToLocal(new T.Vector3(0,1.151,.086))
   const edited = []
   function tilt(name, x, y, z) {
     const joint = joints[name]
+    if(!joint)return
     if(!edited.includes(joint)){joint.saved.copy(joint.bone.quaternion);edited.push(joint)}
     delta.setFromEuler(angles.set(x, y, z))
     delta.premultiply(joint.inv).multiply(joint.basis)
@@ -159,14 +166,48 @@ function gestures(model) {
         tilt('LeftLeg',.57*f,0,0)
         tilt('LeftArm',-.39*f,0,-.31*f)
       }
-      if(state.water){
+      if(state.flight){
+        const {weight:f,lean,bank,press,lag}=state.flight
+        const beat=Math.sin(life*2.62)
+        tilt('Hips',.18*f+.9*lean,bank*.17,-bank)
+        tilt('Spine',.06*f+.27*press-.05*beat*f,0,-bank*.19)
+        tilt('Neck',-.12*f-.39*lean-.19*press,0,bank*.46)
+        tilt('Head',-.048*f-.24*lean+.047*beat*f,0,bank*.11)
+        for(const [side,s] of [['Left',1],['Right',-1]]){
+          const wave=Math.sin(life*2.62+s*.92)
+          tilt(side+'UpLeg',-.64*press+f*(-.32+.16*wave+.106*s)+.32*lag,0,s*.16*f)
+          tilt(side+'Leg',1.19*press+f*(.81+.26*Math.sin(life*2.62+s*.92-.66)-s*.23)-.23*lag,0,0)
+          tilt(side+'Foot',-.42*press+(.3+.2*Math.sin(life*2.62-1.74+s))*f,0,.072*s*f)
+          tilt(side+'Arm',.53*press+.19*f+.63*lag,.1*s*f,s*(.56*f+.18*wave*f+.46*lean)+.44*bank)
+          tilt(side+'ForeArm',-.3*f-.143*wave*f,0,s*.16*f)
+          tilt(side+'Hand',.24*lag,0,s*.13*Math.sin(life*2.62+s-.8)*f)
+        }
+      }
+      if(state.dive){
+        const {swimming:e,stroke:p,dive}=state
+        const drive=.57+.43*e,spread=.5+.5*Math.cos(p-.44)
+        tilt('Hips',.48+.81*e+dive.pitch,.065*Math.sin(p),-dive.bank)
+        tilt('Spine',.097-.045*Math.cos(p),.06*Math.sin(p),-.051*Math.sin(p))
+        tilt('Neck',-.24-.44*e,0,dive.bank*.55)
+        tilt('Head',-.137-.18*e,.133*Math.sin(p*.5),0)
+        for(const [side,s] of [['Left',1],['Right',-1]]){
+          const kick=s*Math.sin(p*2.32),sweep=.5+.5*Math.sin(p)
+          tilt(side+'Shoulder',-.17*sweep,0,.18*s*spread)
+          tilt(side+'Arm',-.6-drive*(.43+1.64*sweep),.29*s*(1-sweep),s*(.42+.94*spread))
+          tilt(side+'ForeArm',-.44-.79*(1-sweep),0,-.55*s*spread)
+          tilt(side+'Hand',-.4*Math.sin(p-.55),0,s*.22)
+          tilt(side+'UpLeg',-.23+.23*e+.35*kick*drive,0,s*.12)
+          tilt(side+'Leg',.54-.29*e-.215*s*Math.sin(p*2.32-.87),0,0)
+          tilt(side+'Foot',.44+.179*s*Math.sin(p*2.32-1.1),0,0)
+        }
+      }else if(state.water){
         const f=state.depth,p=state.stroke
         const swim=state.water==='swim',boat=state.water==='boat'
         const effort=state.swimming,breath=state.inhale
         if(swim){
-          const roll=Math.sin(p-.44)*effort*f
+          const roll=Math.sin(p-.54)*effort*f
           tilt('Hips',(.067+.792*effort)*f,.14*roll,-.113*roll)
-          tilt('Spine',(.13+.123*effort)*f,.283*roll,-.065*roll)
+          tilt('Spine',(.13+.123*effort)*f,.32*roll,-.083*roll)
           tilt('Neck',(-.17-.42*effort)*f,-.23*roll+.35*breath,.095*roll)
           tilt('Head',(-.095-.16*effort-.12*breath)*f,.33*breath,.08*breath)
         }else{
@@ -177,14 +218,15 @@ function gestures(model) {
           const side=s>0?'Left':'Right',beat=s*Math.sin(p)
           if(swim){
             const phase=p+(s>0?0:Math.PI)
-            const sweep=phase+.28*Math.sin(phase-.33),stroke=Math.sin(sweep),recover=Math.cos(sweep)
-            const catchUp=Math.max(0,recover)*effort,scull=1-effort
-            const kick=Math.sin(p*2+(s>0?0:Math.PI))
+            const sweep=phase+.22*Math.sin(phase-.41)-.065*Math.sin(phase*2-.52),stroke=Math.sin(sweep),recover=Math.cos(sweep)
+            const catchUp=T.MathUtils.smoothstep(recover,-.24,.95)*effort,scull=1-effort
+            const kick=s*Math.sin(p*2-.17)*(.48+.52*effort)
+            tilt(side+'Shoulder',-.12*f*stroke*effort,.09*f*recover*effort,s*.17*f*catchUp)
             tilt(side+'Arm',f*(-.83-.54*effort-(.22+1.21*effort)*stroke),-.34*f*recover,s*f*(.61+.34*scull+(.27+.81*effort)*recover))
             tilt(side+'ForeArm',-f*(.41+.26*scull+.67*catchUp+.28*Math.sin(sweep-.92)),0,-s*.23*f*recover)
             tilt(side+'Hand',-.19*f*Math.sin(phase-1.25),0,.097*beat*f)
-            tilt(side+'UpLeg',f*(-.33+.24*effort+.28*kick),0,s*f*(.13-.05*effort))
-            tilt(side+'Leg',f*(.48-.19*effort-.22*s*Math.sin(p*2-.84)),0,0)
+            tilt(side+'UpLeg',f*(-.33+.24*effort+.31*kick),0,s*f*(.13-.05*effort))
+            tilt(side+'Leg',f*(.48-.19*effort-.22*s*Math.sin(p*2-.84)*(.55+.45*effort)),0,0)
             tilt(side+'Foot',f*(.28+.16*s*Math.sin(p*2-1.15)),0,0)
           }else{
             tilt(side+'Arm',boat?-1.12:-.46,0,s*(boat?.21:1.11+.079*beat))
@@ -252,7 +294,7 @@ export function playerActor(parent, config) {
   const gait = locomotion(model, asset.animations)
   return {
     root,contact,
-    joints: pose.joints,
+    joints: pose.joints,view:costume.view,
     anchor: support.anchor,
     greet: pose.greet,
     animate(_t, dt, speed, yaw, state = {}) {
@@ -264,8 +306,9 @@ export function playerActor(parent, config) {
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
       }
       root.userData.riding = !!state.cycle
+      root.userData.board=!!state.skate
       root.userData.speed=speed
-      const pace = state.depth>.36 || state.water==='boat'||state.water==='surf'||state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
+      const pace = state.flight||state.depth>.36 || state.water==='boat'||state.water==='surf'||state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed
       support.restore()
       pose.restore()
       root.userData.gait = gait.update(pace,dt,state.jumpPhase)

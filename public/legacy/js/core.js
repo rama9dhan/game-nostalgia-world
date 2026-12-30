@@ -9600,6 +9600,9 @@ function gnEnsureGame(gid, cb) {
       function v14FinishMatch(id, isWin, starsEarned, val1, val2, endlessScore, winTitle, loseTitle, subText, progress) {
         const eng = V14_ENGINES[id], p = eng.p;
         if (eng.st.phase === 'ended') return;
+        // Only a resolved victory counts. PvP titles can contain a draw.
+        const cleanWin = !!isWin && starsEarned > 0 && !/DRAW|SERI|REMIS|TIE!|SELESAI!|GAME OVER/i.test(winTitle||'');
+        if (cleanWin) window.gnReportWin?.(id,true);
         eng.st.phase = 'ended';
         gnTimerHide();
         // Fair partial credit: running out of tries/lives/time with >= 45% of the goal done still clears the level with 1 star.

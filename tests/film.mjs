@@ -4,7 +4,7 @@ import { page, browser, errors } from './browser.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-const dir = '/tmp/melati-film'
+const dir = '/tmp/nostalgia-film'
 mkdirSync(dir, { recursive: true })
 let n = 0
 const snap = async (name) =>

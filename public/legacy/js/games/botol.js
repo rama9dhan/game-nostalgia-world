@@ -286,7 +286,7 @@
         nextBtn.style.display = 'none';
 
         if (bt.mode === 'endless') {
-          sound.playEnd(isWin);
+          window.gnReportWin?.('botol',!!(isWin)); sound.playEnd(isWin);
           if (bt.stood > meta.btEndless.bestStood) meta.btEndless.bestStood = bt.stood;
           saveMeta();
           document.getElementById('bt-end-badge').textContent = 'Endless Dirikan';
@@ -301,7 +301,7 @@
           const prog = bt.bottlesReq > 0 ? Math.max(liftBonus, bt.stood / bt.bottlesReq) : 0;
           const partial = !isWin && bt.mode === 'level' && prog >= 0.45;
           if (partial) isWin = true;
-          sound.playEnd(isWin);
+          window.gnReportWin?.('botol',!!(isWin)); sound.playEnd(isWin);
           let earned = 0;
           if (isWin) {
             if (bt.mode === 'daily') {

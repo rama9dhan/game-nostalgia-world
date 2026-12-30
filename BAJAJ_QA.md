@@ -9,7 +9,7 @@ Kedua sirkuit dapat dimainkan di proyek V5. Pengujian dilakukan secara lokal di 
 | Instalasi terkunci, pemeriksaan aset dan build Vite | Lulus. Node 24.22.3, Vite 7.3.8. Chunk Three.js 508,33 kB menghasilkan peringatan ukuran. Chunk balapan dimuat sesuai kebutuhan, JS 42,26 kB atau gzip 20,08 kB, CSS 5,22 kB. | [Instalasi](evidence/racing/mini-ci.log), [build](evidence/racing/final-race-build.log) |
 | Katalog awal | 24/24 dibuka, diberi satu aksi dan ditutup lewat Main Langsung. 24/24 lewat kampung dengan posisi kembali diperiksa. Tidak menguji semua level tiap permainan. | [Katalog](evidence/raceLegacy.json), [kampung](evidence/raceWorld.json) |
 | Navigasi dan kampung | 841 pasangan rute lolos. Interaksi bengkel lewat peta dan pindah langsung. Lima sesi Mini 4WD, posisi dan kamera sama saat kembali, jumlah listener setelah pengumpulan sampah tetap 87. Tidak ada RAF balap, konteks audio aktif atau kanvas balap yang tertinggal. Escape, browser Back, kehilangan konteks dan masuk Bajaj sesudahnya lulus. | [Rute](evidence/racing/mini-routes.log), [sesi](evidence/racing/mini-world-current.log) |
-| Fitur lama | Dialog Bu Sari, pakaian, waktu, bahasa Inggris, kucing, kembali dari Bajaj dan pemulihan konteks kampung lulus. | [Melati](evidence/racing/melati-race.log) |
+| Fitur lama | Dialog Bu Sari, pakaian, waktu, bahasa Inggris, kucing, kembali dari Bajaj dan pemulihan konteks kampung lulus. | [Nostalgia](evidence/racing/nostalgia-race.log) |
 | Mini 4WD | Input keyboard otomatis menyelesaikan 105 gerbang dalam 188,53 detik waktu simulasi di Easy, termasuk lap 65,14 / 61,62 / 61,77. Reload offline, hasil, penyimpanan, retry dan kembali lulus. | [Log](evidence/racing/mini-finish-v6.log), [hasil](evidence/mini-results.jpg) |
 | Bajaj | Interaksi pangkalan, ketujuh pilihan cat, warna kustom, reset, naik, kamera kabin, resize, 105 gerbang dan kembali lulus. Waktu simulasi 194,36 detik di Easy dengan lap 66,98 / 63,65 / 63,74. Skor Mini 4WD dan riwayat permainan lama tetap terpisah. | [Log](evidence/racing/bajaj-race-v6.log), [hasil](evidence/prix-results.jpg) |
 | Bajaj setelah koneksi diputus | Batal saat naik, muat ulang dari cache, warna Hijau Betawi, masuk balapan, maju dan kembali ke kampung lulus. | [Log offline](evidence/racing/bajaj-offline.log) |
@@ -57,7 +57,7 @@ export URL=http://127.0.0.1:4173/
 MODE=quick OUT=raceLegacy npm test
 MODE=world STILL=1 OUT=raceWorld npm test
 node tests/mini-world.mjs
-node tests/melati-bajaj.mjs
+node tests/nostalgia-bajaj.mjs
 node tests/mini-layout.mjs
 node tests/mini-perf.mjs
 node tests/mini-finish.mjs

@@ -2,8 +2,8 @@ import {shores} from './island.js'
 // All voices share the game's master bus, including weather and transients.
 // The instrumental beds are locally bundled so the village also plays offline.
 export function audio(opt){
- let engine,engineGain,ctx,bus,music,ambient,fx,hiss,active=false,period='morning',zone='home'
- let last=-1,lastCall=-39,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0,storm=-1
+ let seaFilter,bubbleAt=0,engine,engineGain,ctx,bus,music,ambient,fx,hiss,active=false,period='morning',zone='home'
+ let wheelTick=-1,last=-1,lastCall=-39,lastMeow=-3,nextSong=0,nextFrog=0,nextDrop=0,storm=-1
  const beds=[],wind={},clamp=x=>Math.min(1,Math.max(0,x))
  const smooth=(p,n,t=.12)=>p.setTargetAtTime(n,ctx.currentTime,t)
  function gain(to,level=0){
@@ -34,7 +34,7 @@ export function audio(opt){
  }
  async function bed(i){
   const url='/audio/kampung-'+i
-  const r=await fetch(document.querySelector('meta[name=melati-local]')?url:url+'.mp3',{signal:AbortSignal.timeout(2300)}).catch(()=>null)
+  const r=await fetch(document.querySelector('meta[name=nostalgia-local]')?url:url+'.mp3',{signal:AbortSignal.timeout(2300)}).catch(()=>null)
   const asset=r?.ok&&r.status!==204?r:await fetch(url)
   if(!asset.ok)return
   const data=await asset.arrayBuffer()
@@ -48,11 +48,12 @@ export function audio(opt){
   if(!window.AudioContext)return
   if(!ctx){
    ctx=new AudioContext()
-   bus=gain(ctx.destination);ambient=gain(bus);music=gain(bus);fx=gain(bus)
+   seaFilter=filter(20300,.62,'lowpass');seaFilter.connect(ctx.destination)
+   bus=gain(seaFilter);ambient=gain(bus);music=gain(bus);fx=gain(bus)
    hiss=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate)
    const a=hiss.getChannelData(0)
    for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
-   layer('fire',840,.54)
+   layer('fire',840,.54);layer('oceanFloor',224,1.08);layer('rotor',384,1.67)
    engine=ctx.createOscillator();engineGain=gain(ambient)
    engine.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,.71,1,.56,.24,.36,.14,.06])))
    engine.connect(filter(263,.9,'lowpass')).connect(engineGain);engine.start()
@@ -100,8 +101,8 @@ export function audio(opt){
     const hz=pitches[k]+(pitches[k+1]-pitches[k])*p*p*(3-2*p)
     phase+=Math.PI*2*hz*pitch*(1+.016*Math.sin(i*42/sr)+.004*Math.random())/sr
     const grain=Math.random()*2-1
-    const pulse=Math.sin(phase)+.45*Math.sin(phase*2+.51)+.21*Math.sin(phase*3+.7)+.085*Math.sin(phase*4)
-    const env=Math.min(1,f*16)*Math.pow(1-f,.46)*(kind==='rooster'&&f<.524?.29+.71*Math.sin(31*f)**2:1)
+    const pulse=Math.sin(phase)+.34*Math.sin(phase*2+.51)+.127*Math.sin(phase*3+.7)+.041*Math.sin(phase*4)
+    const env=Math.min(1,f*12)*Math.pow(1-f,.63)*(kind==='rooster'&&f<.524?.29+.71*Math.sin(31*f)**2:1)
     out[i]=(pulse*.59+rasp*(grain-last*.38))*env
     last=grain
   }
@@ -119,10 +120,18 @@ export function audio(opt){
   src.start(start)
  }
  let nextGull=0,nextCat=0,nextHen=0,catPan=0
- function position(x,z,az,night,t,cats=[],flock=[],rpm=0,scooter=-1,fire=null){
+ function position(x,z,az,night,t,cats=[],flock=[],rpm=0,scooter=-1,fire=null,wet=false,copter=0){
   if(!ctx||!active||ctx.currentTime-last<.045)return
   last=ctx.currentTime
   const dir=(a,b)=>((a-x)*Math.cos(az)-(b-z)*Math.sin(az))/(Math.hypot(a-x,b-z)+3)
+  const distanceWheel=clamp(1-Math.hypot(x+12.66,z-21.77)/13)**2
+  if(distanceWheel>0&&t>wheelTick){
+    wheelTick=t+.83+Math.random()*.13
+    const pan=dir(-12.66,21.77)
+    voice(245,103,.11,.056*distanceWheel,0,pan,'noise')
+    voice(90,61,.31,.033*distanceWheel,.04,pan)
+    voice(720,458,.19,.011*distanceWheel,.13,pan,'triangle')
+  }
   const distances=shores(x,z),edge=Math.min(...distances)
   const [sx,sz]=[[-29,z],[47,z],[x,-17],[x,43]][distances.indexOf(edge)]
   const nearest=list=>list.filter(o=>!o.active).map(o=>({dist:Math.hypot(o.x-x,o.z-z),pan:dir(o.x,o.z)})).sort((a,b)=>a.dist-b.dist)[0]
@@ -133,6 +142,13 @@ export function audio(opt){
   const rain=opt.weather==='storm'?1:opt.weather==='rain'?.59:0
   function level(k,v,p=0){smooth(wind[k].g.gain,v);smooth(wind[k].p.pan,p)}
   smooth(engine.frequency,36+Math.max(0,scooter)*10+1.7*Math.sin(t*21),.067)
+  smooth(seaFilter.frequency,wet?580:20300,.081)
+  level('oceanFloor',wet?.138:0)
+  level('rotor',copter*(.094+.044*Math.sin(60*t)))
+  if(wet&&t>bubbleAt){
+   bubbleAt=t+1.42+Math.random()
+   for(let i=0;i<4;i++)voice(202+i*38,474+Math.random()*350,.09,.05,i*.091,Math.random()*.34-.17)
+  }
   smooth(engineGain.gain,scooter<0?0:.057+.018*Math.sin(t*42))
   const heat=fire?clamp(1-Math.hypot(x-fire.x,z-fire.z)/18):0,side=fire?dir(fire.x,fire.z):0
   level('fire',heat*(.21+.055*Math.cos(t*13)),side)
@@ -172,7 +188,7 @@ export function audio(opt){
    nextGull=last+5+Math.random()*6
    for(let i=0;i<2;i++){
     const side=(i?-.46:.46)+dir(sx,sz)*.46
-    const v=shore*(1-.91*night)*.044
+    const v=shore*(1-.91*night)*.034
     call('gull',v,side,i*1.2)
    }
   }
@@ -180,7 +196,7 @@ export function audio(opt){
    nextSong=last+1+Math.random()*2.3
    const p=Math.random()*1.6-.8
    for(let i=0;i<4;i++){
-    if(night>.15||farm>.1)call('cricket',.014*Math.max(night,farm),p,(.079+Math.random()*.008)*i)
+    if(night>.15||farm>.1)call('cricket',.009*Math.max(night,farm),p,(.079+Math.random()*.008)*i)
     else voice(1980+Math.random()*420,3490,.145,.014,i*.174,p)
     if(market>.1)voice(245+i*66,200,.34,.012*market,i*.14,dir(-2,26),'triangle')
    }
@@ -191,10 +207,14 @@ export function audio(opt){
   }
   if(location.search.includes('stats'))window.soundStats={period,shore,rain,zone,loaded:beds.filter(Boolean).length,playing:ctx.state}
  }
- function effect(k){
+ function effect(k,intensity=1){
   if(!active||!ctx)return
   const hit=(a,b,l,v,d=0,w='sine')=>voice(a,b,l,v,d,0,w,fx)
-  if(k==='splash'){
+  if(k==='dolphin'){
+   hit(860,150,.38,.11*intensity,0,'noise')
+   hit(1960,470,.23,.07*intensity,.07,'noise')
+   hit(346,111,.21,.044*intensity,.03)
+  }else if(k==='splash'){
    hit(1560,1.4,.23,.13,0,'noise');hit(493,180,.14,.07,.015);hit(2350,1,.15,.09,.07,'noise')
   }else if(k==='vespaHorn'){
    hit(379,368,.26,.16,0,'triangle');hit(468,457,.24,.099,0,'triangle')

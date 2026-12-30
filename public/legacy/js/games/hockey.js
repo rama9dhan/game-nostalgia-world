@@ -305,7 +305,7 @@
           document.getElementById('hk-end-badge').textContent = `${hkModeLabel()} • ${hk.winScore} Gol`;
         }
 
-        sound.playEnd(isWin || hk.mode === 'pvp');
+        window.gnReportWin?.('hockey',!!(isWin)); sound.playEnd(isWin || hk.mode === 'pvp');
         const _hkEndNames = (Array.isArray(window._hkPartyNames) && window._hkPartyNames.length >= 2) ? window._hkPartyNames : [t('cgP1Turn'), t('cgP2Turn')];
         const _hkEndP1 = _hkEndNames[0] || t('cgP1Turn'), _hkEndP2 = _hkEndNames[1] || t('cgP2Turn');
         if (hk.mode === 'pvp') {

@@ -1,8 +1,9 @@
+import { posterDB } from "../save-compat.js"
 import * as T from 'three'
 
 function storage(){
  return new Promise((ok,fail)=>{
-  const req=indexedDB.open('melati-poster',1)
+  const req=indexedDB.open(posterDB,1)
   req.onupgradeneeded=()=>req.result.createObjectStore('prints')
   req.onerror=()=>fail(req.error)
   req.onsuccess=()=>ok(req.result)
@@ -107,7 +108,7 @@ export function links(body){
   form.elements[0].value=url.href
   note.textContent='Memuat '+url.hostname+'…'
   a.className='openWeb';a.textContent='Buka '+url.hostname+' di tab baru ↗'
-  const fallback=()=>{if(frame.isConnected)note.textContent='Pratinjau belum tersedia. Gunakan Buka di tab baru jika situs membatasi tampilan di MelatiNet.'}
+  const fallback=()=>{if(frame.isConnected)note.textContent='Pratinjau belum tersedia. Gunakan Buka di tab baru jika situs membatasi tampilan di NostalgiaNet.'}
   const timer=setTimeout(fallback,5200)
   frame.onerror=fallback
   frame.onload=()=>{clearTimeout(timer);note.textContent='Jika layar kosong atau situs menolak pratinjau, gunakan tombol tab baru.'}

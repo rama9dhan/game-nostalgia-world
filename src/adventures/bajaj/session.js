@@ -1,3 +1,4 @@
+import {records} from '../../storage.js'
 import { Mesh } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { openPencil } from '../../pencil/session.js'
@@ -95,7 +96,7 @@ export function adventure(world, opt, done) {
     skin = validate(next)
     world?.parked?.apply?.(skin)
     try {
-      localStorage.setItem(key, JSON.stringify(skin))
+      records.setItem(key, JSON.stringify(skin))
     } catch {}
   }
   const livery = (i) => {

@@ -41,7 +41,7 @@ try {
       .evaluateAll((btns) => btns.map((b) => b.getBoundingClientRect().toJSON()))
     assert(buttons.every((b) => b.left >= 0 && b.right <= width && b.bottom <= height && b.top >= 0))
     await act('quick')
-    assert.equal(await page.locator('[data-game]').count(), 24)
+    assert.equal(await page.locator('[data-game]').count(), 30)
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
     await page.selectOption('#filter', 'duo')
     assert.equal(await page.locator('[data-game]').count(), 14)

@@ -7,6 +7,8 @@ export function software(gl) {
 }
 
 export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid') {
+  // Count actual work across shadow, scenery, actor and post passes once.
+  renderer.info.autoReset=false
   const gl = renderer.getContext()
   const hdr = gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float')
   const colorType=hdr ? T.HalfFloatType : T.UnsignedByteType
@@ -187,6 +189,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     return {
       get scale() { return scale },
       render(invalidate) {
+        renderer.info.reset()
         const q = getQuality()
         cam.layers.set(0)
         cam.layers.enable(1)
@@ -249,15 +252,15 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         const still = q==='mid' && cam.position.distanceToSquared(backgroundCam.position)<1e-8 &&
           cam.quaternion.angleTo(backgroundCam.quaternion)<.00005 && Math.abs(cam.fov-backgroundCam.fov)<.001
         stationary=still?stationary+1:0
-        let callsBG=0,trisBG=0
+
         if (stationary>3 && scale<.94) {
           if(age>=3) {
             backdrop.setSize(w,h)
             renderer.setRenderTarget(backdrop)
             cam.layers.set(0)
             renderer.render(scene,cam)
-            callsBG=renderer.info.render.calls
-            trisBG=renderer.info.render.triangles
+
+
             age=0
           }
           age++
@@ -269,7 +272,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         }
         renderer.setRenderTarget(target)
         renderer.render(scene, cam)
-        const { calls, triangles } = renderer.info.render
+
         const night=T.MathUtils.smoothstep(scene.userData.night||0,.22,1)
         postMat.uniforms.hour.value.set(night,scene.userData.dusk||0)
         if(postMat.uniforms.uStrength.value>.7){
@@ -283,8 +286,8 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         }
         renderer.setRenderTarget(null)
         renderer.render(postScene, postCam)
-        renderer.info.render.calls += calls + callsBG
-        renderer.info.render.triangles += triangles + trisBG
+
+
       },
       dispose() {
         backdrop.dispose()
@@ -331,11 +334,10 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
   quad.renderOrder = -1000
   quad.layers.set(2)
   scene.add(quad)
-  let dirty = true,
-    lastCalls = 0,
-    last = 0
+  let dirty = true
   return {
     render(invalidate) {
+        renderer.info.reset()
       const w = gl.drawingBufferWidth,
         h = gl.drawingBufferHeight
       if (
@@ -355,15 +357,15 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
         renderer.setRenderTarget(buffer)
         renderer.render(scene, bakeCam)
         renderer.setRenderTarget(null)
-        last = renderer.info.render.triangles
-        lastCalls = renderer.info.render.calls
+
+
         dirty = false
       }
       cam.layers.set(1)
       cam.layers.enable(2)
       renderer.render(scene, cam)
-      renderer.info.render.calls += lastCalls
-      return last
+
+
     },
     dispose() {
       buffer.dispose()

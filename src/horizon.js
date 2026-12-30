@@ -15,12 +15,14 @@ vec3 curtains(vec3 v,float clock){
  return (col*sheet*(.45+.83*rays)+secondary*vec3(.105,.044,.154))*(.76+.21*cos(a-t))*smoothstep(.013,.087,h);
 }`
 export function horizon(){
- const uniforms={keyAxis:{value:new T.Vector3(-1,.25,-.23).normalize()},uNight:{value:0},uMix:{value:0},uClouds:{value:new T.Vector3()},uTint:{value:new T.Color()}}
+ const cloudMap=new T.TextureLoader().load('/cumulus.webp')
+ cloudMap.wrapS=T.RepeatWrapping
+ const uniforms={cloudMap:{value:cloudMap},keyAxis:{value:new T.Vector3(-1,.25,-.23).normalize()},uNight:{value:0},uMix:{value:0},uClouds:{value:new T.Vector3()},uTint:{value:new T.Color()}}
  const sky=new T.Mesh(new T.SphereGeometry(129,52,30),new T.ShaderMaterial({
   uniforms,side:T.BackSide,depthWrite:false,fog:false,
   vertexShader:`varying vec3 viewDir;
   void main(){viewDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec3 viewDir; uniform float uNight,uMix;uniform vec3 uClouds,uTint,keyAxis;
+  fragmentShader:`uniform sampler2D cloudMap; varying vec3 viewDir; uniform float uNight,uMix;uniform vec3 uClouds,uTint,keyAxis;
   ${polarLight}
   float hash(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
@@ -29,21 +31,30 @@ export function horizon(){
    float t=uClouds.y,h=max(v.y,0.),moon=smoothstep(.24,.995,uNight);
    vec3 sun=keyAxis;
    float radius=distance(v,sun);
-   vec3 zenith=mix(vec3(.057,.348,.844),vec3(.106,.164,.385),uMix);
-   vec3 band=mix(vec3(.49,.784,1.),vec3(.843,.242,.168),uMix);
-   vec3 edge=mix(vec3(.96,1.05,1.21),vec3(1.22,.472,.189),uMix);
-   vec3 color=mix(mix(edge,band,smoothstep(0.,.21,h)),zenith,smoothstep(.07,.66,h));
+   vec3 zenith=mix(vec3(.002,.091,.79),vec3(.106,.164,.385),uMix);
+   vec3 band=mix(vec3(.029,.37,1.35),vec3(.843,.242,.168),uMix);
+   vec3 edge=mix(vec3(.68,1.12,1.41),vec3(1.22,.472,.189),uMix);
+   vec3 color=mix(mix(edge,band,smoothstep(0.,.167,h)),zenith,smoothstep(.032,.54,h));
    color+=vec3(1.2,.498,.095)*exp(-radius*4.35)*uMix;
-   vec2 p=v.xz/max(.064,h+.073)*vec2(1.7,5.)+t*.011;
-   float w=.5*noise(p)+.26*noise(p*2.3)+.15*noise(p*4.8)+.09*noise(p*9.7);
-   float silk=smoothstep(.39,.74,w)*smoothstep(.01,.18,h);
-   float billow=smoothstep(.45,.7,w)*smoothstep(.006,.115,h);
-   float silver=4.*billow*(1.-billow)*exp(-2.9*radius);
-   vec3 cloudBase=mix(vec3(.59,.79,1.06),vec3(.52,.211,.255),uMix);
-   vec3 cloudTop=mix(vec3(1.43,1.48,1.6),vec3(1.96,.747,.436),uMix);
-   vec3 cloud=mix(cloudBase,cloudTop,smoothstep(.42,.72,w))+
-     vec3(1.4,.897,.48)*silver;
-   color=mix(color,cloud,.42*silk+.39*billow);
+   // Unwrap a CC0 equirectangular sky hemisphere. Separate the cloud
+   // luminance and optical depth so the key light and weather stay live.
+   vec2 axis=normalize(v.xz+vec2(1.e-6));
+   float az=atan(axis.y,axis.x)*.15915494+.61+t*.00067;
+   float elev=asin(clamp(h,0.,1.))*.63661977;
+   vec2 uv=vec2(az,clamp(elev*.98+.012,.004,.997));
+   vec3 photo=textureGrad(cloudMap,uv,vec2(fract(dFdx(az)+.5)-.5,dFdx(uv.y)),vec2(fract(dFdy(az)+.5)-.5,dFdy(uv.y))).rgb;
+   float w=dot(photo,vec3(.25,.60,.15));
+   // Soft chroma, sharp luminance. This avoids magnifying 4:2:0 blocks.
+   vec3 low=textureLod(cloudMap,uv,2.15).rgb;
+   float d=mix(low.b-low.r,photo.b-photo.r,.16);
+   float billow=(1.-smoothstep(.047,.248,d))*smoothstep(.40,.89,w+.104);
+   billow*=smoothstep(.001,.065,h);
+   float fill=smoothstep(.445,.978,w);
+   vec3 penumbra=mix(vec3(.32,.49,.87),vec3(.32,.14,.22),uMix);
+   vec3 lit=mix(vec3(2.05,2.28,2.55),vec3(2.25,.83,.36),uMix);
+   vec3 clouds=mix(penumbra,lit,fill*fill);
+   clouds+=vec3(1.,.53,.23)*exp(-radius*4.9)*fill*uMix;
+   color=mix(color,clouds,billow*.975);
    color*=mix(vec3(1.),uTint,.18);
    color+=mix(vec3(1.,.87,.6),vec3(1.,.592,.232),uMix)*(.041/(radius+.019)+9.*(1.-smoothstep(.032,.036,radius)))*(1.-.54*billow);
    vec3 dark=mix(vec3(.035,.067,.14),vec3(.004,.009,.036),smoothstep(0.,.42,h));
@@ -60,11 +71,30 @@ export function horizon(){
    dark=mix(dark,vec3(.083,.117,.233),.24*billow);
    color=mix(color,dark,moon);
    color=mix(color,vec3(.22,.295,.395)*(.47+w)*mix(1.,.2,moon),uClouds.x)+uClouds.z*.47;
+   // The visible horizon moves beyond the finite wave mesh at altitude.
+   // Continue its distant radiance and draw two hazy islands in angular space.
+   float dip=clamp(cameraPosition.y*.00056,0.,.029);
+   float elevation=v.y+dip;
+   float coastLight=1.-.57*uClouds.x;
+   vec3 sea=mix(mix(vec3(.165,.519,.89),vec3(.42,.205,.145),uMix),vec3(.018,.041,.086),smoothstep(.22,1.,uNight))*.84*coastLight;
+   if(elevation<.14){
+     float mountain=noise(axis*5.2)*.091+noise(axis*15.8)*.029+noise(axis*64.)*.009+noise(axis*187.)*.003-.058;
+     float islet=noise(axis*7.2-3.2)*.052+noise(axis*29.)*.009+noise(axis*81.)*.005-.041;
+     float edgeAA=.0011;
+     vec3 haze=mix(color,sea,.53);
+     float crest=1.-smoothstep(mountain-edgeAA,mountain+edgeAA,elevation);
+     color=mix(color,mix(haze,sea*.74,.37),crest);
+     color=mix(color,sea*vec3(.41,.61,.62),1.-smoothstep(islet-edgeAA,islet+edgeAA,elevation));
+     float streak=noise(vec2(axis.x*73.+axis.y*98.+t*.08,elevation*1235.+t*.36));
+     vec3 distant=sea*(1.+(.059*streak+.064*billow)*(1.-smoothstep(.0,.078,-elevation)));
+     color=mix(distant,color,smoothstep(-.002,.0011,elevation));
+   }
    gl_FragColor=vec4(color,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`
  }))
+ sky.material.addEventListener('dispose',()=>cloudMap.dispose())
  sky.frustumCulled=false;sky.renderOrder=-101
  return {sky,uniforms}
 }

@@ -275,7 +275,7 @@
           document.getElementById('bb-end-score').textContent = String(bb.score);
           document.getElementById('bb-end-target').textContent = String(bb.spec.target);
         }
-        sound.playEnd(isWin);
+        window.gnReportWin?.('bebek',!!(isWin)); sound.playEnd(isWin);
         document.getElementById('overlay-bb-end').classList.remove('hidden');
       }
 

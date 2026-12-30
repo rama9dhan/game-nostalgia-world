@@ -58,7 +58,7 @@ export const icons = {
   back: ArrowLeft,
 }
 export const icon = (k) => (icons[k] ? createElement(icons[k], { 'stroke-width': 2.6 }).outerHTML : '')
-const logo = `<div class="mark"><div class="chapter"><i></i>KAMPUNG MELATI</div><h1>Game<br><em>Nostalgia</em></h1><div class="worldname">WORLD</div></div>`
+const logo = `<div class="mark"><div class="chapter"><i></i>PULAU NOSTALGIA</div><h1>Game<br><em>Nostalgia</em></h1><div class="worldname">WORLD</div></div>`
 export function menu(opt) {
   const en = +(opt.lang === 'en')
   const t = (k) => (Array.isArray(k) ? k[en] : labels[k]?.[en] || k)
@@ -73,7 +73,7 @@ export function menu(opt) {
     btn,
     panel,
     title: (saved) =>
-      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>3D Remaster</small></div>`,
+      `<div class="cover"><div class="top">${btn('sound', 'round', opt.master ? 'sound' : 'mute')}${document.fullscreenEnabled ? btn('full', 'round', document.fullscreenElement ? 'mini' : 'full') : ''}</div><div class="stack">${en?logo.replace('PULAU NOSTALGIA','NOSTALGIA ISLAND'):logo}<nav>${saved ? btn('continue', 'wide green') : ''}${btn('explore', 'wide gold')}${btn('quick', 'wide')}${btn('settings', 'small')}</nav></div><small>3D Remaster</small></div>`,
     settings: () =>
       panel(
         'settings',
@@ -89,6 +89,7 @@ export function menu(opt) {
             'timeOfDay',
             ['auto', 'morning', 'noon', 'evening', 'night'].map((v) => [v, v]),
           ) +
+          '<small class="clockHelp">'+t(['Jam manual hanya untuk sesi ini.','Manual time only applies to this session.'])+'</small>'+
           ['master', 'music', 'effects', 'ambient']
             .map(
               (k) =>
@@ -104,7 +105,7 @@ export function menu(opt) {
       const clearLbl = t(['Hapus pencarian', 'Clear search'])
       return panel(
         'quick',
-        `<div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${zones.map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
+        `<div class="quick-progress">${prog}</div><div class="filters"><label>${icon('find')}<input id="query" aria-label="${t('find')}" placeholder="${t('find')}"><button type="button" id="clear-query" class="clear-btn" aria-label="${clearLbl}" hidden>×</button></label><select aria-label="${t('map')}" id="filter"><option value="">${t('all')}</option><option value="recent">${recentLbl}</option><option value="duo">${t('duo')}</option>${[...zones,{id:'beach',title:['Pantai','Beach']}].filter(z=>games.some(g=>g.zone===z.id)).map((z) => `<option value="${z.id}">${t(z.title)}</option>`).join('')}</select></div><div id="cards"></div>`,
       )
     },
     cards: (q, filter, recent = []) => {
@@ -119,6 +120,7 @@ export function menu(opt) {
                 : g.zone === filter)) &&
           g.title.join(' ').toLowerCase().includes(q.trim().toLowerCase()),
       )
+      if(filter==='recent')list.sort((a,b)=>recentSet.indexOf(a.id)-recentSet.indexOf(b.id))
       if (!list.length) {
         return `<div class="empty-state"><p>${t('none')}</p><button type="button" class="empty-reset" data-reset-filter>${t(['Reset Filter', 'Reset Filters'])}</button></div>`
       }

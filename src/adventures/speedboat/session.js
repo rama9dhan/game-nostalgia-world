@@ -1,3 +1,5 @@
+import {tr} from '../../island-language.js'
+import {records} from '../../storage.js'
 import {jet} from './hull.js'
 import {playerActor,preloadPlayer} from '../../player.js'
 import {symbol} from '../../vectors.js'
@@ -112,7 +114,7 @@ export function speedboat(opt,done){
  function menu(){
   mode='menu';lights()
   const picks=(list,key,v)=>list.map(([id,l])=>'<button data-'+key+'="'+id+'" aria-pressed="'+(id===v)+'" >'+symbol(key==='sky'?id:'waves')+l+'</button>').join('')
-  panel.innerHTML=`<article><small>DERMAGA PANTAI　 /　 02 LAP</small><h1>Teluk Melati</h1><p>Lewati gerbang pelampung jingga. Ikuti panah kuning untuk menang.</p>
+  panel.innerHTML=`<article><small>DERMAGA PANTAI　 /　 02 LAP</small><h1>${tr('Teluk Nostalgia','Nostalgia Bay')}</h1><p>Lewati gerbang pelampung jingga. Ikuti panah kuning untuk menang.</p>
   <nav>${picks([['morning','Pagi'],['evening','Sore'],['night','Malam']],'sky',time)}</nav>
   <nav>${picks([[.64,'Klasik'],[1.35,'Sedang'],[2.55,'Ombak besar']],'wave',k)}</nav>
   <button data-drops aria-pressed="${drops}">Tetes di lensa · ${drops?'Ya':'Tidak'}</button>
@@ -132,14 +134,14 @@ export function speedboat(opt,done){
  function pause(){
   if(mode!=='race')return
   keys.clear();mode='pause'
-  panel.innerHTML='<article><h1>Jeda</h1><button data-resume>Lanjutkan</button><button data-return>Ulang</button><button data-exit>Ke dermaga</button></article>'
+  panel.innerHTML=`<article><h1>Jeda</h1><button data-resume>Lanjutkan</button><button data-return>Ulang</button><button data-exit>${opt.fromQuick?tr('Main Langsung','Quick Play'):tr('Ke dermaga','Back to pier')}</button></article>`
  }
  function end(rank){
   mode='end';won||=rank===1
   const key='gnw:speedboat:'+k
   let best=clock
-  try{best=Math.min(clock,Number(localStorage.getItem(key))||Infinity);localStorage.setItem(key,best)}catch{}
-  panel.innerHTML=`<article><small>GARIS FINIS</small><h1>Posisi ${rank} / 4</h1><p>${clock.toFixed(2)} detik　•　Terbaik ${best.toFixed(2)} detik</p><button data-return>Balap lagi</button><button data-exit>Ke dermaga</button></article>`
+  try{best=Math.min(clock,Number(records.getItem(key))||Infinity);records.setItem(key,best)}catch{}
+  panel.innerHTML=`<article><small>GARIS FINIS</small><h1>Posisi ${rank} / 4</h1><p>${clock.toFixed(2)} detik　•　Terbaik ${best.toFixed(2)} detik</p><button data-return>Balap lagi</button><button data-exit>${opt.fromQuick?tr('Main Langsung','Quick Play'):tr('Ke dermaga','Back to pier')}</button></article>`
  }
  function step(o,i,dt){
   const [x,z]=path[o.count%18]

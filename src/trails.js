@@ -1,3 +1,4 @@
+import {records} from './storage.js'
 import {touchDrive} from './touch-drive.js'
 import {traffic} from './traffic.js'
 import * as T from 'three'
@@ -139,8 +140,8 @@ export function trail(id,opt,done){
   bar.firstChild.style.width=100*Math.min(1,Math.max(drift,boost/2.2))+'%'
   minimap()
   if(me.s>=length&&ui.active){
-   const record=Math.min(time,Number(localStorage.getItem(timeKey))||Infinity)
-   localStorage.setItem(timeKey,String(record))
+   const record=Math.min(time,Number(records.getItem(timeKey))||Infinity)
+   records.setItem(timeKey,String(record))
    ui.end(true,'Posisi '+rank+' dari 4 &nbsp; / &nbsp; '+time.toFixed(2)+' dtk<br>Tercepat '+record.toFixed(2)+' dtk',Math.max(0,Math.floor(5500-time*60))+points+500*(4-rank))
   }
   gl.render(scene,cam)

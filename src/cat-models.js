@@ -66,6 +66,7 @@ export function kitten(parent, coat, index) {
   const actions = Object.fromEntries(source.animations.map(clip => [clip.name, mixer.clipAction(clip)]))
   const chest=mesh.getObjectByName('Chest'),face=mesh.getObjectByName('Face')
   const paws=[-1,1].flatMap(s=>[-1,1].map(h=>[mesh.getObjectByName('Paw'+s+'_'+h),h,s]))
+  let bound=0,phase=index,walk=0
   let curl=0,clock=index*.72,smile=0
   const plume=mesh.getObjectByName('Plume')
   const added=[face,chest,plume,...paws.map(p=>p[0])].map(b=>[b,b.quaternion.clone()])
@@ -73,8 +74,8 @@ export function kitten(parent, coat, index) {
   current.time = index * .49
   return {
     root, shade,
-    get mode() { return current.getClip().name },
-    animate(dt, moving, held, pace, visible, love=0) {
+    get mode() { return bound>.46&&current===actions.Walking?'Running':current.getClip().name },
+    animate(dt, moving, held, pace, visible, love=0,rush=false) {
       root.visible = visible
       if (!visible) return
       const next = held ? actions.Carry : moving ? actions.Walking : actions.Idle
@@ -82,7 +83,7 @@ export function kitten(parent, coat, index) {
         if(held) mixer.stopAllAction();else current.fadeOut(.16)
         current = next.reset().play();if(!held)current.fadeIn(.16);else current.time=.12
       }
-      current.timeScale = held?0:moving ? T.MathUtils.clamp(pace / .83,.85,2.75) : 1
+      current.timeScale = held?0:moving ? T.MathUtils.clamp(pace / .83,.1,3.3) : 1
       for(const [b,q] of added)b.quaternion.copy(q)
       mixer.update(dt)
       for(const [b,q] of added)q.copy(b.quaternion)
@@ -101,6 +102,31 @@ export function kitten(parent, coat, index) {
        mesh.position.y=-.139*curl
        mesh.scale.setScalar(1-.11*curl)
       }else{chest.rotation.x=0;mesh.position.y=0;mesh.scale.setScalar(1)}
+      const w=moving&&!held
+      bound=held?0:T.MathUtils.damp(bound,w&&rush?1:0,13,dt)
+      walk=held?0:T.MathUtils.damp(walk,w?1:0,16,dt)
+      // A distance clock keeps paws in phase through stride length changes.
+      if(w)phase=(phase+dt*pace*6.283185/T.MathUtils.lerp(.48,Math.min(2.34,1.05+pace*.115),bound))%6.283185
+      if(walk>.001&&curl<.018){
+        const stride=Math.cos(phase),wave=Math.sin(phase)
+        const wgt=walk*(1-bound)
+        chest.rotation.x=bound*(.11*wave-.045)
+        chest.rotation.z=.037*wgt*wave
+        chest.scale.z=1+.092*bound*stride
+        mesh.position.y+=bound*(.032+.036*stride)+.004*wgt*Math.cos(phase*2)
+        face.rotation.x=T.MathUtils.lerp(face.rotation.x,-.06*wave,bound)
+        plume.rotation.x=T.MathUtils.lerp(plume.rotation.x,-.31+.119*Math.sin(phase-.87),bound)
+        plume.rotateY(.19*Math.sin(phase-1)*walk)
+        for(const [paw,h,s] of paws){
+          const a=phase+s*.19+(h<0?Math.PI+.31:0)
+          const beat=phase+(s>0?Math.PI:0)+(h>0?Math.PI*.5:0)
+          const high=Math.max(0,Math.sin(a))
+          const boundAngle=-.87*Math.cos(a)+.25*high
+          const foot=T.MathUtils.lerp(-.44*Math.cos(beat)+.06*Math.sin(beat*2),boundAngle,bound)
+          paw.rotation.x=T.MathUtils.lerp(paw.rotation.x,foot,walk)
+          paw.rotation.z+=s*.07*high*bound
+        }
+      }else chest.scale.z=1
       plume.rotateY(.018*curl*Math.sin(clock*2.5))
       face.rotateZ((.14*smile+.043*curl)*Math.sin(clock*2.1))
       face.rotateX(-.11*smile+.035*curl*Math.cos(clock*3.82))

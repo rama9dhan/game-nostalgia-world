@@ -142,22 +142,7 @@ function spot(scene, { id, x, z, title }, block) {
         cyl(g, dark, s * 0.5, 0.725, 0, 0.51, 0.025, 1, 12)
       }
     } else if (id === 'layangan') {
-      // Detailed Indonesian Layangan (diamond kite with bamboo cross-spars, colorful panels, tail bows & kenur spool!)
-      pole(g, white, [0, 0.22, 0], [1, 3.12, -1], 0.016)
-      const k = group(g, 1, 3.12, -1)
-      k.rotation.z = 0.74
-      k.rotation.x = -0.26
-      // Four vibrant diamond paper panels
-      for (let i = 0; i < 4; i++)
-        box(k, colors[i], i % 2 ? 0.235 : -0.235, i > 1 ? 0.235 : -0.235, 0, 0.46, 0.46, 0.045)
-      // Bamboo cross spars (rangka bambu)
-      box(k, wood, 0, 0, 0.03, 0.94, 0.042, 0.028)
-      box(k, wood, 0, 0, 0.03, 0.042, 0.94, 0.028)
-      // Flowing ribbon tail with alternating paper bows
-      for (let i = 0; i < 8; i++) {
-        const tx = -0.46 - i * 0.125, ty = -0.44 - i * 0.125
-        box(k, i % 2 ? red : white, tx, ty, 0, 0.16, 0.08, 0.03).rotation.z = (i % 2 ? 0.4 : -0.4)
-      }
+      // The moving sail and line are updated separately from this static reel.
       // Wooden kenur/gelasan spool with wound string on the ground
       cyl(g, wood, 0, 0.22, 0, 0.32, 0.44, 1, 14)
       cyl(g, white, 0, 0.22, 0, 0.34, 0.26, 1, 14)
