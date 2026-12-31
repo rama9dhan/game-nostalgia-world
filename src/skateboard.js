@@ -13,8 +13,10 @@ export function actions(parent,hud){
  g.computeVertexNormals()
  mesh(deck,g,0xa76834,0,.089,0)
  const surface=g.clone()
- mesh(deck,surface,0x173041,0,.095,0)
- for(let i=0;i<3;i++)slab(deck,[0xffa73d,0xec6244,0x59c9ac][i],0,.118,i*.036-.049,.272,.005,.02,.001).rotation.y=.26
+ // Flat grip tape top = 98 mm base + extrusion + bevel.
+ const top=.120
+ mesh(deck,surface,0x154568,0,top-.022,0)
+ for(let i=0;i<3;i++)slab(deck,[0xffa73d,0xec6244,0x59c9ac][i],0,top+.00025,i*.036-.049,.266,.0005,.02,.001).rotation.y=.26
  for(const s of [-1,1]){
   const axle=group(deck,0,.046,.308*s)
   mesh(axle,new T.CylinderGeometry(.015,.015,.256),0xc9caca,0,0,0).rotation.z=1.571
@@ -34,7 +36,7 @@ export function actions(parent,hud){
  hud.append(tools)
  let skate=false,sitting=0,seat=null,mount=0,pose='',age=0,carve=0,prev=0,phase=0,still=0,standing=false
  let impulse=0,glide=0,prevSpeed=0
- const board={deck,errors:[0,0],push:0,phase:0}
+ const board={deck,top,errors:[0,0],push:0,phase:0}
  function park({x,z,yaw},y){
   reset()
   deck.visible=true
@@ -72,7 +74,7 @@ export function actions(parent,hud){
     player.contact.visible=false
   }else player.contact.visible=true
   root.scale.setScalar(1)
-  const d=yaw-prev;prev=yaw
+  const d=skate&&mount<.26?0:yaw-prev;prev=yaw
   carve=T.MathUtils.damp(carve,T.MathUtils.clamp(Math.atan2(Math.sin(d),Math.cos(d))/dt,-2.6,2.6),8,dt)
   glide=Math.max(0,glide-dt)
   if(!move&&speed<.28)glide=0

@@ -153,7 +153,7 @@
         document.getElementById('btn-arm-continue').textContent = t('continueLvl')(meta.arLevels.highestUnlocked);
         const done = isDailyDone('air');
         const db = document.getElementById('ar-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('ar-daily-sub').textContent = getTodayKey();
         document.getElementById('ar-endless-badge').textContent = `Best ${meta.arEndless.bestRings}`;
@@ -180,7 +180,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.arLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startAirMatch('level', lvl); });
           } else {
@@ -340,7 +340,7 @@
           saveMeta();
           document.getElementById('ar-end-badge').textContent = `Endless • Stage ${ar.stage}`;
           document.getElementById('ar-end-title').textContent = settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!';
-          document.getElementById('ar-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('ar-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('ar-end-sub').textContent = t('arEndlessSub')(ar.stage, ar.endlessRings);
           document.getElementById('ar-end-rings').textContent = String(ar.endlessRings);
           document.getElementById('ar-end-time').textContent = `S${ar.stage}`;
@@ -377,7 +377,7 @@
           document.getElementById('ar-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'ALL HOOKED!' : 'MASUK SEMUA!') : (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!'));
-          document.getElementById('ar-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('ar-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('ar-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You hooked ${pct}% of the rings. Try again for more stars!` : `Level lulus! ${pct}% gelang sukses masuk. Coba lagi buat dapet bintang lebih banyak!`)
             : (isWin ? t('arWinSub') : t('arLoseSub'));
@@ -513,7 +513,7 @@
                 hookedNow++;
                 if (ar.mode === 'endless') ar.endlessRings++;
                 sound.playPlunk(rg.isGold); doVibrate(14);
-                ar.popTexts.push({ x: p.tipX, y: p.tipY - 18, vy: -36, text: settings.lang === 'en' ? (rg.isGold ? 'GOLD IN! ★' : 'IN! ') : (rg.isGold ? 'EMAS MASUK! ★' : 'MASUK! '), color: '#ffe066', life: 0, maxLife: 0.9 });
+                ar.popTexts.push({ x: p.tipX, y: p.tipY - 18, vy: -36, text: settings.lang === 'en' ? (rg.isGold ? 'GOLD IN! ' : 'IN! ') : (rg.isGold ? 'EMAS MASUK! ' : 'MASUK! '), color: '#ffe066', life: 0, maxLife: 0.9 });
                 break;
               } else if (Math.abs(a) >= catchLim && Math.abs(a) < rg.r + thick && descending) {
                 // tip struck the rim: bounce that side and spin the ring off
@@ -597,7 +597,7 @@
               ar.timeLeft = Math.min(60, ar.timeLeft + 18);
               meta.bonusStars += 1; saveMeta();
               document.getElementById('ar-hud-tag').textContent = `STAGE ${ar.stage}`;
-              showToast(`Stage ${ar.stage}! +18 Detik & +1 ★ Bonus!`, 2100);
+              showToast(`Stage ${ar.stage}! +18 Detik & +1  Bonus!`, 2100);
               sound.playPrizeWin();
               arSpawnTank(buildAirLevelSpec(Math.min(AR_TOTAL_LEVELS, ar.stage * 4)), true);
               return;

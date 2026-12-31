@@ -90,7 +90,7 @@ export function album(frames,canvas,cam,open){
 }
 
 export function links(body){
- body.innerHTML='<form id="webAddress"><input type="text" inputmode="url" aria-label="Alamat situs" placeholder="https://…" required><button type="submit">Buka</button></form><p role="status">Masukkan alamat situs web.</p><a hidden target="_blank" rel="noopener noreferrer">Buka di tab baru ↗</a>'
+ body.innerHTML='<form id="webAddress"><input type="text" inputmode="url" aria-label="Alamat situs" placeholder="https://…" required><button type="submit">Buka</button></form><p role="status">Masukkan alamat situs web.</p><a hidden target="_blank" rel="noopener noreferrer">Buka di tab baru</a>'
  const form=body.querySelector('form'),note=body.querySelector('p'),a=body.querySelector('a')
  form.onsubmit=e=>{
   e.preventDefault()
@@ -107,7 +107,7 @@ export function links(body){
   frame.src=a.href=url.href;a.hidden=false
   form.elements[0].value=url.href
   note.textContent='Memuat '+url.hostname+'…'
-  a.className='openWeb';a.textContent='Buka '+url.hostname+' di tab baru ↗'
+  a.className='openWeb';a.textContent='Buka '+url.hostname+' di tab baru'
   const fallback=()=>{if(frame.isConnected)note.textContent='Pratinjau belum tersedia. Gunakan Buka di tab baru jika situs membatasi tampilan di NostalgiaNet.'}
   const timer=setTimeout(fallback,5200)
   frame.onerror=fallback

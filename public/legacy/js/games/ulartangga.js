@@ -434,7 +434,7 @@
             c.strokeStyle = 'rgba(72, 46, 22, 0.28)'; c.lineWidth = 1;
             c.strokeRect(pt.x - cw*0.5, pt.y - cw*0.5, cw, cw);
             c.fillStyle = n === 100 ? '#991b1b' : '#4a3520';
-            c.font = n === 100 ? `900 ${Math.max(9, cw * 0.27).toFixed(1)}px sans-serif` : `800 ${Math.max(8.5, cw * 0.25).toFixed(1)}px sans-serif`;
+            c.font = n === 100 ? `900 ${Math.max(9, cw * 0.27).toFixed(1)}px GNWMarks,sans-serif` : `800 ${Math.max(8.5, cw * 0.25).toFixed(1)}px sans-serif`;
             c.textAlign = 'left'; c.textBaseline = 'top';
             c.fillText(String(n), pt.x - cw*0.44, pt.y - cw*0.44);
           }
@@ -636,8 +636,8 @@
           c.strokeStyle = gnTh().line; c.lineWidth = 1.5; c.stroke();
 
           c.fillStyle = gnTh().ink; c.textAlign = 'center'; c.textBaseline = 'middle';
-          let tfs = 12.5 * ks; c.font = `900 ${tfs.toFixed(1)}px "Zen Maru Gothic", sans-serif`;
-          while (tfs > 8.5 && c.measureText(turnLabel).width > bw - 50 * ks) { tfs -= 0.5; c.font = `900 ${tfs.toFixed(1)}px "Zen Maru Gothic", sans-serif`; }
+          let tfs = 12.5 * ks; c.font = `900 ${tfs.toFixed(1)}px GNWMarks,"Zen Maru Gothic", sans-serif`;
+          while (tfs > 8.5 && c.measureText(turnLabel).width > bw - 50 * ks) { tfs -= 0.5; c.font = `900 ${tfs.toFixed(1)}px GNWMarks,"Zen Maru Gothic", sans-serif`; }
           c.fillText(turnLabel, kcx + 8 * ks, bannerY);
 
           // BIG RESPONSIVE 3D PIP DIE CENTERED IN THE OPEN ZONE ABOVE "KOCOK DADU!" BUTTON!
@@ -656,7 +656,7 @@
           this.drawPipDie(c, dieX, dieCenterY, dieSz, dieVal, da && da.rolling ? da.rot : 0, safeZ);
 
           const hintTxt = da && da.rolling ? 'Lagi ngocok dadu...' : (st.diceRolled ? `Hasil dadu: ${st.dice}` : 'Tap dadu buat kocok');
-          c.font = `800 ${(11.5 * ks).toFixed(1)}px "Zen Maru Gothic", sans-serif`;
+          c.font = `800 ${(11.5 * ks).toFixed(1)}px GNWMarks,"Zen Maru Gothic", sans-serif`;
           c.textAlign = 'center';
           const tw = Math.max(118 * ks, c.measureText(hintTxt).width + 22 * ks);
           const th = 22 * ks;

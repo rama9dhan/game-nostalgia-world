@@ -321,7 +321,7 @@ export function makeReef(){
    geo.computeBoundingBox()
    const b=geo.boundingBox,c=b.getCenter(new T.Vector3()),s=1.12/(b.max.x-b.min.x)
    geo.translate(-c.x,-c.y,-c.z);geo.scale(s,s,s)
-   mat.map.anisotropy=8;mat.side=T.DoubleSide;mat.roughness=.31;mat.metalness=.026
+   if(mat.map)mat.map.anisotropy=8;mat.side=T.DoubleSide;mat.roughness=.31;mat.metalness=.026
    mat.customProgramCacheKey=()=>name+'-tide22'
    mat.onBeforeCompile=shader=>{
     shader.uniforms.clock22=clock

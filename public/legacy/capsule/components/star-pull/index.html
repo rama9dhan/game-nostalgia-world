@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preload" as="font" href="/legacy/assets/fonts/gnw-marks.woff2" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:GNWMarks;src:url(/legacy/assets/fonts/gnw-marks.woff2) format('woff2');font-weight:100 1000;unicode-range:U+E600-E63F;font-display:swap}body,button,input,select{font-family:GNWMarks,sans-serif}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Star Pull</title>
@@ -14,7 +16,7 @@
     --pop:cubic-bezier(.2,.9,.25,1.25); --out:cubic-bezier(.2,.8,.2,1);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:#ffffff;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+  html,body{margin:0;height:100%;background:#ffffff;font-family:GNWMarks,Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
 
   /* ---------- pure-white hovering gacha stage ---------- */
   .app{position:fixed;inset:0;display:grid;place-items:center;padding:18px 16px 64px;background:#ffffff;will-change:transform,filter;
@@ -90,7 +92,7 @@
 <div class="hint" id="hint">drag to spin</div>
 <section class="result" id="result" aria-live="polite">
   <div class="tag-row">
-    <span class="tag" id="rTag">3★ RARE</span>
+    <span class="tag" id="rTag">3 RARE</span>
     <span class="new-badge" id="rNew">NEW!</span>
   </div>
   <h2 id="rName">Tiny Knight Sword</h2>
@@ -117,15 +119,15 @@ const INK = GNC('#3d2470');
 const INK_COL = new THREE.Color(INK);
 
 const TIERS = [null,
-  {name:'Worn Sock',        tag:'1★ COMMON',     line:'You get what you give.',                        cap:'#68c3ff', capShade:'#488ed6', tagBg:'#99d6ff', dimCol:'#1b335c', dim:.14,
+  {name:'Worn Sock',        tag:'1 COMMON',     line:'You get what you give.',                        cap:'#68c3ff', capShade:'#488ed6', tagBg:'#99d6ff', dimCol:'#1b335c', dim:.14,
    rays:['#7acaff'], fx:['#68c3ff','#aee3ff','#e6f6ff','#ffffff'], smoke:['#9ed8ff','#d9f1ff','#ffffff'], main:'#68c3ff', core:'#e8f8ff'},
-  {name:'Rubber Duck',      tag:'2★ UNCOMMON',   line:'Squeaks once. Never again.',                    cap:'#5ce09e', capShade:'#37a86f', tagBg:'#82f2b8', dimCol:'#143d30', dim:.22,
+  {name:'Rubber Duck',      tag:'2 UNCOMMON',   line:'Squeaks once. Never again.',                    cap:'#5ce09e', capShade:'#37a86f', tagBg:'#82f2b8', dimCol:'#143d30', dim:.22,
    rays:['#6ce8aa'], fx:['#5ce09e','#adffd5','#ffe878','#ffffff'], smoke:['#87f0ba','#d6ffea','#ffffff'], main:'#5ce09e', core:'#e6fff2'},
-  {name:'Tiny Knight Sword',tag:'3★ RARE',       line:'Too small for a knight. Just right for a frog.',cap:'#b07aff', capShade:'#7844cc', tagBg:'#c59cff', dimCol:'#291452', dim:.34,
+  {name:'Tiny Knight Sword',tag:'3 RARE',       line:'Too small for a knight. Just right for a frog.',cap:'#b07aff', capShade:'#7844cc', tagBg:'#c59cff', dimCol:'#291452', dim:.34,
    rays:['#b884ff'], fx:['#b07aff','#ddc2ff','#ff9ae8','#ffffff'], smoke:['#c79eff','#eadbff','#ffffff'], main:'#b07aff', core:'#f3e8ff'},
-  {name:'Bogwart, Off Duty',tag:'4★ SUPER RARE', line:"One more star and he'd have gotten dressed.",   cap:'#ff5268', capShade:'#bd243c', tagBg:'#ff7a8c', dimCol:'#4a1025', dim:.48,
+  {name:'Bogwart, Off Duty',tag:'4 SUPER RARE', line:"One more star and he'd have gotten dressed.",   cap:'#ff5268', capShade:'#bd243c', tagBg:'#ff7a8c', dimCol:'#4a1025', dim:.48,
    rays:['#ff6378'], fx:['#ff5268','#ff99a8','#ffbe55','#fff0b3','#ffffff'], smoke:['#ff7588','#ffb494','#ffe8a6','#ffffff'], main:'#ff5268', core:'#fff1c2'},
-  {name:'Ser Bogwart',      tag:'5★ MYTHICAL',   line:'Sworn to protect the pond. Mostly naps.',       cap:'holo',    capShade:'#a3aed6', tagBg:'holo',    dimCol:'#160a36', dim:.80,
+  {name:'Ser Bogwart',      tag:'5 MYTHICAL',   line:'Sworn to protect the pond. Mostly naps.',       cap:'holo',    capShade:'#a3aed6', tagBg:'holo',    dimCol:'#160a36', dim:.80,
    rays:'holo',      fx:['#eef4ff','#a6e4ff','#ffb8ee','#b5ffd8','#fff0a6','#cfb5ff','#ffffff'], smoke:['#e8efff','#c2ecff','#ffd4f4','#fff5c4','#ffffff'], main:'#dce8ff', core:'#ffffff'},
 ];
 
@@ -1779,12 +1781,12 @@ labelTex.colorSpace = THREE.SRGBColorSpace;
 labelTex.anisotropy = Math.min(4, mRenderer.capabilities.getMaxAnisotropy());
 function drawLabel(){
   const x = labelCanvas.getContext('2d'); x.clearRect(0,0,1024,192);
-  x.fillStyle = INK; x.font = '700 112px Fredoka, sans-serif';
+  x.fillStyle = INK; x.font = '700 112px GNWMarks,Fredoka, sans-serif';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   const _lg = (new URLSearchParams(location.search).get('lang') || 'id').toLowerCase();
   const _tx = _lg.startsWith('en') ? 'What to play?' : 'Mau main game apa?';
-  x.font = '700 112px Fredoka, sans-serif';
-  while (x.measureText(_tx).width > 940 && /(\d+)px/.test(x.font)) { const sz = parseInt(x.font.match(/(\d+)px/)[1], 10) - 4; x.font = '700 ' + sz + 'px Fredoka, sans-serif'; }
+  x.font = '700 112px GNWMarks,Fredoka, sans-serif';
+  while (x.measureText(_tx).width > 940 && /(\d+)px/.test(x.font)) { const sz = parseInt(x.font.match(/(\d+)px/)[1], 10) - 4; x.font = '700 ' + sz + 'px GNWMarks,Fredoka, sans-serif'; }
   x.fillText(_tx, 512, 102); labelTex.needsUpdate = true;
 }
 drawLabel(); document.fonts?.ready.then(drawLabel);
@@ -2868,7 +2870,7 @@ function updateCollPill(bump = false){
   const el = $('collPill');
   const total = availableIds.size || CATALOG.length;
   el.textContent = (collected.size >= total && total > 0)
-    ? `${collected.size} / ${total} ★ FULL SET!`
+    ? `${collected.size} / ${total}  FULL SET!`
     : `${collected.size} / ${total} collected`;
   if (bump){
     el.classList.remove('bump');
@@ -2878,7 +2880,7 @@ function updateCollPill(bump = false){
   }
 }
 
-// Each star sticks strictly to its dedicated rarity tier (1★..5★), drawing randomly from that tier's prize pool
+// Each star sticks strictly to its dedicated rarity tier (1 ..5 ), drawing randomly from that tier's prize pool
 function rollRandomToy(starN){
   const tierPool = CATALOG.filter(t => t.tier === starN && availableIds.has(t.id));
   const candidates = tierPool.length ? tierPool : CATALOG.filter(t => availableIds.has(t.id));
@@ -3101,7 +3103,7 @@ async function pull(starN, btn, forcedToyId = null){
   busy = false;
 }
 
-/* each tier's rarity-colored anime sakuga explosion opening: 1★ Blue → 2★ Green → 3★ Purple → 4★ Red → 5★ Platinum/Holo */
+/* each tier's rarity-colored anime sakuga explosion opening: 1  Blue   2  Green   3  Purple   4  Red   5  Platinum/Holo */
 const wobble = (amp, cycles, ms) => (gnSfx('click', 260 + Math.random() * 90, 0.06), tween(ms, e => { capsule.rotation.z = Math.sin(e*cycles*Math.PI*2) * amp * (1-e*0.3); }, lin));
 function popHalves({up = 4, side = 1.6, spin = 6, ms = 900, sad = false} = {}){
   topMesh.material.uniforms.partId.value = 10;
@@ -3121,7 +3123,7 @@ function popHalves({up = 4, side = 1.6, spin = 6, ms = 900, sad = false} = {}){
 }
 
 const OPEN = {
-  // 1★ COMMON · BLUE: snappy comic blue puff-pop with crisp burst, wavy ring & cel smoke!
+  // 1  COMMON · BLUE: snappy comic blue puff-pop with crisp burst, wavy ring & cel smoke!
   1: async () => {
     const T = TIERS[1];
     await wobble(0.12, 1.5, 420);
@@ -3136,7 +3138,7 @@ const OPEN = {
     await popHalves({sad: true, side: 0.55, spin: 0.9, ms: 780});
   },
 
-  // 2★ UNCOMMON · GREEN: punchy emerald double starburst, twin crescent slashes, shockwave & billowing cel smoke!
+  // 2  UNCOMMON · GREEN: punchy emerald double starburst, twin crescent slashes, shockwave & billowing cel smoke!
   2: async () => {
     const T = TIERS[2];
     await wobble(0.19, 2, 460);
@@ -3156,7 +3158,7 @@ const OPEN = {
     await popHalves({up: 3.8, side: 1.7, spin: 6.4, ms: 720});
   },
 
-  // 3★ RARE · PURPLE: violet vortex spin, electric fissure snap, 1-beat impact frame & triple-layer violet blast!
+  // 3  RARE · PURPLE: violet vortex spin, electric fissure snap, 1-beat impact frame & triple-layer violet blast!
   3: async () => {
     const T = TIERS[3];
     suckSparks(24, {colors: T.fx, radius: 3.5, speed: 9.8, life: 0.32, size: 0.95});
@@ -3197,7 +3199,7 @@ const OPEN = {
     await popHalves({up: 4.8, side: 2.2, spin: 9.2, ms: 720});
   },
 
-  // 4★ SUPER RARE · RED: crimson charges, coiled compression + electric lightning cross-flare, 2-beat impact frame, massive red-gold blast!
+  // 4  SUPER RARE · RED: crimson charges, coiled compression + electric lightning cross-flare, 2-beat impact frame, massive red-gold blast!
   4: async () => {
     const T = TIERS[4];
     glow.material.color.set('#ff6b7d');
@@ -3258,7 +3260,7 @@ const OPEN = {
     await popHalves({up: 5.8, side: 2.8, spin: 11, ms: 700});
   },
 
-  // 5★ MYTHICAL · PLATINUM / HOLOGRAPHIC: Trigger-style prismatic supernova, singularity lightning cross-flare, 3-beat impact frame!
+  // 5  MYTHICAL · PLATINUM / HOLOGRAPHIC: Trigger-style prismatic supernova, singularity lightning cross-flare, 3-beat impact frame!
   5: async () => {
     const T = TIERS[5];
     glow.material.color.set('#d8f0ff');

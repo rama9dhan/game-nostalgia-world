@@ -153,7 +153,7 @@ export function input(el, interact, escape) {
       e.preventDefault()
     } else if (['KeyE', 'Space'].includes(e.code)) {
       e.preventDefault()
-      if (!e.repeat) interact()
+      if (!e.repeat) interact(e.code)
     }
   })
   addEventListener('keyup', (e) => keys.delete(e.code))

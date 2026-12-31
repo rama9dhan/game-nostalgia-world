@@ -126,7 +126,7 @@ export function buildHall(scene,renderer,opt){
   for(let i=0;i<1200;i++){
    c.lineWidth=rand()*9;c.beginPath();c.moveTo(rand()*1536,rand()*426);c.lineTo(rand()*1536,rand()*426);c.strokeStyle='#eafada04';c.stroke()
   }
-  c.textAlign='center';c.fillStyle='#ffe9ac';c.font='italic bold 86px Georgia';c.fillText('★   SD NOSTALGIA   ★',768,162)
+  c.textAlign='center';c.fillStyle='#ffe9ac';c.font='italic bold 86px Georgia';c.fillText('SD NOSTALGIA',768,162)
   c.fillStyle='#e2e6ce';c.font='italic 52px Georgia';c.fillText('Bermain jujur, menang bersama!',768,258)
   c.strokeStyle='#e8dfb7';c.lineWidth=4;c.beginPath();c.moveTo(311,295);c.quadraticCurveTo(724,280,1249,302);c.stroke()
   for(const x of [120,1410]){

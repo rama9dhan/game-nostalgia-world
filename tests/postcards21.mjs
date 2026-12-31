@@ -41,7 +41,7 @@ const clean=async name=>{
 
 for(const [name,x,z,heading,angle,season,hour] of [
  ['toys',14,13.28,Math.PI,.15,'summer','noon'],
- ['deer',5.25,12.17,Math.PI,.05,'summer','noon'],
+ ['field',5.25,12.17,Math.PI,.05,'summer','noon'],
  ['mallard',-24.68,4.42,-1.57,1.42,'summer','noon'],
  ['home',0,4.95,0,.34,'spring','noon'],
  ['dusk',-24.16,4.27,0,3.68,'summer','evening']]){

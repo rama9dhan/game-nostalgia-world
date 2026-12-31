@@ -117,7 +117,7 @@
 
         const done = isDailyDone('buaya');
         const db = document.getElementById('by-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('by-daily-sub').textContent = getTodayKey();
 
@@ -148,7 +148,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.byLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startBuayaMatch('level', lvl); });
           } else {
@@ -178,7 +178,7 @@
           const { s1, s2, s3 } = byStarMilestones();
           const starsNow = by.score >= s3 ? 3 : (by.score >= s2 ? 2 : (by.score >= s1 ? 1 : 0));
           const nextGoal = starsNow === 0 ? s1 : (starsNow === 1 ? s2 : s3);
-          if (lEl) lEl.textContent = starsNow > 0 ? `${baseLbl} ${'★'.repeat(starsNow)}` : baseLbl;
+          if (lEl) lEl.textContent = starsNow > 0 ? `${baseLbl} ${''.repeat(starsNow)}` : baseLbl;
           sEl.textContent = `${by.score}/${nextGoal}`;
         } else {
           if (lEl) lEl.textContent = baseLbl;
@@ -305,7 +305,7 @@
           saveMeta();
           document.getElementById('by-end-badge').textContent = `Arcade Endless • Stage ${by.stage}`;
           document.getElementById('by-end-title').textContent = settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!';
-          document.getElementById('by-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('by-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('by-end-sub').textContent = t('byEndlessSub')(by.stage, by.score);
           document.getElementById('by-end-score').textContent = String(by.score);
           document.getElementById('by-end-target').textContent = String(meta.byEndless.bestScore);
@@ -342,7 +342,7 @@
           document.getElementById('by-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isWin ? t('winTitle') : (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS'));
-          document.getElementById('by-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('by-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('by-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared with 1 star (${pct}% of target). Try again for 2-3 stars!` : `Level lulus 1 bintang (${pct}% dari target). Coba lagi untuk 2-3 bintang!`)
             : (isWin ? t('byWinSub') : t('byLoseSub'));
@@ -448,7 +448,7 @@
           sound.playBombBuzz();
           doVibrate([30, 35, 35]);
           bySpawnBurst(slot.x, slot.y - slot.r * 0.3, '#ff5a36', 16);
-          bySpawnPop(slot.x, slot.y - slot.r * 0.6, '-3s BOM! ✦', '#ff7b6b');
+          bySpawnPop(slot.x, slot.y - slot.r * 0.6, '-3s BOM! ', '#ff7b6b');
           byUpdateHud(false);
           return;
         }
@@ -503,7 +503,7 @@
           saveMeta();
           document.getElementById('by-hud-tag').textContent = `STAGE ${by.stage}`;
           sound.playEnd(true);
-          showToast(`STAGE ${by.stage}! +12 Detik & +1 ★ Bonus!`, 2200);
+          showToast(`STAGE ${by.stage}! +12 Detik & +1  Bonus!`, 2200);
         }
 
         byUpdateHud(true);
@@ -1251,7 +1251,7 @@
         const ms = isLvl ? byStarMilestones() : null;
         const starsNow = isLvl ? (by.score >= ms.s3 ? 3 : (by.score >= ms.s2 ? 2 : (by.score >= ms.s1 ? 1 : 0))) : 0;
         const nextGoal = isLvl ? (starsNow === 0 ? ms.s1 : (starsNow === 1 ? ms.s2 : ms.s3)) : by.target;
-        const goalLbl = by.mode === 'endless' ? 'BEST' : (isLvl ? (starsNow === 0 ? '★ GOAL' : (starsNow === 1 ? '★★ GOAL' : '★★★ GOAL')) : 'GOAL');
+        const goalLbl = by.mode === 'endless' ? 'BEST' : (isLvl ? (starsNow === 0 ? ' GOAL' : (starsNow === 1 ? ' GOAL' : ' GOAL')) : 'GOAL');
         const cols = [
           { lbl: goalLbl, val: by.mode === 'endless' ? meta.byEndless.bestScore : nextGoal, col: '#f7c948' },
           { lbl: 'TIME', val: Math.max(0, Math.ceil(by.timeLeft)), col: by.timeLeft <= 6 ? '#f87171' : '#f47b43' },
@@ -1260,20 +1260,20 @@
         cols.forEach((col, i) => {
           const cx = sbX + (sbW / 3) * (i + 0.5);
           c.fillStyle = 'rgba(255, 240, 200, 0.78)';
-          c.font = '800 9.5px monospace';
+          c.font = '800 9.5px GNWMarks,monospace';
           c.textAlign = 'center';
           c.fillText(col.lbl, cx, sbY + (isLvl ? 12 : 15));
           c.fillStyle = col.col;
-          c.font = isLvl ? '900 19px "Courier New", monospace' : '900 22px "Courier New", monospace';
+          c.font = isLvl ? '900 19px GNWMarks,"Courier New", monospace' : '900 22px "Courier New", monospace';
           c.fillText(String(col.val), cx, sbY + (isLvl ? 33 : 41));
         });
         if (isLvl && ms) {
           const tiers = [
-            { tag: `★${ms.s1}`, hit: by.score >= ms.s1 },
-            { tag: `★★${ms.s2}`, hit: by.score >= ms.s2 },
-            { tag: `★★★${ms.s3}`, hit: by.score >= ms.s3 }
+            { tag: `${ms.s1}`, hit: by.score >= ms.s1 },
+            { tag: `${ms.s2}`, hit: by.score >= ms.s2 },
+            { tag: `${ms.s3}`, hit: by.score >= ms.s3 }
           ];
-          c.font = '800 9.5px monospace';
+          c.font = '800 9.5px GNWMarks,monospace';
           c.textAlign = 'center';
           tiers.forEach((tr, i) => {
             const tx = sbX + (sbW / 3) * (i + 0.5);

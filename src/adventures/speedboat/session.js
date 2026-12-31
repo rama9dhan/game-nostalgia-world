@@ -118,7 +118,7 @@ export function speedboat(opt,done){
   <nav>${picks([['morning','Pagi'],['evening','Sore'],['night','Malam']],'sky',time)}</nav>
   <nav>${picks([[.64,'Klasik'],[1.35,'Sedang'],[2.55,'Ombak besar']],'wave',k)}</nav>
   <button data-drops aria-pressed="${drops}">Tetes di lensa · ${drops?'Ya':'Tidak'}</button>
-  <p>W / ↑ Gas　 A D / ← → Belok　 S / ↓ Rem · Shift Boost · HP gas otomatis, sentuh sisi layar untuk belok</p>
+  <p>W Gas　 A D Belok　 S Rem　 /　 Tombol panah · Shift Boost · HP gas otomatis, sentuh sisi layar untuk belok</p>
   <button data-go class="raceGo" ${ready?'':'disabled'}>${ready?'Mulai balapan':'Menyiapkan kapal…'}</button><button data-exit>Kembali</button></article>`
  }
  function race(){

@@ -104,10 +104,10 @@ function gestures(model) {
       hello += dt
       life+=dt
       const pace=state.speed||0
-      const resting=!state.cycle&&!state.torch&&!state.sit&&!state.skate&&!state.water&&!state.vault&&!state.grip&&!state.phone
+      const resting=!state.cycle&&!state.sit&&!state.skate&&!state.water&&!state.vault&&!state.grip&&!state.phone
       const beat=Math.sin(life*2.27+.21*Math.sin(.73*life))
       const shift=Math.sin(1.36*life)*Math.cos(.55*life)
-      sway=damp(sway,resting?1-smoothstep(pace,.22,2):0,6,dt)
+      sway=damp(sway,resting?(1-smoothstep(pace,.22,2))*(1-(state.torch||0)):0,6,dt)
       look=damp(look,state.mood==='curious'?.105:state.selfie?-.062:state.grip?.059:0,5.4,dt)
       spring=(spring+(pace-lastPace)*.012)*Math.exp(-8*dt)
       lastPace=pace
@@ -233,10 +233,9 @@ function gestures(model) {
         }
       }
       if(state.torch&&joints.RightShoulder){
-        tilt('RightShoulder',-.024,.097,-.053)
-        tilt('LeftShoulder',.014,-.041,.035)
-        tilt('LeftArm',-.052+.014*Math.cos(life*2.1),.041,.056)
-        tilt('LeftForeArm',-.076,.017,.014)
+        const w=state.torch
+        tilt('RightShoulder',-.024*w,.097*w,-.053*w)
+        tilt('Spine2',0,.055*w,-.016*w)
       }
       if(state.vault||state.plant){
         const f=state.air||0,b=state.press||0
@@ -293,7 +292,7 @@ export function playerActor(parent, config) {
     anchor: support.anchor,
     greet: pose.greet,
     animate(_t, dt, speed, yaw, state = {}) {
-      if(root.userData.riding&&!state.cycle||root.userData.inBoat&&!state.hull)root.rotation.set(0,yaw,0,'YXZ')
+      if(root.userData.riding&&!state.cycle||root.userData.inBoat&&!state.hull||root.userData.board&&!state.skate)root.rotation.set(0,yaw,0,'YXZ')
       root.userData.inBoat=!!state.hull
       if(state.hull)root.quaternion.copy(state.hull.quaternion)
       else if (!state.cycle&&Number.isFinite(yaw)) {

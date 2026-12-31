@@ -354,7 +354,7 @@ function gnEnsureGame(gid, cb) {
           const cx = cv.getContext('2d');
           cx.fillStyle = '#000'; cx.fillRect(0, 0, N, N);
           cx.fillStyle = '#fff';
-          cx.font = `800 ${num >= 10 ? 25 : 30}px "Zen Maru Gothic", "Trebuchet MS", sans-serif`;
+          cx.font = `800 ${num >= 10 ? 25 : 30}px GNWMarks,"Zen Maru Gothic", "Trebuchet MS", sans-serif`;
           cx.textAlign = 'center'; cx.textBaseline = 'middle';
           cx.fillText(String(num), N / 2, N / 2 + 1.5);
           if (num === 6 || num === 9) { cx.fillRect(N / 2 - 6, N / 2 + 13, 12, 2.5); }
@@ -867,7 +867,7 @@ function gnEnsureGame(gid, cb) {
 
         c.save();
         c.globalAlpha = alpha;
-        c.font = `900 ${baseSize}px "Bangers", "Zen Maru Gothic", system-ui, sans-serif`;
+        c.font = `900 ${baseSize}px GNWMarks,"Bangers", "Zen Maru Gothic", system-ui, sans-serif`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.lineJoin = 'round';
@@ -956,43 +956,43 @@ function gnEnsureGame(gid, cb) {
         if (!item) return '';
         const en = settings.lang === 'en';
         if (cat === 'gaco') {
-          if (item.id === 'merah') return en ? '✦ Exclusive VFX: Ember Fire Trail' : '✦ Efek Khusus: Jejak Percikan Api Bara';
-          if (item.id === 'hijau') return en ? '✦ Exclusive VFX: Emerald Crystal Sparkles' : '✦ Efek Khusus: Kilau Kristal Zamrud';
-          if (item.id === 'emas') return en ? '✦ Exclusive VFX: Golden Star Dust' : '✦ Efek Khusus: Jejak Debu Emas';
-          if (item.id === 'susu') return en ? '✦ Exclusive VFX: Pearl Shimmer' : '✦ Efek Khusus: Kilau Mutiara Halus';
-          if (item.id === 'pelangi') return en ? '✦ Exclusive VFX: Prismatic Rainbow Trail' : '✦ Efek Khusus: Jejak Spektrum Pelangi';
-          if (item.id === 'besi') return en ? '✦ Exclusive VFX: Electric Steel Sparks' : '✦ Efek Khusus: Percikan Kilat Baja';
+          if (item.id === 'merah') return en ? ' Exclusive VFX: Ember Fire Trail' : ' Efek Khusus: Jejak Percikan Api Bara';
+          if (item.id === 'hijau') return en ? ' Exclusive VFX: Emerald Crystal Sparkles' : ' Efek Khusus: Kilau Kristal Zamrud';
+          if (item.id === 'emas') return en ? ' Exclusive VFX: Golden Star Dust' : ' Efek Khusus: Jejak Debu Emas';
+          if (item.id === 'susu') return en ? ' Exclusive VFX: Pearl Shimmer' : ' Efek Khusus: Kilau Mutiara Halus';
+          if (item.id === 'pelangi') return en ? ' Exclusive VFX: Prismatic Rainbow Trail' : ' Efek Khusus: Jejak Spektrum Pelangi';
+          if (item.id === 'besi') return en ? ' Exclusive VFX: Electric Steel Sparks' : ' Efek Khusus: Percikan Kilat Baja';
         }
         if (cat === 'gasing') {
-          if (item.id === 'merah') return en ? '✦ Exclusive VFX: Spinning Fire Embers' : '✦ Efek Khusus: Pusaran Percikan Api';
-          if (item.id === 'bambu') return en ? '✦ Exclusive VFX: Emerald Wind Aura' : '✦ Efek Khusus: Aura Angin Zamrud';
-          if (item.id === 'besi') return en ? '✦ Exclusive VFX: Lightning Clash Arcs' : '✦ Efek Khusus: Sambaran Kilat Benturan';
+          if (item.id === 'merah') return en ? ' Exclusive VFX: Spinning Fire Embers' : ' Efek Khusus: Pusaran Percikan Api';
+          if (item.id === 'bambu') return en ? ' Exclusive VFX: Emerald Wind Aura' : ' Efek Khusus: Aura Angin Zamrud';
+          if (item.id === 'besi') return en ? ' Exclusive VFX: Lightning Clash Arcs' : ' Efek Khusus: Sambaran Kilat Benturan';
         }
         if (cat === 'gcskin') {
-          if (item.id === 's1') return en ? '✦ Exclusive VFX: Crimson Flame Sparks' : '✦ Efek Khusus: Percikan Bara Merah';
-          if (item.id === 's2') return en ? '✦ Exclusive VFX: Emerald Saw Sparks' : '✦ Efek Khusus: Percikan Gergaji Zamrud';
-          if (item.id === 's3') return en ? '✦ Exclusive VFX: Violet Plasma Bolts' : '✦ Efek Khusus: Kilatan Plasma Ungu';
-          if (item.id === 's4') return en ? '✦ Exclusive VFX: Shadow X Star Sparks' : '✦ Efek Khusus: Percikan Bintang Eclipse X';
-          if (item.id === 's5') return en ? '✦ Exclusive VFX: Solar Gold Twin Turbo' : '✦ Efek Khusus: Twin Turbo Emas Surya';
-          if (item.id === 's6') return en ? '✦ Exclusive VFX: Blaze Trident Flame Wake' : '✦ Efek Khusus: Jejak Api Trisula Oranye';
-          if (item.id === 's7') return en ? '✦ Exclusive VFX: Frost Violet Starlight' : '✦ Efek Khusus: Kilau Bintang Frost Ungu';
-          if (item.id === 's8') return en ? '✦ Exclusive VFX: Amber Bronze Impact Sparks' : '✦ Efek Khusus: Percikan Perunggu Keemasan';
-          if (item.id === 's9') return en ? '✦ Exclusive VFX: Sonic Cyan Plasma Jets' : '✦ Efek Khusus: Jet Plasma Sian Supersonik';
+          if (item.id === 's1') return en ? ' Exclusive VFX: Crimson Flame Sparks' : ' Efek Khusus: Percikan Bara Merah';
+          if (item.id === 's2') return en ? ' Exclusive VFX: Emerald Saw Sparks' : ' Efek Khusus: Percikan Gergaji Zamrud';
+          if (item.id === 's3') return en ? ' Exclusive VFX: Violet Plasma Bolts' : ' Efek Khusus: Kilatan Plasma Ungu';
+          if (item.id === 's4') return en ? ' Exclusive VFX: Shadow X Star Sparks' : ' Efek Khusus: Percikan Bintang Eclipse X';
+          if (item.id === 's5') return en ? ' Exclusive VFX: Solar Gold Twin Turbo' : ' Efek Khusus: Twin Turbo Emas Surya';
+          if (item.id === 's6') return en ? ' Exclusive VFX: Blaze Trident Flame Wake' : ' Efek Khusus: Jejak Api Trisula Oranye';
+          if (item.id === 's7') return en ? ' Exclusive VFX: Frost Violet Starlight' : ' Efek Khusus: Kilau Bintang Frost Ungu';
+          if (item.id === 's8') return en ? ' Exclusive VFX: Amber Bronze Impact Sparks' : ' Efek Khusus: Percikan Perunggu Keemasan';
+          if (item.id === 's9') return en ? ' Exclusive VFX: Sonic Cyan Plasma Jets' : ' Efek Khusus: Jet Plasma Sian Supersonik';
         }
         if (cat === 'bxskin') {
-          if (item.id === 's1') return en ? '✦ Exclusive VFX: Solar Gold Lightning' : '✦ Efek Khusus: Kilat Emas Saat Beradu';
-          if (item.id === 's2') return en ? '✦ Exclusive VFX: Crimson Flame Trail' : '✦ Efek Khusus: Jejak Api Merah Menyala';
-          if (item.id === 's3') return en ? '✦ Exclusive VFX: Violet Storm Bolts' : '✦ Efek Khusus: Petir Ungu Kosmik';
-          if (item.id === 's4') return en ? '✦ Exclusive VFX: Shadow Plasma Burst' : '✦ Efek Khusus: Percikan Plasma & Kilat';
+          if (item.id === 's1') return en ? ' Exclusive VFX: Solar Gold Lightning' : ' Efek Khusus: Kilat Emas Saat Beradu';
+          if (item.id === 's2') return en ? ' Exclusive VFX: Crimson Flame Trail' : ' Efek Khusus: Jejak Api Merah Menyala';
+          if (item.id === 's3') return en ? ' Exclusive VFX: Violet Storm Bolts' : ' Efek Khusus: Petir Ungu Kosmik';
+          if (item.id === 's4') return en ? ' Exclusive VFX: Shadow Plasma Burst' : ' Efek Khusus: Percikan Plasma & Kilat';
         }
         if (cat === 'kite') {
-          if (item.id === 'batik') return en ? '✦ Exclusive VFX: Golden Shimmer Tail' : '✦ Efek Khusus: Pita Ekor Berkilau Emas';
-          if (item.id === 'elang') return en ? '✦ Exclusive VFX: Electric Cyan Ribbon' : '✦ Efek Khusus: Pita Ekor Cahaya Biru';
-          if (item.id === 'naga') return en ? '✦ Exclusive VFX: Jade Starlight Tail' : '✦ Efek Khusus: Pita Ekor Bintang Zamrud';
-          if (item.id === 'sultan') return en ? '✦ Exclusive VFX: Royal Gold Sparkle Ribbon' : '✦ Efek Khusus: Pita Ekor Kilau Sultan';
+          if (item.id === 'batik') return en ? ' Exclusive VFX: Golden Shimmer Tail' : ' Efek Khusus: Pita Ekor Berkilau Emas';
+          if (item.id === 'elang') return en ? ' Exclusive VFX: Electric Cyan Ribbon' : ' Efek Khusus: Pita Ekor Cahaya Biru';
+          if (item.id === 'naga') return en ? ' Exclusive VFX: Jade Starlight Tail' : ' Efek Khusus: Pita Ekor Bintang Zamrud';
+          if (item.id === 'sultan') return en ? ' Exclusive VFX: Royal Gold Sparkle Ribbon' : ' Efek Khusus: Pita Ekor Kilau Sultan';
         }
         if (item.cost >= 8) {
-          return en ? '✦ High-Tier Exclusive Shimmer VFX' : '✦ Efek Kilau Eksklusif Tier Tinggi';
+          return en ? ' High-Tier Exclusive Shimmer VFX' : ' Efek Kilau Eksklusif Tier Tinggi';
         }
         return '';
       }
@@ -1199,7 +1199,7 @@ function gnEnsureGame(gid, cb) {
           gnFxCtx.translate(ac.x, ac.y + dy);
           gnFxCtx.rotate(ac.tilt);
           gnFxCtx.scale(popScale, popScale);
-          gnFxCtx.font = `900 ${ac.size}px "Bangers", "Zen Maru Gothic", system-ui, sans-serif`;
+          gnFxCtx.font = `900 ${ac.size}px GNWMarks,"Bangers", "Zen Maru Gothic", system-ui, sans-serif`;
           gnFxCtx.textAlign = 'center';
           gnFxCtx.textBaseline = 'middle';
           gnFxCtx.lineJoin = 'round';
@@ -1316,7 +1316,7 @@ function gnEnsureGame(gid, cb) {
           blShopTitle: 'Toko Bola Bekel',
           blLives: 'Nyawa',
           blPit: 'Pit',
-          blTossBtn: '● LEMPAR BOLA BEKEL!',
+          blTossBtn: ' LEMPAR BOLA BEKEL!',
           blWinSub: 'Tanganmu super lincah! Semua ronde Pit Bola Bekel tuntas bersih!',
           blLoseSub: 'Bola mantul 2x! Tap biji bekel cepet sesuai angka Pit.',
           blEndlessSub: (n) => `Lincah banget! Kamu kelarin ${n} ronde Pit Bola Bekel!`,
@@ -1326,7 +1326,7 @@ function gnEnsureGame(gid, cb) {
           tbPos: 'Posisi',
           tbPullBtn: ' TAP CEPAT, TARIK!!',
           tbWinSub: 'Kompak banget! Tim lawan tertarik jatuh ke kubangan lumpur!',
-          tbLoseSub: 'Tim lawan lebih kuat kali ini! Manfaatin momen TARIK KOMPAK ✦ buat tenaga 2x!',
+          tbLoseSub: 'Tim lawan lebih kuat kali ini! Manfaatin momen TARIK KOMPAK  buat tenaga 2x!',
           tbEndlessSub: (n) => `Tim tak terkalahkan! Kamu menang ${n} duel Tarik Tambang beruntun!`,
           psTitle: 'COIN PUSHER',
           psShopTitle: 'Toko Koin',
@@ -1356,7 +1356,7 @@ function gnEnsureGame(gid, cb) {
           tmShopTitle: 'Garasi Mini 4WD',
           tmLap: 'Lap',
           tmPos: 'Posisi',
-          tmGasBtn: '✦ TAHAN GAS, LEPAS DI TIKUNGAN!',
+          tmGasBtn: ' TAHAN GAS, LEPAS DI TIKUNGAN!',
           tmWinSub: 'Dinamo ngebut! Kamu nyentuh garis finis duluan tanpa kelontang!',
           tmLoseSub: 'Lawan duluan finis! Geber penuh di trek lurus, dan lepas sebentar sebelum tikungan merah.',
           tmEndlessSub: (n) => `Dinamo tangguh! Kamu kelarin ${n} putaran sirkuit Mini 4WD!`,
@@ -1442,7 +1442,7 @@ function gnEnsureGame(gid, cb) {
           btTries: 'Nyawa',
           btStood: 'Berdiri',
           btHint: ' Geser joran buat kaitin gelang ke leher botol, lalu angkat pelan!',
-          btLiftHint: '▲ Terkait! Angkat pelan ke atas & jaga sejajar di atas leher botol!',
+          btLiftHint: ' Terkait! Angkat pelan ke atas & jaga sejajar di atas leher botol!',
           btWinSub: 'Tanganmu super stabil! Botol kaca sukses berdiri sempurna!',
           btLoseSub: 'Gelang lepas terus! Tarik lebih pelan dan jaga sejajar di atas botol.',
           btEndlessSub: (n) => `Luar biasa! Kamu sukses diriin ${n} botol kaca berturut-turut!`,
@@ -1458,7 +1458,7 @@ function gnEnsureGame(gid, cb) {
           ttShopTitle: 'Toko Keping',
           ttDiscs: 'Keping',
           ttCov: 'Tutup',
-          ttHint: '● Seret keping dari bawah & lepas buat nutup 100% warna merah!',
+          ttHint: ' Seret keping dari bawah & lepas buat nutup 100% warna merah!',
           ttWinSub: 'Rapat sempurna! Nggak ada setitik pun warna merah yang kesisa!',
           ttLoseSub: (rem) => `Gemes! Masih ada ${rem}% warna merah yang ngintip!`,
           ttEndlessSub: (n) => `Presisi tinggi! Total ${n} pola merah sukses ditutup sempurna!`,
@@ -1474,7 +1474,7 @@ function gnEnsureGame(gid, cb) {
           glShopTitle: 'Toko Gelang',
           glRings: 'Gelang',
           glPrizes: 'Hadiah',
-          glHint: '◎ Geser ke atas (swipe), atur jauh-dekatnya biar gelang masuk ke hadiah!',
+          glHint: ' Geser ke atas (swipe), atur jauh-dekatnya biar gelang masuk ke hadiah!',
           glWinSub: 'Jitu banget! Hadiah pasar malam resmi jadi milikmu!',
           glLoseSub: 'Gelang habis! Atur panjang tarikan sesuai baris hadiah.',
           glEndlessSub: (p, sc) => `Mantap! Total ${p} hadiah terkalung dengan skor ${sc}!`,
@@ -1509,9 +1509,9 @@ function gnEnsureGame(gid, cb) {
           cpShopTitle: 'Toko Capit',
           cpCoins: 'Koin',
           cpPrizes: 'Boneka',
-          cpLeft: '◀ KIRI',
-          cpDrop: '▼ CAPIT!',
-          cpRight: 'KANAN ▶',
+          cpLeft: ' KIRI',
+          cpDrop: ' CAPIT!',
+          cpRight: 'KANAN ',
           cpWinSub: 'Yeay! Target boneka sukses kamu bawa pulang!',
           cpLoseSub: 'Koin habis! Posisikan capit tepat di tengah kepala boneka.',
           cpEndlessSub: (n) => `Mantap! Total ${n} boneka sukses kamu capit!`,
@@ -1526,11 +1526,11 @@ function gnEnsureGame(gid, cb) {
           gsShopTitle: 'Toko Gasing',
           gsEndlessTitle: 'Arena Endless',
           dailyTitle: 'Tantangan Harian',
-          dailyDone: '✓ Selesai',
-          dailyRewarded: '+3 ★ Bonus Tantangan Harian!',
+          dailyDone: ' Selesai',
+          dailyRewarded: '+3  Bonus Tantangan Harian!',
           endlessTitle: 'Main Bebas',
           shopUnlocked: (name) => `${name} udah kebuka & dipakai!`,
-          shopNeedStars: (n) => `Butuh ${n} ★ lagi buat buka!`,
+          shopNeedStars: (n) => `Butuh ${n}  lagi buat buka!`,
           freeTag: 'Gratis',
           bkTime: 'Waktu',
           bkScore: 'Skor',
@@ -1538,7 +1538,7 @@ function gnEnsureGame(gid, cb) {
           bkWinSub: 'Keren! Target skor Arcade sukses kamu tembus!',
           bkLoseSub: 'Waktu habis! Sedikit lagi target tercapai.',
           bkEndlessSub: (st) => `Luar biasa! Kamu nyampe Stage ${st} di mesin Arcade!`,
-          bkSwipeHint: '↑ Geser ke atas (swipe) buat lempar bola!',
+          bkSwipeHint: ' Geser ke atas (swipe) buat lempar bola!',
           cgTabLvl: 'Mode Level (50)',
           cgTabFree: 'Main Bebas / 2P',
           newBadge: 'BARU!',
@@ -1566,8 +1566,8 @@ function gnEnsureGame(gid, cb) {
           cgP2TapHint: 'Pemain 2: tap lubang di sisimu',
           cgBotThinking: 'Bot lagi mikir...',
           cgInHand: (n) => ` Di tangan: ${n} biji`,
-          cgFreeTurn: 'JALAN LAGI! ✦',
-          cgRelay: 'LANJUT! ↻',
+          cgFreeTurn: 'JALAN LAGI! ',
+          cgRelay: 'LANJUT! ',
           cgCapture: (n) => `NEMBAK! +${n} `,
           cgSweep: 'Lagi nyapu sisa biji...',
           cgWinSub: 'Mantap! Lumbungmu unggul dari lawan!',
@@ -1581,7 +1581,7 @@ function gnEnsureGame(gid, cb) {
           soonToast: 'Game ini bakal hadir di update berikutnya!',
           chooseGaco: 'Pilih Gaco',
           continueLvl: () => 'Main Sendiri',
-          starsProgress: (s, m) => `★ ${s} / ${m} Bintang`,
+          starsProgress: (s, m) => ` ${s} / ${m} Bintang`,
           settings: 'Pengaturan',
           volume: 'Volume',
           sfx: 'Efek Suara',
@@ -1635,7 +1635,7 @@ function gnEnsureGame(gid, cb) {
           blShopTitle: 'Bekel Ball Shop',
           blLives: 'Lives',
           blPit: 'Pit',
-          blTossBtn: '● TOSS BEKEL BALL!',
+          blTossBtn: ' TOSS BEKEL BALL!',
           blWinSub: 'Lightning hands! You cleared every single Bola Bekel Pit stage!',
           blLoseSub: 'Ball bounced twice! Scoop the exact Pit count before the second bounce.',
           blEndlessSub: (n) => `Super nimble! You cleared ${n} Bola Bekel Pit rounds!`,
@@ -1645,7 +1645,7 @@ function gnEnsureGame(gid, cb) {
           tbPos: 'Pull',
           tbPullBtn: ' TAP FAST, PULL!!',
           tbWinSub: 'Unstoppable team! You hauled the rival squad right into the mud pit!',
-          tbLoseSub: 'Rival team pulled harder! Mash rapidly during GOLDEN SURGE ✦ for 2x power!',
+          tbLoseSub: 'Rival team pulled harder! Mash rapidly during GOLDEN SURGE  for 2x power!',
           tbEndlessSub: (n) => `Undefeated squad! You won ${n} Tug of War bouts in a row!`,
           psTitle: 'COIN PUSHER',
           psShopTitle: 'Token Shop',
@@ -1675,7 +1675,7 @@ function gnEnsureGame(gid, cb) {
           tmShopTitle: 'Mini 4WD Garage',
           tmLap: 'Lap',
           tmPos: 'Rank',
-          tmGasBtn: '✦ HOLD BOOST, EASE IN CORNERS!',
+          tmGasBtn: ' HOLD BOOST, EASE IN CORNERS!',
           tmWinSub: 'Blistering pace! Your Mini 4WD crossed first without flying off track!',
           tmLoseSub: 'Rival crossed first! Hold full boost on straights and ease off into red corners.',
           tmEndlessSub: (n) => `Endurance champ! You completed ${n} full Mini 4WD circuit laps!`,
@@ -1761,7 +1761,7 @@ function gnEnsureGame(gid, cb) {
           btTries: 'Tries',
           btStood: 'Stood',
           btHint: ' Slide the rod to hook the bottle neck, then lift gently!',
-          btLiftHint: '▲ Hooked! Pull up slowly and keep it aligned above the bottle neck!',
+          btLiftHint: ' Hooked! Pull up slowly and keep it aligned above the bottle neck!',
           btWinSub: 'Steady hands! You stood the glass bottle upright!',
           btLoseSub: 'Ring slipped off! Lift more slowly and keep the pole centered.',
           btEndlessSub: (n) => `Amazing steadiness! You stood ${n} bottles in a row!`,
@@ -1777,7 +1777,7 @@ function gnEnsureGame(gid, cb) {
           ttShopTitle: 'Disc Shop',
           ttDiscs: 'Discs',
           ttCov: 'Covered',
-          ttHint: '● Drag discs from below & release to cover 100% of the red area!',
+          ttHint: ' Drag discs from below & release to cover 100% of the red area!',
           ttWinSub: '100% sealed! Not a single sliver of red left showing!',
           ttLoseSub: (rem) => `So close! ${rem}% of the red target is still peeking out!`,
           ttEndlessSub: (n) => `Sharp precision! You completely covered ${n} red shapes!`,
@@ -1793,7 +1793,7 @@ function gnEnsureGame(gid, cb) {
           glShopTitle: 'Ring Shop',
           glRings: 'Rings',
           glPrizes: 'Prizes',
-          glHint: '◎ Swipe upward: short swipe for front row, longer for back prizes!',
+          glHint: ' Swipe upward: short swipe for front row, longer for back prizes!',
           glWinSub: 'Sharp toss! You ringed the night market prizes!',
           glLoseSub: 'Out of rings! Match your swipe length to the target row.',
           glEndlessSub: (p, sc) => `Nice haul! ${p} prizes ringed for ${sc} points!`,
@@ -1828,9 +1828,9 @@ function gnEnsureGame(gid, cb) {
           cpShopTitle: 'Claw Shop',
           cpCoins: 'Coins',
           cpPrizes: 'Prizes',
-          cpLeft: '◀ LEFT',
-          cpDrop: '▼ DROP!',
-          cpRight: 'RIGHT ▶',
+          cpLeft: ' LEFT',
+          cpDrop: ' DROP!',
+          cpRight: 'RIGHT ',
           cpWinSub: 'Yay! You grabbed the target plushie from the claw machine!',
           cpLoseSub: 'Out of coins! Center the claw directly above a plushie.',
           cpEndlessSub: (n) => `Nice haul! You grabbed ${n} plushies in one run!`,
@@ -1845,11 +1845,11 @@ function gnEnsureGame(gid, cb) {
           gsShopTitle: 'Top Shop',
           gsEndlessTitle: 'Endless Arena',
           dailyTitle: 'Daily Challenge',
-          dailyDone: '✓ Cleared',
-          dailyRewarded: '+3 ★ Daily Challenge Bonus!',
+          dailyDone: ' Cleared',
+          dailyRewarded: '+3  Daily Challenge Bonus!',
           endlessTitle: 'Endless Mode',
           shopUnlocked: (name) => `${name} unlocked & equipped!`,
-          shopNeedStars: (n) => `Need ${n} more ★ to unlock!`,
+          shopNeedStars: (n) => `Need ${n} more  to unlock!`,
           freeTag: 'Free',
           bkTime: 'Time',
           bkScore: 'Score',
@@ -1857,7 +1857,7 @@ function gnEnsureGame(gid, cb) {
           bkWinSub: 'Awesome! You crushed the arcade target score!',
           bkLoseSub: "Time's up! Give it one more rapid-fire shot.",
           bkEndlessSub: (st) => `Great run! You reached Stage ${st} in Endless Arcade!`,
-          bkSwipeHint: '↑ Swipe upward to shoot the basketball!',
+          bkSwipeHint: ' Swipe upward to shoot the basketball!',
           cgTabLvl: 'Level Mode (50)',
           cgTabFree: 'Free Play / 2P',
           newBadge: 'NEW!',
@@ -1885,8 +1885,8 @@ function gnEnsureGame(gid, cb) {
           cgP2TapHint: 'Player 2: tap a pit on your side',
           cgBotThinking: 'Bot is thinking...',
           cgInHand: (n) => ` In hand: ${n} seeds`,
-          cgFreeTurn: 'FREE TURN! ✦',
-          cgRelay: 'KEEP GOING! ↻',
+          cgFreeTurn: 'FREE TURN! ',
+          cgRelay: 'KEEP GOING! ',
           cgCapture: (n) => `CAPTURE! +${n} `,
           cgSweep: 'Sweeping remaining seeds...',
           cgWinSub: 'Awesome! Your storehouse beat the opponent!',
@@ -1900,7 +1900,7 @@ function gnEnsureGame(gid, cb) {
           soonToast: 'Coming soon in the next update!',
           chooseGaco: 'Shooter Marble',
           continueLvl: () => 'Solo Play',
-          starsProgress: (s, m) => `★ ${s} / ${m} Stars`,
+          starsProgress: (s, m) => ` ${s} / ${m} Stars`,
           settings: 'Settings',
           volume: 'Volume',
           sfx: 'Sound Effects',
@@ -2923,7 +2923,7 @@ function gnEnsureGame(gid, cb) {
           }
           if (item.mark) {
             ctx.fillStyle = item.markCol || '#dc2626';
-            ctx.font = `900 ${compact ? 11 : 15}px sans-serif`;
+            ctx.font = `900 ${compact ? 11 : 15}px GNWMarks,sans-serif`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(item.mark, cx, my + (compact ? 2 : 3));
           }
@@ -2987,11 +2987,11 @@ function gnEnsureGame(gid, cb) {
               ctx.fillRect(x + c * cell, y + r * cell, cell, cell);
             }
           }
-          ctx.font = `bold ${compact ? 17 : 28}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `bold ${compact ? 17 : 28}px GNWMarks,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillStyle = item.wFill || '#ffffff'; ctx.strokeStyle = '#111827'; ctx.lineWidth = compact ? 1.5 : 2.4;
-          ctx.strokeText('♔', x + cell * 1.5, y + cell * 2.5); ctx.fillText('♔', x + cell * 1.5, y + cell * 2.5);
+          ctx.strokeText('', x + cell * 1.5, y + cell * 2.5); ctx.fillText('', x + cell * 1.5, y + cell * 2.5);
           ctx.fillStyle = item.bFill || '#18181b'; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = compact ? 1.4 : 2.2;
-          ctx.strokeText('♛', x + cell * 2.5, y + cell * 1.5); ctx.fillText('♛', x + cell * 2.5, y + cell * 1.5);
+          ctx.strokeText('', x + cell * 2.5, y + cell * 1.5); ctx.fillText('', x + cell * 2.5, y + cell * 1.5);
         } else if (cat === 'hockey') {
           const tw = compact ? 74 : 172, th = compact ? 52 : 106, x = cx - tw / 2, y = cy - th / 2 - (compact ? 0 : 4);
           rrect(x - 5 * sc, y - 5 * sc, tw + 10 * sc, th + 10 * sc, 11 * sc);
@@ -3060,8 +3060,8 @@ function gnEnsureGame(gid, cb) {
             ctx.fillStyle = i === 1 ? (item.faceTint || '#fcfaf2') : (item.backMain || main);
             ctx.fill(); ctx.lineWidth = compact ? 1.4 : 2; ctx.strokeStyle = item.backTrim || '#fde68a'; ctx.stroke();
             if (i === 1) {
-              ctx.fillStyle = '#dc2626'; ctx.font = `bold ${compact ? 12 : 21}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('A♥', 0, 0);
+              ctx.fillStyle = '#dc2626'; ctx.font = `bold ${compact ? 12 : 21}px GNWMarks,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('A', 0, 0);
             }
             ctx.restore();
           });
@@ -3238,8 +3238,8 @@ function gnEnsureGame(gid, cb) {
           ctx.beginPath(); ctx.arc(cx, my, R * 0.72, 0, Math.PI * 2);
           ctx.lineWidth = compact ? 1.5 : 2.5; ctx.strokeStyle = item.star || acc; ctx.stroke();
           ctx.fillStyle = item.star || '#dc2626';
-          ctx.font = `bold ${compact ? 20 : 28}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('★', cx, my + 1);
+          ctx.font = `bold ${compact ? 20 : 28}px GNWMarks,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('', cx, my + 1);
         } else if (cat === 'seed') {
           const cols = Array.isArray(item.colors) ? item.colors : [main, main, main];
           if (!compact) {
@@ -3387,7 +3387,7 @@ function gnEnsureGame(gid, cb) {
           for (let i = 1; i < 3; i++) {
             ctx.beginPath(); ctx.moveTo(cx - pw / 2 + (pw / 3) * i, cy - ph / 2); ctx.lineTo(cx - pw / 2 + (pw / 3) * i, cy + ph / 2); ctx.stroke();
           }
-          ctx.fillStyle = main; ctx.font = `900 ${compact ? 18 : 32}px var(--font-sans), sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = main; ctx.font = `900 ${compact ? 18 : 32}px GNWMarks,var(--font-sans), sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText('S', cx - pw / 3, cy + 1); ctx.fillText('O', cx, cy + 1); ctx.fillText('S', cx + pw / 3, cy + 1);
           ctx.strokeStyle = main; ctx.lineWidth = compact ? 2.5 : 4; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(cx - pw * 0.4, cy + 2); ctx.lineTo(cx + pw * 0.4, cy + 2); ctx.stroke();
@@ -3709,8 +3709,8 @@ function gnEnsureGame(gid, cb) {
           if (lockEl) {
             lockEl.className = `spv-lock-pill ${isEquipped ? 'equipped' : 'owned'}`;
             lockEl.textContent = isEquipped
-              ? (en ? '★ EQUIPPED' : '★ DIPAKAI')
-              : (item.cost <= 0 ? (en ? '✓ FREE' : '✓ GRATIS') : (en ? '✓ OWNED' : '✓ PUNYA'));
+              ? (en ? ' EQUIPPED' : ' DIPAKAI')
+              : (item.cost <= 0 ? (en ? ' FREE' : ' GRATIS') : (en ? ' OWNED' : ' PUNYA'));
           }
           if (priceEl) {
             priceEl.className = 'spv-pill owned';
@@ -3736,20 +3736,20 @@ function gnEnsureGame(gid, cb) {
           }
           if (priceEl) {
             priceEl.className = 'spv-pill price';
-            priceEl.textContent = en ? `Price: ${item.cost} ★` : `Harga: ${item.cost} ★`;
+            priceEl.textContent = en ? `Price: ${item.cost} ` : `Harga: ${item.cost} `;
           }
           if (bankEl) {
             bankEl.className = `spv-pill${canBuy ? '' : ' short'}`;
-            bankEl.textContent = en ? `Your Stars: ${avail} ★` : `Bintangmu: ${avail} ★`;
+            bankEl.textContent = en ? `Your Stars: ${avail} ` : `Bintangmu: ${avail} `;
           }
           setTxt('spv-sub', canBuy
             ? (en ? `Preview "${nm}" above. Want to buy it?` : `Lihat preview "${nm}" di atas. Mau beli skin ini?`)
-            : (en ? `You need ${item.cost - avail} more ★ to unlock this item.` : `Bintang belum cukup, kurang ${item.cost - avail} ★ lagi!`));
+            : (en ? `You need ${item.cost - avail} more  to unlock this item.` : `Bintang belum cukup, kurang ${item.cost - avail}  lagi!`));
           if (btnNo) btnNo.textContent = canBuy ? (en ? 'Not Now' : 'Nanti Saja') : (en ? 'Close' : 'Tutup');
           if (btnBuy) {
             btnBuy.classList.remove('hidden');
             btnBuy.disabled = !canBuy;
-            btnBuy.textContent = en ? `Buy (${item.cost} ★)` : `Beli (${item.cost} ★)`;
+            btnBuy.textContent = en ? `Buy (${item.cost} )` : `Beli (${item.cost} )`;
           }
           if (btnRow) btnRow.classList.remove('single');
         }
@@ -4188,12 +4188,12 @@ function gnEnsureGame(gid, cb) {
         { id: 'karbon', nameId: 'Master Karbon', nameEn: 'Pro Carbon', cost: 9, gripBonus: 1.28, stability: 1.28, rodCol: '#475569', ringCol: '#4ade80', dotBg: 'radial-gradient(circle at 30% 26%, #e2e8f0, #475569 52%, #0f172a 100%)' }
       ];
       const WD_COINS = [
-        { id: 'kuningan', nameId: 'Ping Pong Putih', nameEn: 'Classic White', cost: 0, bounce: 0.72, col: '#f8fafc', rim: '#cbd5e1', hi: '#ffffff', mark: '★★★', markCol: '#dc2626', dotBg: 'radial-gradient(circle at 32% 30%, #ffffff, #f1f5f9 62%, #94a3b8 100%)' },
-        { id: 'pingpong', nameId: 'Ping Pong Oranye', nameEn: 'Tournament Orange', cost: 0, bounce: 0.75, col: '#fb923c', rim: '#c2410c', hi: '#ffedd5', mark: '★★★', markCol: '#ffffff', dotBg: 'radial-gradient(circle at 32% 30%, #ffedd5, #fb923c 58%, #9a3412 100%)' },
-        { id: 'oranye', nameId: 'Ping Pong Kuning Neon', nameEn: 'Neon Yellow', cost: 2, bounce: 0.78, col: '#fde047', rim: '#ca8a04', hi: '#fef9c3', mark: '★', markCol: '#854d0e', dotBg: 'radial-gradient(circle at 32% 30%, #fefce8, #fde047 58%, #a16207 100%)' },
+        { id: 'kuningan', nameId: 'Ping Pong Putih', nameEn: 'Classic White', cost: 0, bounce: 0.72, col: '#f8fafc', rim: '#cbd5e1', hi: '#ffffff', mark: '', markCol: '#dc2626', dotBg: 'radial-gradient(circle at 32% 30%, #ffffff, #f1f5f9 62%, #94a3b8 100%)' },
+        { id: 'pingpong', nameId: 'Ping Pong Oranye', nameEn: 'Tournament Orange', cost: 0, bounce: 0.75, col: '#fb923c', rim: '#c2410c', hi: '#ffedd5', mark: '', markCol: '#ffffff', dotBg: 'radial-gradient(circle at 32% 30%, #ffedd5, #fb923c 58%, #9a3412 100%)' },
+        { id: 'oranye', nameId: 'Ping Pong Kuning Neon', nameEn: 'Neon Yellow', cost: 2, bounce: 0.78, col: '#fde047', rim: '#ca8a04', hi: '#fef9c3', mark: '', markCol: '#854d0e', dotBg: 'radial-gradient(circle at 32% 30%, #fefce8, #fde047 58%, #a16207 100%)' },
         { id: 'perak', nameId: 'Ping Pong Belang', nameEn: 'Carnival Stripe', cost: 4, bounce: 0.74, col: '#f8fafc', rim: '#94a3b8', hi: '#ffffff', stripe: '#ef4444', mark: '', dotBg: 'linear-gradient(135deg, #ffffff 35%, #ef4444 35%, #ef4444 65%, #ffffff 65%)' },
-        { id: 'neon', nameId: 'Ping Pong Biru Es', nameEn: 'Cyber Aqua', cost: 7, bounce: 0.80, col: '#38bdf8', rim: '#0369a1', hi: '#e0f2fe', mark: '✦', markCol: '#e0f2fe', dotBg: 'radial-gradient(circle at 32% 30%, #e0f2fe, #38bdf8 55%, #082f49 100%)' },
-        { id: 'sultan', nameId: 'Ping Pong Emas Pro', nameEn: 'Golden Pro Ball', cost: 9, bounce: 0.70, col: '#facc15', rim: '#854d0e', hi: '#fef9c3', mark: '★', markCol: '#713f12', dotBg: 'radial-gradient(circle at 32% 30%, #ffffff, #facc15 52%, #854d0e 100%)' }
+        { id: 'neon', nameId: 'Ping Pong Biru Es', nameEn: 'Cyber Aqua', cost: 7, bounce: 0.80, col: '#38bdf8', rim: '#0369a1', hi: '#e0f2fe', mark: '', markCol: '#e0f2fe', dotBg: 'radial-gradient(circle at 32% 30%, #e0f2fe, #38bdf8 55%, #082f49 100%)' },
+        { id: 'sultan', nameId: 'Ping Pong Emas Pro', nameEn: 'Golden Pro Ball', cost: 9, bounce: 0.70, col: '#facc15', rim: '#854d0e', hi: '#fef9c3', mark: '', markCol: '#713f12', dotBg: 'radial-gradient(circle at 32% 30%, #ffffff, #facc15 52%, #854d0e 100%)' }
       ];
       const TT_DISCS = [
         { id: 'seng', nameId: 'Seng Klasik', nameEn: 'Classic Tin Disc', cost: 0, grip: 1.0, col: '#cbd5e1', hi: '#ffffff', rim: '#475569', dotBg: 'radial-gradient(circle at 32% 30%, #ffffff, #cbd5e1 58%, #475569 100%)' },
@@ -5098,8 +5098,8 @@ function gnEnsureGame(gid, cb) {
           if (!el) return;
           const en = settings.lang === 'en';
           const names = en
-            ? { sore: '♪ Golden Hour', pasar: '♪ Night Market', chiptune: '♪ Chiptune 8-bit', duel: '♪ Tense Duel' }
-            : { sore: '♪ Halaman Sore', pasar: '♪ Pasar Malam', chiptune: '♪ Chiptune 8-bit', duel: '♪ Duel Tegang' };
+            ? { sore: ' Golden Hour', pasar: ' Night Market', chiptune: ' Chiptune 8-bit', duel: ' Tense Duel' }
+            : { sore: ' Halaman Sore', pasar: ' Pasar Malam', chiptune: ' Chiptune 8-bit', duel: ' Duel Tegang' };
           el.textContent = names[this._bgmMood] || names.sore;
         }
 
@@ -7526,7 +7526,7 @@ function gnEnsureGame(gid, cb) {
         setTxt('acc-lbl-soc', 'Ikuti social media kami', 'Follow our social media');
         setTxt('acc-sub-soc', 'Instagram, TikTok & YouTube Game Nostalgia', 'Game Nostalgia on Instagram, TikTok & YouTube');
         setTxt('soc-desc-txt', 'Ikuti Game Nostalgia di Instagram, TikTok, dan YouTube buat update game baru!', 'Follow Game Nostalgia on Instagram, TikTok, and YouTube for new game updates!');
-        setTxt('btn-soc-share-daily', 'Bagikan ke Teman (+2★ / hari)', 'Share with Friends (+2★ / day)');
+        setTxt('btn-soc-share-daily', 'Bagikan ke Teman (+2 / hari)', 'Share with Friends (+2 / day)');
         setTxt('btn-soc-ig', 'Instagram', 'Instagram');
         setTxt('btn-soc-tt', 'TikTok', 'TikTok');
         setTxt('btn-soc-yt', 'YouTube', 'YouTube');
@@ -8127,7 +8127,7 @@ function gnEnsureGame(gid, cb) {
         const metaStrong = card.querySelector('.pol-meta strong');
         if (metaStrong) metaStrong.textContent = lvlText;
         const starsEl = card.querySelector('.pol-stars');
-        if (starsEl) starsEl.textContent = `★ ${starsNum}`;
+        if (starsEl) starsEl.textContent = ` ${starsNum}`;
         const imgEl = card.querySelector('img.pol-photo');
         if (imgEl && imgEl.getAttribute('src') !== item.img) imgEl.src = item.img;
         if (win && !GN_SHOW_COMMUNITY_UI) {
@@ -8455,7 +8455,7 @@ function gnEnsureGame(gid, cb) {
           });
           const lbl = document.createElement('span');
           lbl.className = `dot-cost${isOwned ? ' owned' : ''}`;
-          lbl.textContent = isOwned ? (isSel ? '✓' : t('freeTag')) : `${item.cost}★`;
+          lbl.textContent = isOwned ? (isSel ? '' : t('freeTag')) : `${item.cost}`;
           cell.appendChild(btn);
           cell.appendChild(lbl);
           wrap.appendChild(cell);
@@ -8476,7 +8476,7 @@ function gnEnsureGame(gid, cb) {
         // Daily & Endless status badges
         const klDailyDone = isDailyDone('kelereng');
         const db = document.getElementById('kl-daily-badge');
-        db.textContent = klDailyDone ? t('dailyDone') : '+3 ★';
+        db.textContent = klDailyDone ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', klDailyDone);
         document.getElementById('kl-daily-sub').textContent = getTodayKey();
 
@@ -8515,7 +8515,7 @@ function gnEnsureGame(gid, cb) {
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === progress.highestUnlocked ? ' current' : ''}`;
 
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => {
               sound.unlock();
@@ -8535,7 +8535,7 @@ function gnEnsureGame(gid, cb) {
       function setSwitchVisual(id, on) {
         const el = document.getElementById(id);
         el.classList.toggle('on', on);
-        el.querySelector('.switch-knob').textContent = on ? '✓' : '×';
+        el.querySelector('.switch-knob').textContent = on ? '' : '×';
       }
 
       function getFpsCap() {
@@ -8655,8 +8655,8 @@ function gnEnsureGame(gid, cb) {
               const on = window.MangaFX.isEnabled(activeView);
               const en = settings.lang === 'en';
               bm.textContent = en
-                ? (on ? 'Manga FX: ✦ On' : 'Manga FX: ○ Classic')
-                : (on ? 'Efek Manga: ✦ Aktif' : 'Efek Manga: ○ Biasa');
+                ? (on ? 'Manga FX:  On' : 'Manga FX:  Classic')
+                : (on ? 'Efek Manga:  Aktif' : 'Efek Manga:  Biasa');
             }
           }
         }
@@ -8915,8 +8915,8 @@ function gnEnsureGame(gid, cb) {
           const on = window.MangaFX.isEnabled(activeView);
           const en = settings.lang === 'en';
           bm.textContent = en
-            ? (on ? 'Manga FX: ✦ On' : 'Manga FX: ○ Classic')
-            : (on ? 'Efek Manga: ✦ Aktif' : 'Efek Manga: ○ Biasa');
+            ? (on ? 'Manga FX:  On' : 'Manga FX:  Classic')
+            : (on ? 'Efek Manga:  Aktif' : 'Efek Manga:  Biasa');
         }
         const ctFxRow = document.getElementById('ct-comic-fx-row');
         if (ctFxRow) {
@@ -9511,7 +9511,7 @@ function gnEnsureGame(gid, cb) {
         const done = isDailyDone(id);
         const db = document.getElementById(`${p}-daily-badge`);
         if (db) {
-          db.textContent = done ? t('dailyDone') : '+3 ★';
+          db.textContent = done ? t('dailyDone') : '+3 ';
           db.classList.toggle('done', done);
         }
         setElT(`${p}-daily-sub`, getTodayKey());
@@ -9539,7 +9539,7 @@ function gnEnsureGame(gid, cb) {
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === lvlObj.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); v14StartMatch(id, 'level', lvl); });
           } else {
@@ -9619,7 +9619,7 @@ function gnEnsureGame(gid, cb) {
         if (eng.st.mode === 'pvp') {
           document.getElementById(`${p}-end-badge`).textContent = 'DUEL 1 vs 1';
           document.getElementById(`${p}-end-title`).textContent = winTitle;
-          document.getElementById(`${p}-end-stars`).innerHTML = starsEarned > 0 ? `<span class="on">★</span><span class="on">★</span><span class="on">★</span>` : `<span>★</span><span>★</span><span>★</span>`;
+          document.getElementById(`${p}-end-stars`).innerHTML = starsEarned > 0 ? `<span class="on"></span><span class="on"></span><span class="on"></span>` : `<span></span><span></span><span></span>`;
           document.getElementById(`${p}-end-sub`).textContent = subText;
           document.getElementById(`${p}-end-val-1`).textContent = String(val1);
           document.getElementById(`${p}-end-val-2`).textContent = String(val2);
@@ -9633,7 +9633,7 @@ function gnEnsureGame(gid, cb) {
           saveMeta();
           document.getElementById(`${p}-end-badge`).textContent = `${eng.title} Endless`;
           document.getElementById(`${p}-end-title`).textContent = settings.lang === 'en' ? 'RUN COMPLETE!' : 'SELESAI!';
-          document.getElementById(`${p}-end-stars`).innerHTML = `<span class="on">★</span>`;
+          document.getElementById(`${p}-end-stars`).innerHTML = `<span class="on"></span>`;
           document.getElementById(`${p}-end-sub`).textContent = subText;
           document.getElementById(`${p}-end-val-1`).textContent = String(endlessScore);
           document.getElementById(`${p}-end-val-2`).textContent = String(endObj.best);
@@ -9653,7 +9653,7 @@ function gnEnsureGame(gid, cb) {
           }
           document.getElementById(`${p}-end-badge`).textContent = eng.st.mode === 'daily' ? `${t('dailyTitle')} • ${getTodayKey()}` : `Level ${eng.st.level}`;
           document.getElementById(`${p}-end-title`).textContent = isWin ? winTitle : loseTitle;
-          document.getElementById(`${p}-end-stars`).innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById(`${p}-end-stars`).innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById(`${p}-end-sub`).textContent = subText;
           document.getElementById(`${p}-end-val-1`).textContent = String(val1);
           document.getElementById(`${p}-end-val-2`).textContent = String(val2);
@@ -9824,7 +9824,7 @@ function gnEnsureGame(gid, cb) {
         if (!btn) return;
         btn.classList.toggle('used', !!tt.extraDiscBought);
         const sp = btn.querySelector('span');
-        if (sp) sp.textContent = tt.extraDiscBought ? '✓ EKSTRA DIPAKAI' : '＋1 KEPING';
+        if (sp) sp.textContent = tt.extraDiscBought ? ' EKSTRA DIPAKAI' : '＋1 KEPING';
       }
 
       function syncHubModeGlider(instant) {
@@ -10089,7 +10089,7 @@ function gnEnsureGame(gid, cb) {
                 out.shops.push({
                   title: sName,
                   sub: `${en ? 'Shop' : 'Toko'} • ${name}`,
-                  tag: equipped ? (en ? 'Equipped ✓' : 'Dipakai ✓') : (owned ? (en ? 'Owned' : 'Punya') : `${gnIco('lock')} ${sk.cost}★`),
+                  tag: equipped ? (en ? 'Equipped ' : 'Dipakai ') : (owned ? (en ? 'Owned' : 'Punya') : `${gnIco('lock')} ${sk.cost}`),
                   goldTag: !owned,
                   dotBg: sk.dotBg || '', thumbUrl: typeof getShopThumbDataUrl === 'function' ? getShopThumbDataUrl(bind.cat, sk) : '',
                   kw: `${sk.nameId} ${sk.nameEn || ''} ${name} ${g.title} toko shop skin papan latar background nusantara`,
@@ -10253,7 +10253,7 @@ function gnEnsureGame(gid, cb) {
               if (it.img) lead = `<img class="gn-sr-thumb" src="${it.img}" alt="" />`;
               else if (it.thumbUrl) lead = `<img class="gn-sr-thumb" src="${it.thumbUrl}" alt="" />`;
               else if (it.dotBg) lead = `<span class="gn-sr-dot" style="background:${it.dotBg};"></span>`;
-              else lead = `<span class="gn-sr-ico">${it.ico || '✦'}</span>`;
+              else lead = `<span class="gn-sr-ico">${it.ico || ''}</span>`;
 
               row.innerHTML = `${lead}<span class="gn-sr-body"><span class="gn-sr-title">${it.title}</span><span class="gn-sr-sub">${it.sub}</span></span><span class="gn-sr-tag${it.goldTag ? ' gold' : ''}">${it.tag}</span>`;
               row.addEventListener('click', () => {
@@ -10551,7 +10551,7 @@ function gnEnsureGame(gid, cb) {
           bExtra.addEventListener('click', (e) => {
             e.stopPropagation(); sound.unlock();
             if (tt.extraDiscBought || tt.phase === 'ended' || tt.phase === 'paused') return;
-            if (getAvailableStars() < 6) { showToast('Koin bintang belum cukup (butuh 6 ★)!', 1800); return; }
+            if (getAvailableStars() < 6) { showToast('Koin bintang belum cukup (butuh 6 )!', 1800); return; }
             meta.spentStars += 6; saveMeta();
             tt.extraDiscBought = true;
             tt.discsLeft += 1;
@@ -10875,7 +10875,7 @@ function gnEnsureGame(gid, cb) {
               if (m.statusKind === 'won') {
                 statusLine = `${en ? 'Won today:' : 'Udah dimenangin hari ini:'} ${wonSummary}`;
               } else if (m.statusKind === 'stars') {
-                statusLine = `${en ? 'Stars earned today:' : 'Bintang terkumpul hari ini:'} ${d.stars} ★ (${en ? 'from' : 'dari'} ${wonSummary})`;
+                statusLine = `${en ? 'Stars earned today:' : 'Bintang terkumpul hari ini:'} ${d.stars}  (${en ? 'from' : 'dari'} ${wonSummary})`;
               } else {
                 statusLine = `${en ? 'Played today:' : 'Sudah dimainkan hari ini:'} ${playedSummary}`;
               }
@@ -10885,7 +10885,7 @@ function gnEnsureGame(gid, cb) {
                   <div class="gn-misi-info">
                     <div class="gn-misi-title-row">
                       <span class="gn-misi-title">${m.title}</span>
-                      <span class="gn-misi-hint-pill">${isOpen ? (en ? 'Hide' : 'Tutup') : 'Info'} <span class="gn-misi-chev" aria-hidden="true">▾</span></span>
+                      <span class="gn-misi-hint-pill">${isOpen ? (en ? 'Hide' : 'Tutup') : 'Info'} <span class="gn-misi-chev" aria-hidden="true"></span></span>
                     </div>
                     <div class="gn-misi-prog-row">
                       <div class="gn-misi-track"><div class="gn-misi-fill" style="width:${pct}%"></div></div>
@@ -10893,7 +10893,7 @@ function gnEnsureGame(gid, cb) {
                     </div>
                   </div>
                   <button type="button" class="gn-misi-btn${m.ready ? ' ready' : ''}" ${m.ready ? '' : 'disabled'}>
-                    ${m.claimed ? (en ? 'Claimed ✓' : 'Diklaim ✓') : (m.ready ? (en ? `Claim +${m.reward}★` : `Klaim +${m.reward}★`) : `+${m.reward}★`)}
+                    ${m.claimed ? (en ? 'Claimed ' : 'Diklaim ') : (m.ready ? (en ? `Claim +${m.reward}` : `Klaim +${m.reward}`) : `+${m.reward}`)}
                   </button>
                 </div>
                 <div class="gn-misi-detail">
@@ -10914,7 +10914,7 @@ function gnEnsureGame(gid, cb) {
                   chip.type = 'button';
                   const isWon = d.wonIds.includes(gid);
                   chip.className = `gn-misi-gchip${isWon ? ' done' : ''}`;
-                  chip.textContent = `${_gameTitleById(gid)}${isWon ? ' ✓' : ' →'}`;
+                  chip.textContent = `${_gameTitleById(gid)}${isWon ? ' ' : ' '}`;
                   chip.addEventListener('click', (e) => {
                     e.stopPropagation();
                     _launchGameFromWallet(gid);
@@ -10935,7 +10935,7 @@ function gnEnsureGame(gid, cb) {
                   el.classList.toggle('is-open', open);
                   const pill = el.querySelector('.gn-misi-hint-pill');
                   if (pill) {
-                    pill.innerHTML = `${open ? (en ? 'Hide' : 'Tutup') : 'Info'} <span class="gn-misi-chev" aria-hidden="true">▾</span>`;
+                    pill.innerHTML = `${open ? (en ? 'Hide' : 'Tutup') : 'Info'} <span class="gn-misi-chev" aria-hidden="true"></span>`;
                   }
                 });
               });
@@ -10954,7 +10954,7 @@ function gnEnsureGame(gid, cb) {
                   doVibrate([14, 24, 18]);
                   const hubStars = document.getElementById('hub-total-stars');
                   if (hubStars) hubStars.textContent = String(getAvailableStars());
-                  showToast(en ? `Quest Reward: +${m.reward} ★!` : `Hadiah Misi: +${m.reward} ★!`, 1900);
+                  showToast(en ? `Quest Reward: +${m.reward} !` : `Hadiah Misi: +${m.reward} !`, 1900);
                   renderWalletModal();
                 });
               }
@@ -10993,7 +10993,7 @@ function gnEnsureGame(gid, cb) {
 
 
         /* =====================================================================
-           V146: DAILY SHARE TO FRIENDS (WA / THREADS / X / NATIVE) +2★ PER DAY
+           V146: DAILY SHARE TO FRIENDS (WA / THREADS / X / NATIVE) +2  PER DAY
            ===================================================================== */
         const GN_DAILY_SHARE_URL = 'https://gamenostalgia.id';
         const GN_DAILY_SHARE_REWARD = 2;
@@ -11021,19 +11021,19 @@ function gnEnsureGame(gid, cb) {
             : (en ? 'Invite friends to play at gamenostalgia.id and earn +2 stars once a day!' : 'Ajak teman nostalgia di gamenostalgia.id, langsung dapat +2 bintang setiap hari!'));
           const badge = document.getElementById('wl-share-badge');
           if (badge) {
-            badge.textContent = claimed ? (en ? 'Claimed ✓' : 'Sudah +2★ ✓') : (en ? '+2★ / day' : '+2★ / hari');
+            badge.textContent = claimed ? (en ? 'Claimed ' : 'Sudah +2 ') : (en ? '+2 / day' : '+2 / hari');
             badge.classList.toggle('is-claimed', claimed);
           }
           setT('wl-share-preview', gnGetDailyShareText());
           setT('btn-wl-share-more', en ? 'More / Copy' : 'Lainnya / Salin');
-          setT('btn-soc-share-daily', en ? 'Share with Friends (+2★ / day)' : 'Bagikan ke Teman (+2★ / hari)');
+          setT('btn-soc-share-daily', en ? 'Share with Friends (+2 / day)' : 'Bagikan ke Teman (+2 / hari)');
         }
 
         function gnGrantDailyShareReward() {
           _ensureRaporToday();
           const en = settings.lang === 'en';
           if (rapor.daily.claimed.includes('daily_share')) {
-            showToast(en ? 'Ready to share! Today\'s +2★ bonus is already claimed.' : 'Siap dibagikan! Bonus +2★ hari ini sudah diklaim.', 2000);
+            showToast(en ? 'Ready to share! Today\'s +2 bonus is already claimed.' : 'Siap dibagikan! Bonus +2 hari ini sudah diklaim.', 2000);
             return;
           }
           rapor.daily.claimed.push('daily_share');
@@ -11044,7 +11044,7 @@ function gnEnsureGame(gid, cb) {
           updateStarQuestBadges();
           try { sound.playCollect(3); } catch (_) {}
           doVibrate([14, 24, 18]);
-          showToast(en ? 'Thanks for sharing! +2 ★ added to your Star Wallet!' : 'Makasih udah berbagi! +2 ★ masuk ke Dompet Bintang!', 2400);
+          showToast(en ? 'Thanks for sharing! +2  added to your Star Wallet!' : 'Makasih udah berbagi! +2  masuk ke Dompet Bintang!', 2400);
           gnRenderDailyShareBox();
           const wlBal = document.getElementById('wl-balance');
           if (wlBal) wlBal.textContent = String(getAvailableStars());
@@ -11144,7 +11144,7 @@ function gnEnsureGame(gid, cb) {
           if (!swUnlock) return;
           swUnlock.classList.toggle('on', !!settings.unlockAll);
           const k = swUnlock.querySelector('.switch-knob');
-          if (k) k.textContent = settings.unlockAll ? '✓' : '×';
+          if (k) k.textContent = settings.unlockAll ? '' : '×';
         }
         syncUnlockSwitch();
         if (swUnlock) {
@@ -11153,7 +11153,7 @@ function gnEnsureGame(gid, cb) {
             settings.unlockAll = !settings.unlockAll;
             saveSettings(); syncUnlockSwitch();
             try { if (typeof renderHub === 'function') renderHub(); if (typeof gnCapUpdateBlock === 'function') gnCapUpdateBlock(); } catch (_) {}
-            showToast(settings.unlockAll ? '✓ Mode Tester Aktif: Semua level & toko kebuka!' : '✕ Mode Tester dimatiin, balik ke progres asli.', 2200);
+            showToast(settings.unlockAll ? ' Mode Tester Aktif: Semua level & toko kebuka!' : ' Mode Tester dimatiin, balik ke progres asli.', 2200);
           });
         }
 
@@ -11345,7 +11345,7 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'Gimana cara nambahin Game Nostalgia ke Home Screen di hape?',
-            a: 'Buka menu Settings → Pasang di HP, lalu ikutin petunjuknya. Di iPhone pakai Safari, kalau Android pakai Chrome.'
+            a: 'Buka menu Settings · Pasang di HP, lalu ikutin petunjuknya. Di iPhone pakai Safari, kalau Android pakai Chrome.'
           },
           {
             q: 'Apakah progress permainan tersimpan otomatis?',
@@ -11353,7 +11353,7 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'Gimana cara mindahin progress ke perangkat lain?',
-            a: 'Buka Settings → Save & Load Progress. Pilih Save Progress di device lama, lalu Load Progress di device baru.'
+            a: 'Buka Settings · Save & Load Progress. Pilih Save Progress di device lama, lalu Load Progress di device baru.'
           },
           {
             q: 'Apakah progress bisa hilang?',
@@ -11373,11 +11373,11 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'Gimana cara mengatur musik dan suara?',
-            a: 'Buka Settings → Suara & Musik buat atur volume, musik latar, dan efek suara.'
+            a: 'Buka Settings · Suara & Musik buat atur volume, musik latar, dan efek suara.'
           },
           {
             q: 'Gimana cara request game atau lapor bug?',
-            a: 'Buka Settings → Feedback & Saran, lalu pilih Request Game, Lapor Bug, atau Saran / Ide.'
+            a: 'Buka Settings · Feedback & Saran, lalu pilih Request Game, Lapor Bug, atau Saran / Ide.'
           },
           {
             q: 'Apakah ada komunitas Game Nostalgia?',
@@ -11391,7 +11391,7 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'Gimana cara support Game Nostalgia?',
-            a: 'Kamu bisa support kita lewat Saweria. Buka Settings → Traktir Pembuat Game. Dukunganmu ngebantu pengembangan game dan nambahin game nostalgia lainnya juga!',
+            a: 'Kamu bisa support kita lewat Saweria. Buka Settings · Traktir Pembuat Game. Dukunganmu ngebantu pengembangan game dan nambahin game nostalgia lainnya juga!',
             action: 'support'
           },
           {
@@ -11431,7 +11431,7 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'How do I add Game Nostalgia to my phone’s Home Screen?',
-            a: 'Go to Settings → Install on Phone and follow the instructions. On iPhone, use Safari. On Android, use Chrome.'
+            a: 'Go to Settings · Install on Phone and follow the instructions. On iPhone, use Safari. On Android, use Chrome.'
           },
           {
             q: 'Is my game progress saved automatically?',
@@ -11439,7 +11439,7 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'How can I transfer my progress to another device?',
-            a: 'Go to Settings → Save & Load Progress. Select Save Progress on your old device, then Load Progress on your new device.'
+            a: 'Go to Settings · Save & Load Progress. Select Save Progress on your old device, then Load Progress on your new device.'
           },
           {
             q: 'Can I lose my progress?',
@@ -11459,11 +11459,11 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'How can I adjust music and sound effects?',
-            a: 'Go to Settings → Sound & Music to adjust the volume, background music, and sound effects.'
+            a: 'Go to Settings · Sound & Music to adjust the volume, background music, and sound effects.'
           },
           {
             q: 'How can I request a game or report a bug?',
-            a: 'Go to Settings → Feedback & Suggestions, then choose Game Request, Bug Report, or Suggestions / Ideas.'
+            a: 'Go to Settings · Feedback & Suggestions, then choose Game Request, Bug Report, or Suggestions / Ideas.'
           },
           {
             q: 'Is there a Game Nostalgia community?',
@@ -11477,7 +11477,7 @@ function gnEnsureGame(gid, cb) {
           },
           {
             q: 'How can I support Game Nostalgia?',
-            a: 'You can support us through Ko-Fi. Just go to Settings → Support the Creator. Your support helps us keep developing the games and bringing more childhood memories back to life!',
+            a: 'You can support us through Ko-Fi. Just go to Settings · Support the Creator. Your support helps us keep developing the games and bringing more childhood memories back to life!',
             action: 'support'
           },
           {
@@ -11507,7 +11507,7 @@ function gnEnsureGame(gid, cb) {
           btn.type = 'button';
           btn.className = 'gn-faq-q';
           btn.setAttribute('aria-expanded', card.classList.contains('is-open') ? 'true' : 'false');
-          btn.innerHTML = `<span class="gn-faq-num">${idx + 1}</span><span class="gn-faq-q-txt"></span><span class="gn-faq-chev" aria-hidden="true">▾</span>`;
+          btn.innerHTML = `<span class="gn-faq-num">${idx + 1}</span><span class="gn-faq-q-txt"></span><span class="gn-faq-chev" aria-hidden="true"></span>`;
           btn.querySelector('.gn-faq-q-txt').textContent = it.q;
 
           const wrap = document.createElement('div');
@@ -11624,8 +11624,8 @@ function gnEnsureGame(gid, cb) {
         doVibrate([16, 28, 20]);
         const en = settings.lang === 'en';
         showToast(en
-          ? `Welcome to the Community! +${WA_GROUP_REWARD_STARS} ★ added to your Star Wallet!`
-          : `Selamat bergabung di Komunitas! +${WA_GROUP_REWARD_STARS} ★ masuk ke Dompet Bintang!`, 2600);
+          ? `Welcome to the Community! +${WA_GROUP_REWARD_STARS}  added to your Star Wallet!`
+          : `Selamat bergabung di Komunitas! +${WA_GROUP_REWARD_STARS}  masuk ke Dompet Bintang!`, 2600);
       }
 
       function gnOpenWhatsAppGroup() {
@@ -11655,12 +11655,12 @@ function gnEnsureGame(gid, cb) {
           : 'Gabung Grup WA Game Nostalgia buat ngobrol bareng, request game, report bug, dan dapat updates terbaru!');
         setT('wa-qr-cap', en ? 'Scan QR or tap the button below' : 'Scan QR atau tap tombol di bawah');
         setT('btn-set-wa-join-txt', claimed
-          ? (en ? 'Join WA Group ✓' : 'Gabung Grup WA ✓')
-          : (en ? 'Join WA Group (+9★)' : 'Gabung Grup WA (+9★)'));
+          ? (en ? 'Join WA Group ' : 'Gabung Grup WA ')
+          : (en ? 'Join WA Group (+9)' : 'Gabung Grup WA (+9)'));
         setT('btn-set-wa-copy', en ? 'Copy Group Link' : 'Salin Link Grup');
         setT('btn-soc-wa-txt', claimed
-          ? (en ? 'Join WhatsApp Group ✓' : 'Gabung Grup WhatsApp ✓')
-          : (en ? 'Join WhatsApp Group (+9★)' : 'Gabung Grup WhatsApp (+9★)'));
+          ? (en ? 'Join WhatsApp Group ' : 'Gabung Grup WhatsApp ')
+          : (en ? 'Join WhatsApp Group (+9)' : 'Gabung Grup WhatsApp (+9)'));
         setT('wag-badge-txt', en ? 'Game Nostalgia Community' : 'Komunitas Game Nostalgia');
         setT('wag-title', en ? 'Game Nostalgia WA Group' : 'Grup WA Game Nostalgia');
         setT('wag-sub', en
@@ -11668,8 +11668,8 @@ function gnEnsureGame(gid, cb) {
           : 'Ngobrol bareng, request game, report bug, dan dapat updates terbaru!');
         setT('wag-qr-cap', en ? 'Scan this QR or tap Join below' : 'Scan QR ini atau langsung tap Gabung');
         setT('btn-wag-join-txt', claimed
-          ? (en ? 'Join WA Group ✓' : 'Gabung Grup WA ✓')
-          : (en ? 'Join WA Group (+9★)' : 'Gabung Grup WA (+9★)'));
+          ? (en ? 'Join WA Group ' : 'Gabung Grup WA ')
+          : (en ? 'Join WA Group (+9)' : 'Gabung Grup WA (+9)'));
         setT('btn-wag-copy', en ? 'Copy Link' : 'Salin Link');
         setT('btn-wag-close', en ? 'Close' : 'Tutup');
       }
@@ -12001,11 +12001,11 @@ function gnEnsureGame(gid, cb) {
       function fitText(c, text, maxW, maxPx, minPx, weight = '900') {
         let px = maxPx;
         while (px > minPx) {
-          c.font = `${weight} ${px}px "Zen Maru Gothic", system-ui, sans-serif`;
+          c.font = `${weight} ${px}px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif`;
           if (c.measureText(text).width <= maxW) break;
           px -= 1;
         }
-        c.font = `${weight} ${px}px "Zen Maru Gothic", system-ui, sans-serif`;
+        c.font = `${weight} ${px}px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif`;
         return px;
       }
 
@@ -12073,10 +12073,10 @@ function gnEnsureGame(gid, cb) {
 
         // 3. STARS ROW
         const stCount = Math.max(0, Math.min(3, p.stars || 0));
-        c.font = '900 36px "Zen Maru Gothic", sans-serif';
+        c.font = '900 36px GNWMarks,"Zen Maru Gothic", sans-serif';
         for (let i = 0; i < 3; i++) {
           c.fillStyle = i < stCount ? '#f59e0b' : (isDarkTheme ? 'rgba(255,255,255,0.20)' : 'rgba(29,26,74,0.16)');
-          c.fillText('★', cx + (i - 1) * 44, 146);
+          c.fillText('', cx + (i - 1) * 44, 146);
         }
 
         // 4. SUBTITLE (Auto-fitted cleanly)
@@ -12124,7 +12124,7 @@ function gnEnsureGame(gid, cb) {
 
       function getShareText() {
         const p = _sharePayload;
-        const st = '★'.repeat(Math.max(1, p.stars || 1));
+        const st = ''.repeat(Math.max(1, p.stars || 1));
         return `Aku baru main ${p.game} di Game Nostalgia! ${st}\nHasil: ${p.title} (${[p.badge, p.s1, p.s2].filter(Boolean).join(' | ')})\nCobain juga permainan masa kecil ini! #GameNostalgia`;
       }
 
@@ -12404,7 +12404,7 @@ function gnEnsureGame(gid, cb) {
               <span class="gn-level-toggle-title">${settings.lang === 'en' ? 'Select Level' : 'Pilih Level'}</span>
               <span class="gn-level-toggle-sub">1–20</span>
             </span>
-            <span class="gn-level-toggle-chev" aria-hidden="true">▾</span>
+            <span class="gn-level-toggle-chev" aria-hidden="true"></span>
           `;
 
           const collapse = document.createElement('div');
@@ -12417,12 +12417,12 @@ function gnEnsureGame(gid, cb) {
           const nav = document.createElement('div');
           nav.className = 'gn-chap-nav';
           nav.innerHTML = `
-            <button type="button" class="gn-chap-arrow" data-cdir="-1" aria-label="Bab Sebelumnya">◀</button>
+            <button type="button" class="gn-chap-arrow" data-cdir="-1" aria-label="Bab Sebelumnya"></button>
             <button type="button" class="gn-chap-cur" aria-expanded="false">
               <span class="gn-chap-cur-lbl">Chapter 1</span>
-              <span class="gn-chap-cur-meta">1/5 ▾</span>
+              <span class="gn-chap-cur-meta">1/5 </span>
             </button>
-            <button type="button" class="gn-chap-arrow" data-cdir="1" aria-label="Bab Berikutnya">▶</button>
+            <button type="button" class="gn-chap-arrow" data-cdir="1" aria-label="Bab Berikutnya"></button>
           `;
 
           const picker = document.createElement('div');
@@ -12483,7 +12483,7 @@ function gnEnsureGame(gid, cb) {
             if (toggleTitle) toggleTitle.textContent = settings.lang === 'en' ? 'Select Level' : 'Pilih Level';
             if (toggleSub) toggleSub.textContent = chapTxt;
             if (lblCur) lblCur.textContent = chapTxt;
-            if (metaCur) metaCur.textContent = `${idx + 1}/${srcBtns.length} ▾`;
+            if (metaCur) metaCur.textContent = `${idx + 1}/${srcBtns.length} `;
             if (btnPrev) btnPrev.disabled = idx <= 0;
             if (btnNext) btnNext.disabled = idx >= srcBtns.length - 1;
 
@@ -13118,23 +13118,23 @@ function gnEnsureGame(gid, cb) {
           countAll: (b) => `${b} GAME`,
           tabStar: 'Kapsul Bintang', tabPlunger: 'Mesin Pegas', tabRail: 'Mesin Rel', tabToggle: 'Mesin Saklar', tabClaw: 'Kapsul Capit',
           shuffleBtn: 'Acak Mesin',
-          openBtn: (c) => c ? `Buka Mesin Gacha · ${c}★` : 'Putar Mesin Gacha', openSub: 'Mesinnya diacak tiap kali dibuka. Tap tombol ini buat mulai.',
+          openBtn: (c) => c ? `Buka Mesin Gacha · ${c}` : 'Putar Mesin Gacha', openSub: 'Mesinnya diacak tiap kali dibuka. Tap tombol ini buat mulai.',
           howRail: 'Tap mesinnya. Rel dorong 5 kapsul lalu buka 1 game acak buat kamu.',
           howToggle: 'Geser saklarnya ke kanan. Kapsulnya langsung kebuka dan kasih game.',
           howStar: 'Tap bintang di mesin. Makin banyak bintang, makin langka gamenya.',
           howPlunger: 'Tarik kenop di ujung kanan lalu lepas. Tarikan kuat bisa dapet game langka.',
           howClaw: 'Pilih sendiri kapsul game yang kamu mau, lalu capit.',
-          free: '', freePull: '✦ Bonus',
+          free: '', freePull: ' Bonus',
           loading: 'Lagi nyiapin mesin…', loadingSub: 'Mesin gacha butuh beberapa detik pas pertama dibuka.',
           failed: 'Mesin belum bisa dibuka', failedSub: 'Butuh koneksi internet. Tap di sini buat coba lagi.',
-          poor: (n) => `Kurang ${n}★`, poorSub: 'Menangin level di game yang udah kebuka buat ngumpulin bintang.',
+          poor: (n) => `Kurang ${n}`, poorSub: 'Menangin level di game yang udah kebuka buat ngumpulin bintang.',
           shareTitle: 'Mesin gratis harian', shareSub: 'Bagiin Game Nostalgia ke temenmu, dapet 1 mesin gratis (sekali sehari).',
           shareBtn: 'Bagikan', shareDone: 'Udah diklaim', shareGot: 'Dapet 1 mesin gratis!', shareCopied: 'Link udah disalin. Kirim ke temenmu ya!',
           shareFail: 'Gagal bagiin link.', shareText: 'Main game masa kecil Indonesia langsung di browser, gratis!',
           coll: 'Koleksi Game', lockedTile: 'Terkunci',
           resNew: 'GAME BARU KEBUKA!', resPick: 'GAME PILIHAN MESIN', resUnlocked: (n) => `${n} sekarang udah bisa kamu mainin.`,
           play: 'Main Sekarang', again: 'Mesin Lagi', close: 'Tutup',
-          bannerLocked: (n, c) => `${n} game masih kekunci · ${c}★ per mesin`,
+          bannerLocked: (n, c) => `${n} game masih kekunci · ${c} per mesin`,
           bannerFree: 'Bingung mau main apa? Biar mesin yang pilihin.',
           bannerGo: 'BUKA', lockedCard: 'Terkunci', lockedToast: (n) => `${n} masih kekunci. Buka di Mesin Gacha!`,
           splashSkip: 'Tap buat lewati'
@@ -13149,23 +13149,23 @@ function gnEnsureGame(gid, cb) {
           countAll: (b) => `${b} GAMES`,
           tabStar: 'Star Capsule', tabPlunger: 'Plunger Machine', tabRail: 'Rail Machine', tabToggle: 'Switch Machine', tabClaw: 'Claw Capsule',
           shuffleBtn: 'Random',
-          openBtn: (c) => c ? `Open Gacha Machine · ${c}★` : 'Spin Gacha Machine', openSub: 'The machine is random every time. Tap the button to start.',
+          openBtn: (c) => c ? `Open Gacha Machine · ${c}` : 'Spin Gacha Machine', openSub: 'The machine is random every time. Tap the button to start.',
           howRail: 'Tap the machine. The rail sends 5 capsules and reveals 1 random game for you.',
           howToggle: 'Slide the switch to the right. The capsule pops open with a game.',
           howStar: 'Tap a star on the machine. More stars, rarer games.',
           howPlunger: 'Pull the knob on the right and let go. A strong pull can land a rare game.',
           howClaw: 'Pick the exact game capsule you want, then grab it.',
-          free: '', freePull: '✦ Bonus',
+          free: '', freePull: ' Bonus',
           loading: 'Loading machine…', loadingSub: 'The gacha machine takes a few seconds the first time.',
           failed: 'Machine could not load', failedSub: 'It needs an internet connection. Tap here to retry.',
-          poor: (n) => `${n}★ short`, poorSub: 'Win levels in your unlocked games to collect stars.',
+          poor: (n) => `${n} short`, poorSub: 'Win levels in your unlocked games to collect stars.',
           shareTitle: 'Daily free machine', shareSub: 'Share Game Nostalgia with a friend to get 1 free machine (once a day).',
           shareBtn: 'Share', shareDone: 'Claimed', shareGot: 'You got 1 free machine!', shareCopied: 'Link copied. Send it to a friend!',
           shareFail: 'Could not share the link.', shareText: 'Play classic Indonesian childhood games right in your browser, free!',
           coll: 'Game Collection', lockedTile: 'Locked',
           resNew: 'NEW GAME UNLOCKED!', resPick: "THE MACHINE'S PICK", resUnlocked: (n) => `${n} is now playable.`,
           play: 'Play Now', again: 'Another Machine', close: 'Close',
-          bannerLocked: (n, c) => `${n} games still locked · ${c}★ per machine`,
+          bannerLocked: (n, c) => `${n} games still locked · ${c} per machine`,
           bannerFree: "Can't decide? Let the machine pick for you.",
           bannerGo: 'OPEN', lockedCard: 'Locked', lockedToast: (n) => `${n} is locked. Unlock it in the Gacha Machine!`,
           splashSkip: 'Tap to skip'
@@ -13294,7 +13294,7 @@ function gnEnsureGame(gid, cb) {
           btn.classList.toggle('active', m === gnCapUi.machine);
           btn.querySelector('[data-l]').textContent = capT(btn.querySelector('[data-l]').dataset.l);
           const small = btn.querySelector('small');
-          small.textContent = free ? '' : `${GN_CAP_COST[m]}★`;
+          small.textContent = free ? '' : `${GN_CAP_COST[m]}`;
           small.style.display = free ? 'none' : '';
         });
         const m = gnCapUi.machine;
@@ -13307,7 +13307,7 @@ function gnEnsureGame(gid, cb) {
         if (shBtn) shBtn.disabled = !!gnCapUi.busy;
         const cost = document.getElementById('cap-cost');
         const useFree = !free && gnCap.free > 0;
-        cost.textContent = free ? '' : (useFree ? capT('freePull') : `${GN_CAP_COST[m]}★`);
+        cost.textContent = free ? '' : (useFree ? capT('freePull') : `${GN_CAP_COST[m]}`);
         cost.style.display = free ? 'none' : '';
         cost.classList.toggle('free', useFree);
 
@@ -13330,7 +13330,7 @@ function gnEnsureGame(gid, cb) {
           const img = document.createElement('img');
           img.decoding = 'sync'; img.loading = 'eager'; img.src = g.img; img.alt = '';
           const lbl = document.createElement('span');
-          if (isLocked) lbl.innerHTML = `${'<svg class="ui-ico" style="width:1em;height:1em;vertical-align:-0.12em" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>'} ${gnCapTierOf(g.id)}★`; else lbl.textContent = gnCapName(g.id);
+          if (isLocked) lbl.innerHTML = `${'<svg class="ui-ico" style="width:1em;height:1em;vertical-align:-0.12em" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>'} ${gnCapTierOf(g.id)}`; else lbl.textContent = gnCapName(g.id);
           tile.append(img, lbl);
           grid.appendChild(tile);
         });
@@ -13551,7 +13551,7 @@ function gnEnsureGame(gid, cb) {
         const lang = settings.lang === 'en' ? 'en' : 'id';
         const imgUrl = g ? g.img : '';
         const resImg = document.getElementById('cap-res-img');
-        document.getElementById('cap-res-badge').textContent = `${tier}★ ${GN_CAP_TAGS[lang][tier]}`;
+        document.getElementById('cap-res-badge').textContent = `${tier} ${GN_CAP_TAGS[lang][tier]}`;
         document.getElementById('cap-res-title').textContent = p.isNew ? capT('resNew') : capT('resPick');
         if (resImg) {
           resImg.decoding = 'sync';
@@ -13929,7 +13929,7 @@ function gnEnsureGame(gid, cb) {
         const row = document.getElementById('row-save-auto');
         if (row) row.style.display = GN_SAVE_FS ? '' : 'none';
         const sw = document.getElementById('sw-save-auto');
-        if (sw) { sw.classList.toggle('on', !!settings.gnAutoSave); const k = sw.querySelector('.switch-knob'); if (k) k.textContent = settings.gnAutoSave ? '✓' : '×'; }
+        if (sw) { sw.classList.toggle('on', !!settings.gnAutoSave); const k = sw.querySelector('.switch-knob'); if (k) k.textContent = settings.gnAutoSave ? '' : '×'; }
       }
       function gnSaveCollect() {
         const data = {};
@@ -14218,7 +14218,7 @@ function gnEnsureGame(gid, cb) {
           if (!btn || !d) return;
           const en = L();
           if (standalone()) {
-            btn.textContent = en ? 'Installed ✓' : 'Sudah terpasang ✓';
+            btn.textContent = en ? 'Installed ' : 'Sudah terpasang ';
             btn.disabled = true;
             d.textContent = en ? 'You are playing from the home screen app. It also works offline.' : 'Kamu lagi main dari aplikasi di layar utama. Game ini juga bisa dimainkan tanpa internet.';
           } else {
@@ -14326,7 +14326,7 @@ function gnEnsureGame(gid, cb) {
          intro paragraphs). Switching back to Bahasa restores the original text.
          Canvas-drawn text is not covered.
          ===================================================================== */
-      const GN_EN_INTRO = {"Catur papan kayu khas teras malam! Atur strategi, lindungi Raja, dan buat lawan Skakmat!": "Classic wooden porch chess! Plan your tactics, protect your King, and deliver Checkmate!", "Tap bidakmu buat lihat titik langkah sah, lalu tap petak tujuan buat melangkah atau makan bidak lawan.": "Tap your piece to see legal move dots, then tap a destination square to move or capture.", "Mendukung aturan lengkap: Rokade (geser Raja 2 petak), En Passant, Promosi Pion, serta peringatan SKAK!": "Full rules supported: Castling (move King 2 squares), En Passant, Pawn Promotion, and CHECK alerts!", "Bisa main 50 Level, Endless Streak, atau Main Bareng 2 Pemain di 1 layar (pakai tombol ⇅ Putar kalau bergantian).": "Play 50 Levels, Endless Streak, or 2-Player Pass-and-Play on 1 screen (use ⇅ Flip to rotate board).", "Sentil kelereng gacomu dan keluarkan semua kelereng target dari lingkaran kapur!": "Flick your shooter marble and knock every target marble out of the chalk ring!", "Tekan & tarik mundur kelereng gaco buat bidik dan atur tenaga.": "<strong>Touch &amp; pull back</strong> your shooter marble to aim and set the power.", "Lepas jari buat nyentil target keluar lingkaran kapur. Hindarin batu penghalang di level tinggi!": "<strong>Let go</strong> to flick targets out of the chalk ring. Avoid the blocking stones in higher levels!", "Target keluar & gaco tetap di dalam? Kamu bisa lanjut menembak dari posisi itu!": "Target out &amp; shooter still inside? You can <strong>keep shooting from that spot!</strong>", "Kumpulin biji terbanyak di lumbungmu pakai strategi jalan terus & nembak!": "Collect the most seeds in your store with smart sowing &amp; captures!", "Tap lubang di sisimu buat ngambil dan nebar biji satu per satu muter papan.": "<strong>Tap a pit on your side</strong> to pick up its seeds and sow them one by one around the board.", "Biji terakhir jatuh di Lumbung sendiri → Jalan lagi! Jatuh di lubang berisi → Lanjut tebar!": "Last seed lands in <strong>your own store</strong> → <strong>Go again!</strong> Lands in a filled pit → <strong>Keep sowing!</strong>", "Jatuh di lubang kosong di sisimu? Nembak! Semua biji di lubang seberang masuk ke lumbungmu.": "Lands in an <strong>empty</strong> pit on your side? <strong>Capture!</strong> All seeds in the opposite pit go to your store.", "Meja hoki neon khas arcade mal, bisa lawan Bot atau duel 2 Pemain di 1 layar!": "Neon air hockey from the mall arcade. Play the Bot or duel 2 Players on one screen!", "Geser jarimu di separuh meja bawah untuk menggerakkan pemukul (mallet).": "<strong>Slide your finger</strong> on the lower half of the table to move your mallet.", "Dorong cepat saat memukul puck untuk Smash kilat atau pantulkan lewat dinding samping!": "Push fast as you hit the puck for a <strong>lightning smash</strong>, or bank it off the side walls!", "Di mode 2 Pemain, dua orang bisa main bareng bersamaan (atas & bawah) di layar yang sama!": "In <strong>2 Player</strong> mode, two people play at once (top &amp; bottom) on the same screen!", "Mainan gelang air klasik tahun 90-an! Pompa airnya dan masukkan semua gelang ke jarum!": "The classic 90s water ring toy! Pump the water and get every ring onto the pegs!", "Tap tombol POMPA KIRI / KANAN (tekan pelan buat dorongan halus, tekan cepet buat semburan kuat!).": "Press the <strong>LEFT / RIGHT PUMP</strong> buttons (tap gently for a soft push, tap fast for a strong burst!).", "Gelang yang mengapung datar akan masuk ke tiang jarum! Kalau miring banget, gelang bisa nyangkut atau memantul!": "Rings floating flat will <strong>slide onto the peg</strong>! Tilted too much, they snag or bounce off!", "Hati-hati jangan memompa terlalu keras saat gelang sudah di tiang, karena semburan besar bisa bikin gelang terlempar keluar lagi!": "Careful not to pump too hard once rings are on a peg. A big burst can knock them off again!", "Stan tembak gabus pasar malam! Jatuhkan bebek kuning & bebek emas sebelum waktu habis!": "Night market cork-gun stall! Knock down yellow ducks &amp; golden ducks before time runs out!", "Tap tepat di bebek yang jalan di 3 jalur rel buat nembak peluru gabus!": "<strong>Tap right on a duck</strong> moving along the 3 rails to fire a cork!", "Tembakan beruntun mengaktifkan COMBO! Incar Bebek Emas (+30) yang melaju kencang!": "Hits in a row build a <strong>COMBO</strong>! Aim for the speedy <strong>Golden Duck (+30)</strong>!", "Awas jangan menembak Papan Silang Merah ✕ karena bisa memutus combo dan mengurangi waktumu!": "Don't shoot the <strong>Red Cross Board ✕</strong>. It breaks your combo and cuts your time!", "Nostalgia Gimbot Brick Game 9999-in-1! Susun balok Tetris di layar LCD hijau jadul sampai penuh berbaris!": "Brick Game 9999-in-1 nostalgia! Stack Tetris blocks on the old green LCD until rows fill up!", "Pakai tombol kuning ◄ / ► untuk menggeser balok, ▼ turun cepat, dan ▲ langsung jatuh (Hard Drop).": "Use the yellow <strong>◄ / ►</strong> buttons to move, <strong>▼</strong> to drop faster, and <strong>▲</strong> to drop instantly (Hard Drop).", "Tekan Tombol Merah Besar (atau tap layar) buat MUTER bentuk balok biar pas ngisi celah!": "Press the <strong>Big Red Button</strong> (or tap the screen) to <strong>ROTATE</strong> the block so it fits the gap!", "Penuhi 1 baris penuh untuk menghancurkannya! Capai target baris di tiap level sebelum balok menyentuh puncak layar.": "Fill a whole row to clear it! Reach each level's row target before the blocks hit the top.", "Game papan legendaris kotak 1 sampai 100! Naik tangga dan hindarin kepala ular!": "The legendary 1 to 100 board game! Climb the ladders and dodge the snake heads!", "Tekan KOCOK DADU! untuk melangkahkan pionmu di papan 1–100.": "Press <strong>ROLL DICE!</strong> to move your pawn across the 1–100 board.", "Berhenti di bawah Tangga langsung melesat naik! Kena kepala Ular merosot turun!": "Stop at the foot of a <strong>Ladder </strong> to shoot up! Land on a <strong>Snake </strong> head and slide down!", "Dapat angka 6 memberi kesempatan lempar lagi! Jadilah yang pertama menyentuh kotak 100!": "Rolling a <strong>6</strong> gives you another roll! Be the first to reach square 100!", "Game wajib jam kosong di buku kotak-kotak! Susun kata S-O-S terbanyak lawan Bot!": "The classic free-period game on squared notebook paper! Make the most S-O-S words against the Bot!", "Pilih huruf S atau O di tombol bawah, lalu tap kotak kosong di kertas.": "Pick the letter <strong>S</strong> or <strong>O</strong> below, then <strong>tap an empty square</strong> on the paper.", "Sukses bentuk kata S-O-S (mendatar, tegak, atau miring)? Dapet +1 Poin & Jalan Lagi!": "Made an <strong>S-O-S</strong> (across, down, or diagonal)? Get <strong>+1 Point &amp; Go Again!</strong>", "Saat semua kotak penuh, pemain dengan coretan SOS terbanyak keluar sebagai pemenang!": "When every square is full, the player with the most SOS lines wins!", "Duel gelasan sore hari di langit Indonesia! Silangkan benang dan putuskan layangan lawan.": "An afternoon kite duel over the Indonesian sky! Cross strings and cut your rival's kite.", "Tahan & geser jari untuk TARIK biar layangan meluncur tajam ke arah jarimu dan benang jadi tegang!": "<strong>Hold &amp; drag</strong> to <strong>PULL</strong>: your kite darts toward your finger and the string tightens!", "Lepas jari buat ULUR biar layangan naik ketiup angin & dinginin benang.": "<strong>Let go</strong> to <strong>RELEASE</strong>: your kite rises on the wind &amp; the string cools down.", "Saat benang bersilangan (✦ ADU GELASAN!), tarik cepat untuk memotong benang lawan sebelum benangmu panas & putus!": "When the strings cross (<strong>✦ STRING FIGHT!</strong>), <strong>pull fast</strong> to cut their string before yours overheats &amp; snaps!", "Kelihatannya gampang, aslinya bikin gemes! Tutup seluruh pola merah tanpa celah sekecil apa pun.": "Looks easy, drives you crazy! Cover the entire red shape without the tiniest gap.", "Seret keping seng dari bawah ke atas pola merah, lalu lepas jari buat jatuhinnya.": "<strong>Drag a tin disc</strong> from the bottom over the red shape, then <strong>let go</strong> to drop it.", "Keping yang sudah jatuh nggak bisa digeser lagi, jadi atur posisi tiap keping secara merata!": "Dropped discs <strong>cannot be moved again</strong>, so spread every disc evenly!", "Capai 100% tertutup sebelum keping habis! Hati-hati papan licin dan bentuk bintang/bulan di level tinggi.": "Reach <strong>100% covered</strong> before you run out of discs! Watch for slippery boards and star/moon shapes in higher levels.", "Lapak lempar gelang khas pasar malam! Kalungkan gelang ke kotak jajan, botol sirup, dan hadiah emas.": "The night market ring-toss stall! Ring the snack boxes, syrup bottles, and golden prizes.", "Geser ke atas (swipe): tarikan pendek untuk baris depan, tarikan lebih panjang untuk baris belakang!": "<strong>Swipe up</strong>: a short swipe for the front row, a longer swipe for the back rows!", "Posisikan jatuhnya gelang pas di tengah hadiah biar langsung mengunci (RING IN!) dan nggak terpental.": "Land the ring right over the middle of a prize so it <strong>locks on (RING IN!)</strong> and doesn't bounce off.", "Hadiah Emas ★ memberi bonus poin besar (dan +2 Gelang di mode Endless!). Waspada angin di level tinggi!": "<strong>Golden Prizes ★</strong> give big bonus points (and +2 Rings in Endless mode!). Watch the wind in higher levels!", "Game paling bikin deg-degan di pasar malam! Diriin botol kaca pakai joran bambu.": "The most nerve-racking game at the night market! Stand a glass bottle up with a bamboo rod.", "Geser jari di layar untuk mengarahkan gelang tali hingga mengait ke leher botol.": "<strong>Slide your finger</strong> to guide the string ring until it <strong>hooks the bottle neck</strong>.", "Setelah terkait, angkat perlahan ke atas sambil menjaga ujung joran tetap sejajar di atas leher botol!": "Once hooked, <strong>lift slowly upward</strong> while keeping the rod tip level above the bottle neck!", "Jangan menarik terlalu cepat atau miring biar gelang nggak lepas. Tahan tegak sebentar sampai BERDIRI!": "Don't pull too fast or at an angle, or the ring will slip off. Hold it upright until it <strong>STANDS!</strong>", "Mesin Pukul Binatang klasik arcade mal! Beruang, buaya, serigala, harimau, dan babi pink nongol bergantian. Pukul secepat mungkin!": "The classic Whack-a-Critter mall arcade machine! Bears, crocodiles, wolves, tigers and pink pigs take turns popping up. Bonk them fast!", "Pukul binatang yang nongol (+10) dan binatang emas (+25) saat muncul dari lubang!": "<strong>Bonk the animals that pop up (+10)</strong> and <strong>golden ones (+25)</strong> as they come out of the holes!", "Binatang Berhelm di level tinggi butuh 2 kali ketukan. Pukulan beruntun aktifkan COMBO FEVER!": "<strong>Helmet Critters</strong> in higher levels need <strong>2 taps</strong>. Hits in a row trigger <strong>COMBO FEVER!</strong>", "Awas jangan tap Bom yang ikut muncul, nanti waktumu kepotong!": "Don't tap the <strong>Bombs</strong> that pop up, or they'll cut your time!", "Stan lempar kaleng khas pasar malam! Runtuhkan seluruh tumpukan kaleng dari meja kayu.": "The night market can-knockdown stall! Topple every stack of cans off the wooden table.", "Geser ke atas (swipe) dari bola ke arah kaleng, lalu bidik bagian bawah piramida biar langsung ambruk!": "<strong>Swipe up</strong> from the ball toward the cans, and aim low on the pyramid to bring it all down!", "Kaleng Emas memberi +1 Bola ekstra, sedangkan Kaleng Petasan ✦ meledakkan kaleng sekitarnya!": "<strong>Golden Cans</strong> give <strong>+1 extra Ball</strong>, while <strong>Firecracker Cans ✦</strong> blow up the cans around them!", "Di level tinggi ada Kaleng Pasir (berat) dan meja yang mulai bergerak kiri-kanan.": "Higher levels add <strong>Sand Cans (heavy)</strong> and a table that slides left and right.", "Lapak lempar ping pong pasar malam! Lempar langsung atau pantulkan bola ke dalam gelas air.": "The night market ping pong toss! Throw straight in or bounce the ball into the water cups.", "Geser ke atas (swipe): tarikan pendek untuk gelas depan atau memantul di meja, tarikan panjang untuk gelas belakang!": "<strong>Swipe up</strong>: a short swipe for front cups or a table bounce, a long swipe for the back cups!", "Kalau meleset, bola ping pong akan memantul-mantul di meja & bibir gelas, masuk lewat pantulan dapat bonus +5 PANTUL!": "Miss, and the ball <strong>bounces around the table &amp; cup rims</strong>. Land it off a bounce for a <strong>+5 BOUNCE!</strong> bonus.", "Bidik Gelas Emas ★ (+35) buat skor besar & hindarin gelas ketutup di level tinggi!": "Aim for <strong>Golden Cups ★ (+35)</strong> for big points &amp; avoid the covered cups in higher levels!", "Adu putaran gasing kayu! Tabrak gasing lawan sampai goyah, jatuh, atau keluar arena.": "A wooden spinning top battle! Ram the rival top until it wobbles, falls, or leaves the arena.", "Tarik mundur & lepas di mana saja untuk menyabet gasingmu meluncur menabrak lawan!": "<strong>Pull back &amp; release</strong> anywhere to whip your top into the rival!", "Tabrakan keras menguras putaran lawan hingga goyah dan roboh, atau dorong keluar garis untuk Ring Out!": "Hard hits drain the <strong>rival's spin</strong> until it wobbles and falls, or push it over the line for a <strong>Ring Out!</strong>", "Hati-hati jangan sampai gasingmu ikut keluar garis atau kehabisan putaran duluan!": "Careful not to leave the ring yourself or run out of spin first!", "Duel Gasing Modern di stadion merah marun! Hantam keras lawan sampai pecah (Burst Finish) atau putarannya habis lalu tumbang!": "A battle top duel in the maroon stadium! Smash the rival until it bursts (Burst Finish) or runs out of spin and topples!", "Tarik mundur & lepas buat meluncurkan serangan cepat ke arah lawan di stadion.": "<strong>Pull back &amp; release</strong> to launch a fast attack at your rival in the stadium.", "Dinding stadion memantulkan benturan. Lawan kalah pas spin habis lalu oleng dan jatuh telentang!": "The stadium walls bounce hits back. A rival loses when its <strong>spin runs out and it wobbles flat on its back!</strong>", "Di mode 1 vs 1, P1 (bawah) dan P2 (atas) bisa tarik & bentrok barengan di 1 layar!": "In <strong>1 vs 1</strong> mode, P1 (bottom) and P2 (top) can pull &amp; clash at once on one screen!", "Meja billiard 8-Ball asli! Masukkan semua bola targetmu lalu tutup dengan bola 8 hitam!": "A real 8-Ball pool table! Sink all your target balls, then finish with the black 8-ball!", "Tarik mundur & lepas di meja buat atur arah & tenaga sodokan stik cue.": "<strong>Pull back &amp; release</strong> on the table to set your cue's direction &amp; power.", "Sapu bersih semua bola target (tutup dengan Bola 8) sebelum waktu habis! Hati-hati bola putih masuk lubang (-5 detik).": "Clear all <strong>target balls</strong> (finish with the <strong>8-Ball</strong>) before <strong>time runs out!</strong> Careful not to sink the cue ball (-5s).", "Bisa main solo lawan Bot atau Duel 1 vs 1 bergantian bareng teman di 1 layar!": "Play solo against the Bot or take turns in a <strong>1 vs 1 Duel</strong> with a friend on one screen!", "Lomba paling seru 17 Agustusan! Atur ritme lompatanmu biar melesat ke garis finis tanpa terguling!": "The most fun race of Independence Day! Time your jumps to dash to the finish without tumbling!", "Tahan tombol (atau layar) untuk menekuk lutut & mengisi tenaga, lalu lepas di zona hijau/emas untuk lompat jauh!": "<strong>Hold the button (or screen)</strong> to bend your knees &amp; charge, then <strong>release in the green/gold zone</strong> for a long jump!", "Jangan menahan terlalu lama sampai zona merah, karena terlalu napsu melompat bikin karung oleng dan terguling di tanah!": "Don't hold into the <strong>red zone</strong>. Jumping too eagerly makes the sack wobble and you'll <strong>tumble to the ground!</strong>", "Lompati kubangan lumpur di level tinggi dan kalahkan pelomba lain menuju garis finis!": "Jump over <strong>mud puddles</strong> in higher levels and beat the other racers to the finish line!", "Permainan kartu klasik kumpul bareng teman! Jumlahkan 2 kartumu dan raih angka paling dekat ke 9.": "The classic card game for hanging out with friends! Add up your 2 cards and get closest to 9.", "Tiap pemain dibagikan 2 kartu dari dek standar 52 kartu (tanpa Joker).": "Each player is dealt <strong>2 cards</strong> from a standard 52-card deck (no Jokers).", "Nilai kartu: A = 1, 2–9 = sesuai angka, 10 = 0, J = 1, Q = 2, K = 3.": "Card values: <strong>A = 1</strong>, <strong>2–9 = face value</strong>, <strong>10 = 0</strong>, <strong>J = 1</strong>, <strong>Q = 2</strong>, <strong>K = 3</strong>.", "Jumlahkan nilai kedua kartu dan ambil digit terakhir (contoh: J + 8 = 9, Q + 7 = 9, K + 6 = 9, 9 + 9 = 18 → 8). Nilai tertinggi adalah 9, nilai sama hasilnya SERI.": "Add both cards and keep the <strong>last digit</strong> (e.g. <strong>J + 8 = 9</strong>, <strong>Q + 7 = 9</strong>, <strong>K + 6 = 9</strong>, <strong>9 + 9 = 18 → 8</strong>). The highest value is <strong>9</strong>, equal values are a <strong>DRAW</strong>.", "Gaple tradisional Indonesia 4 pemain! Habiskan 7 kartu dominomu lebih dulu dari lawan.": "Traditional Indonesian 4-player Gaple dominoes! Play out your 7 cards before your rivals.", "28 kartu domino unik (0|0 s/d 6|6) dibagi habis ke 4 pemain (masing-masing 7 kartu). Pemegang Balak Enam (6|6) wajib membuka ronde pertama!": "28 unique domino cards (<strong>0|0 to 6|6</strong>) are dealt to 4 players (7 cards each). Whoever holds the <strong>Double Six (6|6)</strong> must open the first round!", "Sambungkan kartu yang angkanya cocok dengan ujung kiri atau kanan rantai. Kalau nggak punya kartu yang cocok, tekan LEWAT (PASS).": "Match a card with the same number to the <strong>left or right end</strong> of the chain. No matching card? Press <strong>PASS</strong>.", "Pemain pertama yang kartunya habis menang GAPLE! Kalau ke-4 pemain LEWAT beruntun (Meja Buntu), sisa mata terkecil menang. Pemenang mendapat poin dari total sisa mata lawan!": "The first player out of cards wins <strong>GAPLE!</strong> If all 4 players PASS in a row (<strong>Blocked Table</strong>), the lowest pip total wins. The winner scores the rivals' remaining pips!", "Papan karambol tabur bedak licin khas pos ronda! Masukkan semua keping & Raja Merah ke 4 lubang sudut.": "A carrom board dusted with slick powder, straight from the night watch post! Pocket every coin &amp; the Red Queen in the 4 corner pockets.", "Atur posisi Striker di garis bawah memakai penggeser bawah.": "Set the <strong>Striker</strong> on the bottom line using the <strong>bottom slider</strong>.", "Tarik mundur dari striker lalu lepas jari buat nyentil keping ke lubang sudut!": "<strong>Pull back from the striker</strong>, then let go to flick coins into the corner pockets!", "Sapu bersih semua keping karambol sebelum waktu habis! Hati-hati Striker masuk lubang (-5 detik).": "Clear all <strong>carrom coins</strong> before <strong>time runs out!</strong> Avoid pocketing the Striker (-5s).",
+      const GN_EN_INTRO = {"Catur papan kayu khas teras malam! Atur strategi, lindungi Raja, dan buat lawan Skakmat!": "Classic wooden porch chess! Plan your tactics, protect your King, and deliver Checkmate!", "Tap bidakmu buat lihat titik langkah sah, lalu tap petak tujuan buat melangkah atau makan bidak lawan.": "Tap your piece to see legal move dots, then tap a destination square to move or capture.", "Mendukung aturan lengkap: Rokade (geser Raja 2 petak), En Passant, Promosi Pion, serta peringatan SKAK!": "Full rules supported: Castling (move King 2 squares), En Passant, Pawn Promotion, and CHECK alerts!", "Bisa main 50 Level, Endless Streak, atau Main Bareng 2 Pemain di 1 layar (pakai tombol  Putar kalau bergantian).": "Play 50 Levels, Endless Streak, or 2-Player Pass-and-Play on 1 screen (use  Flip to rotate board).", "Sentil kelereng gacomu dan keluarkan semua kelereng target dari lingkaran kapur!": "Flick your shooter marble and knock every target marble out of the chalk ring!", "Tekan & tarik mundur kelereng gaco buat bidik dan atur tenaga.": "<strong>Touch &amp; pull back</strong> your shooter marble to aim and set the power.", "Lepas jari buat nyentil target keluar lingkaran kapur. Hindarin batu penghalang di level tinggi!": "<strong>Let go</strong> to flick targets out of the chalk ring. Avoid the blocking stones in higher levels!", "Target keluar & gaco tetap di dalam? Kamu bisa lanjut menembak dari posisi itu!": "Target out &amp; shooter still inside? You can <strong>keep shooting from that spot!</strong>", "Kumpulin biji terbanyak di lumbungmu pakai strategi jalan terus & nembak!": "Collect the most seeds in your store with smart sowing &amp; captures!", "Tap lubang di sisimu buat ngambil dan nebar biji satu per satu muter papan.": "<strong>Tap a pit on your side</strong> to pick up its seeds and sow them one by one around the board.", "Biji terakhir jatuh di Lumbung sendiri · Jalan lagi! Jatuh di lubang berisi · Lanjut tebar!": "Last seed lands in <strong>your own store</strong> · <strong>Go again!</strong> Lands in a filled pit · <strong>Keep sowing!</strong>", "Jatuh di lubang kosong di sisimu? Nembak! Semua biji di lubang seberang masuk ke lumbungmu.": "Lands in an <strong>empty</strong> pit on your side? <strong>Capture!</strong> All seeds in the opposite pit go to your store.", "Meja hoki neon khas arcade mal, bisa lawan Bot atau duel 2 Pemain di 1 layar!": "Neon air hockey from the mall arcade. Play the Bot or duel 2 Players on one screen!", "Geser jarimu di separuh meja bawah untuk menggerakkan pemukul (mallet).": "<strong>Slide your finger</strong> on the lower half of the table to move your mallet.", "Dorong cepat saat memukul puck untuk Smash kilat atau pantulkan lewat dinding samping!": "Push fast as you hit the puck for a <strong>lightning smash</strong>, or bank it off the side walls!", "Di mode 2 Pemain, dua orang bisa main bareng bersamaan (atas & bawah) di layar yang sama!": "In <strong>2 Player</strong> mode, two people play at once (top &amp; bottom) on the same screen!", "Mainan gelang air klasik tahun 90-an! Pompa airnya dan masukkan semua gelang ke jarum!": "The classic 90s water ring toy! Pump the water and get every ring onto the pegs!", "Tap tombol POMPA KIRI / KANAN (tekan pelan buat dorongan halus, tekan cepet buat semburan kuat!).": "Press the <strong>LEFT / RIGHT PUMP</strong> buttons (tap gently for a soft push, tap fast for a strong burst!).", "Gelang yang mengapung datar akan masuk ke tiang jarum! Kalau miring banget, gelang bisa nyangkut atau memantul!": "Rings floating flat will <strong>slide onto the peg</strong>! Tilted too much, they snag or bounce off!", "Hati-hati jangan memompa terlalu keras saat gelang sudah di tiang, karena semburan besar bisa bikin gelang terlempar keluar lagi!": "Careful not to pump too hard once rings are on a peg. A big burst can knock them off again!", "Stan tembak gabus pasar malam! Jatuhkan bebek kuning & bebek emas sebelum waktu habis!": "Night market cork-gun stall! Knock down yellow ducks &amp; golden ducks before time runs out!", "Tap tepat di bebek yang jalan di 3 jalur rel buat nembak peluru gabus!": "<strong>Tap right on a duck</strong> moving along the 3 rails to fire a cork!", "Tembakan beruntun mengaktifkan COMBO! Incar Bebek Emas (+30) yang melaju kencang!": "Hits in a row build a <strong>COMBO</strong>! Aim for the speedy <strong>Golden Duck (+30)</strong>!", "Awas jangan menembak Papan Silang Merah  karena bisa memutus combo dan mengurangi waktumu!": "Don't shoot the <strong>Red Cross Board </strong>. It breaks your combo and cuts your time!", "Nostalgia Gimbot Brick Game 9999-in-1! Susun balok Tetris di layar LCD hijau jadul sampai penuh berbaris!": "Brick Game 9999-in-1 nostalgia! Stack Tetris blocks on the old green LCD until rows fill up!", "Pakai tombol kuning  /  untuk menggeser balok,  turun cepat, dan  langsung jatuh (Hard Drop).": "Use the yellow <strong> / </strong> buttons to move, <strong></strong> to drop faster, and <strong></strong> to drop instantly (Hard Drop).", "Tekan Tombol Merah Besar (atau tap layar) buat MUTER bentuk balok biar pas ngisi celah!": "Press the <strong>Big Red Button</strong> (or tap the screen) to <strong>ROTATE</strong> the block so it fits the gap!", "Penuhi 1 baris penuh untuk menghancurkannya! Capai target baris di tiap level sebelum balok menyentuh puncak layar.": "Fill a whole row to clear it! Reach each level's row target before the blocks hit the top.", "Game papan legendaris kotak 1 sampai 100! Naik tangga dan hindarin kepala ular!": "The legendary 1 to 100 board game! Climb the ladders and dodge the snake heads!", "Tekan KOCOK DADU! untuk melangkahkan pionmu di papan 1–100.": "Press <strong>ROLL DICE!</strong> to move your pawn across the 1–100 board.", "Berhenti di bawah Tangga langsung melesat naik! Kena kepala Ular merosot turun!": "Stop at the foot of a <strong>Ladder </strong> to shoot up! Land on a <strong>Snake </strong> head and slide down!", "Dapat angka 6 memberi kesempatan lempar lagi! Jadilah yang pertama menyentuh kotak 100!": "Rolling a <strong>6</strong> gives you another roll! Be the first to reach square 100!", "Game wajib jam kosong di buku kotak-kotak! Susun kata S-O-S terbanyak lawan Bot!": "The classic free-period game on squared notebook paper! Make the most S-O-S words against the Bot!", "Pilih huruf S atau O di tombol bawah, lalu tap kotak kosong di kertas.": "Pick the letter <strong>S</strong> or <strong>O</strong> below, then <strong>tap an empty square</strong> on the paper.", "Sukses bentuk kata S-O-S (mendatar, tegak, atau miring)? Dapet +1 Poin & Jalan Lagi!": "Made an <strong>S-O-S</strong> (across, down, or diagonal)? Get <strong>+1 Point &amp; Go Again!</strong>", "Saat semua kotak penuh, pemain dengan coretan SOS terbanyak keluar sebagai pemenang!": "When every square is full, the player with the most SOS lines wins!", "Duel gelasan sore hari di langit Indonesia! Silangkan benang dan putuskan layangan lawan.": "An afternoon kite duel over the Indonesian sky! Cross strings and cut your rival's kite.", "Tahan & geser jari untuk TARIK biar layangan meluncur tajam ke arah jarimu dan benang jadi tegang!": "<strong>Hold &amp; drag</strong> to <strong>PULL</strong>: your kite darts toward your finger and the string tightens!", "Lepas jari buat ULUR biar layangan naik ketiup angin & dinginin benang.": "<strong>Let go</strong> to <strong>RELEASE</strong>: your kite rises on the wind &amp; the string cools down.", "Saat benang bersilangan ( ADU GELASAN!), tarik cepat untuk memotong benang lawan sebelum benangmu panas & putus!": "When the strings cross (<strong> STRING FIGHT!</strong>), <strong>pull fast</strong> to cut their string before yours overheats &amp; snaps!", "Kelihatannya gampang, aslinya bikin gemes! Tutup seluruh pola merah tanpa celah sekecil apa pun.": "Looks easy, drives you crazy! Cover the entire red shape without the tiniest gap.", "Seret keping seng dari bawah ke atas pola merah, lalu lepas jari buat jatuhinnya.": "<strong>Drag a tin disc</strong> from the bottom over the red shape, then <strong>let go</strong> to drop it.", "Keping yang sudah jatuh nggak bisa digeser lagi, jadi atur posisi tiap keping secara merata!": "Dropped discs <strong>cannot be moved again</strong>, so spread every disc evenly!", "Capai 100% tertutup sebelum keping habis! Hati-hati papan licin dan bentuk bintang/bulan di level tinggi.": "Reach <strong>100% covered</strong> before you run out of discs! Watch for slippery boards and star/moon shapes in higher levels.", "Lapak lempar gelang khas pasar malam! Kalungkan gelang ke kotak jajan, botol sirup, dan hadiah emas.": "The night market ring-toss stall! Ring the snack boxes, syrup bottles, and golden prizes.", "Geser ke atas (swipe): tarikan pendek untuk baris depan, tarikan lebih panjang untuk baris belakang!": "<strong>Swipe up</strong>: a short swipe for the front row, a longer swipe for the back rows!", "Posisikan jatuhnya gelang pas di tengah hadiah biar langsung mengunci (RING IN!) dan nggak terpental.": "Land the ring right over the middle of a prize so it <strong>locks on (RING IN!)</strong> and doesn't bounce off.", "Hadiah Emas  memberi bonus poin besar (dan +2 Gelang di mode Endless!). Waspada angin di level tinggi!": "<strong>Golden Prizes </strong> give big bonus points (and +2 Rings in Endless mode!). Watch the wind in higher levels!", "Game paling bikin deg-degan di pasar malam! Diriin botol kaca pakai joran bambu.": "The most nerve-racking game at the night market! Stand a glass bottle up with a bamboo rod.", "Geser jari di layar untuk mengarahkan gelang tali hingga mengait ke leher botol.": "<strong>Slide your finger</strong> to guide the string ring until it <strong>hooks the bottle neck</strong>.", "Setelah terkait, angkat perlahan ke atas sambil menjaga ujung joran tetap sejajar di atas leher botol!": "Once hooked, <strong>lift slowly upward</strong> while keeping the rod tip level above the bottle neck!", "Jangan menarik terlalu cepat atau miring biar gelang nggak lepas. Tahan tegak sebentar sampai BERDIRI!": "Don't pull too fast or at an angle, or the ring will slip off. Hold it upright until it <strong>STANDS!</strong>", "Mesin Pukul Binatang klasik arcade mal! Beruang, buaya, serigala, harimau, dan babi pink nongol bergantian. Pukul secepat mungkin!": "The classic Whack-a-Critter mall arcade machine! Bears, crocodiles, wolves, tigers and pink pigs take turns popping up. Bonk them fast!", "Pukul binatang yang nongol (+10) dan binatang emas (+25) saat muncul dari lubang!": "<strong>Bonk the animals that pop up (+10)</strong> and <strong>golden ones (+25)</strong> as they come out of the holes!", "Binatang Berhelm di level tinggi butuh 2 kali ketukan. Pukulan beruntun aktifkan COMBO FEVER!": "<strong>Helmet Critters</strong> in higher levels need <strong>2 taps</strong>. Hits in a row trigger <strong>COMBO FEVER!</strong>", "Awas jangan tap Bom yang ikut muncul, nanti waktumu kepotong!": "Don't tap the <strong>Bombs</strong> that pop up, or they'll cut your time!", "Stan lempar kaleng khas pasar malam! Runtuhkan seluruh tumpukan kaleng dari meja kayu.": "The night market can-knockdown stall! Topple every stack of cans off the wooden table.", "Geser ke atas (swipe) dari bola ke arah kaleng, lalu bidik bagian bawah piramida biar langsung ambruk!": "<strong>Swipe up</strong> from the ball toward the cans, and aim low on the pyramid to bring it all down!", "Kaleng Emas memberi +1 Bola ekstra, sedangkan Kaleng Petasan  meledakkan kaleng sekitarnya!": "<strong>Golden Cans</strong> give <strong>+1 extra Ball</strong>, while <strong>Firecracker Cans </strong> blow up the cans around them!", "Di level tinggi ada Kaleng Pasir (berat) dan meja yang mulai bergerak kiri-kanan.": "Higher levels add <strong>Sand Cans (heavy)</strong> and a table that slides left and right.", "Lapak lempar ping pong pasar malam! Lempar langsung atau pantulkan bola ke dalam gelas air.": "The night market ping pong toss! Throw straight in or bounce the ball into the water cups.", "Geser ke atas (swipe): tarikan pendek untuk gelas depan atau memantul di meja, tarikan panjang untuk gelas belakang!": "<strong>Swipe up</strong>: a short swipe for front cups or a table bounce, a long swipe for the back cups!", "Kalau meleset, bola ping pong akan memantul-mantul di meja & bibir gelas, masuk lewat pantulan dapat bonus +5 PANTUL!": "Miss, and the ball <strong>bounces around the table &amp; cup rims</strong>. Land it off a bounce for a <strong>+5 BOUNCE!</strong> bonus.", "Bidik Gelas Emas  (+35) buat skor besar & hindarin gelas ketutup di level tinggi!": "Aim for <strong>Golden Cups  (+35)</strong> for big points &amp; avoid the covered cups in higher levels!", "Adu putaran gasing kayu! Tabrak gasing lawan sampai goyah, jatuh, atau keluar arena.": "A wooden spinning top battle! Ram the rival top until it wobbles, falls, or leaves the arena.", "Tarik mundur & lepas di mana saja untuk menyabet gasingmu meluncur menabrak lawan!": "<strong>Pull back &amp; release</strong> anywhere to whip your top into the rival!", "Tabrakan keras menguras putaran lawan hingga goyah dan roboh, atau dorong keluar garis untuk Ring Out!": "Hard hits drain the <strong>rival's spin</strong> until it wobbles and falls, or push it over the line for a <strong>Ring Out!</strong>", "Hati-hati jangan sampai gasingmu ikut keluar garis atau kehabisan putaran duluan!": "Careful not to leave the ring yourself or run out of spin first!", "Duel Gasing Modern di stadion merah marun! Hantam keras lawan sampai pecah (Burst Finish) atau putarannya habis lalu tumbang!": "A battle top duel in the maroon stadium! Smash the rival until it bursts (Burst Finish) or runs out of spin and topples!", "Tarik mundur & lepas buat meluncurkan serangan cepat ke arah lawan di stadion.": "<strong>Pull back &amp; release</strong> to launch a fast attack at your rival in the stadium.", "Dinding stadion memantulkan benturan. Lawan kalah pas spin habis lalu oleng dan jatuh telentang!": "The stadium walls bounce hits back. A rival loses when its <strong>spin runs out and it wobbles flat on its back!</strong>", "Di mode 1 vs 1, P1 (bawah) dan P2 (atas) bisa tarik & bentrok barengan di 1 layar!": "In <strong>1 vs 1</strong> mode, P1 (bottom) and P2 (top) can pull &amp; clash at once on one screen!", "Meja billiard 8-Ball asli! Masukkan semua bola targetmu lalu tutup dengan bola 8 hitam!": "A real 8-Ball pool table! Sink all your target balls, then finish with the black 8-ball!", "Tarik mundur & lepas di meja buat atur arah & tenaga sodokan stik cue.": "<strong>Pull back &amp; release</strong> on the table to set your cue's direction &amp; power.", "Sapu bersih semua bola target (tutup dengan Bola 8) sebelum waktu habis! Hati-hati bola putih masuk lubang (-5 detik).": "Clear all <strong>target balls</strong> (finish with the <strong>8-Ball</strong>) before <strong>time runs out!</strong> Careful not to sink the cue ball (-5s).", "Bisa main solo lawan Bot atau Duel 1 vs 1 bergantian bareng teman di 1 layar!": "Play solo against the Bot or take turns in a <strong>1 vs 1 Duel</strong> with a friend on one screen!", "Lomba paling seru 17 Agustusan! Atur ritme lompatanmu biar melesat ke garis finis tanpa terguling!": "The most fun race of Independence Day! Time your jumps to dash to the finish without tumbling!", "Tahan tombol (atau layar) untuk menekuk lutut & mengisi tenaga, lalu lepas di zona hijau/emas untuk lompat jauh!": "<strong>Hold the button (or screen)</strong> to bend your knees &amp; charge, then <strong>release in the green/gold zone</strong> for a long jump!", "Jangan menahan terlalu lama sampai zona merah, karena terlalu napsu melompat bikin karung oleng dan terguling di tanah!": "Don't hold into the <strong>red zone</strong>. Jumping too eagerly makes the sack wobble and you'll <strong>tumble to the ground!</strong>", "Lompati kubangan lumpur di level tinggi dan kalahkan pelomba lain menuju garis finis!": "Jump over <strong>mud puddles</strong> in higher levels and beat the other racers to the finish line!", "Permainan kartu klasik kumpul bareng teman! Jumlahkan 2 kartumu dan raih angka paling dekat ke 9.": "The classic card game for hanging out with friends! Add up your 2 cards and get closest to 9.", "Tiap pemain dibagikan 2 kartu dari dek standar 52 kartu (tanpa Joker).": "Each player is dealt <strong>2 cards</strong> from a standard 52-card deck (no Jokers).", "Nilai kartu: A = 1, 2–9 = sesuai angka, 10 = 0, J = 1, Q = 2, K = 3.": "Card values: <strong>A = 1</strong>, <strong>2–9 = face value</strong>, <strong>10 = 0</strong>, <strong>J = 1</strong>, <strong>Q = 2</strong>, <strong>K = 3</strong>.", "Jumlahkan nilai kedua kartu dan ambil digit terakhir (contoh: J + 8 = 9, Q + 7 = 9, K + 6 = 9, 9 + 9 = 18 · 8). Nilai tertinggi adalah 9, nilai sama hasilnya SERI.": "Add both cards and keep the <strong>last digit</strong> (e.g. <strong>J + 8 = 9</strong>, <strong>Q + 7 = 9</strong>, <strong>K + 6 = 9</strong>, <strong>9 + 9 = 18 · 8</strong>). The highest value is <strong>9</strong>, equal values are a <strong>DRAW</strong>.", "Gaple tradisional Indonesia 4 pemain! Habiskan 7 kartu dominomu lebih dulu dari lawan.": "Traditional Indonesian 4-player Gaple dominoes! Play out your 7 cards before your rivals.", "28 kartu domino unik (0|0 s/d 6|6) dibagi habis ke 4 pemain (masing-masing 7 kartu). Pemegang Balak Enam (6|6) wajib membuka ronde pertama!": "28 unique domino cards (<strong>0|0 to 6|6</strong>) are dealt to 4 players (7 cards each). Whoever holds the <strong>Double Six (6|6)</strong> must open the first round!", "Sambungkan kartu yang angkanya cocok dengan ujung kiri atau kanan rantai. Kalau nggak punya kartu yang cocok, tekan LEWAT (PASS).": "Match a card with the same number to the <strong>left or right end</strong> of the chain. No matching card? Press <strong>PASS</strong>.", "Pemain pertama yang kartunya habis menang GAPLE! Kalau ke-4 pemain LEWAT beruntun (Meja Buntu), sisa mata terkecil menang. Pemenang mendapat poin dari total sisa mata lawan!": "The first player out of cards wins <strong>GAPLE!</strong> If all 4 players PASS in a row (<strong>Blocked Table</strong>), the lowest pip total wins. The winner scores the rivals' remaining pips!", "Papan karambol tabur bedak licin khas pos ronda! Masukkan semua keping & Raja Merah ke 4 lubang sudut.": "A carrom board dusted with slick powder, straight from the night watch post! Pocket every coin &amp; the Red Queen in the 4 corner pockets.", "Atur posisi Striker di garis bawah memakai penggeser bawah.": "Set the <strong>Striker</strong> on the bottom line using the <strong>bottom slider</strong>.", "Tarik mundur dari striker lalu lepas jari buat nyentil keping ke lubang sudut!": "<strong>Pull back from the striker</strong>, then let go to flick coins into the corner pockets!", "Sapu bersih semua keping karambol sebelum waktu habis! Hati-hati Striker masuk lubang (-5 detik).": "Clear all <strong>carrom coins</strong> before <strong>time runs out!</strong> Avoid pocketing the Striker (-5s).",
         "Binatang Berhelm di level tinggi butuh 2 kali ketukan. Pukulan beruntun aktifkan BONUS POIN 2x!": "<strong>Armored Critters</strong> on higher levels take <strong>2 taps</strong>. Consecutive hits trigger <strong>2X BONUS POINTS!</strong>",
         "Lumbungmu lebih penuh dari lawan!": "Your storehouse has more seeds than your rival!",
         "Gasingmu masih berputar gagah di arena!": "Your top is still spinning strong in the arena!",
@@ -14348,7 +14348,7 @@ function gnEnsureGame(gid, cb) {
         "Pionmu sampai garis akhir! Pilih bidak pengganti:": "Your pawn reached the last rank! Pick a promotion piece:",
         "Strategi cemerlang! Raja lawan tak berkutik!": "Brilliant strategy! The enemy King has nowhere to move!",
         "Bintang ini kamu dapat tiap kali menang level. Makin sering menang, makin banyak bintang yang masuk ke dompet!": "You earn these stars every time you clear a level. The more you win, the more stars land in your wallet!",
-        "Bintang yang udah terkumpul bisa dipakai di dalam game atau di toko buat beli fitur & koleksi seru. Bisa juga dipakai buat buka game baru lewat Mesin Gacha (9★ per mesin).": "Collected stars can be spent in-game or in shops for fun upgrades and skins, or used to unlock new games in the Gacha Machine (9★ per pull).",
+        "Bintang yang udah terkumpul bisa dipakai di dalam game atau di toko buat beli fitur & koleksi seru. Bisa juga dipakai buat buka game baru lewat Mesin Gacha (9 per mesin).": "Collected stars can be spent in-game or in shops for fun upgrades and skins, or used to unlock new games in the Gacha Machine (9 per pull).",
         "Setiap pemain mendapat 7 kartu dari 52 kartu remi (tanpa Joker). Sisa kartu menjadi Tumpukan Kartu di tengah meja.": "Each player gets 7 cards from a 52-card deck (no Jokers). The remaining cards form the Stock Pile in the center.",
         "Tutup Remi! Poin tertinggimu mendominasi meja.": "Tutup Remi! Your top score ruled the table.",
         "Semua kartumu habis duluan di meja!": "You played all your domino cards first!",
@@ -14361,8 +14361,8 @@ function gnEnsureGame(gid, cb) {
         "Semua level yang kebuka dan bintang bakal balik ke awal lagi.": "All unlocked levels and stars will be reset back to the start."};
       const GN_EN_EXACT = new Map(Object.entries({
         // menu tabs, buttons, HUD labels
-        '✓ Mode Tester Aktif: Semua level terbuka!': '✓ Tester Mode on: every level is unlocked!', '✕ Mode Tester dimatikan, kembali ke progres asli.': '✕ Tester Mode off, back to your real progress.', 'TING! MELESET': 'CLINK! MISSED THE HOLE', 'LEPAS LAGI!': 'SLID OFF!', 'KEMBALI': 'BACK',
-        'Koin bintang belum cukup (butuh 5 ★)!': 'Not enough star coins (need 5 ★)!', 'Koin bintang belum cukup (butuh 6 ★)!': 'Not enough star coins (need 6 ★)!', 'Koin bintang belum cukup (butuh 8 ★)!': 'Not enough star coins (need 8 ★)!', 'Aktifkan Tembakan Turbo': 'Activate Turbo Shot',
+        ' Mode Tester Aktif: Semua level terbuka!': ' Tester Mode on: every level is unlocked!', ' Mode Tester dimatikan, kembali ke progres asli.': ' Tester Mode off, back to your real progress.', 'TING! MELESET': 'CLINK! MISSED THE HOLE', 'LEPAS LAGI!': 'SLID OFF!', 'KEMBALI': 'BACK',
+        'Koin bintang belum cukup (butuh 5 )!': 'Not enough star coins (need 5 )!', 'Koin bintang belum cukup (butuh 6 )!': 'Not enough star coins (need 6 )!', 'Koin bintang belum cukup (butuh 8 )!': 'Not enough star coins (need 8 )!', 'Aktifkan Tembakan Turbo': 'Activate Turbo Shot',
         'TOKO': 'SHOP', 'Toko': 'Shop', 'Mode Endless': 'Endless Mode', 'Tantangan Harian': 'Daily Challenge',
         'Mulai Main': 'Start', 'Mulai Main!': 'Start!', 'Mulai Tembak!': 'Start Shooting!', 'Mulai Lomba!': 'Start Race!', 'Gas Main!': "Let's Go!",
         'Mulai Main Remi': 'Play Remi', 'Mulai Main Gaple': 'Play Gaple',
@@ -14378,9 +14378,9 @@ function gnEnsureGame(gid, cb) {
         'Hadiah Masuk': 'Prizes Ringed', 'Sisa Gelang / Skor': 'Rings Left / Score', 'Sisa Keping / Best': 'Discs Left / Best',
         'KOCOK DADU!': 'ROLL DICE!', 'GILIRANMU KOCOK!': 'YOUR ROLL!', 'BOT LAGI KOCOK...': 'BOT IS ROLLING...', 'Mengocok dadu...': 'Rolling the dice...',
         'Ketuk dadu untuk mengocok': 'Tap the dice to roll', 'DAPAT 6! KOCOK LAGI!': 'GOT A 6! ROLL AGAIN!',
-        'PILIH: S': 'PICK: S', '◎ PILIH: O': '◎ PICK: O', 'TARIK': 'PULL', 'MERAH': 'RED', 'Lanjut Ronde ►': 'Next Round ►', 'Ronde Berikutnya ►': 'Next Round ►',
-        'Selesai ✓': 'Done ✓', 'P1 GILIRAN': 'P1 TURN', 'P2 GILIRAN': 'P2 TURN', 'P1 MENANG': 'P1 WINS', 'P2 MENANG': 'P2 WINS',
-        '◄ ► GESER • ▼ TURUN • ▲ DROP • MERAH PUTAR': '◄ ► MOVE • ▼ DOWN • ▲ DROP • RED ROTATE',
+        'PILIH: S': 'PICK: S', ' PILIH: O': ' PICK: O', 'TARIK': 'PULL', 'MERAH': 'RED', 'Lanjut Ronde ': 'Next Round ', 'Ronde Berikutnya ': 'Next Round ',
+        'Selesai ': 'Done ', 'P1 GILIRAN': 'P1 TURN', 'P2 GILIRAN': 'P2 TURN', 'P1 MENANG': 'P1 WINS', 'P2 MENANG': 'P2 WINS',
+        '  GESER •  TURUN •  DROP • MERAH PUTAR': '  MOVE •  DOWN •  DROP • RED ROTATE',
         'Tarik mundur & lepas buat hantam Gasing Modern lawan sampai Burst atau tumbang!': 'Pull back & release to smash the rival battle top until it Bursts or topples!',
         'Tarik stik ke belakang lalu lepas untuk menyodok bola putih!': 'Pull the cue back, then release to strike the cue ball!',
         'Ketuk kartumu atau tekan Buka Kartu untuk adu angka!': 'Tap your cards or press Reveal Cards to compare!',
@@ -14392,16 +14392,16 @@ function gnEnsureGame(gid, cb) {
         'Putuskan lawan beruntun!': 'Cut rivals in a row!', 'Raih skor SOS tertinggi!': 'Get the highest SOS score!',
         'Pemain pertama yang kartunya habis menang': 'The first player out of cards wins',
         'Menu Utama': 'Main Menu', 'Pilih Level': 'Select Level', 'Ulangi': 'Retry', 'Main Lagi': 'Play Again', 'Level Berikutnya': 'Next Level',
-        'Bagikan Hasil ke Sosial Media': 'Share Result', 'KO / Skor': 'KO / Score', 'Sisa Spin': 'Spin Left', 'Lanjutkan': 'Resume', '↺ Batal': '↺ Undo', '⇅ Putar': '⇅ Flip', '◐ Warna': '◐ Colors', '✦ Saran': '✦ Hint', 'Pilihan Warna Catur': 'Chess Colors', 'Warna Bidak Kamu (Solo)': 'Your Piece Color (Solo)', 'WARNA CATUR': 'CHESS COLORS', 'Pilih Warna & Kamera': 'Board Colors & Camera', 'Warna Main (Lawan Bot)': 'Play Side (vs Bot)', 'Efek Manga': 'Manga FX',
-        '✦ Aktif': '✦ On',
-        '○ Biasa': '○ Classic',
-        'Sudut Kamera': 'Camera Angle', '♔ Putih': '♔ White', '♚ Hitam': '♚ Black', '⇄ Acak': '⇄ Random', '◉ Klasik': '◉ Classic', '◉ Tinggi': '◉ High', 'PROMOSI PION': 'PAWN PROMOTION', 'Pilih Bidak Baru': 'Choose New Piece', 'Pionmu sampai garis akhir! Pilih bidak pengganti:': 'Your pawn reached the last rank! Pick a promotion:', 'Menteri': 'Queen', 'Benteng': 'Rook', 'Gajah': 'Bishop', 'Kuda': 'Knight', 'Langkah': 'Moves', 'Materi': 'Material', 'Materi / Skor': 'Material / Score', 'Adu strategi catur berdua di 1 layar': 'Play chess head-to-head on 1 screen', 'Menang beruntun lawan AI makin jago!': 'Win streak against tougher AI!', 'Duel catur spesial hari ini': 'Special chess duel today',
+        'Bagikan Hasil ke Sosial Media': 'Share Result', 'KO / Skor': 'KO / Score', 'Sisa Spin': 'Spin Left', 'Lanjutkan': 'Resume', ' Batal': ' Undo', ' Putar': ' Flip', ' Warna': ' Colors', ' Saran': ' Hint', 'Pilihan Warna Catur': 'Chess Colors', 'Warna Bidak Kamu (Solo)': 'Your Piece Color (Solo)', 'WARNA CATUR': 'CHESS COLORS', 'Pilih Warna & Kamera': 'Board Colors & Camera', 'Warna Main (Lawan Bot)': 'Play Side (vs Bot)', 'Efek Manga': 'Manga FX',
+        ' Aktif': ' On',
+        ' Biasa': ' Classic',
+        'Sudut Kamera': 'Camera Angle', ' Putih': ' White', ' Hitam': ' Black', ' Acak': ' Random', ' Klasik': ' Classic', ' Tinggi': ' High', 'PROMOSI PION': 'PAWN PROMOTION', 'Pilih Bidak Baru': 'Choose New Piece', 'Pionmu sampai garis akhir! Pilih bidak pengganti:': 'Your pawn reached the last rank! Pick a promotion:', 'Menteri': 'Queen', 'Benteng': 'Rook', 'Gajah': 'Bishop', 'Kuda': 'Knight', 'Langkah': 'Moves', 'Materi': 'Material', 'Materi / Skor': 'Material / Score', 'Adu strategi catur berdua di 1 layar': 'Play chess head-to-head on 1 screen', 'Menang beruntun lawan AI makin jago!': 'Win streak against tougher AI!', 'Duel catur spesial hari ini': 'Special chess duel today',
         'ANGIN KURANG!': 'NOT ENOUGH WIND!', 'MELESET!': 'MISSED!', 'NYANGKUT!': 'SNAGGED!', 'TAHAN...': 'HOLD...', 'LAWAN MENGELUARKAN:': 'RIVAL PLAYED:',
-        '✦ TARIK KOMPAK 2X!!': '✦ TEAM PULL 2X!!', '✦ TARIK KOMPAK! TENAGA 2X! ✦': '✦ TEAM PULL! 2X POWER! ✦', 'MATA TERTUTUP! GESER TONGKAT & PUKUL!': 'BLINDFOLDED! SLIDE THE STICK & SWING!',
+        ' TARIK KOMPAK 2X!!': ' TEAM PULL 2X!!', ' TARIK KOMPAK! TENAGA 2X! ': ' TEAM PULL! 2X POWER! ', 'MATA TERTUTUP! GESER TONGKAT & PUKUL!': 'BLINDFOLDED! SLIDE THE STICK & SWING!',
         'FINIS': 'FINISH', 'ULUR (DINGIN)': 'RELEASE (COOL)', 'BOT DAPAT 6!': 'BOT GOT A 6!', 'Buka 6|6': 'Open 6|6',
-        'FOUL! STRIKER MASUK!': 'FOUL! STRIKER POCKETED!', 'JATUH! ✦': 'FELL! ✦', 'KEBOBOLAN!': 'CONCEDED!', 'MASUK!': 'IN!',
-        'NAIK TANGGA!': 'UP THE LADDER!', 'TURUN ULAR!': 'DOWN THE SNAKE!', 'NYARIS!': 'SO CLOSE!', 'PUTUS! ✕': 'CUT! ✕', 'TURUNKAN SERI / KEMBANG': 'MELD SERI / SET',
-        'kartu': 'cards', 'mikir...': 'thinking...', '▲ TARIK GELASAN': '▲ PULL THE STRING', 'Buka Kartu!': 'Reveal Cards!', 'Nilai Akhir': 'Final Value',
+        'FOUL! STRIKER MASUK!': 'FOUL! STRIKER POCKETED!', 'JATUH! ': 'FELL! ', 'KEBOBOLAN!': 'CONCEDED!', 'MASUK!': 'IN!',
+        'NAIK TANGGA!': 'UP THE LADDER!', 'TURUN ULAR!': 'DOWN THE SNAKE!', 'NYARIS!': 'SO CLOSE!', 'PUTUS! ': 'CUT! ', 'TURUNKAN SERI / KEMBANG': 'MELD SERI / SET',
+        'kartu': 'cards', 'mikir...': 'thinking...', ' TARIK GELASAN': ' PULL THE STRING', 'Buka Kartu!': 'Reveal Cards!', 'Nilai Akhir': 'Final Value',
         'Poin': 'Points', 'SODOK': 'SHOTS', 'SPINMU': 'YOUR SPIN', 'Sentil': 'Flicks', '＋1 KEPING': '+1 DISC', 'GELANG': 'RINGS', 'HADIAH': 'PRIZES',
         'NYAWA': 'LIVES', 'BERDIRI': 'STANDING', 'TEMBAKAN': 'SHOTS', 'WAKTU': 'TIME', 'TARGET': 'TARGET', 'KOMBO': 'COMBO', 'JARAK': 'DISTANCE',
         'Adu Cepat (11–20)': 'Quick Duel (11–20)', 'Kejar Angka 9 (31–40)': 'Chasing 9 (31–40)', 'Kunci Ujung (31–40)': 'Lock the Ends (31–40)',
@@ -14469,7 +14469,7 @@ function gnEnsureGame(gid, cb) {
         'Game baru segera hadir!': 'More games coming soon!',
         'Mau request game?': 'Want to request a game?',
         'Bagikan': 'Share',
-        'Bagikan ke Teman (+2★ / hari)': 'Share with Friends (+2★ / day)',
+        'Bagikan ke Teman (+2 / hari)': 'Share with Friends (+2 / day)',
         'Balik': 'Back',
         'Batal': 'Cancel',
         'Lanjut': 'Next',
@@ -14488,10 +14488,10 @@ function gnEnsureGame(gid, cb) {
         'Feedback & Saran': 'Feedback & Suggestions',
         'Request game baru atau lapor bug langsung di sini': 'Request a new game or report a bug right here',
         'Pertanyaan yang sering ditanyain': 'Frequently asked questions',
-        'Gabung Grup WA (+9★)': 'Join WA Group (+9★)',
+        'Gabung Grup WA (+9)': 'Join WA Group (+9)',
         'Gabung Grup WA Game Nostalgia': 'Join Game Nostalgia WA Group',
         'Join Grup WA Game Nostalgia': 'Join Game Nostalgia WA Group',
-        'Gabung Grup WhatsApp (+9★)': 'Join WhatsApp Group (+9★)',
+        'Gabung Grup WhatsApp (+9)': 'Join WhatsApp Group (+9)',
         'Komunitas Game Nostalgia': 'Game Nostalgia Community',
         'Salin Link': 'Copy Link',
         'Salin Link Grup': 'Copy Group Link',
@@ -14519,9 +14519,9 @@ function gnEnsureGame(gid, cb) {
         'Lainnya': 'More',
         'Download PNG': 'Download PNG',
         'Tweet Skor': 'Tweet Score',
-        'Buka Tema · 9★': 'Unlock Theme · 9★',
+        'Buka Tema · 9': 'Unlock Theme · 9',
         'Dadu & Tombol': 'Dice & Controls',
-        'MAIN ►': 'PLAY ►',
+        'MAIN ': 'PLAY ',
         'MULAI LOMBA 2P!': 'START 2P RACE!',
         'TAHAN & LEPAS UNTUK LOMPAT!': 'HOLD & RELEASE TO JUMP!',
         'SIAP!': 'READY!',
@@ -14554,7 +14554,7 @@ function gnEnsureGame(gid, cb) {
         'Refleks kilat': 'Lightning reflexes',
         'Duel singkat': 'Quick duel',
         'Menang beruntun': 'Win streak',
-        'Menang beruntun +1★': 'Win streak +1★',
+        'Menang beruntun +1': 'Win streak +1',
         'Bertahan +3 tembakan': 'Survive +3 shots',
         'Bertahan antar ronde': 'Survive rounds',
         'Bebek emas +4 detik!': 'Golden duck +4 sec!',
@@ -14596,7 +14596,7 @@ function gnEnsureGame(gid, cb) {
         'Multi-touch barengan atas & bawah di 1 layar': 'Simultaneous multi-touch top & bottom on 1 screen',
         'Sisi Bawah (P1) vs Sisi Atas (P2) di 1 layar': 'Bottom (P1) vs Top (P2) on 1 screen',
         'Tulis S / O bergantian P1 vs P2 di 1 layar': 'Take turns writing S / O (P1 vs P2) on 1 screen',
-        'Tester: +30★': 'Tester: +30★',
+        'Tester: +30': 'Tester: +30',
 
         'Privasi / Privacy': 'Privacy Policy',
         'Putar HP-mu ke posisi tegak': 'Rotate your device to portrait',
@@ -14715,16 +14715,16 @@ function gnEnsureGame(gid, cb) {
         'MEMUTAR': 'SPINNING',
         'ULUR': 'RELEASE',
         'GESER': 'SLIDE',
-        'GESER ↔': 'SLIDE ↔',
-        'GESER ↕': 'SLIDE ↕',
+        'GESER': 'SLIDE',
+        'GESER ': 'SLIDE ',
         'TAHAN & LEPAS UNTUK LOMPAT!': 'HOLD & RELEASE TO HOP!',
         'POMPA KIRI / KANAN': 'PUMP LEFT / RIGHT',
-        '◀ Pasang Kiri': '◀ Play Left',
-        'Pasang Kanan ▶': 'Play Right ▶',
-        '◄ Sebelumnya': '◄ Previous',
-        'Lanjut ►': 'Next ►',
+        ' Pasang Kiri': ' Play Left',
+        'Pasang Kanan ': 'Play Right ',
+        ' Sebelumnya': ' Previous',
+        'Lanjut ': 'Next ',
         'Tarik Lagi': 'Spin Again',
-        '✓ EKSTRA DIPAKAI': '✓ EXTRA USED',
+        ' EKSTRA DIPAKAI': ' EXTRA USED',
         'Gagal memuat modul game, coba lagi.': 'Failed to load game module, please try again.',
         '＋1 Keping ekstra berhasil dibeli!': '+1 Extra disc purchased!',
         'Gambar kartu skor tersimpan (PNG)!': 'Score card saved (PNG)!',
@@ -14732,13 +14732,13 @@ function gnEnsureGame(gid, cb) {
         'Kartu tersimpan & teks disalin! Membuka Instagram...': 'Card saved & text copied! Opening Instagram...',
         'Kartu tersimpan & teks disalin! Membuka TikTok...': 'Card saved & text copied! Opening TikTok...',
         'Nama pemain dikosongkan': 'Player name cleared',
-        'Koin bintang belum cukup (butuh 6 ★)!': 'Not enough star coins (need 6 ★)!',
+        'Koin bintang belum cukup (butuh 6 )!': 'Not enough star coins (need 6 )!',
         // In-game Canvas Popups & VFX across all 24 games
-        'LOMPAT PAS! ✦': 'PERFECT HOP! ✦',
+        'LOMPAT PAS! ': 'PERFECT HOP! ',
         'KEKENCENGAN!': 'OVERCHARGED!',
         'ADUH! JATUH!': 'OOPS! TUMBLED!',
         'LUMPUR!': 'MUD!',
-        'EMAS MASUK! ★': 'GOLD RING IN! ★',
+        'EMAS MASUK! ': 'GOLD RING IN! ',
         'P1 TUMBANG!': 'P1 TOPPLED!',
         'SPIN FINISH!': 'SPIN FINISH!',
         'BURST FINISH!!': 'BURST FINISH!!',
@@ -14751,35 +14751,35 @@ function gnEnsureGame(gid, cb) {
         'KO!': 'KO!',
         'FOUL! BOLA PUTIH!': 'FOUL! CUE BALL!',
         'BOLA 8 MASUK!': '8-BALL IN!',
-        '-3s BOM! ✦': '-3s BOMB! ✦',
+        '-3s BOM! ': '-3s BOMB! ',
         'CRACK!': 'CRACK!',
         'GOL LAWAN!': 'RIVAL GOAL!',
-        'GOOOL! ▲': 'GOOOAL! ▲',
+        'GOOOL! ': 'GOOOAL! ',
         'GOOOL!!': 'GOOOAL!!',
-        'P1 GOOOL! ★': 'P1 GOOAL! ★',
-        'P2 GOOOL! ★': 'P2 GOOAL! ★',
+        'P1 GOOOL! ': 'P1 GOOAL! ',
+        'P2 GOOOL! ': 'P2 GOOAL! ',
         'P1 GOOOL!!': 'P1 GOOAL!!',
         'P2 GOOOL!!': 'P2 GOOAL!!',
-        'DUAR! ✦': 'BOOM! ✦',
-        '+1 BOLA EMAS! ★': '+1 GOLD BALL! ★',
-        '+2 GELANG EMAS! ★': '+2 GOLD RINGS! ★',
-        'RING OUT! ✦': 'RING OUT! ✦',
+        'DUAR! ': 'BOOM! ',
+        '+1 BOLA EMAS! ': '+1 GOLD BALL! ',
+        '+2 GELANG EMAS! ': '+2 GOLD RINGS! ',
+        'RING OUT! ': 'RING OUT! ',
         'JATUH! KO!': 'TOPPLED! KO!',
         'RING OUT!!': 'RING OUT!!',
         'KO!!': 'KO!!',
         'KELUAR!': 'OUT!',
         'ROBOH!': 'TOPPLED!',
         'KCLANG!!': 'CLANG!!',
-        'CRUSH! ✦': 'CRUSH! ✦',
-        'BENTUR! ✦': 'CLASH! ✦',
+        'CRUSH! ': 'CRUSH! ',
+        'BENTUR! ': 'CLASH! ',
         'KCLANG!': 'CLANG!',
         'KLING!': 'CLINK!',
         'RAJA MERAH!': 'RED QUEEN!',
-        'JEBAKAN! -3s ✕': 'DECOY! -3s ✕',
+        'JEBAKAN! -3s ': 'DECOY! -3s ',
         'TERTUTUP!': 'COVERED!',
-        'TERTUTUP 100%! ★': '100% COVERED! ★',
+        'TERTUTUP 100%! ': '100% COVERED! ',
         'PUTUS!!': 'SNAPPED!!',
-        'BENANGMU PUTUS! ✦': 'YOUR STRING SNAPPED! ✦',
+        'BENANGMU PUTUS! ': 'YOUR STRING SNAPPED! ',
         'KENA ULAR!': 'SNAKE BITE!',
         'BOT DULUAN!': 'BOT FIRST!',
         'BOT UNGGUL!': 'BOT WINS!',
@@ -14796,13 +14796,13 @@ function gnEnsureGame(gid, cb) {
         'MASUK SEMUA!': 'ALL RINGS IN!',
         'ADU KUAT!!': 'POWER CLASH!!',
         'WAKTU HABIS! MENANG SPIN!': "TIME'S UP! SPIN WIN!",
-        'BERDIRI TEGAK! ★': 'STANDING TALL! ★',
+        'BERDIRI TEGAK! ': 'STANDING TALL! ',
         'TERKAIT! ANGKAT PELAN!': 'HOOKED! LIFT SLOWLY!',
         'LEPAS! TERLALU MIRING!': 'SLIPPED! TOO TILTED!',
         'TERLALU CEPAT / MIRING!': 'TOO FAST / TILTED!',
         'GAGAL': 'MISSED',
-        '3 nyawa • +1★ tiap 3 botol': '3 lives • +1★ every 3 bottles',
-        '3 nyawa • +1★ tiap 3 pola': '3 lives • +1★ every 3 patterns',
+        '3 nyawa • +1 tiap 3 botol': '3 lives • +1 every 3 bottles',
+        '3 nyawa • +1 tiap 3 pola': '3 lives • +1 every 3 patterns',
         'SKOR 2x': '2X SCORE',
         '3× posisi sama (Remis)': 'Threefold repetition (Draw)',
         'Aturan 50 langkah (Remis)': '50-move rule (Draw)',
@@ -14856,12 +14856,12 @@ function gnEnsureGame(gid, cb) {
         'As Tidak Boleh Masuk Seri!': 'Aces Cannot Be Used in a Seri!',
         'Bonus Tutup: +50 / +100 / +150': 'Closing Bonus: +50 / +100 / +150',
         'Buang #3': 'Discard #3',
-        'Buang 1 ★': 'Discard 1 ★',
+        'Buang 1 ': 'Discard 1 ',
         'Langsung Turun + Sisa 1 Kartu Buang': 'Immediate Meld + 1 Card Left to Discard',
         'Menang skor 1 ronde melawan 1 Bot': 'Win 1 round on points against 1 Bot',
         'Menangin tiap ronde tanpa kalah!': 'Win every round without losing!',
-        'Seri Dulu → Baru Kembang': 'Seri First → Then Kembang',
-        'Seri ✓': 'Seri ✓',
+        'Seri Dulu · Baru Kembang': 'Seri First · Then Kembang',
+        'Seri ': 'Seri ',
         'Tanpa Sistem Sambung Kartu (No Lay-Off)': 'No Lay-Off System',
         'Tutup Remi 1 kali buat menangin meja!': 'Close with Tutup Remi once to win the table!',
         'Tutup Remi melawan 2 Bot Jago!': 'Close with Tutup Remi against 2 Expert Bots!',
@@ -14894,8 +14894,8 @@ function gnEnsureGame(gid, cb) {
         'PLUNG! MENANG!': 'SPLASH! YOU WIN!',
         'PUTUS! MENANG!': 'SNAPPED! YOU WIN!',
         'RUNTUH SEMUA!': 'ALL TOPPLED!',
-        '✦ ADU GELASAN!': '✦ STRING CLASH!',
-        '✦ Efek Visual Eksklusif': '✦ Exclusive Visual FX',
+        ' ADU GELASAN!': ' STRING CLASH!',
+        ' Efek Visual Eksklusif': ' Exclusive Visual FX',
         'Maraton Karung': 'Sack Marathon',
         'Galeri Endless': 'Endless Gallery',
         'Langit Endless': 'Endless Sky',
@@ -14923,18 +14923,18 @@ function gnEnsureGame(gid, cb) {
         'MENANG!': 'YOU WIN!',
         'Toko Bet': 'Paddle Shop',
         'Toko Raket': 'Racket Shop',
-        'SERVIS MASUK! ★': 'ACE SERVE! ★',
+        'SERVIS MASUK! ': 'ACE SERVE! ',
         'SERVIS LAWAN MASUK!': 'RIVAL ACE!',
-        'SERVIS LAWAN KELUAR! ★': 'RIVAL SERVE FAULT! ★',
+        'SERVIS LAWAN KELUAR! ': 'RIVAL SERVE FAULT! ',
         'SERVIS KELUAR / PENDEK!': 'SERVICE FAULT!',
-        'SHUTTLE MASUK! ★': 'SHUTTLE IN! ★',
+        'SHUTTLE MASUK! ': 'SHUTTLE IN! ',
         'MASUK LAPANGAN!': 'SHUTTLE IN!',
-        'LAWAN OUT! ★': 'RIVAL OUT! ★',
+        'LAWAN OUT! ': 'RIVAL OUT! ',
         'SHUTTLE OUT!': 'SHUTTLE OUT!',
-        'POIN UNTUKMU! ★': 'YOUR POINT! ★',
+        'POIN UNTUKMU! ': 'YOUR POINT! ',
         'POIN LAWAN!': 'RIVAL POINT!',
         'BOLA KELUAR MEJA!': 'OUT OF BOUNDS!',
-        'LAWAN KELUAR MEJA! ★': 'RIVAL OUT OF BOUNDS! ★',
+        'LAWAN KELUAR MEJA! ': 'RIVAL OUT OF BOUNDS! ',
         'POIN! MANTUL 2x!': 'POINT! DOUBLE BOUNCE!',
         'MANTUL 2x!': 'DOUBLE BOUNCE!',
         'KALAH': 'LOST', 'KALAH!': 'YOU LOST!', 'SELESAI!': 'FINISHED!', 'HASIL SERI!': "IT'S A DRAW!",
@@ -14981,8 +14981,8 @@ function gnEnsureGame(gid, cb) {
         [/^Level lulus! Kamu menutupi ([\d.,]+)% lingkaran\. Tutup 100% buat 3 bintang!$/, 'Level cleared! You covered $1% of the circle. Cover 100% for 3 stars!'],
         [/^Level lulus! Kamu mencapai ([\d.,]+)% target poin\. Coba lagi buat bintang lebih banyak!$/, 'Level cleared! You reached $1% of the score goal. Try again for more stars!'],
 
-        [/^Stage (\d+)! \+18 Detik & \+1 ★ Bonus!$/, 'Stage $1! +18 Sec & +1 ★ Bonus!'],
-        [/^STAGE (\d+)! \+12 Detik & \+1 ★ Bonus!$/, 'STAGE $1! +12 Sec & +1 ★ Bonus!'],
+        [/^Stage (\d+)! \+18 Detik & \+1  Bonus!$/, 'Stage $1! +18 Sec & +1  Bonus!'],
+        [/^STAGE (\d+)! \+12 Detik & \+1  Bonus!$/, 'STAGE $1! +12 Sec & +1  Bonus!'],
         [/^Rekor Stage (\d+)$/, 'Best Stage $1'],
         [/^Rekor Wave (\d+)$/, 'Best Wave $1'],
         [/^Rekor (\d+) biji$/, 'Best $1 seeds'],
@@ -14996,16 +14996,16 @@ function gnEnsureGame(gid, cb) {
         [/^(.+) Menang dalam (\d+) langkah!$/, '$1 Won in $2 moves!'],
         [/^SKAKMAT! Streak (\d+), Lawan berikutnya!$/, 'CHECKMATE! Streak $1, Next rival!'],
         [/^Lawan Berikutnya \(Streak (\d+)\)$/, 'Next Rival (Streak $1)'],
-        [/^Wave (\d+)! \+38% Putaran & \+1 ★ Bonus!$/, 'Wave $1! +38% Spin & +1 ★ Bonus!'],
+        [/^Wave (\d+)! \+38% Putaran & \+1  Bonus!$/, 'Wave $1! +38% Spin & +1  Bonus!'],
         [/^Wave (\d+)! \+38% Putaran Bonus!$/, 'Wave $1! +38% Spin Bonus!'],
-        [/^Wave (\d+)! \+4 Gelang & \+1 ★ Bonus!$/, 'Wave $1! +4 Rings & +1 ★ Bonus!'],
+        [/^Wave (\d+)! \+4 Gelang & \+1  Bonus!$/, 'Wave $1! +4 Rings & +1  Bonus!'],
         [/^Wave (\d+)! Rak Hadiah Baru \+4 Gelang!$/, 'Wave $1! New Prize Rack +4 Rings!'],
-        [/^Wave (\d+)! \+3 Bola & \+1 ★ Bonus!$/, 'Wave $1! +3 Balls & +1 ★ Bonus!'],
+        [/^Wave (\d+)! \+3 Bola & \+1  Bonus!$/, 'Wave $1! +3 Balls & +1  Bonus!'],
         [/^Wave (\d+)! \+3 Bola Bonus!$/, 'Wave $1! +3 Balls Bonus!'],
-        [/^Wave (\d+)! \+5 Bola & \+1 ★ Bonus!$/, 'Wave $1! +5 Balls & +1 ★ Bonus!'],
+        [/^Wave (\d+)! \+5 Bola & \+1  Bonus!$/, 'Wave $1! +5 Balls & +1  Bonus!'],
         [/^Wave (\d+)! \+5 Bola Bonus!$/, 'Wave $1! +5 Balls Bonus!'],
         [/^Wave (\d+)! \+4 Tembak & \+12 Detik!$/, 'Wave $1! +4 Shots & +12 Sec!'],
-        [/^Wave (\d+)! \+4 Tembak, \+12d & \+1 ★!$/, 'Wave $1! +4 Shots, +12s & +1 ★!'],
+        [/^Wave (\d+)! \+4 Tembak, \+12d & \+1 !$/, 'Wave $1! +4 Shots, +12s & +1 !'],
         [/^MAIN BARENG \((\d+)P\)$/, 'PARTY PLAY ($1P)'],
         [/^SERI \((.+)\)!$/, 'DRAW ($1)!'],
         [/^GILIRAN (.+) \((Merah|Biru|Hijau|Kuning|Red|Blue|Green|Yellow)\)$/, (m, nm, col) => `${nm}'S TURN (${({Merah:'Red',Biru:'Blue',Hijau:'Green',Kuning:'Yellow'})[col] || col})`],
@@ -15013,27 +15013,27 @@ function gnEnsureGame(gid, cb) {
         [/^Buang (.+)$/, 'Discard $1'],
         [/^Buka Kartu (.+)$/, "Reveal $1's Cards"],
         [/^Sisa (\d+) mata • $/, '$1 pips left • '],
-        [/^✓ Siap ambil (.+) → (SERI|KEMBANG) \(\+(\d+)\)(.*)$/, (m, c, tp, pts, rest) => `✓ Ready to draw ${c} → ${tp} (+${pts})${rest ? rest.replace(/\(\+(\d+) kartu di atasnya masuk tangan\)/, '(+$1 cards above added to hand)') : ''}`],
-        [/^MANTAP x(\d+)! ▲$/, 'AWESOME x$1! ▲'],
-        [/^EMAS! \+(\d+) ★$/, 'GOLD! +$1 ★'],
+        [/^ Siap ambil (.+) · (SERI|KEMBANG) \(\+(\d+)\)(.*)$/, (m, c, tp, pts, rest) => ` Ready to draw ${c} · ${tp} (+${pts})${rest ? rest.replace(/\(\+(\d+) kartu di atasnya masuk tangan\)/, '(+$1 cards above added to hand)') : ''}`],
+        [/^MANTAP x(\d+)! $/, 'AWESOME x$1! '],
+        [/^EMAS! \+(\d+) $/, 'GOLD! +$1 '],
         [/^POIN 2x! \+(\d+)$/, '2X POINTS! +$1'],
         [/^JACKPOT! \+(\d+) \(\+2 BOLA\)$/, 'JACKPOT! +$1 (+2 BALLS)'],
         [/^JACKPOT! \+(\d+)$/, 'JACKPOT! +$1'],
-        [/^PANTUL EMAS! \+(\d+) ★$/, 'GOLD BOUNCE! +$1 ★'],
+        [/^PANTUL EMAS! \+(\d+) $/, 'GOLD BOUNCE! +$1 '],
         [/^PANTUL PLUNG! \+(\d+)$/, 'BOUNCE IN! +$1'],
         [/^PLUNG! \+(\d+)$/, 'SPLASH IN! +$1'],
         [/^MASIH ADA ([\d.,]+)% TERBUKA!$/, '$1% STILL UNCOVERED!'],
         [/^JUARA (\d+)!$/, 'PLACE #$1!'],
         [/^FINIS KE-(\d+)$/, 'FINISHED #$1'],
-        [/^(\d+) Lingkaran Tertutup! \+1 ★ Bonus!$/, '$1 Circles Covered! +1 ★ Bonus!'],
-        [/^(\d+) Botol Berdiri! \+1 ★ Bonus!$/, '$1 Bottles Stood! +1 ★ Bonus!'],
-        [/^(\d+) Layangan Putus! \+1 ★ Bonus!$/, '$1 Kites Cut! +1 ★ Bonus!'],
+        [/^(\d+) Lingkaran Tertutup! \+1  Bonus!$/, '$1 Circles Covered! +1  Bonus!'],
+        [/^(\d+) Botol Berdiri! \+1  Bonus!$/, '$1 Bottles Stood! +1  Bonus!'],
+        [/^(\d+) Layangan Putus! \+1  Bonus!$/, '$1 Kites Cut! +1  Bonus!'],
         [/^Nama disimpan: (.+)$/, 'Name saved: $1'],
         [/^(\d+) Permainan$/, '$1 Games'],
         [/^(\d+) PERMAINAN$/, '$1 GAMES'],
-        [/^★ (\d+) \/ (\d+) Bintang$/, '★ $1 / $2 Stars'],
-        [/^Bintangmu: (\d+) ★$/, 'Your Stars: $1 ★'],
-        [/^Harga: (\d+) ★$/, 'Price: $1 ★'],
+        [/^ (\d+) \/ (\d+) Bintang$/, ' $1 / $2 Stars'],
+        [/^Bintangmu: (\d+) $/, 'Your Stars: $1 '],
+        [/^Harga: (\d+) $/, 'Price: $1 '],
         [/^Best W(\d+)$/, 'Best W$1'],
         [/^Best (\d+)m$/, 'Best $1m'],
         [/^Level (\d+) • (\d+) Gol$/, 'Level $1 • $2 Goals'],
@@ -15051,7 +15051,7 @@ function gnEnsureGame(gid, cb) {
         [/^Kartu ini nggak cocok dengan ujung kiri atau kanan!$/, 'This card does not match either end!'],
         [/^Masih ada kartu yang bisa dipasang!$/, 'You still have a playable card!'],
         [/^Sisa mata terendah \((\d+)\) dimiliki lebih dari 1 pemain$/, 'Lowest pip count ($1) is tied by multiple players'],
-        [/^Gaple Streak (\d+)! Bonus \+1 ★$/, 'Gaple Streak $1! +1 ★ Bonus'],
+        [/^Gaple Streak (\d+)! Bonus \+1 $/, 'Gaple Streak $1! +1  Bonus'],
         [/^Streak berhenti di (\d+) kemenangan Gaple!$/, 'Streak ended at $1 Gaple wins!'],
         [/^Menang, tapi sisa matamu \((\d+)\) melebihi batas (\d+)!$/, 'Round won, but your remaining pips ($1) exceed the limit of $2!'],
         [/^(.+) buka Balak 6\|6$/, '$1 opens Double 6|6'],
@@ -15075,7 +15075,7 @@ function gnEnsureGame(gid, cb) {
         [/^(.+) sedang berpikir\.\.\.$/, '$1 is thinking...'],
         [/^Susun Seri\/Kembang lalu buang 1 kartu$/, 'Build a Seri/Kembang meld, then discard 1 card'],
         [/^(SERI|KEMBANG)! \+(\d+)$/, '$1! +$2'],
-        [/^(.+) ambil (.+) → (SERI|KEMBANG)!(.*)$/, '$1 drew $2 → $3!$4'],
+        [/^(.+) ambil (.+) · (SERI|KEMBANG)!(.*)$/, '$1 drew $2 · $3!$4'],
         [/^Pilih minimal 3 kartu untuk diturunkan!$/, 'Select at least 3 cards to meld!'],
         [/^Harus tersisa minimal 1 kartu di tangan untuk dibuang \(Tutup Remi\)!$/, 'You must keep at least 1 card in hand to discard (Tutup Remi)!'],
         [/^(SERI|KEMBANG) turun \(\+(\d+) poin\)! Sisa (\d+) kartu$/, '$1 melded (+$2 pts)! $3 card(s) left'],
@@ -15092,15 +15092,15 @@ function gnEnsureGame(gid, cb) {
         [/^(.+) unggul \((\d+) poin\)\. Coba lagi ya!$/, '$1 won ($2 points). Try again!'],
         [/^Tantangan Harian Remi selesai!$/, 'Remi Daily Challenge cleared!'],
         [/^(.+) unggul hari ini\. Coba lagi!$/, '$1 won today. Try again!'],
-        [/^Remi Streak (\d+)! Bonus \+1 ★$/, 'Remi Streak $1! +1 ★ Bonus'],
+        [/^Remi Streak (\d+)! Bonus \+1 $/, 'Remi Streak $1! +1  Bonus'],
         [/^Streak berakhir di (\d+) ronde kemenangan!$/, 'Streak ended at $1 round wins!'],
         [/^(.+) juara setelah 3 ronde \((\d+) poin\)!$/, '$1 wins after 3 rounds ($2 points)!'],
         [/^(.+) tembus (\d+) poin dan menjuarai meja!$/, '$1 reached $2 points and won the table!'],
         [/^(.+) • (\d+) kartu( • Meja: \+(\d+))?$/, (m, nm, cnt, mPart, pts) => `${nm} • ${cnt} cards${mPart ? ` • Table: +${pts}` : ''}`],
         [/^Kartu (.+) disembunyikan\. Oper HP lalu tekan Buka Kartu!$/, "$1's cards are hidden. Pass the device and tap Reveal Cards!"],
-        [/^✓ Valid (SERI|KEMBANG) \(\+(\d+) poin\), Ketuk Turunkan (SERI|KEMBANG)!$/, '✓ Valid $1 (+$2 pts), Tap Meld $1!'],
+        [/^ Valid (SERI|KEMBANG) \(\+(\d+) poin\), Ketuk Turunkan (SERI|KEMBANG)!$/, ' Valid $1 (+$2 pts), Tap Meld $1!'],
         [/^! Sisakan minimal 1 kartu untuk dibuang \(Tutup Remi\)!$/, '! Keep at least 1 card to discard (Tutup Remi)!'],
-        [/^★ SIAP TUTUP REMI dengan (.+) \(\+(\d+) bonus\)!$/, '★ READY FOR TUTUP REMI with $1 (+$2 bonus)!'],
+        [/^ SIAP TUTUP REMI dengan (.+) \(\+(\d+) bonus\)!$/, ' READY FOR TUTUP REMI with $1 (+$2 bonus)!'],
         [/^Ketuk Buang (.+) untuk akhiri giliran, atau pilih 3\+ kartu untuk Seri\/Kembang$/, 'Tap Discard $1 to end your turn, or select 3+ cards for a Seri/Kembang'],
         [/^Tumpukan kartu sudah habis!$/, 'The stock pile is empty!'],
         [/^Kartu buangan ini hanya jadi Kembang, wajib Seri dulu!$/, 'This discard only forms a Kembang, you must meld a Seri first!'],
@@ -15109,10 +15109,10 @@ function gnEnsureGame(gid, cb) {
         [/^STREAK (\d+) • (\d+)×(\d+)$/, 'STREAK $1 • $2×$3'],
         [/^Seri \((\d+):(\d+)\)! Lanjut papan (\d+)×(\d+)!$/, 'Draw ($1:$2)! Advancing to $3×$4 board!'],
         [/^Menang #(\d+)! Kotak naik jadi (\d+)×(\d+)!$/, 'Win #$1! Grid expands to $2×$3!'],
-        [/^Skor seri \((\d+) vs (\d+)\)! Level tetap lulus 1★!$/, 'Tied score ($1 vs $2)! Level cleared with 1★!'],
+        [/^Skor seri \((\d+) vs (\d+)\)! Level tetap lulus 1!$/, 'Tied score ($1 vs $2)! Level cleared with 1!'],
         [/^Cuma kalah 1 poin! Level tetap lulus, coba lagi buat bintang lebih!$/, 'Lost by just 1 point! Level cleared, retry for more stars!'],
         [/^Skor SOS kamu \((\d+)\) unggul atas Bot \((\d+)\)!$/, 'Your SOS score ($1) beat the Bot ($2)!'],
-        [/^Skor ketat \((\d+) vs (\d+)\)! Level tetap lulus 1★!$/, 'Close score ($1 vs $2)! Level cleared with 1★!'],
+        [/^Skor ketat \((\d+) vs (\d+)\)! Level tetap lulus 1!$/, 'Close score ($1 vs $2)! Level cleared with 1!'],
         [/^Skor akhir (\d+) vs Bot (\d+)\. Susun SOS lebih cepat!$/, 'Final score $1 vs Bot $2. Form SOS lines faster!'],
         [/^Bola 8 masuk sebelum bola lain habis! (.+) menang!$/, '8-Ball pocketed early! $1 wins!'],
         [/^Foul bola putih saat memasukkan Bola 8! (.+) menang!$/, 'Cue ball scratch on the 8-Ball! $1 wins!'],
@@ -15125,7 +15125,7 @@ function gnEnsureGame(gid, cb) {
         [/^Gasing Modern (.+) sukses menghancurkan lawan di stadion!$/, "$1's battle top smashed the rival in the stadium!"],
         [/^Gasing (.+) \(Bawah\) bertahan di arena!$/, "$1's top (Bottom) stayed in the arena!"],
         [/^Gasing (.+) \(Atas\) menjatuhkan lawan!$/, "$1's top (Top) knocked the rival down!"],
-        [/^Papan Baru \(19 Keping\)\! \+40 Detik & \+1 ★!$/, 'New Board (19 Coins)! +40 Sec & +1 ★!'],
+        [/^Papan Baru \(19 Keping\)\! \+40 Detik & \+1 !$/, 'New Board (19 Coins)! +40 Sec & +1 !'],
         [/^Mantap! Posisimu \((\d+)\) lebih jauh dari Bot \((\d+)\)!$/, 'Nice! Your position ($1) beat the Bot ($2)!'],
         [/^Posisimu di kotak (\d+), Bot di (\d+)\.$/, 'You reached square $1, Bot at $2.'],
         [/^(.+) \(Pion (Merah|Biru|Hijau|Kuning|Red|Blue|Green|Yellow)\) nyampe kotak 100 duluan! \((.+)\)$/, (m, nm, col, sum) => `${nm} (${({Merah:'Red',Biru:'Blue',Hijau:'Green',Kuning:'Yellow'})[col] || col} Pawn) reached square 100 first! (${sum})`],
@@ -15133,20 +15133,20 @@ function gnEnsureGame(gid, cb) {
         [/^Tantangan Harian: Menang Best of 3 Gaple$/, 'Daily Challenge: Win Best of 3 Gaple'],
         [/^Main Sendiri$/, 'Solo Play'],
         [/^MAIN$/, 'PLAY'],
-        [/^ANGIN ([←→]) (\d+)$/, 'WIND $1 $2'],
+        [/^ANGIN ([]) (\d+)$/, 'WIND $1 $2'],
         [/^MASUK! \+(\d+)$/, 'IN! +$1'],
-        [/^DAPAT (\d+)! ✦$/, 'GOT $1! ✦'],
+        [/^DAPAT (\d+)! $/, 'GOT $1! '],
         [/^MASIH ADA ([\d.,]+)% MERAH!$/, '$1% RED STILL SHOWING!'],
         [/^Menuju hasil dalam (\d+) detik\.\.\.$/, 'Results in $1 seconds...'],
         [/^Level (\d+) {2,}• {2,}Cakupan: ([\d.,]+)% {2,}• {2,}(.+)$/, 'Level $1   •   Coverage: $2%   •   $3'],
         [/^(.+) \((\d+) kartu • (\d+) mata\)( • GILIRANMU!)?$/, (m, n, b, p, turn) => `${n} (${b} cards • ${p} pips)${turn ? ' • YOUR TURN!' : ''}`],
         [/^(.+) • (\d+) kartu( \(berpikir\.\.\.\))?$/, (m, n, b, th) => `${n} • ${b} cards${th ? ' (thinking...)' : ''}`],
         [/^Ujung Kiri: (\d+) +• +Ujung Kanan: (\d+)$/, 'Left End: $1  •  Right End: $2'],
-        [/^◀ Pasang Kiri \((\d+)\)$/, '◀ Play Left ($1)'],
-        [/^Pasang Kanan \((\d+)\) ▶$/, 'Play Right ($1) ▶'],
+        [/^ Pasang Kiri \((\d+)\)$/, ' Play Left ($1)'],
+        [/^Pasang Kanan \((\d+)\) $/, 'Play Right ($1) '],
         [/^Nama Pemain (\d+)$/, 'Player $1 name'],
-        [/^★ (\d+) \/ (\d+) Bintang$/, '★ $1 / $2 Stars'],
-        [/^Lihat Hasil \((\d+)d\) ►$/, 'See Results ($1s) ►'],
+        [/^ (\d+) \/ (\d+) Bintang$/, ' $1 / $2 Stars'],
+        [/^Lihat Hasil \((\d+)d\) $/, 'See Results ($1s) '],
         [/^Toko (.+)$/, '$1 Shop'],
         [/^Hasil dadu: (\d+)$/, 'Dice: $1'],
         [/^(.+) DAPAT 6! KOCOK LAGI!$/, '$1 GOT A 6! ROLL AGAIN!'],
@@ -15530,7 +15530,7 @@ function gnEnsureGame(gid, cb) {
             <div class="gn-ac-copy">
               <strong>${en ? `CONGRATS! ${gameTitle.toUpperCase()} MASTERED!` : `SELAMAT! TAMAT SEMUA LEVEL ${gameTitle.toUpperCase()}!`}</strong>
               <span>${firstGrandClear
-                ? (en ? `All ${stat.total} levels conquered! Grand Master Trophy +10 ★ Bonus!` : `Semua ${stat.total} level udah tamat! Trofi Tamat +10 ★ Bonus!`)
+                ? (en ? `All ${stat.total} levels conquered! Grand Master Trophy +10  Bonus!` : `Semua ${stat.total} level udah tamat! Trofi Tamat +10  Bonus!`)
                 : (en ? `All ${stat.total}/${stat.total} levels completed, You are a true Nostalgia Master!` : `Semua ${stat.total}/${stat.total} level tuntas, Kamu Master Game Nostalgia sejati!`)}</span>
             </div>
           `;

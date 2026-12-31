@@ -122,7 +122,7 @@
 
         const cgDailyDone = isDailyDone('congklak');
         const cdb = document.getElementById('cg-daily-badge');
-        cdb.textContent = cgDailyDone ? t('dailyDone') : '+3 ★';
+        cdb.textContent = cgDailyDone ? t('dailyDone') : '+3 ';
         cdb.classList.toggle('done', cgDailyDone);
         document.getElementById('cg-daily-sub').textContent = getTodayKey();
 
@@ -159,7 +159,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.cgLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startCongklakMatch('level', lvl); });
           } else {
@@ -615,7 +615,7 @@
         } else {
           document.getElementById('cg-end-title').textContent = isDraw ? t('cgDrawTitle') : (closeLoss ? (settings.lang === 'en' ? 'CLOSE ONE! CLEARED' : 'TIPIS! LULUS') : (isWin ? t('winTitle') : (settings.lang === 'en' ? 'DEFEAT' : 'KALAH')));
           document.getElementById('cg-end-stars').style.display = '';
-          document.getElementById('cg-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earnedStars ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('cg-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earnedStars ? 'on' : ''}"></span>`).join('');
           document.getElementById('cg-end-sub').textContent = isDraw ? t('cgDrawSub') : (isWin ? t('cgWinSub') : t('cgLoseSub'));
         }
 
@@ -993,15 +993,15 @@
 
         // Subtle sowing direction chevrons
         c.fillStyle = 'rgba(255, 232, 190, 0.28)';
-        c.font = '800 13px "Zen Maru Gothic", sans-serif';
+        c.font = '800 13px GNWMarks,"Zen Maru Gothic", sans-serif';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         if (cgView.vertical) {
-          c.fillText('▼', br.x + br.w - 11, br.y + br.h * 0.5);
-          c.fillText('▲', br.x + 11, br.y + br.h * 0.5);
+          c.fillText('', br.x + br.w - 11, br.y + br.h * 0.5);
+          c.fillText('', br.x + 11, br.y + br.h * 0.5);
         } else {
-          c.fillText('▶', br.x + br.w * 0.5, br.y + br.h - 11);
-          c.fillText('◀', br.x + br.w * 0.5, br.y + 11);
+          c.fillText('', br.x + br.w * 0.5, br.y + br.h - 11);
+          c.fillText('', br.x + br.w * 0.5, br.y + 11);
         }
         c.restore();
 

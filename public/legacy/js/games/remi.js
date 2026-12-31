@@ -36,7 +36,7 @@
   }
 
   function rmSuitSym(s) {
-    return s === 'H' ? '♥' : (s === 'D' ? '♦' : (s === 'C' ? '♣' : '♠'));
+    return s === 'H' ? '' : (s === 'D' ? '' : (s === 'C' ? '' : ''));
   }
 
   function rmCardLabel(c) {
@@ -619,14 +619,14 @@
     const pt = document.getElementById('rmm-progress-title');
     if (pt) pt.textContent = `Level ${meta.rmLevels.highestUnlocked} / ${RM_TOTAL_LEVELS}`;
     const ps = document.getElementById('rmm-progress-stars');
-    if (ps) ps.textContent = settings.lang === 'en' ? `★ ${get_rm_Stars()} / ${RM_TOTAL_LEVELS * 3} Stars` : `★ ${get_rm_Stars()} / ${RM_TOTAL_LEVELS * 3} Bintang`;
+    if (ps) ps.textContent = settings.lang === 'en' ? ` ${get_rm_Stars()} / ${RM_TOTAL_LEVELS * 3} Stars` : ` ${get_rm_Stars()} / ${RM_TOTAL_LEVELS * 3} Bintang`;
     const btnC = document.getElementById('btn-rmm-continue');
     if (btnC) btnC.textContent = settings.lang === 'en' ? 'Solo Play' : 'Main Sendiri';
 
     const db = document.getElementById('rm-daily-badge');
     if (db) {
       const done = isDailyDone('remi');
-      db.textContent = done ? (settings.lang === 'en' ? 'Done ✓' : 'Selesai ✓') : '+3 ★';
+      db.textContent = done ? (settings.lang === 'en' ? 'Done ' : 'Selesai ') : '+3 ';
       db.classList.toggle('done', done);
     }
     const eb = document.getElementById('rm-endless-badge');
@@ -661,7 +661,7 @@
         btn.type = 'button';
         btn.className = `lvl-btn${lvl === meta.rmLevels.highestUnlocked ? ' current' : ''}${unlocked ? '' : ' locked'}`;
         btn.innerHTML = unlocked
-          ? `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${'<span class="on">★</span>'.repeat(stars)}${'★'.repeat(3 - stars)}</span>`
+          ? `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${'<span class="on"></span>'.repeat(stars)}${''.repeat(3 - stars)}</span>`
           : `<span class="lvl-num">${lvl}</span><span class="lvl-lock"><svg class="ui-ico" style="width:1em;height:1em;vertical-align:-0.12em" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>`;
         if (unlocked) {
           btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startRemiMatch('level', lvl); });
@@ -752,8 +752,8 @@
     if (rm.phase === 'round-over') {
       if (rm.matchEndTimer > 0 || rm.pendingMatchEnd) return;
       b1.textContent = rm.mode === 'endless'
-        ? (en ? 'Next Round ►' : 'Ronde Berikutnya ►')
-        : (en ? 'Continue Round ►' : 'Lanjut Ronde ►');
+        ? (en ? 'Next Round ' : 'Ronde Berikutnya ')
+        : (en ? 'Continue Round ' : 'Lanjut Ronde ');
       b1.classList.remove('hidden');
       return;
     }
@@ -1129,7 +1129,7 @@
       });
 
       const _enTake = settings.lang === 'en'; const extraTxt = aboveCards.length > 0 ? (_enTake ? ` (+${aboveCards.length} cards above added to hand)` : ` (+${aboveCards.length} kartu di atasnya masuk tangan)`) : '';
-      rm.statusNote = _enTake ? `${pl.name} took ${rmCardLabel(option.targetCard)} → ${meldCheck.type}!${extraTxt}` : `${pl.name} ambil ${rmCardLabel(option.targetCard)} → ${meldCheck.type}!${extraTxt}`;
+      rm.statusNote = _enTake ? `${pl.name} took ${rmCardLabel(option.targetCard)} · ${meldCheck.type}!${extraTxt}` : `${pl.name} ambil ${rmCardLabel(option.targetCard)} · ${meldCheck.type}!${extraTxt}`;
 
       if (pl.isHuman) {
         rm.phase = 'meld-discard';
@@ -1328,7 +1328,7 @@
         if (rm.endlessStreak > meta.rmEndless.bestStreak) meta.rmEndless.bestStreak = rm.endlessStreak;
         if (rm.endlessStreak % 2 === 0) {
           meta.bonusStars += 1;
-          showToast(`Remi Streak ${rm.endlessStreak}! Bonus +1 ★`, 2100);
+          showToast(`Remi Streak ${rm.endlessStreak}! Bonus +1 `, 2100);
         }
       } else {
         matchOver = true;
@@ -1424,7 +1424,7 @@
       else if (rm.mode === 'endless') title.textContent = rm.endlessStreak > 0 ? `STREAK ${rm.endlessStreak}!` : (_enFin ? 'GAME OVER!' : 'KALAH!');
       else title.textContent = won ? (_enFin ? 'YOU WIN!' : 'MENANG!') : (_enFin ? 'YOU LOSE!' : 'KALAH!');
     }
-    if (stEl) stEl.innerHTML = `${'<span class="on">★</span>'.repeat(stars)}${'★'.repeat(3 - stars)}`;
+    if (stEl) stEl.innerHTML = `${'<span class="on"></span>'.repeat(stars)}${''.repeat(3 - stars)}`;
     if (sub) sub.textContent = subMsg;
 
     if (bd) {
@@ -1432,7 +1432,7 @@
         const isTop = idx === 0;
         const rSign = p.lastRoundScore >= 0 ? `+${p.lastRoundScore}` : String(p.lastRoundScore);
         const bStr = p.lastClosingBonus > 0 ? (_enFin ? ` (+${p.lastClosingBonus} close)` : ` (+${p.lastClosingBonus} tutup)`) : '';
-        return `<div class="cg-bd-row${isTop ? ' win' : ''}"><span>${p.name}${isTop ? ' ★' : ''}</span><span>${_enFin ? 'Round' : 'Ronde'}: ${rSign}${bStr} • <strong>${p.totalPoints} pts</strong></span></div>`;
+        return `<div class="cg-bd-row${isTop ? ' win' : ''}"><span>${p.name}${isTop ? ' ' : ''}</span><span>${_enFin ? 'Round' : 'Ronde'}: ${rSign}${bStr} • <strong>${p.totalPoints} pts</strong></span></div>`;
       }).join('');
     }
 
@@ -1623,14 +1623,14 @@
       c.fillStyle = ink;
       c.textAlign = 'center';
       c.textBaseline = 'top';
-      c.font = `900 ${idxFont}px "Zen Maru Gothic", system-ui, sans-serif`;
+      c.font = `900 ${idxFont}px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif`;
       c.fillText(card.rank, -cw * 0.31, -ch * 0.45);
-      c.font = `700 ${symFont}px serif`;
+      c.font = `700 ${symFont}px GNWMarks,serif`;
       c.fillText(sym, -cw * 0.31, -ch * 0.45 + idxFont * 0.96);
 
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = `700 ${Math.round(cw * 0.44)}px serif`;
+      c.font = `700 ${Math.round(cw * 0.44)}px GNWMarks,serif`;
       c.fillText(sym, cw * 0.05, ch * 0.12);
     }
     c.restore();
@@ -1711,7 +1711,7 @@
       const isTurn = (rm.turnSeat === o.seat && rm.phase !== 'round-over' && rm.phase !== 'ended');
       const isDealer = (rm.dealerSeat === o.seat);
       const ptsStr = pl.totalPoints !== 0 ? ` • ${pl.totalPoints}p` : '';
-      const _enRmOpp = typeof settings !== 'undefined' && settings.lang === 'en'; const txt = `${isDealer ? '★ ' : ''}${pl.name} • ${pl.hand.length} ${_enRmOpp ? 'cards' : 'kartu'}${ptsStr}`;
+      const _enRmOpp = typeof settings !== 'undefined' && settings.lang === 'en'; const txt = `${isDealer ? ' ' : ''}${pl.name} • ${pl.hand.length} ${_enRmOpp ? 'cards' : 'kartu'}${ptsStr}`;
 
       c.save();
       if (o.align === 'left') {
@@ -1724,7 +1724,7 @@
         c.translate(o.x, o.y);
       }
 
-      c.font = '800 11px "Zen Maru Gothic", sans-serif';
+      c.font = '800 11px GNWMarks,"Zen Maru Gothic", sans-serif';
       const maxPillW = o.align === 'top' ? (w - 40) : Math.max(122, tableH - 10);
       const bw = Math.min(maxPillW, Math.max(116, c.measureText(txt).width + 20));
       c.fillStyle = isTurn ? '#f59e0b' : 'rgba(18, 12, 8, 0.86)';
@@ -1745,7 +1745,7 @@
         const meldY = innerDir * 37;
         const chipLabels = pl.melds.map(m => `${m.type === 'SERI' ? 'S' : 'K'}: ${m.cards.map(x => rmCardLabel(x)).join(' ')}`);
         const mTxt = chipLabels.join('  |  ');
-        c.font = '800 9.5px "Zen Maru Gothic", sans-serif';
+        c.font = '800 9.5px GNWMarks,"Zen Maru Gothic", sans-serif';
         const mw = Math.min(maxPillW + 24, c.measureText(mTxt).width + 14);
         c.fillStyle = 'rgba(15, 23, 42, 0.84)';
         c.beginPath(); c.roundRect(-mw * 0.5, meldY - 9, mw, 18, 8); c.fill();
@@ -1782,7 +1782,7 @@
     }
 
     const _enRmTbl = typeof settings !== 'undefined' && settings.lang === 'en'; const stkTxt = _enRmTbl ? `Stock (${rm.stock.length})` : `Tumpukan (${rm.stock.length})`;
-    c.font = '800 10.5px "Zen Maru Gothic", sans-serif';
+    c.font = '800 10.5px GNWMarks,"Zen Maru Gothic", sans-serif';
     const swPill = Math.max(82, c.measureText(stkTxt).width + 14);
     c.fillStyle = isHumanDraw && rm.stock.length > 0 ? '#f59e0b' : 'rgba(18, 12, 8, 0.82)';
     c.beginPath(); c.roundRect(stockX - swPill * 0.5, pileY + pileCh * 0.5 + 8, swPill, 20, 9); c.fill();
@@ -1801,7 +1801,7 @@
       c.beginPath(); c.roundRect(discBaseX - pileCw * 0.5, pileY - pileCh * 0.5, pileCw, pileCh, 7); c.stroke();
       c.setLineDash([]);
       c.fillStyle = 'rgba(255, 248, 220, 0.55)';
-      c.font = '700 10px "Zen Maru Gothic", sans-serif';
+      c.font = '700 10px GNWMarks,"Zen Maru Gothic", sans-serif';
       c.fillText(_enRmTbl ? 'Empty' : 'Kosong', discBaseX, pileY);
     } else {
       const topCount = Math.min(3, rm.discard.length);
@@ -1826,7 +1826,7 @@
 
         if (isChosen || isAboveChosen || canTake) {
           const tagTxt = _enRmTbl ? (isChosen ? 'TAKE' : (isAboveChosen ? '+HAND' : 'VALID')) : (isChosen ? 'AMBIL' : (isAboveChosen ? '+TANGAN' : 'BISA'));
-          c.font = '900 8.5px "Zen Maru Gothic", sans-serif';
+          c.font = '900 8.5px GNWMarks,"Zen Maru Gothic", sans-serif';
           const tw = c.measureText(tagTxt).width + 8;
           c.fillStyle = isChosen ? '#facc15' : (isAboveChosen ? '#38bdf8' : '#22c55e');
           c.beginPath(); c.roundRect(cx - tw * 0.5, cy - pileCh * 0.5 - 8, tw, 14, 6); c.fill();
@@ -1848,7 +1848,7 @@
 
     const discCenterX = discBaseX + (Math.max(0, Math.min(3, rm.discard.length) - 1) * fanStep) * 0.5;
     const discLbl = _enRmTbl ? `Discard (${rm.discard.length})` : `Buangan (${rm.discard.length})`;
-    c.font = '800 10.5px "Zen Maru Gothic", sans-serif';
+    c.font = '800 10.5px GNWMarks,"Zen Maru Gothic", sans-serif';
     const dwPill = Math.max(82, c.measureText(discLbl).width + 14);
     c.fillStyle = 'rgba(18, 12, 8, 0.82)';
     c.beginPath(); c.roundRect(discCenterX - dwPill * 0.5, pileY + pileCh * 0.5 + 8, dwPill, 20, 9); c.fill();
@@ -1863,7 +1863,7 @@
       const maxAvailW = w - 24;
       const gap = 6;
       let fontSize = 10;
-      c.font = `800 ${fontSize}px "Zen Maru Gothic", sans-serif`;
+      c.font = `800 ${fontSize}px GNWMarks,"Zen Maru Gothic", sans-serif`;
       const groups = botPl.melds.map(m => ({
         label: `${m.type === 'SERI' ? 'Seri' : 'Kembang'}: ${m.cards.map(x => rmCardLabel(x)).join(' ')} (+${m.points})`,
         isSeri: m.type === 'SERI'
@@ -1901,9 +1901,9 @@
       const isMyTurn = (rm.turnSeat === activeHumanSeat && (rm.phase === 'draw' || rm.phase === 'meld-discard'));
       const roundMeldPts = botPl.melds.reduce((s, m) => s + m.points, 0);
       const isDealer = (rm.dealerSeat === activeHumanSeat);
-      const hdrTxt = _enRmTbl ? `${isDealer ? '★ ' : ''}${botPl.name} (${botPl.hand.length} cards • Table: +${roundMeldPts})` : `${isDealer ? '★ ' : ''}${botPl.name} (${botPl.hand.length} kartu • Meja: +${roundMeldPts})`;
+      const hdrTxt = _enRmTbl ? `${isDealer ? ' ' : ''}${botPl.name} (${botPl.hand.length} cards • Table: +${roundMeldPts})` : `${isDealer ? ' ' : ''}${botPl.name} (${botPl.hand.length} kartu • Meja: +${roundMeldPts})`;
       c.fillStyle = isMyTurn ? '#fde047' : '#e2e8f0';
-      c.font = '800 11px "Zen Maru Gothic", sans-serif';
+      c.font = '800 11px GNWMarks,"Zen Maru Gothic", sans-serif';
       c.textAlign = 'left'; c.textBaseline = 'middle';
       c.fillText(hdrTxt, 20, trayY + 15, w - 134);
 
@@ -1916,7 +1916,7 @@
         c.beginPath(); c.roundRect(sb.x, trayY + 6, 42, 18, 7); c.fill();
         c.strokeStyle = 'rgba(253, 230, 138, 0.35)'; c.lineWidth = 1; c.stroke();
         c.fillStyle = '#fef3c7';
-        c.font = '800 9.5px "Zen Maru Gothic", sans-serif';
+        c.font = '800 9.5px GNWMarks,"Zen Maru Gothic", sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(sb.label, sb.x + 21, trayY + 15.5);
         rm.sortRects.push({ mode: sb.id, x: sb.x - 2, y: trayY + 4, w: 46, h: 22 });
@@ -1924,7 +1924,7 @@
 
       if (rm.phase === 'curtain') {
         c.fillStyle = 'rgba(253, 224, 71, 0.94)';
-        c.font = '800 13px "Zen Maru Gothic", sans-serif';
+        c.font = '800 13px GNWMarks,"Zen Maru Gothic", sans-serif';
         c.textAlign = 'center';
         c.fillText(_enRmTbl ? `${botPl.name}'s cards are hidden. Pass the device and tap Reveal Cards!` : `Kartu ${botPl.name} disembunyikan. Oper HP lalu tekan Buka Kartu!`, w * 0.5, trayY + 72, w - 40);
       } else {
@@ -1935,24 +1935,24 @@
           if (rm.phase === 'draw' && rm.selectedDiscardDepth >= 0) {
             const opt = rm.cachedDiscardOpts.find(o => o.depth === rm.selectedDiscardDepth);
             if (opt) {
-              subLine = _enRmTbl ? `✓ Ready to take ${rmCardLabel(opt.targetCard)} → ${opt.meldType} (+${opt.points})${opt.aboveCards.length ? ` + ${opt.aboveCards.length} cards to hand` : ''}` : `✓ Siap ambil ${rmCardLabel(opt.targetCard)} → ${opt.meldType} (+${opt.points})${opt.aboveCards.length ? ` + ${opt.aboveCards.length} kartu ke tangan` : ''}`;
+              subLine = _enRmTbl ? ` Ready to take ${rmCardLabel(opt.targetCard)} · ${opt.meldType} (+${opt.points})${opt.aboveCards.length ? ` + ${opt.aboveCards.length} cards to hand` : ''}` : ` Siap ambil ${rmCardLabel(opt.targetCard)} · ${opt.meldType} (+${opt.points})${opt.aboveCards.length ? ` + ${opt.aboveCards.length} kartu ke tangan` : ''}`;
               subCol = '#86efac';
             }
           } else if (rm.phase === 'meld-discard' && sel.length >= 3) {
             const vRes = rmValidateMeld(sel, botPl.hasSeri);
             if (vRes.valid && botPl.hand.length - sel.length >= 1) {
-              subLine = _enRmTbl ? `✓ Valid ${vRes.type} (+${vRes.points} pts), Tap Meld ${vRes.type}!` : `✓ Valid ${vRes.type} (+${vRes.points} poin), Tap Turunin ${vRes.type}!`;
+              subLine = _enRmTbl ? ` Valid ${vRes.type} (+${vRes.points} pts), Tap Meld ${vRes.type}!` : ` Valid ${vRes.type} (+${vRes.points} poin), Tap Turunin ${vRes.type}!`;
               subCol = '#86efac';
             } else if (vRes.valid) {
               subLine = _enRmTbl ? '! Keep at least 1 card to discard (Tutup Remi)!' : '! Sisakan minimal 1 kartu untuk dibuang (Tutup Remi)!';
               subCol = '#fca5a5';
             } else {
-              subLine = `✕ ${vRes.reason}`;
+              subLine = ` ${vRes.reason}`;
               subCol = '#fca5a5';
             }
           } else if (rm.phase === 'meld-discard' && sel.length === 1) {
             if (botPl.hand.length === 1 && botPl.hasSeri && botPl.melds.length >= 1) {
-              subLine = _enRmTbl ? `★ READY FOR TUTUP REMI with ${rmCardLabel(sel[0])} (+${10 * rmCardPointValue(sel[0].rank)} bonus)!` : `★ SIAP TUTUP REMI dengan ${rmCardLabel(sel[0])} (+${10 * rmCardPointValue(sel[0].rank)} bonus)!`;
+              subLine = _enRmTbl ? ` READY FOR TUTUP REMI with ${rmCardLabel(sel[0])} (+${10 * rmCardPointValue(sel[0].rank)} bonus)!` : ` SIAP TUTUP REMI dengan ${rmCardLabel(sel[0])} (+${10 * rmCardPointValue(sel[0].rank)} bonus)!`;
               subCol = '#fde047';
             } else {
               subLine = _enRmTbl ? `Tap Discard ${rmCardLabel(sel[0])} to end turn, or select 3+ cards for Seri/Kembang` : `Tap Buang ${rmCardLabel(sel[0])} buat akhiri giliran, atau pilih 3+ kartu buat Seri/Kembang`;
@@ -1962,7 +1962,7 @@
         }
         if (subLine) {
           c.fillStyle = subCol;
-          c.font = '800 10.5px "Zen Maru Gothic", sans-serif';
+          c.font = '800 10.5px GNWMarks,"Zen Maru Gothic", sans-serif';
           c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(subLine, w * 0.5, trayY + 32, w - 28);
         }
@@ -2052,10 +2052,10 @@
     c.lineWidth = 2.2; c.beginPath(); c.roundRect(cx - bw * 0.5, cy - bh * 0.5, bw, bh, 16); c.stroke();
     c.fillStyle = gnTh().ink;
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '900 15.5px "Zen Maru Gothic", system-ui, sans-serif';
+    c.font = '900 15.5px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif';
     c.fillText(mainTxt, cx, cy - 11, bw - 20);
     c.fillStyle = gnTh().dim || '#475569';
-    c.font = '800 11px "Zen Maru Gothic", system-ui, sans-serif';
+    c.font = '800 11px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif';
     c.fillText(subTxt, cx, cy + 13, bw - 20);
     c.restore();
   }
@@ -2073,26 +2073,26 @@
     {
       title: '2. Tumpukan & Kartu Buangan',
       desc: 'Di tengah meja ada Tumpukan Kartu (ketutup) dan Kartu Buangan (kebuka). Bandar mulai giliran pertama dengan ambil dari Tumpukan.',
-      cards: [{ t: 'Tumpuk', s: 'Tertutup', cls: 'back' }, { t: '5♥', cls: '' }, { t: '8♠', cls: '' }, { t: 'K♦', cls: 'ok' }],
+      cards: [{ t: 'Tumpuk', s: 'Tertutup', cls: 'back' }, { t: '5', cls: '' }, { t: '8', cls: '' }, { t: 'K', cls: 'ok' }],
       tag: '2 Tumpukan Utama di Meja'
     },
     {
       title: '3. Menyusun SERI (Urutan)',
-      desc: 'SERI adalah 3+ kartu berurutan sesama jenis: angka 2–10 berurutan (contoh 4♥ 5♥ 6♥) atau gambar J-Q-K sesama jenis. Kartu As dan 10-J-Q TIDAK SAH!',
-      cards: [{ t: '4♥', cls: 'ok' }, { t: '5♥', cls: 'ok' }, { t: '6♥', cls: 'ok' }, { t: 'A-2-3', s: '✕', cls: 'bad' }],
+      desc: 'SERI adalah 3+ kartu berurutan sesama jenis: angka 2–10 berurutan (contoh 4 5 6) atau gambar J-Q-K sesama jenis. Kartu As dan 10-J-Q TIDAK SAH!',
+      cards: [{ t: '4', cls: 'ok' }, { t: '5', cls: 'ok' }, { t: '6', cls: 'ok' }, { t: 'A-2-3', s: '', cls: 'bad' }],
       tag: 'As Tidak Boleh Masuk Seri!'
     },
     {
       title: '4. Menyusun KEMBANG (Set)',
-      desc: 'KEMBANG adalah 3 atau 4 kartu berbeda jenis dengan angka/gambar yang sama (contoh 7♥ 7♠ 7♦ atau A♥ A♠ A♦). Kartu As BOLEH dipakai di Kembang.',
-      cards: [{ t: 'A♥', cls: 'ok' }, { t: 'A♠', cls: 'ok' }, { t: 'A♦', cls: 'ok' }],
+      desc: 'KEMBANG adalah 3 atau 4 kartu berbeda jenis dengan angka/gambar yang sama (contoh 7 7 7 atau A A A). Kartu As BOLEH dipakai di Kembang.',
+      cards: [{ t: 'A', cls: 'ok' }, { t: 'A', cls: 'ok' }, { t: 'A', cls: 'ok' }],
       tag: '3–4 Kartu Sama Angka'
     },
     {
       title: '5. Wajib SERI Dulu Sebelum Kembang',
       desc: 'Aturan khas Remi Indonesia: kombinasi PERTAMA yang kamu turunkan wajib berupa SERI! Setelah punya Seri di meja, barulah kamu boleh menurunkan Kembang.',
-      cards: [{ t: '3♠ 4♠ 5♠', s: 'Seri #1', cls: 'ok' }, { t: '9♥ 9♦ 9♣', s: 'Kembang', cls: 'ok' }],
-      tag: 'Seri Dulu → Baru Kembang'
+      cards: [{ t: '3 4 5', s: 'Seri #1', cls: 'ok' }, { t: '9 9 9', s: 'Kembang', cls: 'ok' }],
+      tag: 'Seri Dulu · Baru Kembang'
     },
     {
       title: '6. Ambil 3 Kartu Buangan Teratas',
@@ -2103,13 +2103,13 @@
     {
       title: '7. Tidak Bisa Menambah Kartu ke Kombinasi',
       desc: 'Kombinasi yang sudah turun di meja bersifat tetap dan terpisah per pemain. Pemain tidak bisa menambahkan kartu satuan ke kombinasi yang sudah ada.',
-      cards: [{ t: '2♦ 3♦ 4♦', s: 'Terkunci', cls: 'ok' }, { t: '+ 5♦', s: '✕', cls: 'bad' }],
+      cards: [{ t: '2 3 4', s: 'Terkunci', cls: 'ok' }, { t: '+ 5', s: '', cls: 'bad' }],
       tag: 'Tanpa Sistem Sambung Kartu (No Lay-Off)'
     },
     {
       title: '8. Buang Kartu & Tutup Remi',
       desc: 'Setiap giliran WAJIB diakhiri membuang 1 kartu. Jika semua kartu lain sudah turun menjadi kombinasi sah dan tersisa 1 kartu terakhir untuk dibuang, kamu menang dengan TUTUP REMI!',
-      cards: [{ t: 'Seri', s: '✓', cls: 'ok' }, { t: 'Kembang', s: '✓', cls: 'ok' }, { t: 'Buang 1', s: '★', cls: 'ok' }],
+      cards: [{ t: 'Seri', s: '', cls: 'ok' }, { t: 'Kembang', s: '', cls: 'ok' }, { t: 'Buang 1', s: '', cls: 'ok' }],
       tag: 'Wajib Ada 1 Kartu Penutup!'
     },
     {
@@ -2134,26 +2134,26 @@
       {
         title: '2. Stock & Discard Piles',
         desc: 'In the center are the face-down Stock Pile and face-up Discard Pile. The dealer starts the first turn by drawing from the Stock Pile.',
-        cards: [{ t: 'Stock', s: 'Face-Down', cls: 'back' }, { t: '5♥', cls: '' }, { t: '8♠', cls: '' }, { t: 'K♦', cls: 'hi' }],
+        cards: [{ t: 'Stock', s: 'Face-Down', cls: 'back' }, { t: '5', cls: '' }, { t: '8', cls: '' }, { t: 'K', cls: 'hi' }],
         tag: '2 Main Piles on Table'
       },
       {
         title: '3. Building a SERI (Sequence)',
-        desc: 'A SERI is 3+ consecutive cards of the same suit: numbers 2–10 in order (e.g., 4♥ 5♥ 6♥) or J-Q-K of the same suit. Aces and 10-J-Q are NOT valid!',
-        cards: [{ t: '4♥', cls: 'hi' }, { t: '5♥', cls: 'hi' }, { t: '6♥', cls: 'hi' }, { t: 'A-2-3', s: '✕', cls: 'bad' }],
+        desc: 'A SERI is 3+ consecutive cards of the same suit: numbers 2–10 in order (e.g., 4 5 6) or J-Q-K of the same suit. Aces and 10-J-Q are NOT valid!',
+        cards: [{ t: '4', cls: 'hi' }, { t: '5', cls: 'hi' }, { t: '6', cls: 'hi' }, { t: 'A-2-3', s: '', cls: 'bad' }],
         tag: 'Aces Cannot Be Used in a Seri!'
       },
       {
         title: '4. Building a KEMBANG (Set)',
-        desc: 'A KEMBANG is 3 or 4 cards of the same rank in different suits (e.g., 7♥ 7♠ 7♦ or A♥ A♠ A♦). Aces ARE allowed in a Kembang.',
-        cards: [{ t: 'A♥', cls: 'hi' }, { t: 'A♠', cls: 'hi' }, { t: 'A♦', cls: 'hi' }],
+        desc: 'A KEMBANG is 3 or 4 cards of the same rank in different suits (e.g., 7 7 7 or A A A). Aces ARE allowed in a Kembang.',
+        cards: [{ t: 'A', cls: 'hi' }, { t: 'A', cls: 'hi' }, { t: 'A', cls: 'hi' }],
         tag: '3–4 Cards of Same Rank'
       },
       {
         title: '5. Mandatory SERI Before Kembang',
         desc: 'Signature Indonesian Remi rule: your FIRST meld on the table MUST be a SERI! Once you have a Seri down, you may meld Kembang sets.',
-        cards: [{ t: '3♠ 4♠ 5♠', s: 'Seri #1', cls: 'hi' }, { t: '9♥ 9♦ 9♣', s: 'Kembang', cls: 'hi' }],
-        tag: 'Seri First → Then Kembang'
+        cards: [{ t: '3 4 5', s: 'Seri #1', cls: 'hi' }, { t: '9 9 9', s: 'Kembang', cls: 'hi' }],
+        tag: 'Seri First · Then Kembang'
       },
       {
         title: '6. Drawing Top 3 Discard Cards',
@@ -2164,13 +2164,13 @@
       {
         title: '7. No Laying Off on Existing Melds',
         desc: 'Melds already placed on the table are locked per player. Players cannot add single cards onto existing melds.',
-        cards: [{ t: '2♦ 3♦ 4♦', s: 'Locked', cls: 'hi' }, { t: '+ 5♦', s: '✕', cls: 'bad' }],
+        cards: [{ t: '2 3 4', s: 'Locked', cls: 'hi' }, { t: '+ 5', s: '', cls: 'bad' }],
         tag: 'No Lay-Off Rule'
       },
       {
         title: '8. Discarding & Closing (Tutup Remi)',
         desc: 'Every turn MUST end by discarding 1 card. If all your other cards are melded and you have 1 final card left to discard, you win by TUTUP REMI!',
-        cards: [{ t: 'Seri', s: '✓', cls: 'hi' }, { t: 'Kembang', s: '✓', cls: 'hi' }, { t: 'Discard 1', s: '★', cls: 'hi' }],
+        cards: [{ t: 'Seri', s: '', cls: 'hi' }, { t: 'Kembang', s: '', cls: 'hi' }, { t: 'Discard 1', s: '', cls: 'hi' }],
         tag: 'Must Have 1 Final Closing Card!'
       },
       {
@@ -2195,7 +2195,7 @@
     if (desc) desc.textContent = item.desc;
     if (vis) {
       const cardsHtml = item.cards.map(c => {
-        const isRed = c.t.includes('♥') || c.t.includes('♦');
+        const isRed = c.t.includes('') || c.t.includes('');
         const inner = c.s
           ? `<span class="rm-mc-top">${c.t}</span><span class="rm-mc-sub">${c.s}</span>`
           : `<span class="rm-mc-top">${c.t}</span>`;
@@ -2204,7 +2204,7 @@
       vis.innerHTML = `<div class="rm-tut-cards">${cardsHtml}</div><span class="rm-tut-tag">${item.tag}</span>`;
     }
     if (prevBtn) prevBtn.style.visibility = rmTutStep === 0 ? 'hidden' : 'visible';
-    if (nextBtn) nextBtn.textContent = rmTutStep === steps.length - 1 ? (en ? 'Start Playing!' : 'Mulai Main!') : (en ? 'Next ►' : 'Lanjut ►');
+    if (nextBtn) nextBtn.textContent = rmTutStep === steps.length - 1 ? (en ? 'Start Playing!' : 'Mulai Main!') : (en ? 'Next ' : 'Lanjut ');
   }
 
   /* =====================================================================

@@ -42,7 +42,7 @@ export class AuraInput extends HTMLElement {
           width: var(--aura-input-width, 100%);
           max-width: 100%;
           box-sizing: border-box;
-          font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+          font-family: GNWMarks,var(--font-sans, system-ui, -apple-system, sans-serif);
         }
         .aura-lbl {
           font-size: 11px;

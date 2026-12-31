@@ -11,15 +11,15 @@ export const LIGHT = new THREE.Vector3(0.54, 0.78, 0.60).normalize();
 export const holoTime = { value: 0 };
 
 export const TIERS = [null,
-  { id: 1, tag: '1★ COMMON',     cap: '#68c3ff', capShade: '#488ed6', tagBg: '#99d6ff', main: '#68c3ff', core: '#e8f8ff',
+  { id: 1, tag: '1 COMMON',     cap: '#68c3ff', capShade: '#488ed6', tagBg: '#99d6ff', main: '#68c3ff', core: '#e8f8ff',
     fx: ['#68c3ff','#aee3ff','#e6f6ff','#ffffff'], smoke: ['#9ed8ff','#d9f1ff','#ffffff'] },
-  { id: 2, tag: '2★ UNCOMMON',   cap: '#5ce09e', capShade: '#37a86f', tagBg: '#82f2b8', main: '#5ce09e', core: '#e6fff2',
+  { id: 2, tag: '2 UNCOMMON',   cap: '#5ce09e', capShade: '#37a86f', tagBg: '#82f2b8', main: '#5ce09e', core: '#e6fff2',
     fx: ['#5ce09e','#adffd5','#ffe878','#ffffff'], smoke: ['#87f0ba','#d6ffea','#ffffff'] },
-  { id: 3, tag: '3★ RARE',       cap: '#b07aff', capShade: '#7844cc', tagBg: '#c59cff', main: '#b07aff', core: '#f3e8ff',
+  { id: 3, tag: '3 RARE',       cap: '#b07aff', capShade: '#7844cc', tagBg: '#c59cff', main: '#b07aff', core: '#f3e8ff',
     fx: ['#b07aff','#ddc2ff','#ff9ae8','#ffffff'], smoke: ['#c79eff','#eadbff','#ffffff'] },
-  { id: 4, tag: '4★ SUPER RARE', cap: '#ff5268', capShade: '#bd243c', tagBg: '#ff7a8c', main: '#ff5268', core: '#fff1c2',
+  { id: 4, tag: '4 SUPER RARE', cap: '#ff5268', capShade: '#bd243c', tagBg: '#ff7a8c', main: '#ff5268', core: '#fff1c2',
     fx: ['#ff5268','#ff99a8','#ffbe55','#fff0b3','#ffffff'], smoke: ['#ff7588','#ffb494','#ffe8a6','#ffffff'] },
-  { id: 5, tag: '5★ MYTHICAL',   cap: 'holo',    capShade: '#a3aed6', tagBg: 'holo',    main: '#dce8ff', core: '#ffffff',
+  { id: 5, tag: '5 MYTHICAL',   cap: 'holo',    capShade: '#a3aed6', tagBg: 'holo',    main: '#dce8ff', core: '#ffffff',
     fx: ['#eef4ff','#a6e4ff','#ffb8ee','#b5ffd8','#fff0a6','#cfb5ff','#ffffff'], smoke: ['#e8efff','#c2ecff','#ffd4f4','#fff5c4','#ffffff'] },
 ];
 
@@ -120,7 +120,7 @@ const TOON_FRAG = /* glsl */`
 `;
 
 let _pid = 1;
-if (GN_LANG === 'id') ["1★ BIASA", "2★ LUMAYAN", "3★ LANGKA", "4★ SUPER LANGKA", "5★ LEGENDA"].forEach((tag, i) => { TIERS[i + 1].tag = tag; });
+if (GN_LANG === 'id') ["1 BIASA", "2 LUMAYAN", "3 LANGKA", "4 SUPER LANGKA", "5 LEGENDA"].forEach((tag, i) => { TIERS[i + 1].tag = tag; });
 export const nextPid = () => _pid++;
 
 export function toonMat({

@@ -356,7 +356,7 @@
         }
         if ((state.endlessWave - 1) % 2 === 0) {
           meta.bonusStars += 1;
-          showToast(`Wave ${state.endlessWave}! +4 Tembak, +12d & +1 ★!`, 2300);
+          showToast(`Wave ${state.endlessWave}! +4 Tembak, +12d & +1 !`, 2300);
         } else {
           showToast(`Wave ${state.endlessWave}! +4 Tembak & +12 Detik!`, 2100);
         }
@@ -429,7 +429,7 @@
           const _enKl = settings.lang === 'en'; const winner = p1 > p2 ? `${p1Nm.toUpperCase()} ${_enKl ? 'WINS!' : 'MENANG!'}` : (p2 > p1 ? `${p2Nm.toUpperCase()} ${_enKl ? 'WINS!' : 'MENANG!'}` : (_enKl ? 'DRAW!' : 'SERI!'));
           document.getElementById('end-badge').textContent = 'DUEL 1 vs 1';
           document.getElementById('end-title').textContent = winner;
-          document.getElementById('end-stars').innerHTML = `<span class="on">★</span><span class="on">★</span><span class="on">★</span>`;
+          document.getElementById('end-stars').innerHTML = `<span class="on"></span><span class="on"></span><span class="on"></span>`;
           document.getElementById('end-subtitle').textContent = settings.lang === 'en' ? `Final Score: ${p1Nm} (${p1}) vs ${p2Nm} (${p2})` : `Skor Akhir: ${p1Nm} (${p1}) vs ${p2Nm} (${p2})`;
           document.getElementById('end-lbl-col').textContent = `${p1Nm.slice(0, 8)} : ${p2Nm.slice(0, 8)}`;
           document.getElementById('end-lbl-shots').textContent = 'Mode';
@@ -448,7 +448,7 @@
           saveMeta();
           document.getElementById('end-badge').textContent = `Endless • Wave ${state.endlessWave}`;
           document.getElementById('end-title').textContent = t('loseTitle');
-          document.getElementById('end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('end-subtitle').textContent =
             settings.lang === 'en'
               ? `Best Wave: ${meta.klEndless.bestWave} • Best Marbles: ${meta.klEndless.bestScore}`
@@ -463,7 +463,7 @@
           }
           document.getElementById('end-badge').textContent = `${t('dailyTitle')} • ${getTodayKey()}`;
           document.getElementById('end-title').textContent = isVictory ? t('winTitle') : t('loseTitle');
-          document.getElementById('end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earnedStars ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earnedStars ? 'on' : ''}"></span>`).join('');
           document.getElementById('end-subtitle').textContent = isVictory ? t('winSub') : t('loseSub');
           document.getElementById('end-collected').textContent = `${state.collectedCount}/${state.totalTargets}`;
           document.getElementById('end-shots').textContent = String(state.shotsRemaining);
@@ -499,7 +499,7 @@
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isVictory ? t('winTitle') : loseT);
           document.getElementById('end-stars').innerHTML = [1, 2, 3]
-            .map(n => `<span class="${n <= earnedStars ? 'on' : ''}">★</span>`).join('');
+            .map(n => `<span class="${n <= earnedStars ? 'on' : ''}"></span>`).join('');
           document.getElementById('end-subtitle').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You collected ${pct}% of the marbles. Try again for 3 stars!` : `Level lulus! Kamu dapat ${pct}% kelereng. Coba lagi buat 3 bintang!`)
             : (isVictory ? (state.level >= TOTAL_LEVELS ? t('allClear') : t('winSub')) : loseS);

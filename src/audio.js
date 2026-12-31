@@ -228,10 +228,17 @@ export function audio(opt){
    hit(133,62,.14,k==='kick'?.29:.07);hit(675,.7,.13,.098,0,'noise')
   }else{hit(870,364,.058,.05);hit(2350,1,.047,.058,0,'noise')}
  }
- document.addEventListener('pointerdown',e=>{if(e.target.closest?.('button'))effect('click')},true)
- return {start,sync,position,effect,stop(){active=false;sync()
+ const tap=e=>{if(e.target.closest?.('button'))effect('click')}
+ document.addEventListener('pointerdown',tap,true)
+ return {start,sync,position,effect,
+   dispose(){
+    document.removeEventListener('pointerdown',tap,true)
+    this.stop()
+    if(ctx&&ctx.state!=='closed')ctx.close().catch(()=>{})
+   },
+   stop(){active=false;sync()
     if(ctx){
-     for(const p of [seaFilter.frequency,wind.rotor.g.gain,wind.oceanFloor.g.gain]) {
+     for(const p of [seaFilter.frequency,engineGain.gain,...Object.values(wind).map(v=>v.g.gain)]) {
        p.cancelScheduledValues(ctx.currentTime)
        p.setValueAtTime(p===seaFilter.frequency?20300:0,ctx.currentTime)
      }

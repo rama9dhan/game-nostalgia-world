@@ -81,7 +81,7 @@
         document.getElementById('btn-lym-continue').textContent = t('continueLvl')(meta.lyLevels.highestUnlocked);
         const done = isDailyDone('layangan');
         const db = document.getElementById('ly-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('ly-daily-sub').textContent = getTodayKey();
         document.getElementById('ly-endless-badge').textContent = `Best ${meta.lyEndless.bestCuts}`;
@@ -114,7 +114,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.lyLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startLayanganMatch('level', lvl); });
           } else {
@@ -247,7 +247,7 @@
           saveMeta();
           document.getElementById('ly-end-badge').textContent = 'Langit Endless';
           document.getElementById('ly-end-title').textContent = settings.lang === 'en' ? 'LINE CUT!' : 'BENANG PUTUS!';
-          document.getElementById('ly-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('ly-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('ly-end-sub').textContent = t('lyEndlessSub')(ly.cuts);
           document.getElementById('ly-end-cuts').textContent = String(ly.cuts);
           document.getElementById('ly-end-line').textContent = String(meta.lyEndless.bestCuts);
@@ -280,7 +280,7 @@
           document.getElementById('ly-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE DUEL!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'CUT! YOU WIN!' : 'PUTUS! MENANG!') : (ly.timedOut ? (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!') : (settings.lang === 'en' ? 'LINE SNAPPED!' : 'BENANG PUTUS!')));
-          document.getElementById('ly-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('ly-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('ly-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! ${pct}% duel progress (${ly.cuts}/${ly.rivalsReq} cut). Try again for 3 stars!` : `Level lulus! Progres duel ${pct}% (${ly.cuts}/${ly.rivalsReq} putus). Coba lagi buat 3 bintang!`)
             : (isWin ? t('lyWinSub') : t('lyLoseSub'));
@@ -434,7 +434,7 @@
               gnClimax({ x: hit.x, y: hit.y, text: 'PUTUS!!', color: '#fde047', hitStop: 0.070, shake: 8.2, ringR: 96, sparks: 22, size: 30 });
               if (ly.mode === 'endless' && ly.cuts % 2 === 0) {
                 meta.bonusStars += 1; saveMeta();
-                showToast(`${ly.cuts} Layangan Putus! +1 ★ Bonus!`, 2000);
+                showToast(`${ly.cuts} Layangan Putus! +1  Bonus!`, 2000);
               }
               lyUpdateHud(true);
             } else if (pl.hp <= 0) {
@@ -443,7 +443,7 @@
               ly.pauseTimer = 1.25;
               sound.playGelasanClash(true);
               doVibrate([25, 30, 30]);
-              ly.popTexts.push({ x: hit.x, y: hit.y - 24, vy: -42, text: 'BENANGMU PUTUS! ✦', color: '#ff8c7a', life: 0, maxLife: 1.1 });
+              ly.popTexts.push({ x: hit.x, y: hit.y - 24, vy: -42, text: 'BENANGMU PUTUS! ', color: '#ff8c7a', life: 0, maxLife: 1.1 });
             }
           }
         }
@@ -709,8 +709,8 @@
           c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(bx, by, bw, 10);
           c.fillStyle = ly.player.heat > 0.78 ? '#ef4444' : (ly.player.pulling ? '#f59e0b' : '#4ade80');
           c.fillRect(bx, by, bw * ly.player.heat, 10);
-          c.fillStyle = '#fff8e6'; c.font = '800 9.5px "Zen Maru Gothic", sans-serif'; c.textAlign = 'center';
-          c.fillText(ly.player.pulling ? '▲ TARIK GELASAN' : ' ULUR (DINGIN)', w * 0.5, by + 22);
+          c.fillStyle = '#fff8e6'; c.font = '800 9.5px GNWMarks,"Zen Maru Gothic", sans-serif'; c.textAlign = 'center';
+          c.fillText(ly.player.pulling ? ' TARIK GELASAN' : ' ULUR (DINGIN)', w * 0.5, by + 22);
         }
 
         for (const p of ly.particles) {

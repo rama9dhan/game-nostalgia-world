@@ -134,7 +134,7 @@
 
         const done = isDailyDone('wadah');
         const db = document.getElementById('wd-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('wd-daily-sub').textContent = getTodayKey();
 
@@ -165,7 +165,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.wdLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startWadahMatch('level', lvl); });
           } else {
@@ -384,7 +384,7 @@
           saveMeta();
           document.getElementById('wd-end-badge').textContent = `Lapak Endless • Wave ${wd.wave}`;
           document.getElementById('wd-end-title').textContent = settings.lang === 'en' ? 'OUT OF BALLS!' : 'BOLA HABIS!';
-          document.getElementById('wd-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('wd-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('wd-end-sub').textContent = t('wdEndlessSub')(wd.wave, wd.score);
           document.getElementById('wd-end-score').textContent = String(wd.score);
           document.getElementById('wd-end-target').textContent = String(meta.wdEndless.bestScore);
@@ -423,7 +423,7 @@
           document.getElementById('wd-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'SPLASH! YOU WIN!' : 'PLUNG! MENANG!') : (wd.timedOut ? (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS') : (settings.lang === 'en' ? 'OUT OF BALLS' : 'BOLA HABIS')));
-          document.getElementById('wd-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('wd-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('wd-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You reached ${pct}% of the score goal. Try again for more stars!` : `Level lulus! Kamu mencapai ${pct}% target poin. Coba lagi buat bintang lebih banyak!`)
             : (isWin ? t('wdWinSub') : t('wdLoseSub'));
@@ -466,9 +466,9 @@
           wd.coinsLeft += 2;
           wdSpawnPop(cup.x, cup.y - cup.rimZ - 16, settings.lang === 'en' ? `JACKPOT! +${pts} (+2 BALLS)` : `JACKPOT! +${pts} (+2 BOLA)`, '#ffe066');
         } else if (isTrick) {
-          wdSpawnPop(cup.x, cup.y - cup.rimZ - 16, settings.lang === 'en' ? (cup.isGold ? `GOLD BOUNCE! +${pts} ★` : `BOUNCE IN! +${pts}`) : (cup.isGold ? `PANTUL EMAS! +${pts} ★` : `PANTUL PLUNG! +${pts}`), '#a7f3d0');
+          wdSpawnPop(cup.x, cup.y - cup.rimZ - 16, settings.lang === 'en' ? (cup.isGold ? `GOLD BOUNCE! +${pts} ` : `BOUNCE IN! +${pts}`) : (cup.isGold ? `PANTUL EMAS! +${pts} ` : `PANTUL PLUNG! +${pts}`), '#a7f3d0');
         } else {
-          wdSpawnPop(cup.x, cup.y - cup.rimZ - 16, settings.lang === 'en' ? (cup.isGold ? `GOLD! +${pts} ★` : `SPLASH IN! +${pts}`) : (cup.isGold ? `EMAS! +${pts} ★` : `PLUNG! +${pts}`), cup.isGold ? '#ffe066' : '#7cf7ff');
+          wdSpawnPop(cup.x, cup.y - cup.rimZ - 16, settings.lang === 'en' ? (cup.isGold ? `GOLD! +${pts} ` : `SPLASH IN! +${pts}`) : (cup.isGold ? `EMAS! +${pts} ` : `PLUNG! +${pts}`), cup.isGold ? '#ffe066' : '#7cf7ff');
         }
         wdUpdateHud(true);
       }
@@ -695,7 +695,7 @@
           wd.coinsLeft = Math.min(12, wd.coinsLeft + 5);
           wd.targetScore += 45 + wd.wave * 10;
           if (wd.wave > meta.wdEndless.bestWave) meta.wdEndless.bestWave = wd.wave;
-          if (wd.wave % 2 === 1) { meta.bonusStars += 1; saveMeta(); showToast(`Wave ${wd.wave}! +5 Bola & +1 ★ Bonus!`, 2200); }
+          if (wd.wave % 2 === 1) { meta.bonusStars += 1; saveMeta(); showToast(`Wave ${wd.wave}! +5 Bola & +1  Bonus!`, 2200); }
           else showToast(`Wave ${wd.wave}! +5 Bola Bonus!`, 2000);
           document.getElementById('wd-hud-tag').textContent = `WAVE ${wd.wave}`;
           const nextSpec = buildWadahLevelSpec(Math.min(WD_TOTAL_LEVELS, wd.wave * 4));
@@ -813,9 +813,9 @@
           c.beginPath(); c.ellipse(0, rimY, r * 1.03, ry * 1.05, 0, 0, Math.PI * 2); c.fill();
           c.strokeStyle = '#cbd5e1'; c.lineWidth = 2.2; c.stroke();
           c.fillStyle = '#f8fafc';
-          c.font = `900 ${Math.round(r * 0.58)}px "Zen Maru Gothic", sans-serif`;
+          c.font = `900 ${Math.round(r * 0.58)}px GNWMarks,"Zen Maru Gothic", sans-serif`;
           c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText('✕', 0, rimY);
+          c.fillText('', 0, rimY);
         } else {
           // Inner back rim + shimmering water surface
           const waterY = rimY + 2.5;
@@ -877,14 +877,14 @@
           c.beginPath(); c.ellipse(0, rimY, r * 0.98, ry, 0, 0.05, Math.PI - 0.05); c.stroke();
 
           // Points badge on front of cup
-          const numTxt = cup.isGold ? '★35' : String(cup.pts);
+          const numTxt = cup.isGold ? '35' : String(cup.pts);
           // Front colored band spans from lower rim edge (rimY + ry) down to bottom curve (+0.12 * r)
           const wallTop = rimY + ry + 1.5;
           const wallBot = r * 0.12;
           const bandH = Math.max(8, wallBot - wallTop);
           const numY = wallTop + bandH * 0.50;
           const fSize = Math.max(8.5, Math.min(r * 0.38, bandH * 0.72));
-          c.font = `900 ${fSize.toFixed(1)}px "Zen Maru Gothic", sans-serif`;
+          c.font = `900 ${fSize.toFixed(1)}px GNWMarks,"Zen Maru Gothic", sans-serif`;
           c.textAlign = 'center'; c.textBaseline = 'middle';
           if (!cup.isGold) {
             c.strokeStyle = 'rgba(18, 12, 24, 0.58)';

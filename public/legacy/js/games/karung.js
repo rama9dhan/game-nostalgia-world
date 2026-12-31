@@ -217,7 +217,7 @@
           if (!isOwned) {
             const costLbl = document.createElement('span');
             costLbl.className = 'dot-cost';
-            costLbl.textContent = `${ch.cost}★`;
+            costLbl.textContent = `${ch.cost}`;
             item.appendChild(costLbl);
           }
           wrap.appendChild(item);
@@ -267,7 +267,7 @@
         document.getElementById('btn-krm-continue').textContent = t('continueLvl')(meta.krLevels.highestUnlocked);
         const done = isDailyDone('karung');
         const db = document.getElementById('kr-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('kr-daily-sub').textContent = getTodayKey();
         document.getElementById('kr-endless-badge').textContent = `Best ${meta.krEndless.bestDist}m`;
@@ -306,7 +306,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.krLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startKarungMatch('level', lvl); });
           } else {
@@ -330,7 +330,7 @@
           dEl.textContent = `${Math.min(kr.spec.distM, Math.max(distM, d2))}/${kr.spec.distM}m`;
           const n1 = kr.player.playerName || 'P1';
           const n2 = kr.player2.playerName || 'P2';
-          pEl.textContent = distM === d2 ? (settings.lang === 'en' ? 'TIE' : 'SERI') : (distM > d2 ? `${n1} ▲` : `${n2} ▲`);
+          pEl.textContent = distM === d2 ? (settings.lang === 'en' ? 'TIE' : 'SERI') : (distM > d2 ? `${n1} ` : `${n2} `);
           pEl.classList.toggle('low', d2 > distM);
         } else {
           dEl.textContent = `${Math.min(kr.spec.distM, distM)}/${kr.spec.distM}m`;
@@ -549,7 +549,7 @@
           if (isSweet) {
             kr.popTexts.push({
               x: p.x, y: 82, lane: p.lane, vy: 36,
-              text: settings.lang === 'en' ? (p.streak >= 3 ? `AWESOME x${p.streak}! ▲` : 'PERFECT HOP! ✦') : (p.streak >= 3 ? `MANTAP x${p.streak}! ▲` : 'LOMPAT PAS! ✦'),
+              text: settings.lang === 'en' ? (p.streak >= 3 ? `AWESOME x${p.streak}! ` : 'PERFECT HOP! ') : (p.streak >= 3 ? `MANTAP x${p.streak}! ` : 'LOMPAT PAS! '),
               color: '#ffe066', life: 0, maxLife: 0.8
             });
           }
@@ -576,7 +576,7 @@
             pvpWinner === 1 ? (enP ? `${p1Name.toUpperCase()} WINS!` : `${p1Name.toUpperCase()} MENANG!`) :
             pvpWinner === 2 ? (enP ? `${p2Name.toUpperCase()} WINS!` : `${p2Name.toUpperCase()} MENANG!`) :
             (enP ? 'PHOTO FINISH!' : 'SERI!');
-          document.getElementById('kr-end-stars').innerHTML = `<span class="on">★</span><span class="on">★</span><span class="on">★</span>`;
+          document.getElementById('kr-end-stars').innerHTML = `<span class="on"></span><span class="on"></span><span class="on"></span>`;
           document.getElementById('kr-end-sub').textContent = enP ? 'What a race! Ready for a rematch?' : 'Balapan yang seru! Mau tanding ulang?';
           document.getElementById('kr-end-pos').textContent = pvpWinner === 1 ? p1Name : (pvpWinner === 2 ? p2Name : (enP ? 'TIE' : 'SERI'));
           document.getElementById('kr-end-time').textContent = `${kr.elapsed.toFixed(1)}s`;
@@ -586,7 +586,7 @@
           saveMeta();
           document.getElementById('kr-end-badge').textContent = enP ? 'Sack Marathon' : 'Maraton Karung';
           document.getElementById('kr-end-title').textContent = enP ? "TIME'S UP!" : 'WAKTU HABIS!';
-          document.getElementById('kr-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('kr-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('kr-end-sub').textContent = t('krEndlessSub')(distM);
           document.getElementById('kr-end-pos').textContent = `${distM}m`;
           document.getElementById('kr-end-time').textContent = `${meta.krEndless.bestDist}m`;
@@ -608,7 +608,7 @@
           }
           document.getElementById('kr-end-badge').textContent = kr.mode === 'daily' ? `${t('dailyTitle')} • ${getTodayKey()}` : `Level ${kr.level}`;
           document.getElementById('kr-end-title').textContent = cleared ? (enP ? `${rank === 1 ? '1ST' : rank === 2 ? '2ND' : '3RD'} PLACE!` : `JUARA ${rank}!`) : (enP ? `FINISHED #${rank}` : `FINIS KE-${rank}`);
-          document.getElementById('kr-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('kr-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('kr-end-sub').textContent = rank === 1 ? t('krWinSub') : (cleared ? (enP ? 'Top 3 finish! Level cleared.' : 'Masuk 3 besar! Level kebuka.') : t('krLoseSub'));
           document.getElementById('kr-end-pos').textContent = `#${rank}`;
           document.getElementById('kr-end-time').textContent = `${kr.elapsed.toFixed(1)}s`;
@@ -1660,7 +1660,7 @@
           if (hp.tag) {
             const tagY = isFlatOnGround ? (-dh * 0.68) : (-dh * 0.94);
             const label = hp.tag.length > 10 ? hp.tag.slice(0, 9) + '…' : hp.tag;
-            c.font = `900 ${Math.round(9.2 * s)}px sans-serif`;
+            c.font = `900 ${Math.round(9.2 * s)}px GNWMarks,sans-serif`;
             const tw = Math.max(26 * s, c.measureText(label).width + 12 * s);
             c.fillStyle = hp.isP2 ? '#2563eb' : '#dc3528';
             c.strokeStyle = '#fffaf0'; c.lineWidth = 1.6;
@@ -1736,7 +1736,7 @@
             if (hp.tag) {
               const tagY = -dh - 10 * s;
               const label = hp.tag.length > 10 ? hp.tag.slice(0, 9) + '…' : hp.tag;
-              c.font = `900 ${Math.round(9.2 * s)}px sans-serif`;
+              c.font = `900 ${Math.round(9.2 * s)}px GNWMarks,sans-serif`;
               const tw = Math.max(26 * s, c.measureText(label).width + 12 * s);
               c.fillStyle = hp.isP2 ? '#2563eb' : '#dc3528';
               c.strokeStyle = '#fffaf0'; c.lineWidth = 1.6;
@@ -1825,7 +1825,7 @@
         if (hp.tag) {
           const tagY = -sh - 56 * s;
           const label = hp.tag.length > 10 ? hp.tag.slice(0, 9) + '…' : hp.tag;
-          c.font = `900 ${Math.round(9.2 * s)}px sans-serif`;
+          c.font = `900 ${Math.round(9.2 * s)}px GNWMarks,sans-serif`;
           const tw = Math.max(26 * s, c.measureText(label).width + 12 * s);
           c.fillStyle = hp.isP2 ? '#2563eb' : '#dc3528';
           c.strokeStyle = '#fffaf0'; c.lineWidth = 1.6;
@@ -2056,7 +2056,7 @@
         }
         if (label) {
           c.fillStyle = accent || '#fffaf0'; c.strokeStyle = '#241307'; c.lineWidth = 2.6;
-          c.font = '900 10px sans-serif'; c.textAlign = 'left';
+          c.font = '900 10px GNWMarks,sans-serif'; c.textAlign = 'left';
           c.strokeText(label, bx + 4, by - 8); c.fillText(label, bx + 4, by - 8);
         }
       }
@@ -2474,7 +2474,7 @@
           // Wooden START sign above fence
           c.fillStyle = '#2e7d32'; c.strokeStyle = ink; c.lineWidth = 1.6;
           c.beginPath(); c.roundRect(startX - 24, trackTop - 22, 48, 17, 3); c.fill(); c.stroke();
-          c.fillStyle = '#fffaf0'; c.font = '900 10.5px sans-serif'; c.textAlign = 'center';
+          c.fillStyle = '#fffaf0'; c.font = '900 10.5px GNWMarks,sans-serif'; c.textAlign = 'center';
           c.fillText('START', startX, trackTop - 10);
           c.restore();
         }
@@ -2486,7 +2486,7 @@
           c.strokeStyle = 'rgba(255, 250, 236, 0.45)'; c.lineWidth = 2.4;
           c.beginPath(); c.moveTo(mx, trackTop + 4); c.lineTo(mx, trackBot + 6); c.stroke();
           c.fillStyle = '#fff8e6'; c.strokeStyle = 'rgba(59, 36, 18, 0.75)'; c.lineWidth = 2.5;
-          c.font = '900 10.5px monospace'; c.textAlign = 'center';
+          c.font = '900 10.5px GNWMarks,monospace'; c.textAlign = 'center';
           c.strokeText(`${m}m`, mx, trackTop + 15); c.fillText(`${m}m`, mx, trackTop + 15);
         }
 
@@ -2538,7 +2538,7 @@
             // Wooden FINISH board above fence
             c.fillStyle = '#e5c083'; c.strokeStyle = ink; c.lineWidth = 1.6;
             c.beginPath(); c.roundRect(fx - 22, trackTop - 22, 56, 17, 3); c.fill(); c.stroke();
-            c.fillStyle = '#4a250d'; c.font = '900 10.5px sans-serif'; c.textAlign = 'center';
+            c.fillStyle = '#4a250d'; c.font = '900 10.5px GNWMarks,sans-serif'; c.textAlign = 'center';
             c.fillText('FINISH', fx + 6, trackTop - 10);
             // Striped pole
             const poleH = trackBot - trackTop + 12;
@@ -2671,7 +2671,7 @@
           c.rotate(pal.tilt * (1 - prog * 0.45));
           c.scale(popSc, popSc);
           const fSize = Math.round((isGo ? 76 : 108) * s);
-          c.font = `900 ${fSize}px "Bangers", "Zen Maru Gothic", system-ui, sans-serif`;
+          c.font = `900 ${fSize}px GNWMarks,"Bangers", "Zen Maru Gothic", system-ui, sans-serif`;
           c.textAlign = 'center';
           c.textBaseline = 'middle';
           c.lineJoin = 'round';
@@ -2703,7 +2703,7 @@
             const hintTxt = chargingNow
               ? (enCd ? 'READY! RELEASE ON GO!' : 'SIAP! LEPAS PAS MULAI!')
               : (enCd ? 'Hold button to charge your start!' : 'Tahan tombol buat ancang-ancang!');
-            c.font = `800 ${Math.round(13.5 * s)}px system-ui, -apple-system, sans-serif`;
+            c.font = `800 ${Math.round(13.5 * s)}px GNWMarks,system-ui, -apple-system, sans-serif`;
             const tw = c.measureText(hintTxt).width;
             const pw = tw + 26 * s, ph = 28 * s, py = 62 * s;
             c.fillStyle = chargingNow ? 'rgba(22, 163, 74, 0.92)' : 'rgba(28, 18, 12, 0.84)';

@@ -41,7 +41,12 @@ export async function act(id) {
   }
   switch (id) {
     case 'karung':
-      for (let i = 0; i < 120 && kr.countdown > 0; i++) await sleep(90)
+      for (let i=0;i<250;i++){
+          const skip=document.getElementById('btn-gn-coach-skip')
+          if(skip?.offsetWidth)skip.click()
+          if(kr.phase==='playing'&&kr.countdown<=0)break
+          await sleep(80)
+        }
       key('Space')
       await sleep(340)
       const charge = kr.player.charge

@@ -16,8 +16,6 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
   panel.hidden = true
   hud.append(panel)
   const hint = hud.querySelector('#hint')
-  let spin=0,lift=0,stamp=0
-  let roll=0,lastAz=0
   const mode = () => modes[opt.camera] || modes.third
   let clean = false,
     az = 0,
@@ -28,8 +26,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     height,
     fov,
     arm = 100
-  let shoulderOffset=0,freeMode=opt.camera==='pov'?'third':opt.camera,targetYaw=0,targetPitch=0
-  let leadX = 0, leadZ = 0, drifting = false
+  let freeMode=opt.camera==='pov'?'third':opt.camera,targetYaw=0,targetPitch=0
   let dragging = false,
     active = false
   const touches = new Map()
@@ -37,27 +34,18 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     dir = new T.Vector3(),
     hit = new T.Vector3()
   const ray = new T.Ray(origin, dir)
-  const testDir=new T.Vector3(),probe=new T.Ray(origin,testDir)
-  const escapeDir=new T.Vector3(),escapeAngles=[0,.56,-.56,1.13,-1.13,1.77,-1.77,2.46,-2.46],escapeHeights=[.64,1.11,1.36]
   const clampPitch=v=>opt.camera==='pov'?clamp(v,-1.47,1.47):clamp(v,-.76,1.42)
-  let escaping=false
   function clearance(ray,reach){
     let dist=reach
     for(const b of solids)if(!b.containsPoint(origin)&&ray.intersectBox(b,hit))dist=Math.min(dist,hit.distanceTo(origin)-.25)
     return dist
   }
   function align(yaw) {
-    spin=lift=shoulderOffset=targetPitch=0;targetYaw=az = wrap(yaw - Math.PI)
+    targetPitch=0;targetYaw=az = wrap(yaw - Math.PI)
     pitch = 0
     zoom = 1
     ;[range, tilt, height, fov] = mode()
-    leadX = leadZ = 0
     arm = range
-  }
-  function drift(yaw,dt) {
-    leadX = damp(leadX,.35*Math.sin(yaw),5,dt)
-    leadZ = damp(leadZ,.35*Math.cos(yaw),5,dt)
-    drifting = true
   }
   function paint() {
     const { t } = menu(opt)
@@ -89,7 +77,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     if(k==='pov'||k==='third'){
       if(opt.camera!=='pov')freeMode=opt.camera
       opt.camera=k==='pov'?'pov':freeMode
-      targetPitch=pitch=spin=lift=0
+      targetPitch=pitch=0
       targetYaw=az
       stop();save()
     } else if (k === 'clean') {
@@ -112,7 +100,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     else if (Object.hasOwn(modes, k)) {
       opt.camera = k
       zoom = 1
-      pitch = 0
+      targetPitch = pitch = 0
       panel.hidden = true
       save()
     } else stop()
@@ -125,7 +113,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     if (!active || e.target !== hud) return
     panel.hidden = true
     if (!touches.size) dragging = false
-    stamp=e.timeStamp;spin=lift=0;touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
     hud.setPointerCapture(e.pointerId)
   }
   hud.onpointermove = (e) => {
@@ -141,10 +129,6 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     if (d) adjust(d / Math.max(1, pinch()))
     else {
       const factor = ((0.45 + opt.sensitivity * 1.3) * 3.7) / Math.min(970, innerWidth)
-      const sec=clamp((e.timeStamp-stamp)*.001,.009,.07)
-      stamp=e.timeStamp
-      spin=.55*spin-.45*clamp(dx*factor/sec,-4,4)
-      lift=.55*lift+.45*clamp(dy*factor*.63/sec,-2.1,2.1)
       targetYaw = wrap(targetYaw - dx * factor)
       targetPitch=clampPitch(targetPitch+dy*factor*.63)
     }
@@ -159,8 +143,10 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     align,
     command,
     stop,
-    follow(yaw, dt) {
-      drift(yaw, dt)
+    // Advance the orbit once, before physics substeps sample this frame's heading.
+    aim(dt) {
+      az=wrap(az+wrap(targetYaw-az)*(1-Math.exp(-38*dt)))
+      pitch=damp(pitch,clampPitch(targetPitch),31,dt)
     },
     enable(on) {
       active = on
@@ -196,73 +182,21 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
         const m = mode(),
           portrait = clamp(1 - cam.aspect, 0, 0.62)
         const ease = (a, b) => (dt <= 0.001 ? b : damp(a, b, 10, dt))
-        if(!touches.size){
-          const decay=Math.exp(-dt*9.6)
-          targetYaw=wrap(targetYaw+spin*(1-decay)/9.6)
-          targetPitch=clampPitch(targetPitch+lift*(1-decay)/9.6)
-          spin*=decay;lift*=decay
-        }else if(performance.now()-stamp>92)spin=lift=0
-        const pov=opt.camera==='pov'
-        const lag=1-Math.exp(-dt*(touches.size?33:20))
-        az=wrap(az+wrap(targetYaw-az)*lag)
-        pitch=damp(pitch,clampPitch(targetPitch),24,dt)
         const cycling = hero.userData.riding
         range = ease(range, (cycling ? m[0]*.99 : m[0]) * zoom)
         tilt = ease(tilt, 1.51*Math.tanh((m[1]+pitch)/1.51))
         height = ease(height, cycling ? .76 : m[2])
-        const motion=Math.min(1,(hero.userData.speed||0)/6)
-        fov = ease(fov, m[3]+2.5*motion)
-        roll=damp(roll,clamp(wrap(az-lastAz)/Math.max(dt,.01)*.024,-.06,.06)*motion,5,dt)
-        lastAz=az
+        fov = ease(fov,m[3])
         cam.fov = fov + portrait * 29
-        if (!drifting) { leadX=ease(leadX,0); leadZ=ease(leadZ,0) }
-        drifting=false
-        origin.set(x+leadX, Math.max(.21,height+hero.position.y), z+leadZ)
+        origin.set(x, Math.max(.21,height+hero.position.y), z)
         dir.set(Math.sin(az) * Math.cos(tilt), Math.sin(tilt), Math.cos(az) * Math.cos(tilt))
         const reach = range + portrait * .8
-        let adjust=0
-        const ux=Math.sin(az),uz=Math.cos(az)
-        for(const [px,pz,r] of solids.poles||[]){
-          const dx=px-origin.x,dz=pz-origin.z,d=dx*ux+dz*uz
-          if(d<.38||d>reach*Math.cos(tilt)+r)continue
-          const lateral=dx*uz-dz*ux
-          // Clearance grows near the camera to keep poles outside the face.
-          const margin=.20+.072*d
-          if(Math.abs(lateral)>r+margin)continue
-          const side=Math.abs(lateral)<.075&&shoulderOffset?Math.sign(shoulderOffset):lateral>=0?-1:1
-          const turn=side*Math.atan2(r+margin-Math.abs(lateral),d)
-          if(Math.abs(turn)>Math.abs(adjust))adjust=turn
-        }
-        shoulderOffset=ease(shoulderOffset,clamp(adjust,-.59,.59))
-        dir.set(Math.sin(az+shoulderOffset)*Math.cos(tilt),Math.sin(tilt),Math.cos(az+shoulderOffset)*Math.cos(tilt))
-        let safe=clearance(ray,reach)
-        const minimum=Math.min(reach,2.32+portrait*.8)
-        // Prefer a raised view over a full-screen face next to a wall.
-        if(safe<minimum-.12&&!pov){
-          let best=-Infinity
-          if(!escaping)escapeDir.copy(dir)
-          for(const up of escapeHeights)for(const turn of escapeAngles){
-            testDir.set(Math.sin(az+turn)*Math.cos(up),Math.sin(up),Math.cos(az+turn)*Math.cos(up))
-            const r=clearance(probe,reach)
-            const rank=Math.min(r,minimum+.8)-.46*Math.abs(turn)-.62*Math.abs(up-tilt)+(escaping?1.62*testDir.dot(escapeDir):0)
-            if(rank>best){best=rank;dir.copy(testDir);safe=r}
-          }
-          escapeDir.lerp(dir,1-Math.exp(-8*dt)).normalize()
-          dir.copy(escapeDir)
-          safe=clearance(ray,reach)
-          escaping=true
-        }else if(escaping){
-          escapeDir.lerp(dir,1-Math.exp(-9*dt)).normalize()
-          if(escapeDir.dot(dir)>.998)escaping=false
-          else if(clearance(probe.set(origin,testDir.copy(escapeDir)),reach)>minimum-.15){
-            dir.copy(escapeDir);safe=clearance(ray,reach)
-          }
-        }
-        arm=Math.max(.84,Math.min(safe+.047,damp(arm,safe,safe>arm?6:28,dt)))
+        // Only shorten the boom. An obstruction must never change the input axes.
+        const safe=Math.max(.52,clearance(ray,reach))
+        arm=Math.min(safe+.06,damp(arm,safe,safe>arm?5.4:26,dt))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.position.y=Math.max(.28,.28+floorY(cam.position.x,cam.position.z),cam.position.y)
         cam.lookAt(origin)
-        cam.rotateZ(roll)
         hero.visible = true
       cam.updateProjectionMatrix()
     },

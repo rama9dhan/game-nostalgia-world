@@ -144,8 +144,8 @@
               tId: '2. Pemain, Mesin Gacha & Tombol Cari', dId: 'Ketuk ikon orang di kiri untuk lihat statistik Pemain Game Nostalgia, ketuk Mesin Gacha di tengah biar dipilihin game acak seru, atau ketuk kaca pembesar di kanan buat cari game cepat!',
               tEn: '2. Players, Gacha Machine & Search', dEn: 'Tap the people icon on the left to see Game Nostalgia Players stats, spin the Gacha Machine in the center for a fun random pick, or tap the search icon on the right to find any game fast!' },
             { sel: '#view-hub .star-pill', rect: [0.84, 0.06, 0.26, 0.08], gesture: 'tap',
-              tId: '3. Dompet Bintang ★ & Toko Skin', dId: 'Tiap level yang kamu kelarin kasih Bintang ★. Tap ikon Bintang ini buat buka Dompet Bintang, cek misi harian, dan belanja skin!',
-              tEn: '3. Star Wallet ★ & Skin Shops', dEn: 'Earn Stars ★ from every level. Tap this Star pill to open your Star Wallet, daily missions, and unlockable skins!' },
+              tId: '3. Dompet Bintang  & Toko Skin', dId: 'Tiap level yang kamu kelarin kasih Bintang . Tap ikon Bintang ini buat buka Dompet Bintang, cek misi harian, dan belanja skin!',
+              tEn: '3. Star Wallet  & Skin Shops', dEn: 'Earn Stars  from every level. Tap this Star pill to open your Star Wallet, daily missions, and unlockable skins!' },
             { sel: '#btn-hub-settings', rect: [0.10, 0.06, 0.16, 0.08], gesture: 'tap',
               tId: '4. Pengaturan, Bahasa & Save/Load', dId: 'Tap ikon gerigi ini buat atur suara, tema visual, bahasa ID/EN, FAQ, panduan ulang, serta Simpan & Muat progresmu kapan aja!',
               tEn: '4. Settings, Language & Save/Load', dEn: 'Tap the gear icon for sound, visual themes, ID/EN language, FAQ, this guide, and Save & Load progress backups anytime!' },
@@ -206,16 +206,16 @@
               tId: 'Incar Bebek Emas & Combo', dId: 'Tembakan beruntun tanpa meleset bikin COMBO naik terus! Kejar Bebek Emas bermahkota buat poin gede.',
               tEn: 'Chase Gold Ducks & Combos', dEn: 'Chain hits without missing to build a COMBO! Snipe crowned Golden Ducks for big bonus points.' },
             { bbRole: 'decoy', rect: [0.5, 0.66, 0.44, 0.20], gesture: 'avoid',
-              tId: 'Hindarin Papan Silang Merah', dId: 'Awas jangan sampai nembak papan silang merah ✕ ini, nanti combomu putus dan waktumu kepotong!',
-              tEn: 'Avoid Red X Boards', dEn: 'Hold your fire on this red ✕ board. Hitting it breaks your combo and drains your timer!' }
+              tId: 'Hindarin Papan Silang Merah', dId: 'Awas jangan sampai nembak papan silang merah  ini, nanti combomu putus dan waktumu kepotong!',
+              tEn: 'Avoid Red X Boards', dEn: 'Hold your fire on this red  board. Hitting it breaks your combo and drains your timer!' }
           ]
         },
         gimbot: {
           ghost: { id: 'Geser balok & tombol merah putar!', en: 'Move blocks & red button rotates!' },
           steps: [
             { sel: '#view-gimbot .gm-steer-group', rect: [0.24, 0.85, 0.44, 0.22], gesture: 'dpad',
-              tId: 'Tombol Arah Kuning', dId: 'Pakai ◄ dan ► buat geser balok ke kiri/kanan, ▼ buat turun cepat, dan ▲ buat langsung jatuhin balok (Hard Drop).',
-              tEn: 'Yellow D-Pad Controls', dEn: 'Use ◄ and ► to slide blocks, ▼ to drop faster, and ▲ to slam a block straight down (Hard Drop).' },
+              tId: 'Tombol Arah Kuning', dId: 'Pakai  dan  buat geser balok ke kiri/kanan,  buat turun cepat, dan  buat langsung jatuhin balok (Hard Drop).',
+              tEn: 'Yellow D-Pad Controls', dEn: 'Use  and  to slide blocks,  to drop faster, and  to slam a block straight down (Hard Drop).' },
             { sel: '#btn-gm-rotate', rect: [0.76, 0.85, 0.32, 0.22], gesture: 'tap',
               tId: 'Tombol Merah Putar Balok', dId: 'Tap tombol merah besar (atau tap langsung di layar LCD) buat muter bentuk balok biar pas nutupin celah!',
               tEn: 'Big Red Rotate Button', dEn: 'Hit the big red button (or tap the LCD screen) to spin blocks so they fit snug into gaps!' },
@@ -262,8 +262,8 @@
               tId: 'Pas di Tengah Biar Ngunci!', dId: 'Bikin gelangnya jatuh pas di tengah botol atau kotak hadiah biar langsung ngunci (RING IN!) dan nggak mental.',
               tEn: 'Center Your Aim to Lock In', dEn: 'Drop the ring squarely over a bottle or prize box so it hooks cleanly instead of bouncing off.' },
             { zone: 'gl:back', demo: 'gl:gold', rect: [0.5, 0.34, 0.72, 0.22], gesture: 'none',
-              tId: 'Incar Hadiah Emas & Cek Angin', dId: 'Hadiah Emas ★ kasih skor jumbo! Di level tinggi perhatikan arah angin supaya lemparanmu nggak melenceng.',
-              tEn: 'Grab Gold Prizes & Watch Wind', dEn: 'Golden Prizes ★ score huge points! On higher levels, check the wind breeze so your toss stays on target.' }
+              tId: 'Incar Hadiah Emas & Cek Angin', dId: 'Hadiah Emas  kasih skor jumbo! Di level tinggi perhatikan arah angin supaya lemparanmu nggak melenceng.',
+              tEn: 'Grab Gold Prizes & Watch Wind', dEn: 'Golden Prizes  score huge points! On higher levels, check the wind breeze so your toss stays on target.' }
           ]
         },
         buaya: {
@@ -298,8 +298,8 @@
               tId: 'Bisa Masuk Lewat Pantulan!', dId: 'Bola ping pong mantul seru di meja dan bibir gelas, kalau masuk lewat pantulan, kamu dapat bonus +5 PANTUL!',
               tEn: 'Bounce Shots Score Extra!', dEn: 'Ping pong balls bounce off the table and cup rims. Bank a bounce shot into a cup for a +5 BOUNCE bonus!' },
             { zone: 'wd:gold', demo: 'wd:gold', rect: [0.5, 0.34, 0.54, 0.20], gesture: 'none',
-              tId: 'Incar Gelas Emas ★', dId: 'Bidik Gelas Emas ★ (+35) buat skor besar dan hindarin gelas yang ketutup di level tinggi!',
-              tEn: 'Aim for Golden Cups ★', dEn: 'Sink Golden Cups ★ (+35) for huge points and watch out for lidded cups on higher levels!' }
+              tId: 'Incar Gelas Emas ', dId: 'Bidik Gelas Emas  (+35) buat skor besar dan hindarin gelas yang ketutup di level tinggi!',
+              tEn: 'Aim for Golden Cups ', dEn: 'Sink Golden Cups  (+35) for huge points and watch out for lidded cups on higher levels!' }
           ]
         },
         gasing: {
@@ -1088,7 +1088,7 @@
          --------------------------------------------------------------------- */
       function gnCoachDrawPillTag(c, x, y, text, bg, fg = '#fffaf0') {
         c.save();
-        c.font = '900 11px "Zen Maru Gothic", sans-serif';
+        c.font = '900 11px GNWMarks,"Zen Maru Gothic", sans-serif';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         const tw = c.measureText(text).width + 18;
@@ -1522,7 +1522,7 @@
             c.beginPath(); c.arc(ix, iy, 7 + Math.sin(p * 24) * 2, 0, Math.PI * 2); c.fill();
           } else {
             // Bold PUTUS!! burst at intersection
-            c.font = '900 18px system-ui, sans-serif';
+            c.font = '900 18px GNWMarks,system-ui, sans-serif';
             c.textAlign = 'center';
             c.lineWidth = 4;
             c.strokeStyle = '#7f1d1d';
@@ -1745,7 +1745,7 @@
             c.fillStyle = lg;
             c.fillRect(-13 * bs, -26 * bs, 26 * bs, 13 * bs);
             c.fillStyle = bCol;
-            c.font = `900 ${Math.max(5, Math.round(5.4 * bs))}px sans-serif`;
+            c.font = `900 ${Math.max(5, Math.round(5.4 * bs))}px GNWMarks,sans-serif`;
             c.textAlign = 'center';
             c.textBaseline = 'middle';
             c.fillText('BRAND', 0, -19.5 * bs);
@@ -1781,7 +1781,7 @@
             gnCoachDrawPillTag(c, bx, Math.max(box.top + 18, by - 76 * bs), 'RING IN!', '#16a34a');
           }
         } else if (demo === 'gl:gold') {
-          gnCoachDrawPillTag(c, cx, box.top + 15, en ? 'GOLD PRIZE ★ BONUS!' : 'HADIAH EMAS ★ SKOR JUMBO!', '#d97706');
+          gnCoachDrawPillTag(c, cx, box.top + 15, en ? 'GOLD PRIZE  BONUS!' : 'HADIAH EMAS  SKOR JUMBO!', '#d97706');
         }
 
 
@@ -1800,7 +1800,7 @@
           c.beginPath(); c.arc(cx, box.bottom - 14 - hit * (h * 0.44), 11, 0, Math.PI * 2); c.fill(); c.stroke();
           if (hit > 0.65) gnCoachDrawPillTag(c, cx, box.top + 20, en ? 'SMASH BOTTOM ROW!' : 'BIDIK BAWAH = AMBRUK!', '#16a34a');
         } else if (demo === 'kn:heavy') {
-          gnCoachDrawPillTag(c, cx, box.top + 20, en ? 'GOLD +1 BALL • FIRECRACKER ✦' : 'EMAS +1 BOLA • PETASAN ✦', '#d97706');
+          gnCoachDrawPillTag(c, cx, box.top + 20, en ? 'GOLD +1 BALL • FIRECRACKER ' : 'EMAS +1 BOLA • PETASAN ', '#d97706');
         }
 
         // Lempar Ping Pong
@@ -1817,7 +1817,7 @@
           c.beginPath(); c.arc(px, py, 8, 0, Math.PI * 2); c.fill(); c.stroke();
           if (p > 0.45) gnCoachDrawPillTag(c, cx, box.top + 20, en ? '+5 BOUNCE BONUS!' : '+5 BONUS PANTUL!', '#16a34a');
         } else if (demo === 'wd:gold') {
-          gnCoachDrawPillTag(c, cx, box.top + 18, en ? 'GOLDEN CUP ★ +35!' : 'GELAS EMAS ★ +35!', '#d97706');
+          gnCoachDrawPillTag(c, cx, box.top + 18, en ? 'GOLDEN CUP  +35!' : 'GELAS EMAS  +35!', '#d97706');
         }
 
         // Gear Crash (adapts to Portrait vertical vs Landscape horizontal stadium)
@@ -1863,7 +1863,7 @@
           if (p > 0.62) gnCoachDrawPillTag(c, cx, box.top + 20, demo === 'bx:burst' ? 'BURST FINISH!' : 'RING OUT!', '#dc2626');
         } else if (demo === 'gs:edge') {
           gnCoachDrawPillTag(c, cx, box.top + 20, en ? 'STAY INSIDE THE RING!' : 'JANGAN KELUAR GARIS!', '#d97706');
-          gnCoachDrawPillTag(c, cx, box.bottom - 18, en ? '✕ RING OUT' : '✕ KELUAR = RING OUT', '#dc2626');
+          gnCoachDrawPillTag(c, cx, box.bottom - 18, en ? ' RING OUT' : ' KELUAR = RING OUT', '#dc2626');
         } else if (demo === 'bx:pvp') {
           gnCoachDrawPillTag(c, cx, box.top + 22, en ? 'P2 TOP  vs  P1 BOTTOM' : 'P2 ATAS  vs  P1 BAWAH', '#b5482b');
         }
@@ -1969,13 +1969,13 @@
 
         // Kartu Remi
         else if (demo === 'rm:meld') {
-          const labels = ['7♠', '8♠', '9♠'];
+          const labels = ['7', '8', '9'];
           labels.forEach((lbl, i) => {
             const kx = cx - 44 + i * 44;
             const ky = cy - 10 - (i === 1 ? 6 : 0);
             c.fillStyle = '#fffaf0'; c.strokeStyle = '#16a34a'; c.lineWidth = 2.4;
             c.beginPath(); c.roundRect(kx - 18, ky - 24, 36, 48, 6); c.fill(); c.stroke();
-            c.fillStyle = '#1e293b'; c.font = '900 12px "Zen Maru Gothic", sans-serif';
+            c.fillStyle = '#1e293b'; c.font = '900 12px GNWMarks,"Zen Maru Gothic", sans-serif';
             c.textAlign = 'center'; c.textBaseline = 'middle';
             c.fillText(lbl, kx, ky);
           });
@@ -2201,7 +2201,7 @@
         }
         if (nextBtn) {
           const isLast = idx >= total - 1;
-          nextBtn.textContent = isLast ? (en ? "Let's Play!" : 'Gas Main!') : (en ? 'Next →' : 'Lanjut →');
+          nextBtn.textContent = isLast ? (en ? "Let's Play!" : 'Gas Main!') : (en ? 'Next ' : 'Lanjut ');
         }
 
         if (fireFx) gnCoachFxBurst(box.cx, box.cy, false);

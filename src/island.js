@@ -35,5 +35,7 @@ for(const [axis,fixed,a,b,gaps] of [
 export function shoreFence(x,z){
  return islandRails.some(([x1,z1,x2,z2])=>x>x1-.31&&x<x2+.31&&z>z1-.31&&z<z2+.31)
 }
-export const fields=[[22,12.25,3.48,7.48],[30,12.25,7.7,7.48],[22.34,22.71,3.4,5.4]]
+// A single footprint drives the visible platform, entrance, map, collision and fire.
+export const balloonSite=Object.freeze({x:22.34,z:22.71,w:5.84,d:5.84})
+export const fields=[[22,12.25,3.48,7.48],[30,12.25,7.7,7.48]]
 

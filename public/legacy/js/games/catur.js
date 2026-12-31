@@ -105,8 +105,8 @@
         });
 
         const FILES = ['a','b','c','d','e','f','g','h'];
-        const SYM_W = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙' };
-        const SYM_B = { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟' };
+        const SYM_W = { K:'', Q:'', R:'', B:'', N:'', P:'' };
+        const SYM_B = { K:'', Q:'', R:'', B:'', N:'', P:'' };
 
         function hex3(h) {
           const s = (h || '#ffffff').replace('#', '');
@@ -1279,7 +1279,7 @@
 
           c.save();
           c.transform(squeezeX, 0, slant, stretchY, 0, 0);
-          c.font = `900 ${Math.round(size)}px "Avenir Next Condensed", "Arial Narrow", "Impact", "Zen Maru Gothic", sans-serif`;
+          c.font = `900 ${Math.round(size)}px GNWMarks,"Avenir Next Condensed", "Arial Narrow", "Impact", "Zen Maru Gothic", sans-serif`;
           c.textAlign = 'center';
           c.textBaseline = 'middle';
           c.lineJoin = 'round';
@@ -1744,7 +1744,7 @@
             }
 
             if (mh.t >= 0.92) {
-              const pillTxt = en ? 'CHECKMATE! Tap to see result →' : 'SKAKMAT! Ketuk untuk lihat hasil →';
+              const pillTxt = en ? 'CHECKMATE! Tap to see result ' : 'SKAKMAT! Ketuk untuk lihat hasil ';
               const pw = Math.min(w - 32, 310), ph = 38;
               const px = cx - pw * 0.5, py = h - 114;
               c.fillStyle = '#0a0a0e';
@@ -1754,7 +1754,7 @@
               c.lineWidth = 3;
               c.beginPath(); c.roundRect(px, py, pw, ph, 10); c.fill(); c.stroke();
               c.fillStyle = '#ef233c';
-              c.font = '900 13px "Zen Maru Gothic", sans-serif';
+              c.font = '900 13px GNWMarks,"Zen Maru Gothic", sans-serif';
               c.textAlign = 'center'; c.textBaseline = 'middle';
               c.fillText(pillTxt, cx, py + ph * 0.5 + 0.5);
             }
@@ -2287,10 +2287,10 @@
             const bFlip = document.getElementById('btn-ct-flip');
             const bCol  = document.getElementById('btn-ct-color');
             const bHint = document.getElementById('btn-ct-hint');
-            if (bUndo) { bUndo.disabled = st.aiThinking || st.history.length === 0 || !!st.anim || st.phase !== 'playing' || !!st._endlessTransition; bUndo.textContent = en ? '↺ Undo' : '↺ Batal'; }
-            if (bFlip) { bFlip.textContent = en ? '⇅ Flip' : '⇅ Putar'; bFlip.classList.toggle('on', !!st.flipped); }
-            if (bCol)  { bCol.textContent = en ? '◐ Colors' : '◐ Warna'; }
-            if (bHint) { bHint.disabled = st.aiThinking || st.mode === 'pvp' || this.isBotTurn() || !!st.anim || st.phase !== 'playing' || !!st._endlessTransition; bHint.textContent = en ? '✦ Hint' : '✦ Saran'; }
+            if (bUndo) { bUndo.disabled = st.aiThinking || st.history.length === 0 || !!st.anim || st.phase !== 'playing' || !!st._endlessTransition; bUndo.textContent = en ? ' Undo' : ' Batal'; }
+            if (bFlip) { bFlip.textContent = en ? ' Flip' : ' Putar'; bFlip.classList.toggle('on', !!st.flipped); }
+            if (bCol)  { bCol.textContent = en ? ' Colors' : ' Warna'; }
+            if (bHint) { bHint.disabled = st.aiThinking || st.mode === 'pvp' || this.isBotTurn() || !!st.anim || st.phase !== 'playing' || !!st._endlessTransition; bHint.textContent = en ? ' Hint' : ' Saran'; }
           },
           saveSnapshot() {
             const st = this.st;
@@ -2341,7 +2341,7 @@
               st.hintMove = best;
               sound.playUiTap();
               const en = settings.lang === 'en';
-              const moveTxt = `${FILES[best.fc]}${8 - best.fr} → ${FILES[best.tc]}${8 - best.tr}`;
+              const moveTxt = `${FILES[best.fc]}${8 - best.fr} · ${FILES[best.tc]}${8 - best.tr}`;
               showToast(en ? `Hint: ${moveTxt}` : `Saran: ${moveTxt}`, 1600);
             }
           },
@@ -2587,7 +2587,7 @@
             document.querySelectorAll('#ct-promo-grid .ct-promo-btn').forEach(btn => {
               const pr = btn.dataset.promo;
               const ic = btn.querySelector('.ct-promo-ico');
-              if (ic) ic.textContent = map[pr] || '♕';
+              if (ic) ic.textContent = map[pr] || '';
             });
             document.getElementById('overlay-ct-promo')?.classList.remove('hidden');
           },
@@ -2835,7 +2835,7 @@
 
               const nearSide = Math.cos(st.camYaw || 0) >= 0;
               c.fillStyle = useMangaLook ? '#111115' : 'rgba(255, 240, 206, 0.86)';
-              c.font = '900 10px "Zen Maru Gothic", sans-serif';
+              c.font = '900 10px GNWMarks,"Zen Maru Gothic", sans-serif';
               c.textAlign = 'center';
               c.textBaseline = 'middle';
               for (let i = 0; i < 8; i++) {
@@ -2878,7 +2878,7 @@
                   const p = st.board[r][col];
                   if (p) {
                     c.fillStyle = p[0] === 'w' ? '#ffffff' : '#1b1410';
-                    c.font = `700 ${Math.round(cell * 0.72)}px serif`;
+                    c.font = `700 ${Math.round(cell * 0.72)}px GNWMarks,serif`;
                     c.textAlign = 'center'; c.textBaseline = 'middle';
                     c.fillText((p[0] === 'w' ? SYM_W : SYM_B)[p[1]], b.x + (sc + 0.5) * cell, b.y + (sr + 0.52) * cell);
                   }
@@ -2919,7 +2919,7 @@
                 c.beginPath(); c.arc(bx + 15, yPos, 6.2, 0, Math.PI * 2); c.fill(); c.stroke();
 
                 c.fillStyle = isTurn ? '#ffffff' : '#111115';
-                c.font = '900 12px "Zen Maru Gothic", sans-serif';
+                c.font = '900 12px GNWMarks,"Zen Maru Gothic", sans-serif';
                 c.textAlign = 'left'; c.textBaseline = 'middle';
                 const isBotSide = st.mode !== 'pvp' && pCol !== st.humanCol;
                 const tag = isTurn
@@ -2930,7 +2930,7 @@
                 const capStr = caps.map(p => (p[0] === 'w' ? SYM_W[p[1]] : SYM_B[p[1]])).join('');
                 const advStr = adv > 0 ? ` +${adv}` : '';
                 c.fillStyle = isTurn ? '#fde047' : '#ef233c';
-                c.font = '900 12.5px "Zen Maru Gothic", sans-serif';
+                c.font = '900 12.5px GNWMarks,"Zen Maru Gothic", sans-serif';
                 c.textAlign = 'right';
                 c.fillText((capStr + advStr).slice(-14), bx + barW - 10, yPos + 0.5);
               } else {
@@ -2945,7 +2945,7 @@
                 c.beginPath(); c.arc(bx + 15, yPos, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
 
                 c.fillStyle = isTurn ? '#fde047' : '#f8efd9';
-                c.font = '900 12px "Zen Maru Gothic", sans-serif';
+                c.font = '900 12px GNWMarks,"Zen Maru Gothic", sans-serif';
                 c.textAlign = 'left'; c.textBaseline = 'middle';
                 const tag = isTurn
                   ? (st.aiThinking && this.isBotTurn() ? (en ? 'Thinking...' : 'Berpikir...') : (en ? '• Turn' : '• Giliran'))
@@ -2955,7 +2955,7 @@
                 const capStr = caps.map(p => (p[0] === 'w' ? SYM_W[p[1]] : SYM_B[p[1]])).join('');
                 const advStr = adv > 0 ? ` +${adv}` : '';
                 c.fillStyle = '#fde68a';
-                c.font = '700 12.5px "Zen Maru Gothic", sans-serif';
+                c.font = '700 12.5px GNWMarks,"Zen Maru Gothic", sans-serif';
                 c.textAlign = 'right';
                 c.fillText((capStr + advStr).slice(-14), bx + barW - 10, yPos + 0.5);
               }

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preload" as="font" href="/legacy/assets/fonts/gnw-marks.woff2" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:GNWMarks;src:url(/legacy/assets/fonts/gnw-marks.woff2) format('woff2');font-weight:100 1000;unicode-range:U+E600-E63F;font-display:swap}body,button,input,select{font-family:GNWMarks,sans-serif}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spring Plunger Launcher · Capsule Club UI</title>
@@ -10,7 +12,7 @@
 <style>
   :root{ --ink:#3d2470; --cream:#fff8ee; --butter:#ffe27a; --pink:#ff9bc8; --mint:#a8f0cf; --pop:cubic-bezier(.2,.9,.25,1.25); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;background:#ffffff;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+  html,body{margin:0;height:100%;background:#ffffff;font-family:GNWMarks,Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
   #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
   #gl.dragging{cursor:grabbing}
   #gl.hover-toy{cursor:pointer}
@@ -52,14 +54,14 @@
 <div class="dock">
   <button class="pill" id="statusPill" type="button" aria-live="polite">
     <span class="dot" id="dot"></span>
-    <span id="statusText">PULL BACK TO CHARGE · RELEASE TO LAUNCH ★</span>
+    <span id="statusText">PULL BACK TO CHARGE · RELEASE TO LAUNCH </span>
   </button>
   <div class="controls">
-    <button class="chip primary" id="holdBtn" type="button">◎ Hold to Charge</button>
+    <button class="chip primary" id="holdBtn" type="button"> Hold to Charge</button>
     <button class="chip" id="shot1Btn" type="button">Soft Shot</button>
     <button class="chip" id="shot3Btn" type="button">Mid Shot</button>
     <button class="chip" id="shot5Btn" type="button">Max Launch!</button>
-    <button class="chip on" id="soundBtn" type="button" aria-pressed="true">♪ Sound</button>
+    <button class="chip on" id="soundBtn" type="button" aria-pressed="true"> Sound</button>
   </div>
   <div class="hint" id="hintText">Drag the pink knob right to compress the spring · Release to rocket through the loop · Space to charge</div>
 </div>
@@ -100,7 +102,7 @@ const bgScene = new THREE.Scene();      // 1. Hover shadow, behind-smoke, starbu
 const mainScene = new THREE.Scene();    // 2. 3D cel-shaded plunger, deforming coil spring, track edges, capsules, star cup (MRT InkPipeline)
 const overlayScene = new THREE.Scene(); // 3. Translucent glass breech, barrel acrylic window & loop-the-loop acrylic shell
 const spriteScene = new THREE.Scene();  // 4. Silky 180-frame (90f mobile) Capsule Club spinning prize toy in the Star Cup
-const fxScene = new THREE.Scene();      // 5. Foreground confetti, kirakira sparkles, 5★ holo lightning fissure
+const fxScene = new THREE.Scene();      // 5. Foreground confetti, kirakira sparkles, 5 holo lightning fissure
 
 const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 80);
 // 2-Weight Colorfigures Ink Pipeline (hardware scissor-culled + single-pass 3x3 exact Euclidean inner contour):
@@ -663,7 +665,7 @@ const gaugeFace = new THREE.Mesh(
 gaugeFace.position.z = 0.125;
 gaugeGroup.add(gaugeFace);
 
-// 5 crisp proud rarity arc bands along the dial perimeter (1★ Blue -> 5★ Gold/Holo!) with delicate hairline dividers!
+// 5 crisp proud rarity arc bands along the dial perimeter (1  Blue -> 5  Gold/Holo!) with delicate hairline dividers!
 const arcColors = ['#68c3ff', '#5ce09e', '#b983ff', '#ff647c', GNC('#ffe27a')];
 arcColors.forEach((col, k) => {
   const a0 = Math.PI - (k / 5) * Math.PI * 0.88 - Math.PI * 0.06;
@@ -939,7 +941,7 @@ function updateUI(){
     statusPill.classList.toggle('holo', tier === 5);
     statusPill.style.background = tier === 5 ? '' : '#ffffff';
     statusText.textContent = pct >= 92
-      ? `100% MAX POWER · ${T.tag} · RELEASE TO LAUNCH! ★`
+      ? `100% MAX POWER · ${T.tag} · RELEASE TO LAUNCH! `
       : `CHARGING ${pct}% · ${T.tag} · RELEASE TO LAUNCH`;
     hintText.textContent = pct < 18 ? 'Pull a little farther to clear the loop!' : 'Release to fire through the loop-the-loop!';
   } else if (phase === 'launching'){
@@ -968,14 +970,14 @@ function updateUI(){
     dot.style.background = PT.cap === 'holo' ? '#a6e4ff' : PT.cap;
     statusPill.classList.toggle('holo', PT.tagBg === 'holo');
     statusPill.style.background = PT.tagBg === 'holo' ? '' : PT.tagBg;
-    statusText.textContent = `${PT.tag} · ${prize.cfg?.name || 'REFRESHED!'} ★`;
+    statusText.textContent = `${PT.tag} · ${prize.cfg?.name || 'REFRESHED!'} `;
     hintText.textContent = 'Pull the pink knob again for a fresh launch · Tap toy to bounce!';
   } else {
     dot.classList.remove('pulse');
     dot.style.background = '#68c3ff';
     statusPill.classList.remove('holo');
     statusPill.style.background = '#ffffff';
-    statusText.textContent = `PULL BACK TO CHARGE · RELEASE TO LAUNCH ★`;
+    statusText.textContent = `PULL BACK TO CHARGE · RELEASE TO LAUNCH `;
     hintText.textContent = 'Drag the pink knob right to compress the spring · Release to rocket through the loop · Space to charge';
   }
 }
@@ -1124,7 +1126,7 @@ function launchFromPull(powerOverride = null){
     // Full loop-the-loop rocket shot!
     phase = 'launching';
     phaseT = 0;
-    flightSpeed = 1.18 + p * 0.64; // 1★ graceful loop (~0.92s), 5★ blazing supersonic loop (~0.62s)!
+    flightSpeed = 1.18 + p * 0.64; // 1 graceful loop (~0.92s), 5 blazing supersonic loop (~0.62s)!
     // Clear any previously popped toy in the Star Cup with a quick puff as the new ball arrives
     if (prize.active){
       if (prize.rec) prize.rec.mesh.visible = false;
@@ -1250,7 +1252,7 @@ shot5Btn.addEventListener('click', () => quickShot(1.00));
 function toggleSound(){
   PlungerSound.unlock();
   PlungerSound.setEnabled(!PlungerSound.enabled);
-  soundBtn.textContent = PlungerSound.enabled ? '♪ Sound' : '✕ Muted';
+  soundBtn.textContent = PlungerSound.enabled ? ' Sound' : ' Muted';
   soundBtn.classList.toggle('on', PlungerSound.enabled);
   soundBtn.setAttribute('aria-pressed', String(PlungerSound.enabled));
   if (PlungerSound.enabled) PlungerSound.tension(0.5);

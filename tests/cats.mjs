@@ -11,8 +11,9 @@ try{
  await page.addInitScript(()=>{if(window===top && sessionStorage.catTest)localStorage.setItem('gnw:world:1',sessionStorage.catTest)})
  for (const index of [0,5,1,2,3,4,6]){
    const id=index?'stray-'+(index-1):'cat'
-   const gear={cat:{x:1.54,z:2.6,yaw:0},[id]:{x:.5,z:3.12,yaw:Math.PI,wp:1}}
-   await page.evaluate(data=>sessionStorage.catTest=JSON.stringify(data),{version:1,options:{master:0,quality:index===5?'high':'low',timeOfDay:'morning',season:'winter'},position:{x:.5,z:2.38,yaw:0,cameraYaw:.05,gear}})
+   const [cx,cz]=[[.5,3.12],[-3.82,4.6],[13.7,4.68],[-13.64,4.63],[-12.45,17.51],[14.99,17.47],[-1.07,30.27]][index]
+   const gear={cat:{x:cx+3.88,z:cz,yaw:0},[id]:{x:cx,z:cz,yaw:Math.PI,wp:1}}
+   await page.evaluate(data=>sessionStorage.catTest=JSON.stringify(data),{version:1,options:{master:0,quality:index===5?'high':'low',timeOfDay:'morning',season:'winter'},position:{x:cx,z:cz-.53,yaw:0,cameraYaw:.05,gear}})
    await page.reload()
    await click('[data-act=continue]')
    await page.waitForFunction(k=>window.worldStats&&document.querySelector('#prompt')?.dataset.id===k,id)

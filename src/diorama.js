@@ -1,3 +1,4 @@
+import {arcadeBooth} from './arcade-row.js'
 import {schoolRoof,toyShop} from './architecture.js'
 import {restoreArchitecture,roof,snacks as stockShop} from './architecture.js'
 import {bilingual,lettering} from './island-language.js'
@@ -189,8 +190,8 @@ export function assemble(scene, street, obstacle, templates = assets) {
   building(1,24,-4,.95,.89,.98)
   building(1,34,-3.84,.84,.87,.84)
   for(const [i,x] of [10,12.35,15,18].entries()){
-    const booth=model(11,x,24.03,0,[.63,.62,.71,.83][i],1,.81)
-    booth.traverse(o=>{if(o.isMesh)o.material.color.setHex([0xcffff8,0xffdfdc,0xffecc1,0xe1ecff][i])})
+    if(i===0)model(11,x,24.03,0,.61,1,.81)
+    else arcadeBooth(props,lamps,lit,i-1,x,[0,2.25,2.52,2.826][i])
     solid(x,24.03,[2.21,2.23,2.48,2.98][i],2.85,2.05)
   }
   {

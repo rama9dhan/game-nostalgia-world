@@ -344,7 +344,7 @@ export function dress(model, config) {
       fitted.update(state,material.userData.hard.value,settings.skin?complexions[settings.skin]:0xea9c6a)
       const hand=material.userData.close.value
       hand.x=T.MathUtils.damp(hand.x,grip,18,dt)
-      hand.y=T.MathUtils.damp(hand.y,state.torch?.08:grip,18,dt)
+      hand.y=T.MathUtils.damp(hand.y,state.torch ? .08*state.torch : grip,18,dt)
       const gaze=state.selfie?0:Math.sin(t*1.27)*.065+Math.tanh(Math.sin(t*.94)*6)*.068
       material.userData.glance.value=T.MathUtils.damp(material.userData.glance.value,gaze,9,dt)
       const u=material.userData.face.value

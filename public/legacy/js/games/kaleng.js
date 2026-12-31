@@ -180,7 +180,7 @@
         const col = k => k === 'heavy' ? '#7b8794' : k === 'boom' ? '#e0483b' : k === 'gold' ? '#f2b630' : 'currentColor';
         const rects = cs.map(c => `<rect x="${((c.col - minC) * U + (U - cw) / 2).toFixed(1)}" y="${(Hh - (c.row + 1) * (ch + 0.8)).toFixed(1)}" width="${cw}" height="${ch}" rx="1.6" fill="${col(c.kind)}" opacity="${c.kind === 'normal' ? 0.62 : 1}"/>`).join('');
         const svg = `<svg class="kn-lvl-shape" viewBox="-1 -1 ${W + 2} ${Hh + 2}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${rects}</svg>`;
-        const move = sp.moveAmp > 0 ? `<span class="kn-lvl-move" title="${settings.lang === 'en' ? 'Sliding shelf' : 'Rak bergeser'}">⇆</span>` : '';
+        const move = sp.moveAmp > 0 ? `<span class="kn-lvl-move" title="${settings.lang === 'en' ? 'Sliding shelf' : 'Rak bergeser'}"></span>` : '';
         return `${svg}<span class="kn-lvl-meta"><span class="kn-lvl-balls"><i></i>${sp.maxBalls}</span>${move}</span>`;
       }
 
@@ -192,7 +192,7 @@
 
         const done = isDailyDone('kaleng');
         const db = document.getElementById('kn-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('kn-daily-sub').textContent = getTodayKey();
 
@@ -223,7 +223,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn kn-lvl${unlocked ? '' : ' locked'}${lvl === meta.knLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `${knLevelPreviewHtml(lvl)}<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startKalengMatch('level', lvl); });
           } else {
@@ -235,8 +235,8 @@
         let lg = document.getElementById('kn-level-legend');
         if (!lg) { lg = document.createElement('p'); lg.id = 'kn-level-legend'; lg.className = 'kn-level-legend'; grid.after(lg); }
         lg.innerHTML = settings.lang === 'en'
-          ? '<span><i class="b"></i>balls</span><span><i class="h"></i>heavy</span><span><i class="x"></i>firecracker</span><span><i class="g"></i>gold +1 ball</span><span>⇆ sliding shelf</span>'
-          : (settings.lang === 'en' ? '<span><i class="b"></i>balls</span><span><i class="h"></i>heavy</span><span><i class="x"></i>firecracker</span><span><i class="g"></i>gold +1 ball</span><span>⇆ sliding shelf</span>' : '<span><i class="b"></i>bola</span><span><i class="h"></i>berat</span><span><i class="x"></i>petasan</span><span><i class="g"></i>emas +1 bola</span><span>⇆ rak bergeser</span>');
+          ? '<span><i class="b"></i>balls</span><span><i class="h"></i>heavy</span><span><i class="x"></i>firecracker</span><span><i class="g"></i>gold +1 ball</span><span> sliding shelf</span>'
+          : (settings.lang === 'en' ? '<span><i class="b"></i>balls</span><span><i class="h"></i>heavy</span><span><i class="x"></i>firecracker</span><span><i class="g"></i>gold +1 ball</span><span> sliding shelf</span>' : '<span><i class="b"></i>bola</span><span><i class="h"></i>berat</span><span><i class="x"></i>petasan</span><span><i class="g"></i>emas +1 bola</span><span> rak bergeser</span>');
       }
 
       function knUpdateHud(bumpCan = false) {
@@ -387,7 +387,7 @@
         kn.shakeAmp = 7;
         doVibrate([20, 24, 24]);
         knSpawnSparks(can.x, can.y, '#ff9d2e', 22);
-        knSpawnPop(can.x, can.y - 20, 'DUAR! ✦', '#ff9d2e');
+        knSpawnPop(can.x, can.y - 20, 'DUAR! ', '#ff9d2e');
         for (const other of kn.cans) {
           if (other.fallen) continue;
           const dx = other.x - can.x;
@@ -410,7 +410,7 @@
         if (kn.endlessCans > meta.knEndless.bestCans) meta.knEndless.bestCans = kn.endlessCans;
         if ((kn.wave - 1) % 2 === 0) {
           meta.bonusStars += 1;
-          showToast(`Wave ${kn.wave}! +3 Bola & +1 ★ Bonus!`, 2300);
+          showToast(`Wave ${kn.wave}! +3 Bola & +1  Bonus!`, 2300);
         } else {
           showToast(`Wave ${kn.wave}! +3 Bola Bonus!`, 2000);
         }
@@ -436,7 +436,7 @@
           saveMeta();
           document.getElementById('kn-end-badge').textContent = `Endless • Wave ${kn.wave}`;
           document.getElementById('kn-end-title').textContent = settings.lang === 'en' ? 'OUT OF BALLS!' : 'HABIS BOLA!';
-          document.getElementById('kn-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('kn-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('kn-end-sub').textContent = t('knEndlessSub')(kn.wave, kn.endlessCans);
           document.getElementById('kn-end-cans').textContent = String(kn.endlessCans);
           document.getElementById('kn-end-balls').textContent = `W${kn.wave}`;
@@ -474,7 +474,7 @@
           document.getElementById('kn-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'ALL DOWN!' : 'RUNTUH SEMUA!') : (settings.lang === 'en' ? 'OUT OF BALLS' : 'HABIS BOLA'));
-          document.getElementById('kn-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('kn-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('kn-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You knocked down ${pct}% of the cans. Try again for more stars!` : `Level lulus! ${pct}% kaleng sukses dijatuhin. Coba lagi buat dapet bintang lebih banyak!`)
             : (isWin ? t('knWinSub') : t('knLoseSub'));
@@ -671,12 +671,12 @@
             sound.playCanClatter(0.9, c.kind === 'gold');
             if (c.kind === 'gold') {
               kn.ballsLeft += 1;
-              knSpawnPop(c.x, Math.min(c.y, knView.shelfY - 24), '+1 BOLA EMAS! ★', '#ffe066');
+              knSpawnPop(c.x, Math.min(c.y, knView.shelfY - 24), '+1 BOLA EMAS! ', '#ffe066');
               if (window.MangaFX) window.MangaFX.word('kaleng', 'STRIKE!!', c.x, Math.min(c.y, knView.shelfY - 24), { color: '#f59e0b', size: 34, shards: 14 });
               knSpawnSparks(c.x, Math.min(c.y, knView.shelfY), '#ffe066', 16);
               sound.playCollect(3);
             } else {
-              knSpawnPop(c.x, Math.min(c.y, knView.shelfY - 20), 'JATUH! ✦', '#a8ff9e');
+              knSpawnPop(c.x, Math.min(c.y, knView.shelfY - 20), 'JATUH! ', '#a8ff9e');
             }
             knUpdateHud(true);
           } else if (Math.hypot(c.vx, c.vy) > 14 || Math.abs(c.vAng) > 0.35) {
@@ -844,7 +844,7 @@
 
         // Clean "BRAND" wordmark centered inside the label band
         const lblFont = Math.max(5.5, Math.round(can.w * 0.22));
-        c.font = `900 ${lblFont}px sans-serif`;
+        c.font = `900 ${lblFont}px GNWMarks,sans-serif`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         const bandCenterY = -hh * 0.45 + (can.h * 0.48) * 0.5;

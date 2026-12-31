@@ -69,7 +69,7 @@ for (const path of ['quick', 'world']) {
       // The coach can arrive after activeView, especially on software WebGL.
       const skip = f.locator('#btn-gn-coach-skip')
       if (path === 'quick' || !results.some((r) => r.id === g.id && r.tutorial)) {
-        await skip.waitFor({ state: 'visible', timeout: 4000 }).catch((e) => {
+        await skip.waitFor({ state: 'visible', timeout: g.id==='karung'?18000:10000 }).catch((e) => {
           if (e.name !== 'TimeoutError') throw e
         })
       }

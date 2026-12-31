@@ -60,7 +60,7 @@ function drawing() {
     ])
     .map(({ x, z }) => '<use href="#roof" x="' + X(x) + '" y="' + Y(z - 4.17) + '"/>')
     .join('')
-  const forest=[[-19,-2],[-9,-2],[-18,14],[19,1],[2.5,21.5],[19,22],[31,29],[24,32],[22,1],
+  const forest=[[-19,-2],[-9,-2],[-18,14],[19,1],[2.5,21.5],[17.45,20.82],[25.79,31.98],[22,1],
    [-24,1],[-24,14],[-24,27],[-9,-9.7],[1,-10],[18,-10],[35,-10],[40,10],[39,22],[29,36],[10,36],[-10,36]]
     .map(([x,z])=>'<use href="#tree" transform="translate('+X(x)+' '+Y(z)+') scale(.83)"/>').join('')
   return `<svg class="cartography" viewBox="-125 -76 840 580" aria-hidden="true">
@@ -139,7 +139,7 @@ export function mapPanel(world, instant, t) {
     .map(({ id, x, z, title }) => {
       const [shape, idn, en] = pins[id]
       const marker = 
-        id === 'bridge' ? [26, 7.24] : id === 'garden' ? [25, 23] : id === 'rice' ? [30, 13] : [x, z - 0.7]
+        id === 'bridge' ? [26, 7.24] : id === 'garden' ? [28.11, 18.62] : id === 'rice' ? [30, 13] : [x, z - 0.7]
       return (
         '<button data-pin="' +
         id +
@@ -162,7 +162,7 @@ export function mapPanel(world, instant, t) {
       .join('')}
     <span id="here" style="${xy(p.x, p.z)};--turn:${Math.PI + p.cameraYaw}rad"></span>
     </div>
-    <div class="legend"><span>● &nbsp;${t(['Posisimu', 'You'])}</span>
+    <div class="legend"><span><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg> &nbsp;${t(['Posisimu', 'You'])}</span>
     <label class="travel"><input id="jump" type="checkbox" ${instant ? 'checked' : ''}>${t('jump')}</label></div>
     </div>
     <div class="directory"><div class="maphead">${t(['Ketuk tempat untuk melihat rute', 'Select a place to see the route'])}</div>

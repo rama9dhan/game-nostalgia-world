@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preload" as="font" href="/legacy/assets/fonts/gnw-marks.woff2" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:GNWMarks;src:url(/legacy/assets/fonts/gnw-marks.woff2) format('woff2');font-weight:100 1000;unicode-range:U+E600-E63F;font-display:swap}body,button,input,select{font-family:GNWMarks,sans-serif}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Capsule Club · Claw Select (3D Dropdown Picker)</title>
@@ -21,7 +23,7 @@
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{
     margin:0; height:100%; background:#ffffff;
-    font-family:Fredoka,system-ui,-apple-system,sans-serif; color:var(--ink);
+    font-family:GNWMarks,Fredoka,system-ui,-apple-system,sans-serif; color:var(--ink);
     overflow:hidden; user-select:none; -webkit-user-select:none;
   }
   #stage{
@@ -29,7 +31,7 @@
     cursor:default; touch-action:none;
   }
 
-  /* Top Floating 3D Dropdown Trigger Pill ("Choose Mascot ▾ ★") matching Concept A! */
+  /* Top Floating 3D Dropdown Trigger Pill ("Choose Mascot    ") matching Concept A! */
   .trigger-wrap{
     position:fixed; left:50%; top:max(22px, env(safe-area-inset-top));
     transform:translateX(-50%);
@@ -174,8 +176,8 @@
       <span id="trigTitle">Choose Mascot</span>
       <span class="trig-tag" id="trigTag"></span>
     </span>
-    <span class="trig-caret" aria-hidden="true">▾</span>
-    <span class="trig-star" aria-hidden="true">★</span>
+    <span class="trig-caret" aria-hidden="true"></span>
+    <span class="trig-star" aria-hidden="true"></span>
   </button>
   <div class="closed-hint">Click to open the 3D Claw Picker</div>
 </div>
@@ -183,7 +185,7 @@
 <div class="hud" id="hud">
   <div class="pill" id="statusPill" role="status" aria-live="polite">
     <span class="pill-dot" id="pillDot"></span>
-    <span id="statusText">HOVER TO AIM CLAW · CLICK CAPSULE TO PICK ★</span>
+    <span id="statusText">HOVER TO AIM CLAW · CLICK CAPSULE TO PICK </span>
   </div>
   <div class="controls" id="slotBtns">
     <button class="btn" data-slot="0"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
@@ -191,8 +193,8 @@
     <button class="btn" data-slot="2"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
     <button class="btn" data-slot="3"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
     <button class="btn" data-slot="4"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
-    <button class="btn" id="shuffleBtn" type="button" title="Restock 5 random balls">↻ Shuffle</button>
-    <button class="btn sound-on" id="soundBtn" aria-pressed="true">♪ Sound</button>
+    <button class="btn" id="shuffleBtn" type="button" title="Restock 5 random balls"> Shuffle</button>
+    <button class="btn sound-on" id="soundBtn" aria-pressed="true"> Sound</button>
   </div>
   <div class="hint" id="hintText">Hover glides the 2-axis gantry · Click any capsule to drop &amp; grab · Arrows / Enter / Esc supported</div>
 </div>
@@ -447,7 +449,7 @@ function syncSlotButtonsUI(){
         ? 'conic-gradient(#ffe27a,#ff9bc8,#9de0ff,#b983ff,#ffe27a)'
         : opt.color;
     }
-    if (lbl) lbl.textContent = `${opt.tier}★ ${opt.short}`;
+    if (lbl) lbl.textContent = `${opt.tier} ${opt.short}`;
   });
 }
 syncSlotButtonsUI();
@@ -796,7 +798,7 @@ let drawerT = 1, drawerVel = 0;
 let phase = 'idle';
 let phaseT = 0;
 let hoveredSlot = -1;
-let targetSlot = 2;    // Gantry starts poised cheerfully over center 3★ Sir Quacks!
+let targetSlot = 2;    // Gantry starts poised cheerfully over center 3 Sir Quacks!
 let activeSlot = -1;   // Slot currently gripped or revealed
 let selectedSlot = -1; // Committed dropdown value
 
@@ -862,7 +864,7 @@ function updateStatusUI(){
     statusPill.classList.toggle('holo', opt.tier === 5);
     statusPill.style.background = opt.tier === 5 ? '' : T.tagBg;
     const verb = phase === 'dropping' ? 'DROPPING CLAW' : phase === 'grabbing' ? 'GRIPPING' : phase === 'lifting' ? 'HOISTING' : 'AIMING';
-    statusText.textContent = `${verb} · ${opt.tier}★ ${opt.name.toUpperCase()}…`;
+    statusText.textContent = `${verb} · ${opt.tier} ${opt.name.toUpperCase()}…`;
     hintText.textContent = '2-axis gantry locks on, grabs, and hoists your mascot!';
   } else if (prize.active && selectedSlot >= 0){
     const opt = OPTIONS[selectedSlot];
@@ -871,7 +873,7 @@ function updateStatusUI(){
     pillDot.style.background = opt.color === 'holo' ? '#a6e4ff' : opt.color;
     statusPill.classList.toggle('holo', opt.tier === 5);
     statusPill.style.background = opt.tier === 5 ? '' : T.tagBg;
-    statusText.textContent = `SELECTED · ${opt.tier}★ ${opt.name.toUpperCase()} ★`;
+    statusText.textContent = `SELECTED · ${opt.tier} ${opt.name.toUpperCase()} `;
     hintText.textContent = 'Tap mascot to bounce · Click another capsule to switch · Click top pill to close';
   } else if (hoveredSlot >= 0){
     const opt = OPTIONS[hoveredSlot];
@@ -880,14 +882,14 @@ function updateStatusUI(){
     pillDot.style.background = opt.color === 'holo' ? '#a6e4ff' : opt.color;
     statusPill.classList.toggle('holo', opt.tier === 5);
     statusPill.style.background = opt.tier === 5 ? '' : '#ffffff';
-    statusText.textContent = `AIMING · ${opt.tier}★ ${opt.name.toUpperCase()}, CLICK TO GRAB!`;
+    statusText.textContent = `AIMING · ${opt.tier} ${opt.name.toUpperCase()}, CLICK TO GRAB!`;
     hintText.textContent = 'Hover glides the 2-axis gantry · Click any capsule to drop & grab';
   } else {
     pillDot.classList.remove('pulse');
     pillDot.style.background = '#68c3ff';
     statusPill.classList.remove('holo');
     statusPill.style.background = '#ffffff';
-    statusText.textContent = 'HOVER TO AIM CLAW · CLICK CAPSULE TO PICK ★';
+    statusText.textContent = 'HOVER TO AIM CLAW · CLICK CAPSULE TO PICK ';
     hintText.textContent = 'Hover glides the 2-axis gantry · Click any capsule to drop & grab · Arrows / Enter / Esc supported';
   }
 }
@@ -960,7 +962,7 @@ function triggerMidAirPop(slotIdx){
   ClawSound.pop(opt.tier, opt.x / 2.2);
   shake = Math.max(shake, opt.tier >= 5 ? 0.34 : opt.tier >= 3 ? 0.18 : 0.09);
 
-  // Escalating 1★..5★ Capsule Club Sakuga Burst!
+  // Escalating 1 ..5  Capsule Club Sakuga Burst!
   const burstScale = 0.72 + opt.tier * 0.16;
   const colHex = opt.color === 'holo' ? GNC('#ff9bc8') : opt.color;
   fx.burst(fx.smoke, 6 + opt.tier * 2, { origin: [ox, oy, oz - 0.15], speed: 2.0 + opt.tier * 0.4, colors: ['#ffffff', GNC('#fff8ee'), ...T.fx.slice(0, 2)], up: 0.9, life: 0.65, size: 0.95 * burstScale, ringR: 0.22 });
@@ -1124,7 +1126,7 @@ soundBtn.addEventListener('click', () => {
   soundBtn.classList.toggle('sound-on', next);
   soundBtn.classList.toggle('sound-off', !next);
   soundBtn.setAttribute('aria-pressed', String(next));
-  soundBtn.textContent = next ? '♪ Sound' : '✕ Muted';
+  soundBtn.textContent = next ? ' Sound' : ' Muted';
 });
 
 function shuffleClawTray(){
@@ -1310,7 +1312,7 @@ function frame(now){
       const p = Math.min(1, phaseT / 0.44);
       const ease = 1 - Math.pow(1 - p, 2.4);
       dropLen = dropStart + (dropTarget - dropStart) * ease;
-      // Exciting charge sparkles trailing off 4★/5★ capsules during hoist!
+      // Exciting charge sparkles trailing off 4 /5  capsules during hoist!
       if (activeSlot >= 0 && OPTIONS[activeSlot].tier >= 4 && Math.random() < dt * 16){
         const T = TIERS[OPTIONS[activeSlot].tier];
         capsules[activeSlot].cap.g.getWorldPosition(_wp);

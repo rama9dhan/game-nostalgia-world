@@ -40,11 +40,11 @@ await pause();await click('[data-torch]');await wait(610)
 for(const k of ['ice','flame','flame','water','ice','thaw']){
  await click('[data-flame='+k+']');await wait(340)
  if(k!=='thaw')await click('#action')
- await wait(315);console.log(k,await page.evaluate(()=>[worldStats.fire,worldStats.wildlife]));await snap(k)
+ await wait(315);console.log(k,await page.evaluate(()=>[worldStats.fire,worldStats.cats.length]));await snap(k)
 }
 await start(-24.69,4.45,-1.57,'summer',1.57)
-await wait(800);await snap('duck')
+await wait(800);await snap('shore')
 await start(5.5,14.32,Math.PI,'summer')
-await wait(800);await snap('deer')
+await wait(800);await snap('field')
 assert.deepEqual(errors,[])
 }catch(e){await snap("err-powers21").catch(()=>{});console.log(errors.slice(0,3));throw e}finally{await browser.close()}

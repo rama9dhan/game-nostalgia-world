@@ -511,7 +511,7 @@
               const tagTxt = (typeof settings !== 'undefined' && settings.lang === 'en') ? 'LINE CLEAR!' : 'BARIS PENUH!';
               const fz = Math.max(9, Math.min(13, Math.floor(cell * 0.68)));
               c.save();
-              c.font = `900 ${fz}px monospace`;
+              c.font = `900 ${fz}px GNWMarks,monospace`;
               c.textAlign = 'center';
               c.textBaseline = 'middle';
               const bx = ox + boardW * 0.5;
@@ -565,7 +565,7 @@
           const valSize = Math.max(10, Math.min(14, Math.floor(cell * 0.85)));
           c.textAlign = 'left';
 
-          c.font = `900 ${lblSize}px monospace`;
+          c.font = `900 ${lblSize}px GNWMarks,monospace`;
           c.fillText('NEXT', sx + 2, sy + lblSize + 1);
 
           const pCell = Math.max(6, Math.floor(cell * 0.78));
@@ -588,11 +588,11 @@
 
           let infoY = pBoxY + pCell * 3 + 22;
           const drawStat = (lbl, val) => {
-            c.font = `800 ${lblSize}px monospace`;
+            c.font = `800 ${lblSize}px GNWMarks,monospace`;
             c.fillStyle = 'rgba(24, 36, 16, 0.72)';
             c.fillText(lbl, sx + 2, infoY);
             infoY += valSize + 3;
-            c.font = `900 ${valSize}px monospace`;
+            c.font = `900 ${valSize}px GNWMarks,monospace`;
             c.fillStyle = '#182410';
             c.fillText(String(val), sx + 2, infoY);
             infoY += Math.max(14, Math.floor(cell * 1.15));

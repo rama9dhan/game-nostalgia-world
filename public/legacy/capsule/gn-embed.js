@@ -53,21 +53,21 @@
 
   var GACHA = qs.get('gacha') === '1';
   var ID_RULES = (GACHA ? [
-    [/^(LOADING|PAUSED) · 0% · 0 \/ (\d+) CAPSULES/, 'TAP MESIN BUAT MULAI ★'],
+    [/^(LOADING|PAUSED) · 0% · 0 \/ (\d+) CAPSULES/, 'TAP MESIN BUAT MULAI '],
     [/^PAUSED · (\d+)% · (\d+) \/ (\d+) CAPSULES/, 'BERHENTI · $1% · $2 / $3 KAPSUL'],
     [/^LOADING · (\d+)% · (\d+) \/ (\d+) CAPSULES/, 'MEMUTAR · $1% · $2 / $3 KAPSUL'],
-    [/^100% COMPLETE · ALL (\d+) CAPSULES OPENED! ★$/, 'SELESAI · INI GAME PILIHANMU ★']
+    [/^100% COMPLETE · ALL (\d+) CAPSULES OPENED! $/, 'SELESAI · INI GAME PILIHANMU ']
   ] : []).concat([
-    [/^OFF · Tap or drag capsule$/, 'GESER SAKLAR BUAT BUKA KAPSUL ★'],
+    [/^OFF · Tap or drag capsule$/, 'GESER SAKLAR BUAT BUKA KAPSUL '],
     [/^ON · (.+)$/, 'DAPAT · $1'],
     [/^LOADING · (\d+)% · (\d+) \/ (\d+) CAPSULES/, 'NYIAPIN · $1% · $2 / $3 KAPSUL'],
-    [/^100% COMPLETE · ALL (\d+) CAPSULES OPENED! ★$/, '100% · SEMUA KAPSUL KEBUKA! ★'],
+    [/^100% COMPLETE · ALL (\d+) CAPSULES OPENED! $/, '100% · SEMUA KAPSUL KEBUKA! '],
     [/^100% · POPPING ALL (\d+) CAPSULES…$/, '100% · BUKA $1 KAPSUL…'],
-    [/^PULL BACK TO CHARGE · RELEASE TO LAUNCH ★$/, 'TARIK KENOP · LEPAS ★'],
+    [/^PULL BACK TO CHARGE · RELEASE TO LAUNCH $/, 'TARIK KENOP · LEPAS '],
     [/^LAUNCHING · (.+) THROUGH THE LOOP!$/, 'MELUNCUR · $1!'],
     [/^ALMOST! PULL PAST 20% TO CLEAR THE LOOP$/, 'HAMPIR! TARIK LEBIH JAUH LAGI'],
     [/^POPPING (.+)…$/, 'BUKA $1…'],
-    [/^HOVER TO AIM CLAW · CLICK CAPSULE TO PICK ★$/, 'TAP KAPSUL YANG MAU DICAPIT ★'],
+    [/^HOVER TO AIM CLAW · CLICK CAPSULE TO PICK $/, 'TAP KAPSUL YANG MAU DICAPIT '],
     [/^AIMING · (.+), CLICK TO GRAB!$/, 'BIDIK · $1, TAP LAGI BUAT CAPIT!'],
     [/^DROPPING CLAW · (.+)$/, 'CAPIT TURUN · $1'],
     [/^GRIPPING · (.+)$/, 'MENCENGKERAM · $1'],
@@ -81,14 +81,14 @@
     [/^drag to spin$/, 'geser buat muter']
   ]);
   var EN_RULES = (GACHA ? [
-    [/^(LOADING|PAUSED) · 0% · 0 \/ (\d+) CAPSULES/, 'TAP THE MACHINE TO START ★'],
+    [/^(LOADING|PAUSED) · 0% · 0 \/ (\d+) CAPSULES/, 'TAP THE MACHINE TO START '],
     [/^LOADING · (\d+)% · (\d+) \/ (\d+) CAPSULES/, 'SPINNING · $1% · $2 / $3 CAPSULES'],
-    [/^100% COMPLETE · ALL (\d+) CAPSULES OPENED! ★$/, 'DONE · HERE IS YOUR GAME ★']
+    [/^100% COMPLETE · ALL (\d+) CAPSULES OPENED! $/, 'DONE · HERE IS YOUR GAME ']
   ] : []).concat([
-    [/^OFF · Tap or drag capsule$/, 'SLIDE THE SWITCH TO OPEN A CAPSULE ★'],
+    [/^OFF · Tap or drag capsule$/, 'SLIDE THE SWITCH TO OPEN A CAPSULE '],
     [/^ON · (.+)$/, 'GOT · $1'],
-    [/^PULL BACK TO CHARGE · RELEASE TO LAUNCH ★$/, 'PULL BACK · RELEASE ★'],
-    [/^HOVER TO AIM CLAW · CLICK CAPSULE TO PICK ★$/, 'TAP A CAPSULE TO GRAB ★'],
+    [/^PULL BACK TO CHARGE · RELEASE TO LAUNCH $/, 'PULL BACK · RELEASE '],
+    [/^HOVER TO AIM CLAW · CLICK CAPSULE TO PICK $/, 'TAP A CAPSULE TO GRAB '],
     [/^Choose Mascot$/, 'Choose a Game'],
     [/\((\d+) toys\)$/, '($1 games)']
   ]);

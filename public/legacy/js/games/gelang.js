@@ -105,7 +105,7 @@
 
         const done = isDailyDone('gelang');
         const db = document.getElementById('gl-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('gl-daily-sub').textContent = getTodayKey();
 
@@ -136,7 +136,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.glLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startGelangMatch('level', lvl); });
           } else {
@@ -330,7 +330,7 @@
           saveMeta();
           document.getElementById('gl-end-badge').textContent = `Lapak Endless • Wave ${gl.wave}`;
           document.getElementById('gl-end-title').textContent = settings.lang === 'en' ? 'OUT OF RINGS!' : 'HABIS GELANG!';
-          document.getElementById('gl-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('gl-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('gl-end-sub').textContent = t('glEndlessSub')(gl.endlessPrizes, gl.score);
           document.getElementById('gl-end-prizes').textContent = String(gl.endlessPrizes);
           document.getElementById('gl-end-rings').textContent = String(meta.glEndless.bestScore);
@@ -369,7 +369,7 @@
           document.getElementById('gl-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'PRIZE WON!' : 'DAPAT HADIAH!') : (settings.lang === 'en' ? 'OUT OF RINGS' : 'HABIS GELANG'));
-          document.getElementById('gl-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('gl-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('gl-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You reached ${pct}% of the prize goal. Try again for more stars!` : `Level lulus! Kamu mencapai ${pct}% target hadiah. Coba lagi buat bintang lebih banyak!`)
             : (isWin ? t('glWinSub') : t('glLoseSub'));
@@ -453,7 +453,7 @@
 
                 if (gl.mode === 'endless' && hitTarget.type === 'gold') {
                   gl.ringsLeft += 2;
-                  glSpawnPop(hitTarget.x, hitTarget.y - 34, '+2 GELANG EMAS! ★', '#ffe066');
+                  glSpawnPop(hitTarget.x, hitTarget.y - 34, '+2 GELANG EMAS! ', '#ffe066');
                 } else {
                   glSpawnPop(hitTarget.x, hitTarget.y - 32, hitTarget.type === 'gold' ? `JACKPOT! +${hitTarget.pts}` : `${settings.lang === 'en' ? 'IN!' : 'MASUK!'} +${hitTarget.pts}`, '#ffe066');
                 }
@@ -493,7 +493,7 @@
         if (gl.mode === 'endless' && remainingTargets <= 3 && !anyFlying) {
           gl.wave += 1;
           gl.ringsLeft = Math.min(12, gl.ringsLeft + 4);
-          if (gl.wave % 2 === 1) { meta.bonusStars += 1; saveMeta(); showToast(`Wave ${gl.wave}! +4 Gelang & +1 ★ Bonus!`, 2200); }
+          if (gl.wave % 2 === 1) { meta.bonusStars += 1; saveMeta(); showToast(`Wave ${gl.wave}! +4 Gelang & +1  Bonus!`, 2200); }
           else showToast(`Wave ${gl.wave}! Rak Hadiah Baru +4 Gelang!`, 2000);
           document.getElementById('gl-hud-tag').textContent = `WAVE ${gl.wave}`;
           const nextSpec = buildGelangLevelSpec(Math.min(GL_TOTAL_LEVELS, gl.wave * 4));
@@ -596,7 +596,7 @@
           c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(-13 * s, -20 * s, 26 * s, 20 * s);
           const lg = c.createLinearGradient(-12 * s, 0, 12 * s, 0); lg.addColorStop(0, '#c9b896'); lg.addColorStop(0.45, '#fff8e6'); lg.addColorStop(1, '#b3a27f');
           c.fillStyle = lg; c.fillRect(-13 * s, -26 * s, 26 * s, 13 * s);
-          c.fillStyle = col; c.font = `900 ${Math.max(5, Math.round(5.4 * s))}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillStyle = col; c.font = `900 ${Math.max(5, Math.round(5.4 * s))}px GNWMarks,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText('SIRUP', 0, -19.5 * s);
           c.fillStyle = 'rgba(255,255,255,0.52)'; c.fillRect(-8.5 * s, -46 * s, 2.1 * s, 18 * s);
           c.restore();
@@ -613,7 +613,7 @@
           c.strokeStyle = 'rgba(0,0,0,0.3)'; c.lineWidth = 1; c.stroke();
           // BRAND label band on tin
           c.fillStyle = '#fff8e6'; c.fillRect(-W, -24 * s, W * 2, 12 * s);
-          c.fillStyle = col; c.font = `900 ${Math.max(5, Math.round(6.2 * s))}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillStyle = col; c.font = `900 ${Math.max(5, Math.round(6.2 * s))}px GNWMarks,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText('KUE', 0, -18 * s);
           // lid
           const lg = c.createLinearGradient(-W, -H - e, W, -H + e); lg.addColorStop(0, '#fff3c0'); lg.addColorStop(1, '#c9a24a');
@@ -644,7 +644,7 @@
           const fg = c.createLinearGradient(-W, 0, W, 0); fg.addColorStop(0, shadeHex(col, -0.1)); fg.addColorStop(0.5, shadeHex(col, 0.12)); fg.addColorStop(1, shadeHex(col, -0.2));
           c.fillStyle = fg; c.fillRect(-W, -H, W * 2, H);
           c.fillStyle = '#fff9eb'; c.fillRect(-W, -H, W * 2, 13 * s);
-          c.fillStyle = col; c.font = `900 ${Math.max(5, Math.round(6.5 * s))}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JAJAN', 0, -H + 6.5 * s);
+          c.fillStyle = col; c.font = `900 ${Math.max(5, Math.round(6.5 * s))}px GNWMarks,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('JAJAN', 0, -H + 6.5 * s);
           c.fillStyle = '#fde047'; c.fillRect(-W, -H + 14 * s, W * 2, 3.5 * s);
           c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(0, -H * 0.42, 6 * s, 0, Math.PI * 2); c.fill();
           c.strokeStyle = 'rgba(20,10,4,0.45)'; c.lineWidth = 1; c.strokeRect(-W, -H, W * 2, H);
@@ -652,9 +652,9 @@
         if (tg.ringed) {
           c.save(); c.translate(0, -5 * s); glRingHalf(c, 22 * s, 7.5 * s, ringCol, shadeHex(ringCol, -0.45), '#fffbe0', true, 5 * s); c.restore();
           c.fillStyle = '#8ff59f';
-          c.font = `900 ${Math.round(13 * s)}px "Zen Maru Gothic", sans-serif`;
+          c.font = `900 ${Math.round(13 * s)}px GNWMarks,"Zen Maru Gothic", sans-serif`;
           c.textAlign = 'center';
-          c.fillText('✓', 0, -52 * s);
+          c.fillText('', 0, -52 * s);
         }
         c.restore();
       }

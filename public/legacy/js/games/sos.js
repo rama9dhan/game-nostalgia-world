@@ -291,7 +291,7 @@
             const stars = win ? (st.pScore - st.bScore >= 4 ? 3 : 2) : (closePass ? 1 : 0);
             const winTtl = isDraw ? 'SERI! LULUS' : (closePass ? 'TIPIS! LULUS' : 'MENANG SOS!');
             const subMsg = isDraw
-              ? (settings.lang === 'en' ? `Tied score (${st.pScore} vs ${st.bScore})! Level cleared 1★!` : `Skor seri (${st.pScore} vs ${st.bScore})! Level tetap lulus 1★!`)
+              ? (settings.lang === 'en' ? `Tied score (${st.pScore} vs ${st.bScore})! Level cleared 1!` : `Skor seri (${st.pScore} vs ${st.bScore})! Level tetap lulus 1!`)
               : (closePass ? (settings.lang === 'en' ? 'Lost by just 1 point! Level cleared, retry for more stars!' : 'Cuma kalah 1 poin! Level tetap lulus, coba lagi buat bintang lebih!')
               : (win ? (settings.lang === 'en' ? 'Notebook champ! You scored more SOS lines!' : 'Jagoan buku tulis! Coretan SOS kamu lebih banyak!') : (settings.lang === 'en' ? 'Bot leads this round! Careful not to set up O traps!' : 'Bot unggul kali ini! Hati-hati jangan memancing huruf O!')));
             if (st.mode === 'endless') this.syncEndLabels('Streak', 'Best');
@@ -376,7 +376,7 @@
                 closePass ? 'WAKTU HABIS • TIPIS!' : 'WAKTU HABIS! MENANG!',
                 'WAKTU HABIS!',
                 win ? `Skor SOS kamu (${st.pScore}) unggul atas Bot (${st.bScore})!`
-                    : (closePass ? `Skor ketat (${st.pScore} vs ${st.bScore})! Level tetap lulus 1★!` : `Skor akhir ${st.pScore} vs Bot ${st.bScore}. Susun SOS lebih cepat!`));
+                    : (closePass ? `Skor ketat (${st.pScore} vs ${st.bScore})! Level tetap lulus 1!` : `Skor akhir ${st.pScore} vs Bot ${st.bScore}. Susun SOS lebih cepat!`));
               return;
             }
           }
@@ -536,7 +536,7 @@
                   c.save();
                   c.translate(bx, by);
                   c.scale(sc, sc);
-                  c.font = `900 ${fz}px "Zen Maru Gothic", sans-serif`;
+                  c.font = `900 ${fz}px GNWMarks,"Zen Maru Gothic", sans-serif`;
                   c.textAlign = 'center';
                   c.textBaseline = 'middle';
                   const tw = c.measureText(tagTxt).width + 18;

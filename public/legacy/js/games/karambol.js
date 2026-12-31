@@ -104,7 +104,7 @@
         document.getElementById('btn-kmm-continue').textContent = t('continueLvl')(meta.kmLevels.highestUnlocked);
         const done = isDailyDone('karambol');
         const db = document.getElementById('km-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('km-daily-sub').textContent = getTodayKey();
         document.getElementById('km-endless-badge').textContent = `Best ${meta.kmEndless.bestPocketed}`;
@@ -130,7 +130,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.kmLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startKarambolMatch('level', lvl); });
           } else {
@@ -236,7 +236,7 @@
         const isVert = side === 'left' || side === 'right';
         const en = settings.lang === 'en';
         if (posLbl) {
-          posLbl.textContent = en ? (isVert ? 'SLIDE ↕' : 'SLIDE ↔') : (isVert ? 'GESER ↕' : 'GESER ↔');
+          posLbl.textContent = en ? (isVert ? 'SLIDE ' : 'SLIDE') : (isVert ? 'GESER ' : 'GESER');
         }
         const bL = document.getElementById('btn-km-pos-l');
         const bC = document.getElementById('btn-km-pos-c');
@@ -330,7 +330,7 @@
           const title = winners.length === 1 ? `${winners[0].toUpperCase()} ${_enKm ? 'WINS!' : 'MENANG!'}` : `${_enKm ? 'DRAW' : 'SERI'} (${winners.join(' & ')})!`;
           document.getElementById('km-end-badge').textContent = _enKm ? `PARTY PLAY (${cnt}P)` : `MAIN BARENG (${cnt}P)`;
           document.getElementById('km-end-title').textContent = title;
-          document.getElementById('km-end-stars').innerHTML = `<span class="on">★</span><span class="on">★</span><span class="on">★</span>`;
+          document.getElementById('km-end-stars').innerHTML = `<span class="on"></span><span class="on"></span><span class="on"></span>`;
           document.getElementById('km-end-sub').textContent = sc.map((v, i) => `${pnm[i] || ('P' + (i + 1))}: ${v}`).join('  •  ');
           document.getElementById('km-end-coins').textContent = sc.join(':');
           document.getElementById('km-end-turns').textContent = `${cnt}P`;
@@ -346,7 +346,7 @@
           saveMeta();
           document.getElementById('km-end-badge').textContent = settings.lang === 'en' ? 'Endless Table' : 'Meja Endless';
           document.getElementById('km-end-title').textContent = settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!';
-          document.getElementById('km-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('km-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('km-end-sub').textContent = t('kmEndlessSub')(km.endlessPocketed);
           document.getElementById('km-end-coins').textContent = String(km.endlessPocketed);
           document.getElementById('km-end-turns').textContent = String(meta.kmEndless.bestPocketed);
@@ -375,7 +375,7 @@
           document.getElementById('km-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE RUN!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'BOARD CLEARED!' : 'BERSIH SEMUA!') : (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!'));
-          document.getElementById('km-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('km-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('km-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You pocketed ${pct}% of the coins. Try again for more stars!` : `Level lulus! Kamu memasukkan ${pct}% keping. Coba lagi buat bintang lebih banyak!`)
             : (isWin ? t('kmWinSub') : t('kmLoseSub'));
@@ -487,7 +487,7 @@
                     else if (isBankBonus) { km.timeLeft += 3; kmUpdateHud(false); }
                     const popTxt = b.kind === 'queen'
                       ? (settings.lang === 'en' ? 'RED QUEEN! ' : 'RAJA MERAH! ')
-                      : (isBankBonus ? (settings.lang === 'en' ? 'BANK SHOT! +3s ★' : 'PANTUL DINDING! +3d ★') : 'MASUK! ');
+                      : (isBankBonus ? (settings.lang === 'en' ? 'BANK SHOT! +3s ' : 'PANTUL DINDING! +3d ') : 'MASUK! ');
                     km.popTexts.push({ x: pk.x, y: pk.y, vy: -38, text: popTxt, color: (b.kind === 'queen' || isBankBonus) ? '#ffe066' : '#8ff59f', life: 0, maxLife: 0.98 });
                     if (window.MangaFX) {
                       if (b.kind === 'queen') window.MangaFX.banner('karambol', settings.lang === 'en' ? 'RED QUEEN!!' : 'RAJA MERAH!!', '+3 POIN!', { icon: 'queen', color: '#ff2e3b', dur: 0.88 });
@@ -586,7 +586,7 @@
                 meta.bonusStars += 1; saveMeta();
                 kmSpawnRack(19, true, Math.floor(Math.random() * 999999));
                 kmResetStriker(); km.phase = 'aiming'; kmUpdateHud(true);
-                showToast('Papan Baru (19 Keping)! +40 Detik & +1 ★!', 2000);
+                showToast('Papan Baru (19 Keping)! +40 Detik & +1 !', 2000);
                 return;
               } else {
                 kmFinishMatch(true); return;

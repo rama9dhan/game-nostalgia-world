@@ -53,7 +53,7 @@
         document.getElementById('btn-bbm-continue').textContent = t('continueLvl')(meta.bbLevels.highestUnlocked);
         const done = isDailyDone('bebek');
         const db = document.getElementById('bb-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('bb-daily-sub').textContent = getTodayKey();
         document.getElementById('bb-endless-badge').textContent = `Best ${meta.bbEndless.bestScore}`;
@@ -79,7 +79,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.bbLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startBebekMatch('level', lvl); });
           } else {
@@ -213,14 +213,14 @@
             bb.combo = 0;
             bb.timeLeft = Math.max(0, bb.timeLeft - 3);
             sound.playStoneThud(240); gnShake(6, 0.14); doVibrate([20, 20, 20]);
-            bb.popTexts.push({ x, y: y - 16, vy: -38, text: 'JEBAKAN! -3s ✕', color: '#ff8c7a', life: 0, maxLife: 0.9 });
+            bb.popTexts.push({ x, y: y - 16, vy: -38, text: 'JEBAKAN! -3s ', color: '#ff8c7a', life: 0, maxLife: 0.9 });
           } else {
             bb.combo += 1;
             const pts = (target.kind === 'gold' ? 30 : 12) + Math.min(18, (bb.combo - 1) * 3);
             bb.score += pts;
             if (bb.mode === 'endless' && target.kind === 'gold') bb.timeLeft = Math.min(45, bb.timeLeft + 4);
             sound.playCorkPop(true); doVibrate(10);
-            bb.popTexts.push({ x, y: y - 18, vy: -44, text: target.kind === 'gold' ? `${settings.lang === 'en' ? 'GOLD!' : 'EMAS!'} +${pts} ★` : `+${pts}${bb.combo >= 3 ? ` x${bb.combo}` : ''}`, color: target.kind === 'gold' ? '#ffe066' : '#7cf7ff', life: 0, maxLife: 0.85 });
+            bb.popTexts.push({ x, y: y - 18, vy: -44, text: target.kind === 'gold' ? `${settings.lang === 'en' ? 'GOLD!' : 'EMAS!'} +${pts} ` : `+${pts}${bb.combo >= 3 ? ` x${bb.combo}` : ''}`, color: target.kind === 'gold' ? '#ffe066' : '#7cf7ff', life: 0, maxLife: 0.85 });
             for (let i = 0; i < 10; i++) {
               const a = Math.random() * Math.PI * 2, sp = 55 + Math.random() * 120;
               bb.particles.push({ x: target.x, y: bbRowY(target.row) - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 3, col: target.kind === 'gold' ? '#fde047' : '#facc15', life: 0, maxLife: 0.45 });
@@ -248,7 +248,7 @@
           saveMeta();
           document.getElementById('bb-end-badge').textContent = 'Galeri Endless';
           document.getElementById('bb-end-title').textContent = settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!';
-          document.getElementById('bb-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('bb-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('bb-end-sub').textContent = t('bbEndlessSub')(bb.score);
           document.getElementById('bb-end-score').textContent = String(bb.score);
           document.getElementById('bb-end-target').textContent = String(meta.bbEndless.bestScore);
@@ -270,7 +270,7 @@
           }
           document.getElementById('bb-end-badge').textContent = bb.mode === 'daily' ? `${t('dailyTitle')} • ${getTodayKey()}` : `Level ${bb.level}`;
           document.getElementById('bb-end-title').textContent = isWin ? (settings.lang === 'en' ? 'SHARPSHOOTER!' : 'JITU BANGET!') : (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!');
-          document.getElementById('bb-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('bb-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('bb-end-sub').textContent = isWin ? t('bbWinSub') : t('bbLoseSub');
           document.getElementById('bb-end-score').textContent = String(bb.score);
           document.getElementById('bb-end-target').textContent = String(bb.spec.target);

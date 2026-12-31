@@ -52,6 +52,7 @@ export function badge(g,id,label,y,z,w,field){
  })
  const panel=group(g,0,y,z)
  if(field){
+  panel.userData.fieldBadge=true
   panel.position.x=id==='layangan'?-.46:.33
   pole(panel,0x764127,[0,-y,0],[0,.09,0],.046)
   panel.rotation.x=-.15
@@ -62,6 +63,7 @@ export function badge(g,id,label,y,z,w,field){
   cyl(panel,0xffb85e,s*w*.504,0,.029,.028,.018,1,9).rotation.x=1.57
   if(!field)box(panel,0x9f5b34,s*w*.455,.16,-.06,.049,.26,.044,.01)
  }
+ if(field)bake(panel,false)
 }
 export function finishToys(g,id){
  if(['gimbot','air'].includes(id)){

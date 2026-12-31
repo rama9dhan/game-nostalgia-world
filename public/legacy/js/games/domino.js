@@ -124,14 +124,14 @@
         const pt = document.getElementById('dmm-progress-title');
         if (pt) pt.textContent = `Level ${meta.dmLevels.highestUnlocked} / ${DM_TOTAL_LEVELS}`;
         const ps = document.getElementById('dmm-progress-stars');
-        if (ps) ps.textContent = `★ ${get_dm_Stars()} / ${DM_TOTAL_LEVELS * 3} ${settings.lang === 'en' ? 'Stars' : 'Bintang'}`;
+        if (ps) ps.textContent = ` ${get_dm_Stars()} / ${DM_TOTAL_LEVELS * 3} ${settings.lang === 'en' ? 'Stars' : 'Bintang'}`;
         const btnC = document.getElementById('btn-dmm-continue');
         if (btnC) btnC.textContent = settings.lang === 'en' ? 'Solo Play' : 'Main Sendiri';
 
         const db = document.getElementById('dm-daily-badge');
         if (db) {
           const done = isDailyDone('domino');
-          db.textContent = done ? (settings.lang === 'en' ? 'Done ✓' : 'Selesai ✓') : '+3 ★';
+          db.textContent = done ? (settings.lang === 'en' ? 'Done ' : 'Selesai ') : '+3 ';
           db.classList.toggle('done', done);
         }
         const eb = document.getElementById('dm-endless-badge');
@@ -166,7 +166,7 @@
             btn.type = 'button';
             btn.className = `lvl-btn${lvl === meta.dmLevels.highestUnlocked ? ' current' : ''}${unlocked ? '' : ' locked'}`;
             btn.innerHTML = unlocked
-              ? `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${'<span class="on">★</span>'.repeat(stars)}${'★'.repeat(3 - stars)}</span>`
+              ? `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${'<span class="on"></span>'.repeat(stars)}${''.repeat(3 - stars)}</span>`
               : `<span class="lvl-num">${lvl}</span><span class="lvl-lock"><svg class="ui-ico" style="width:1em;height:1em;vertical-align:-0.12em" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>`;
             if (unlocked) {
               btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startDominoMatch('level', lvl); });
@@ -321,8 +321,8 @@
           if (sides.center) {
             if (bLeft) { bLeft.textContent = settings.lang === 'en' ? 'Place on Table' : 'Pasang di Meja'; bLeft.classList.remove('hidden'); }
           } else {
-            if (sides.left && bLeft) { bLeft.textContent = settings.lang === 'en' ? `◀ Play Left (${dm.leftEnd})` : `◀ Pasang Kiri (${dm.leftEnd})`; bLeft.classList.remove('hidden'); }
-            if (sides.right && bRight) { bRight.textContent = settings.lang === 'en' ? `Play Right (${dm.rightEnd}) ▶` : `Pasang Kanan (${dm.rightEnd}) ▶`; bRight.classList.remove('hidden'); }
+            if (sides.left && bLeft) { bLeft.textContent = settings.lang === 'en' ? ` Play Left (${dm.leftEnd})` : ` Pasang Kiri (${dm.leftEnd})`; bLeft.classList.remove('hidden'); }
+            if (sides.right && bRight) { bRight.textContent = settings.lang === 'en' ? `Play Right (${dm.rightEnd}) ` : `Pasang Kanan (${dm.rightEnd}) `; bRight.classList.remove('hidden'); }
           }
         }
       }
@@ -783,7 +783,7 @@
             if (dm.endlessStreak > meta.dmEndless.bestStreak) meta.dmEndless.bestStreak = dm.endlessStreak;
             if (dm.endlessStreak % 2 === 0) {
               meta.bonusStars += 1;
-              showToast(`Gaple Streak ${dm.endlessStreak}! Bonus +1 ★`, 2100);
+              showToast(`Gaple Streak ${dm.endlessStreak}! Bonus +1 `, 2100);
             }
             saveMeta();
             dm.phase = 'round-over';
@@ -901,14 +901,14 @@
           else if (dm.mode === 'free-pvp' && matchWinnerSeat >= 0) title.textContent = `${dm.players[matchWinnerSeat].name.toUpperCase()} ${_enDm ? 'WINS!' : 'MENANG!'}`;
           else title.textContent = won ? (dm.roundSummary?.reason === 'gaple' ? (_enDm ? 'GAPLE! YOU WIN!' : 'GAPLE! MENANG!') : (_enDm ? 'YOU WIN!' : 'MENANG!')) : (_enDm ? 'YOU LOSE!' : 'KALAH!');
         }
-        if (stEl) stEl.innerHTML = `${'<span class="on">★</span>'.repeat(stars)}${'★'.repeat(3 - stars)}`;
+        if (stEl) stEl.innerHTML = `${'<span class="on"></span>'.repeat(stars)}${''.repeat(3 - stars)}`;
         if (sub) sub.textContent = subMsg;
 
         if (bd) {
           const rem = dm.roundSummary ? dm.roundSummary.remPips : dm.players.map(p => dmHandPips(p.hand));
           bd.innerHTML = dm.players.map((p, idx) => {
             const isW = idx === matchWinnerSeat;
-            return `<div class="cg-bd-row${isW ? ' win' : ''}"><span>${p.name}${isW ? ' ★' : ''}</span><span>${settings.lang === 'en' ? `${rem[idx]} pips left` : `Sisa ${rem[idx]} mata`} • <strong>${p.points} pts</strong> (${p.roundWins}W)</span></div>`;
+            return `<div class="cg-bd-row${isW ? ' win' : ''}"><span>${p.name}${isW ? ' ' : ''}</span><span>${settings.lang === 'en' ? `${rem[idx]} pips left` : `Sisa ${rem[idx]} mata`} • <strong>${p.points} pts</strong> (${p.roundWins}W)</span></div>`;
           }).join('');
         }
         if (s1L) s1L.textContent = dm.mode === 'endless' ? (settings.lang === 'en' ? 'Current Streak' : 'Streak Ini') : (settings.lang === 'en' ? 'Total Pts' : 'Total Poin');
@@ -1261,7 +1261,7 @@
           c.beginPath(); c.roundRect(-36, -24, 72, 48, 10); c.stroke();
           c.setLineDash([]);
           c.fillStyle = 'rgba(255, 248, 220, 0.72)';
-          c.font = '800 11px "Zen Maru Gothic", system-ui, sans-serif';
+          c.font = '800 11px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif';
           c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(dm.roundNum === 1 || dm.openerSeat < 0 ? 'Buka 6|6' : 'Buka Bebas', 0, 0);
         } else {
@@ -1284,7 +1284,7 @@
               c.lineWidth = 2.4;
               c.beginPath(); c.roundRect(s.x - s.w * 0.5, s.y - s.h * 0.5, s.w, s.h, 7); c.fill(); c.stroke();
               c.fillStyle = '#dcfce7';
-              c.font = '900 11px "Zen Maru Gothic", sans-serif';
+              c.font = '900 11px GNWMarks,"Zen Maru Gothic", sans-serif';
               c.textAlign = 'center'; c.textBaseline = 'middle';
               c.fillText(String(dm.leftEnd), s.x, s.y);
             }
@@ -1295,7 +1295,7 @@
               c.lineWidth = 2.4;
               c.beginPath(); c.roundRect(s.x - s.w * 0.5, s.y - s.h * 0.5, s.w, s.h, 7); c.fill(); c.stroke();
               c.fillStyle = '#fef9c3';
-              c.font = '900 11px "Zen Maru Gothic", sans-serif';
+              c.font = '900 11px GNWMarks,"Zen Maru Gothic", sans-serif';
               c.textAlign = 'center'; c.textBaseline = 'middle';
               c.fillText(String(dm.rightEnd), s.x, s.y);
             }
@@ -1334,7 +1334,7 @@
             c.translate(o.x, o.y); // +Y points down (inward toward table!)
           }
 
-          c.font = '800 11px "Zen Maru Gothic", sans-serif';
+          c.font = '800 11px GNWMarks,"Zen Maru Gothic", sans-serif';
           const maxPillW = o.align === 'top' ? (w - 40) : Math.max(122, tableH - 12);
           const bw = Math.min(maxPillW, Math.max(114, c.measureText(txt).width + 20));
           c.fillStyle = isTurn ? '#f59e0b' : 'rgba(18, 12, 8, 0.86)';
@@ -1357,7 +1357,7 @@
         // Open ends info pill (bottom of table when chain started)
         if (dm.center) {
           const endTxt = settings.lang === 'en' ? `Left End: ${dm.leftEnd}  •  Right End: ${dm.rightEnd}` : `Ujung Kiri: ${dm.leftEnd}  •  Ujung Kanan: ${dm.rightEnd}`;
-          c.font = '800 11px "Zen Maru Gothic", sans-serif';
+          c.font = '800 11px GNWMarks,"Zen Maru Gothic", sans-serif';
           const ew = c.measureText(endTxt).width + 20;
           gnThPill(c, w * 0.5 - ew * 0.5, tableBot - 16, ew, 22, 11);
           c.fillStyle = gnTh().ink;
@@ -1379,13 +1379,13 @@
           const noteSuffix = (!isMyTurn && dm.statusNote) ? ` • ${dm.statusNote}` : '';
           const lbl = settings.lang === 'en' ? `${botPl.name} (${botPl.hand.length} cards • ${dmHandPips(botPl.hand)} pips)${isMyTurn ? ' • YOUR TURN!' : noteSuffix}` : `${botPl.name} (${botPl.hand.length} kartu • ${dmHandPips(botPl.hand)} mata)${isMyTurn ? ' • GILIRANMU!' : noteSuffix}`;
           c.fillStyle = isMyTurn ? '#fde047' : '#e2e8f0';
-          c.font = '800 11.5px "Zen Maru Gothic", sans-serif';
+          c.font = '800 11.5px GNWMarks,"Zen Maru Gothic", sans-serif';
           c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(lbl, w * 0.5, trayY + 14, w - 34);
 
           if (dm.phase === 'curtain') {
             c.fillStyle = 'rgba(253, 224, 71, 0.92)';
-            c.font = '800 13px "Zen Maru Gothic", sans-serif';
+            c.font = '800 13px GNWMarks,"Zen Maru Gothic", sans-serif';
             c.fillText(settings.lang === 'en' ? `${botPl.name}'s tiles are hidden. Pass the device and tap Reveal!` : `Kartu ${botPl.name} disembunyikan. Oper HP lalu tekan Buka Kartu!`, w * 0.5, trayY + 66, w - 42);
           } else {
             const count = botPl.hand.length;

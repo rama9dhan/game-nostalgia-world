@@ -216,7 +216,7 @@
 
     ctx.save();
     ctx.transform(squeezeX, 0, slant, stretchY, 0, 0);
-    ctx.font = `900 ${Math.round(size)}px "Avenir Next Condensed", "Arial Narrow", "Bangers", "Impact", "Zen Maru Gothic", sans-serif`;
+    ctx.font = `900 ${Math.round(size)}px GNWMarks,"Avenir Next Condensed", "Arial Narrow", "Bangers", "Impact", "Zen Maru Gothic", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -402,7 +402,7 @@
       ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
       if (icon === '8ball') {
         ctx.fillStyle = ink;
-        ctx.font = `900 ${Math.round(r * 0.58)}px sans-serif`;
+        ctx.font = `900 ${Math.round(r * 0.58)}px GNWMarks,sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('8', 0, 1);
@@ -539,7 +539,7 @@
     // Optional punchy subtitle pill
     if (b.sub) {
       ctx.save();
-      ctx.font = `900 ${Math.max(11, Math.round(stripH * 0.145))}px "Zen Maru Gothic", system-ui, sans-serif`;
+      ctx.font = `900 ${Math.max(11, Math.round(stripH * 0.145))}px GNWMarks,"Zen Maru Gothic", system-ui, sans-serif`;
       const tw = ctx.measureText(b.sub).width;
       const pw = tw + 22;
       const ph = 22;

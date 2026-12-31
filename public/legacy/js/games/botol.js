@@ -137,13 +137,13 @@
 
         const done = isDailyDone('botol');
         const db = document.getElementById('bt-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('bt-daily-sub').textContent = getTodayKey();
 
         document.getElementById('bt-endless-badge').textContent = `Best ${meta.btEndless.bestStood}`;
         document.getElementById('bt-endless-sub').textContent =
-          settings.lang === 'en' ? `3 lives • +1★ per 3 bottles` : `3 nyawa • +1★ tiap 3 botol`;
+          settings.lang === 'en' ? `3 lives • +1 per 3 bottles` : `3 nyawa • +1 tiap 3 botol`;
 
         renderShopDots('btm-rod-dots', BT_RODS, 'rod', settings.btRodId, 'btRodId', 'btm-rod-name', renderBotolMenu);
 
@@ -168,7 +168,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.btLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startBotolMatch('level', lvl); });
           } else {
@@ -291,7 +291,7 @@
           saveMeta();
           document.getElementById('bt-end-badge').textContent = 'Endless Dirikan';
           document.getElementById('bt-end-title').textContent = settings.lang === 'en' ? 'RUN OVER!' : 'SELESAI!';
-          document.getElementById('bt-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('bt-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('bt-end-sub').textContent = t('btEndlessSub')(bt.stood);
           document.getElementById('bt-end-stood').textContent = String(bt.stood);
           document.getElementById('bt-end-tries').textContent = String(meta.btEndless.bestStood);
@@ -331,7 +331,7 @@
           document.getElementById('bt-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'CLOSE ONE! CLEARED' : 'NYARIS! LULUS')
             : (isWin ? (settings.lang === 'en' ? 'UPRIGHT!' : 'BERDIRI TEGAK!') : (bt.timedOut ? (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!') : (settings.lang === 'en' ? 'OUT OF TRIES' : 'GAGAL')));
-          document.getElementById('bt-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('bt-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('bt-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! (${bt.stood}/${bt.bottlesReq} stood). Try again for 3 stars!` : `Level lulus! (${bt.stood}/${bt.bottlesReq} botol berdiri). Coba lagi buat 3 bintang!`)
             : (isWin ? t('btWinSub') : t('btLoseSub'));
@@ -990,10 +990,10 @@
               sound.playPrizeWin();
               doVibrate([14, 24, 20]);
               btSpawnSparks(bt.baseX, btView.tableY - bt.bottleLen, '#ffe066', 24);
-              btSpawnPop(bt.baseX, btView.tableY - bt.bottleLen - 34, settings.lang === 'en' ? 'STOOD UPRIGHT! ★' : 'BERDIRI TEGAK! ★', '#ffe066');
+              btSpawnPop(bt.baseX, btView.tableY - bt.bottleLen - 34, settings.lang === 'en' ? 'STOOD UPRIGHT! ' : 'BERDIRI TEGAK! ', '#ffe066');
               if (bt.mode === 'endless' && bt.stood % 3 === 0) {
                 meta.bonusStars += 1; saveMeta();
-                showToast(`3 Botol Berdiri! +1 ★ Bonus!`, 2100);
+                showToast(`3 Botol Berdiri! +1  Bonus!`, 2100);
               }
               btUpdateHud(true);
             }
@@ -1194,7 +1194,7 @@
         c.fillRect(bw * 0.38, -bl * 0.62, bw * 0.09, bl * 0.12);
         // Centered BRAND wordmark on clean cream label
         c.fillStyle = '#991b1b';
-        c.font = `900 ${Math.max(6, Math.round(7.4 * s))}px sans-serif`;
+        c.font = `900 ${Math.max(6, Math.round(7.4 * s))}px GNWMarks,sans-serif`;
         c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText('BRAND', 0, bandMidY + 0.5 * s);
         c.restore();
@@ -1313,7 +1313,7 @@
           c.lineWidth = 2 * q; c.strokeStyle = '#fff1cf'; c.stroke();
           // label plate: dark ink on cream for contrast
           const txt = danger ? (settings.lang === 'en' ? 'TOO FAST / TILTING!' : 'TERLALU CEPAT / MIRING!') : (settings.lang === 'en' ? 'ROPE BALANCE' : 'KESEIMBANGAN TALI');
-          c.font = '700 ' + Math.round(11 * q) + 'px "Fredoka", "Avenir Next Rounded", "Trebuchet MS", sans-serif';
+          c.font = '700 ' + Math.round(11 * q) + 'px GNWMarks,"Fredoka", "Avenir Next Rounded", "Trebuchet MS", sans-serif';
           try { c.letterSpacing = (1.4 * q) + 'px'; } catch (_) {}
           const tw = c.measureText(txt).width;
           const pw = tw + 24 * q, ph = 20 * q, px = btView.cx - pw * 0.5, py = gy + gh + 9 * q;
@@ -1337,7 +1337,7 @@
           c.arc(neck.x, neck.y, 26 * s, -Math.PI / 2, -Math.PI / 2 + bt.holdProgress * Math.PI * 2);
           c.stroke();
           c.fillStyle = '#bbf7d0';
-          c.font = '900 12px "Zen Maru Gothic", sans-serif';
+          c.font = '900 12px GNWMarks,"Zen Maru Gothic", sans-serif';
           c.textAlign = 'center';
           c.fillText('TAHAN...', neck.x, neck.y - 34 * s);
           c.restore();

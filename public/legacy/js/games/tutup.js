@@ -113,7 +113,7 @@
         const sb = gnSafeBounds('view-tutup', { minTop: 94, minBot: 54 });
         ttView.cx = w * 0.5;
         ttView.scale = Math.min(w / 390, h / 690);
-        // Leave generous vertical space below trayY for the lower `+1 KEPING 6★` button & bottom hint pill!
+        // Leave generous vertical space below trayY for the lower `+1 KEPING 6 ` button & bottom hint pill!
         ttView.trayY = Math.min(h - sb.bot - 66, h * 0.76);
         ttView.cy = Math.max(sb.top + 146 * ttView.scale + 8, sb.top + (ttView.trayY - sb.top) * 0.46);
       }
@@ -126,13 +126,13 @@
 
         const done = isDailyDone('tutup');
         const db = document.getElementById('tt-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('tt-daily-sub').textContent = getTodayKey();
 
         document.getElementById('tt-endless-badge').textContent = `Best ${meta.ttEndless.bestCleared}`;
         document.getElementById('tt-endless-sub').textContent =
-          settings.lang === 'en' ? `3 lives • +1★ per 3 circles` : `3 nyawa • +1★ tiap 3 lingkaran`;
+          settings.lang === 'en' ? `3 lives • +1 per 3 circles` : `3 nyawa • +1 tiap 3 lingkaran`;
 
         renderShopDots('ttm-disc-dots', TT_DISCS, 'disc', settings.ttDiscId, 'ttDiscId', 'ttm-disc-name', renderTutupMenu);
 
@@ -157,7 +157,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.ttLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startTutupMatch('level', lvl); });
           } else {
@@ -382,7 +382,7 @@
         } else if (mode === 'endless') {
           tt.level = 1;
           spec = buildTutupLevelSpec(3);
-          document.getElementById('tt-hud-tag').textContent = '♥ 3';
+          document.getElementById('tt-hud-tag').textContent = ' 3';
         } else {
           tt.level = Math.max(1, Math.min(TT_TOTAL_LEVELS, lvl));
           spec = buildTutupLevelSpec(tt.level);
@@ -423,7 +423,7 @@
           saveMeta();
           document.getElementById('tt-end-badge').textContent = 'Endless Tutup';
           document.getElementById('tt-end-title').textContent = settings.lang === 'en' ? 'RUN OVER!' : 'SELESAI!';
-          document.getElementById('tt-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('tt-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('tt-end-sub').textContent = t('ttEndlessSub')(tt.clearedEndless);
           document.getElementById('tt-end-cov').textContent = `${tt.clearedEndless}`;
           document.getElementById('tt-end-discs').textContent = `${meta.ttEndless.bestCleared}`;
@@ -459,7 +459,7 @@
           document.getElementById('tt-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE COVER!' : 'LUMAYAN! LULUS')
             : (isWin ? (settings.lang === 'en' ? '100% COVERED!' : 'TERTUTUP 100%!') : (tt.timedOut ? (settings.lang === 'en' ? "TIME'S UP!" : 'WAKTU HABIS!') : (settings.lang === 'en' ? 'CIRCLE STILL SHOWING!' : 'MASIH KELIHATAN!')));
-          document.getElementById('tt-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('tt-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('tt-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You covered ${dispCov}% of the circle. Cover 100% for 3 stars!` : `Level lulus! Kamu menutupi ${dispCov}% lingkaran. Tutup 100% buat 3 bintang!`)
             : (isWin ? t('ttWinSub') : t('ttLoseSub')(remStr));
@@ -493,7 +493,7 @@
           tt.phase = 'checking';
           tt.checkTimer = 0.85;
           ttSpawnBurst(ttView.cx + tt.boardOffX, ttView.cy, '#ffe066', 24);
-          ttSpawnPop(ttView.cx + tt.boardOffX, ttView.cy - 20, 'TERTUTUP 100%! ★', '#ffe066');
+          ttSpawnPop(ttView.cx + tt.boardOffX, ttView.cy - 20, 'TERTUTUP 100%! ', '#ffe066');
           sound.playPrizeWin();
         } else if (tt.discsLeft <= 0) {
           if (typeof updateTutupExtraBtn === 'function') updateTutupExtraBtn();
@@ -543,12 +543,12 @@
             if (tt.mode === 'endless') {
               if (win) {
                 tt.clearedEndless += 1;
-                if (tt.clearedEndless % 3 === 0) { meta.bonusStars += 1; saveMeta(); showToast(`3 Lingkaran Tertutup! +1 ★ Bonus!`, 2100); }
+                if (tt.clearedEndless % 3 === 0) { meta.bonusStars += 1; saveMeta(); showToast(`3 Lingkaran Tertutup! +1  Bonus!`, 2100); }
                 const nextSpec = buildTutupLevelSpec(Math.min(TT_TOTAL_LEVELS, 3 + tt.clearedEndless * 3));
                 ttSetupBoard(nextSpec);
               } else {
                 tt.lives -= 1;
-                document.getElementById('tt-hud-tag').textContent = `♥ ${tt.lives}`;
+                document.getElementById('tt-hud-tag').textContent = ` ${tt.lives}`;
                 if (tt.lives <= 0) ttFinishMatch(false);
                 else ttSetupBoard(tt.spec);
               }

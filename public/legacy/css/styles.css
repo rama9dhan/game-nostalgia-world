@@ -93,7 +93,7 @@
       touch-action: manipulation;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       -webkit-font-smoothing: antialiased;
       transition: background 0.24s ease, color 0.24s ease;
     }
@@ -196,7 +196,7 @@
     }
 
     .splash-top {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.16em;
@@ -256,7 +256,7 @@
 
     .splash-title {
       margin: 14px 0 2px;
-      font-family: var(--font-hand);
+      font-family: GNWMarks,var(--font-hand);
       font-size: 36px;
       font-weight: 700;
       color: #241d1a;
@@ -272,7 +272,7 @@
     }
 
     .splash-sub {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.12em;
@@ -289,7 +289,7 @@
     }
 
     .splash-loader-txt {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11.5px;
       font-weight: 700;
       color: #5c4a38;
@@ -319,7 +319,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 9.5px;
       font-weight: 700;
       color: #fbf6eb;
@@ -350,7 +350,7 @@
 
     .topbar-title {
       margin: 0;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: clamp(19px, 5vw, 23px);
       font-weight: 700;
       letter-spacing: 0.01em;
@@ -432,7 +432,7 @@
       border: 1.5px solid rgba(198, 134, 22, 0.42);
       border-radius: 10px;
       padding: 5px 11px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 13px;
       font-weight: 700;
       color: var(--text);
@@ -476,7 +476,7 @@
 
     .album-heading {
       margin: 0;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: clamp(22px, 5.8vw, 28px);
       font-weight: 700;
       color: var(--text);
@@ -485,7 +485,7 @@
     }
 
     .album-counter {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -524,7 +524,7 @@
       color: var(--text-dim);
       border-radius: 10px;
       padding: 8px 14px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
@@ -543,7 +543,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -680,7 +680,7 @@
       z-index: 3;
       padding: 2px 6px;
       border-radius: 3px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -741,7 +741,7 @@
       gap: 3px;
       padding: 2px 6px;
       border-radius: 4px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 8.5px;
       font-weight: 900;
       letter-spacing: 0.06em;
@@ -776,7 +776,7 @@
       border-radius: 999px;
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(249, 115, 22, 0.16));
       border: 1.5px solid rgba(217, 119, 6, 0.55);
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11px;
       font-weight: 800;
       color: #b45309;
@@ -811,7 +811,7 @@
     }
 
     .pol-title {
-      font-family: var(--font-hand);
+      font-family: GNWMarks,var(--font-hand);
       font-size: clamp(21px, 5.4vw, 24px);
       font-weight: 700;
       color: var(--ink-marker);
@@ -829,7 +829,7 @@
       gap: 6px;
       padding-top: 5px;
       border-top: 1px dashed rgba(58, 42, 24, 0.16);
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10.5px;
       font-weight: 700;
       color: #6e5e4d;
@@ -904,14 +904,14 @@
       box-shadow: var(--card-shadow);
     }
     .level-summary-bar strong {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 17px;
       font-weight: 700;
       display: block;
       color: var(--text);
     }
     .level-summary-bar span {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11.5px;
       color: var(--text-dim);
     }
@@ -920,7 +920,7 @@
       border: none;
       border-radius: 11px;
       padding: 10px 16px;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.01em;
@@ -993,7 +993,7 @@
       box-shadow: none;
     }
     .lvl-num {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 17px;
       font-weight: 700;
       line-height: 1;
@@ -1090,7 +1090,7 @@
     .fps-preview-box canvas { display: block; width: 100%; height: 100%; }
     .fps-badge {
       position: absolute; top: 8px; left: 9px; color: #5c381a;
-      font-family: var(--font-mono); font-weight: 700; line-height: 1.05; pointer-events: none;
+      font-family: GNWMarks,var(--font-mono); font-weight: 700; line-height: 1.05; pointer-events: none;
     }
     .fps-badge .num { font-size: 18px; display: block; }
     .fps-badge .unit { font-size: 10px; letter-spacing: 0.06em; }
@@ -1106,7 +1106,7 @@
 
     .btn-full-purple {
       width: 100%; border-radius: 11px; padding: 13px 16px;
-      font-family: var(--font-mono); font-size: 12.5px; font-weight: 700;
+      font-family: GNWMarks,var(--font-mono); font-size: 12.5px; font-weight: 700;
       letter-spacing: 0.08em; text-transform: uppercase;
       background: rgba(196, 68, 50, 0.10); color: var(--coral);
       border: 1.5px solid rgba(196, 68, 50, 0.36); cursor: pointer;
@@ -1215,14 +1215,14 @@
     }
 
     .card-badge {
-      display: inline-block; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      display: inline-block; font-family: GNWMarks,var(--font-mono); font-size: 10.5px; font-weight: 700;
       letter-spacing: 0.10em; text-transform: uppercase; color: #96321a;
       background: rgba(196, 74, 45, 0.10); border: 1px solid rgba(196, 74, 45, 0.24);
       padding: 4px 10px; border-radius: 6px; margin-bottom: 8px;
     }
 
     .card h2 {
-      margin: 0 0 8px; font-family: var(--font-display); font-size: 26px;
+      margin: 0 0 8px; font-family: GNWMarks,var(--font-display); font-size: 26px;
       font-weight: 700; color: #261d16;
     }
 
@@ -1251,14 +1251,14 @@
     .step { display: flex; align-items: flex-start; gap: 9px; }
     .step-num {
       width: 20px; height: 20px; border-radius: 6px; background: #2c6343; color: #fcf9f2;
-      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      font-family: GNWMarks,var(--font-mono); font-size: 11px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
     }
 
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
     .summary-box { background: #f2e8d4; border: 1px solid rgba(56, 40, 24, 0.12); border-radius: 10px; padding: 9px 8px; }
-    .summary-box .s-label { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6b5a46; }
-    .summary-box .s-val { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #261d16; margin-top: 2px; }
+    .summary-box .s-label { font-family: GNWMarks,var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6b5a46; }
+    .summary-box .s-val { font-family: GNWMarks,var(--font-display); font-size: 22px; font-weight: 700; color: #261d16; margin-top: 2px; }
 
     .btn-stack { display: flex; flex-direction: column; gap: 9px; }
     .btn-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; align-items: stretch; }
@@ -1266,7 +1266,7 @@
 
     .btn-primary {
       width: 100%; border: none; border-radius: 11px; padding: 13px 16px;
-      font-family: var(--font-display); font-size: 15.5px; font-weight: 700;
+      font-family: GNWMarks,var(--font-display); font-size: 15.5px; font-weight: 700;
       color: #fcf9f2; background: #c44a2d; box-shadow: 0 3px 0 #96321a;
       cursor: pointer; transition: transform 0.1s ease;
     }
@@ -1281,7 +1281,7 @@
 
     .btn-danger {
       width: 100%; border: none; border-radius: 11px; padding: 12px 14px;
-      font-family: var(--font-display); font-size: 14.5px; font-weight: 700;
+      font-family: GNWMarks,var(--font-display); font-size: 14.5px; font-weight: 700;
       color: #fff6f5; background: #b83a2d; box-shadow: 0 3px 0 #7d231a; cursor: pointer;
     }
     .btn-danger:active { transform: translateY(2px); }
@@ -1321,7 +1321,7 @@
 
     .cg-start-btn {
       width: 100%; border: none; border-radius: 12px; padding: 14px 18px;
-      font-family: var(--font-display); font-size: 16px; font-weight: 700;
+      font-family: GNWMarks,var(--font-display); font-size: 16px; font-weight: 700;
       color: #fcf9f2; background: var(--accent); box-shadow: 0 4px 0 var(--accent-strong);
       cursor: pointer; transition: transform 0.1s ease;
     }
@@ -1341,11 +1341,11 @@
     .special-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .special-ico { font-size: 17px; line-height: 1; }
     .special-badge {
-      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+      font-family: GNWMarks,var(--font-mono); font-size: 10px; font-weight: 700;
       padding: 2px 7px; border-radius: 5px; background: var(--gold-soft); color: var(--gold);
     }
     .special-badge.done { background: rgba(44, 107, 69, 0.16); color: var(--green); }
-    .special-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .special-title { font-family: GNWMarks,var(--font-display); font-size: 15px; font-weight: 700; margin-top: 2px; }
     .special-sub { font-size: 11px; color: var(--text-dim); line-height: 1.25; }
 
     .shop-strip {
@@ -1354,7 +1354,7 @@
       box-shadow: var(--card-shadow);
     }
     .shop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .shop-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+    .shop-title { font-family: GNWMarks,var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
     .shop-selected-name { font-size: 12.5px; font-weight: 800; color: var(--accent); }
     .shop-items { display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 4px 2px 4px; scrollbar-width: none; }
     .shop-items::-webkit-scrollbar { display: none; }
@@ -1369,7 +1369,7 @@
     }
     .gaco-dot.active { border-color: var(--accent); transform: scale(1.12); box-shadow: 0 0 0 3px rgba(196, 74, 45, 0.25), inset -3px -4px 6px rgba(0, 0, 0, 0.32); }
     .gaco-dot.locked { filter: brightness(0.72) saturate(0.75); }
-    .dot-cost { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--gold); line-height: 1; white-space: nowrap; }
+    .dot-cost { font-family: GNWMarks,var(--font-mono); font-size: 10px; font-weight: 700; color: var(--gold); line-height: 1; white-space: nowrap; }
     .dot-cost.owned { color: var(--text-dim); }
     .dot-lock-ico { font-size: 12px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); }
 
@@ -1412,7 +1412,7 @@
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.80);
       color: #fef08a;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.06em;
@@ -1446,7 +1446,7 @@
       border-radius: 999px;
       background: var(--surface-2, rgba(128, 128, 128, 0.12));
       border: 1.5px solid var(--border-strong);
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 12px;
       font-weight: 800;
       line-height: 1.15;
@@ -1567,7 +1567,7 @@
       border: 2.5px solid #ffe49e;
       border-radius: 22px;
       padding: 15px 10px;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.03em;
@@ -1605,7 +1605,7 @@
       border: 2.5px solid #fff0c2;
       border-radius: 20px;
       padding: 15px 14px;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.03em;
@@ -1657,7 +1657,7 @@
       gap: 8px;
     }
     .diff-title {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -1680,7 +1680,7 @@
       color: var(--text-dim);
       border-radius: 9px;
       padding: 7px 4px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
@@ -1714,7 +1714,7 @@
       z-index: 18;
       padding: 3px 9px;
       border-radius: 999px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -1738,7 +1738,7 @@
       gap: 5px;
       padding: 4px 11px;
       border-radius: 999px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 12px;
       font-weight: 900;
       letter-spacing: 0.05em;
@@ -1807,7 +1807,7 @@
       box-shadow: 0 6px 20px rgba(18, 10, 4, 0.42);
     }
     .km-slider-lbl {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: .06em;
@@ -1836,7 +1836,7 @@
       border: 1.5px solid rgba(255, 232, 184, 0.42);
       background: rgba(255, 248, 231, 0.14);
       color: #fff6df;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 10.5px;
       font-weight: 800;
       padding: 5px 7px;
@@ -1973,11 +1973,11 @@
     /* =====================================================================
        KURA EMBEDDED OFFLINE FONTS (Zen Maru Gothic + Press Start 2P + Bangers)
        ===================================================================== */
-    @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-style: normal; font-display: block; src: url(../assets/fonts/zen-maru-gothic-500.woff2) format("woff2"); }
-    @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-style: normal; font-display: block; src: url(../assets/fonts/zen-maru-gothic-700.woff2) format("woff2"); }
-    @font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-style: normal; font-display: block; src: url(../assets/fonts/zen-maru-gothic-900.woff2) format("woff2"); }
-    @font-face { font-family: "Press Start 2P"; font-weight: 400; font-style: normal; font-display: swap; src: url(../assets/fonts/press-start-2p-400.woff2) format("woff2"); }
-    @font-face { font-family: "Bangers"; font-weight: 400; font-style: normal; font-display: swap; src: url(../assets/fonts/bangers-400.woff2) format("woff2"); }
+    @font-face { font-family: GNWMarks,"Zen Maru Gothic"; font-weight: 500; font-style: normal; font-display: block; src: url(../assets/fonts/zen-maru-gothic-500.woff2) format("woff2"); }
+    @font-face { font-family: GNWMarks,"Zen Maru Gothic"; font-weight: 700; font-style: normal; font-display: block; src: url(../assets/fonts/zen-maru-gothic-700.woff2) format("woff2"); }
+    @font-face { font-family: GNWMarks,"Zen Maru Gothic"; font-weight: 900; font-style: normal; font-display: block; src: url(../assets/fonts/zen-maru-gothic-900.woff2) format("woff2"); }
+    @font-face { font-family: GNWMarks,"Press Start 2P"; font-weight: 400; font-style: normal; font-display: swap; src: url(../assets/fonts/press-start-2p-400.woff2) format("woff2"); }
+    @font-face { font-family: GNWMarks,"Bangers"; font-weight: 400; font-style: normal; font-display: swap; src: url(../assets/fonts/bangers-400.woff2) format("woff2"); }
 
     /* =====================================================================
        V17 KURA DESIGN SYSTEM ADAPTED FOR GAME NOSTALGIA
@@ -2044,7 +2044,7 @@
     html, body {
       background: var(--pp-card);
       color: var(--skp-ink);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
     }
 
     .view {
@@ -2080,7 +2080,7 @@
       background-size: 7px 7px;
     }
     html[data-skin=manga] .topbar-title, html[data-skin=manga] .album-heading, html[data-skin=manga] .card h2 {
-      font-family: "Bangers", var(--font-sans);
+      font-family: GNWMarks,"Bangers", var(--font-sans);
       letter-spacing: 0.05em;
       font-weight: 400;
     }
@@ -2091,13 +2091,13 @@
       background-size: 16px 16px;
     }
     html[data-skin=pixel] .topbar-title, html[data-skin=pixel] .album-heading, html[data-skin=pixel] .card h2 {
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: clamp(13px, 3.6vw, 17px);
       line-height: 1.45;
       font-weight: 400;
     }
     html[data-skin=pixel] .pol-title {
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 11px !important;
       line-height: 1.45 !important;
     }
@@ -2106,7 +2106,7 @@
       background-size: 100% 3px;
     }
     html[data-skin=terminal] :is(.view, button, .topbar-title, .album-heading, .pol-title) {
-      font-family: ui-monospace, Menlo, monospace !important;
+      font-family: GNWMarks,ui-monospace, Menlo, monospace !important;
     }
     html[data-skin=terminal] :is(.topbar-title, .album-heading) {
       text-shadow: 0 0 8px color-mix(in srgb, var(--pp-line) 55%, transparent);
@@ -2184,7 +2184,7 @@
       padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
     }
     .topbar-title {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-weight: 900;
       color: var(--skp-ink);
       font-size: clamp(17px, 4.5vw, 22px);
@@ -2211,7 +2211,7 @@
       color: var(--skp-ink);
       box-shadow: var(--pp-sh-s);
       padding: 6px 12px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
       font-size: 13.5px;
     }
@@ -2225,13 +2225,13 @@
       gap: 6px;
     }
     .album-heading {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-weight: 900;
       color: var(--skp-ink);
       line-height: 1.2;
     }
     .album-counter {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
       font-size: 11px;
       background: var(--skp-fill);
@@ -2264,7 +2264,7 @@
       color: var(--skp-ink);
       border-radius: min(var(--skp-r), 12px);
       padding: 8px 14px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 13px;
       font-weight: 800;
       line-height: 1.25;
@@ -2297,7 +2297,7 @@
       border-radius: max(2px, calc(min(var(--skp-r), 10px) - 5px));
     }
     .pol-stamp {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 9.5px;
       font-weight: 900;
       letter-spacing: 0.06em;
@@ -2311,7 +2311,7 @@
     }
     /* Crisp Zen Maru Gothic 900 title: ultra clear, NEVER clipped! */
     .pol-title {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: clamp(14.5px, 3.8vw, 17px);
       font-weight: 900;
       color: #1b1838;
@@ -2324,7 +2324,7 @@
       letter-spacing: -0.01em;
     }
     .pol-meta {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11.5px;
       font-weight: 700;
       color: #5c5780;
@@ -2344,12 +2344,12 @@
     }
     .level-summary-bar strong, .special-title, .set-label, .mode-title, .pill-choice strong {
       color: var(--skp-ink);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
     }
     .level-summary-bar span, .special-sub, .set-sub, .shop-title, .diff-title, .mode-sub, .pill-choice span {
       color: var(--skp-dim);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 700;
     }
     .special-card.daily { border-left: 5px solid #e59c0b; }
@@ -2359,7 +2359,7 @@
       color: var(--skp-ink);
       border: 1.5px solid var(--pp-line);
       border-radius: 7px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
     }
     .special-badge.done { background: #d6f5e3; color: #146c3b; border-color: #146c3b; }
@@ -2370,7 +2370,7 @@
       border: var(--skp-bw) solid var(--pp-line);
       border-radius: var(--skp-r);
       box-shadow: var(--pp-sh);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
       padding: 12px 16px;
     }
@@ -2380,7 +2380,7 @@
       border: var(--pp-bw2) solid var(--pp-line);
       border-radius: var(--skp-r);
       box-shadow: var(--pp-sh-s);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 800;
     }
     .btn-danger {
@@ -2389,7 +2389,7 @@
       border: var(--skp-bw) solid var(--pp-line);
       border-radius: var(--skp-r);
       box-shadow: var(--pp-sh-s);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
     }
     .chapter-tab {
@@ -2398,7 +2398,7 @@
       border: var(--pp-bw2) solid var(--pp-line);
       border-radius: min(var(--skp-r), 11px);
       box-shadow: var(--pp-sh-s);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 800;
     }
     .chapter-tab.active {
@@ -2423,7 +2423,7 @@
       opacity: 0.5;
       box-shadow: none;
     }
-    .lvl-num { font-family: var(--font-sans); font-weight: 900; color: var(--skp-ink); }
+    .lvl-num { font-family: GNWMarks,var(--font-sans); font-weight: 900; color: var(--skp-ink); }
     .lvl-stars { font-size: 10.5px; color: color-mix(in srgb, var(--skp-dim) 38%, transparent); }
     .lvl-stars .on { color: #e59c0b; }
 
@@ -2434,7 +2434,7 @@
       border-radius: min(var(--skp-r), 10px);
       font-weight: 800;
     }
-    .dp-ico { font-family: var(--font-sans); font-weight: 900; font-size: 11px; }
+    .dp-ico { font-family: GNWMarks,var(--font-sans); font-weight: 900; font-size: 11px; }
 
     .card {
       background: var(--pp-card);
@@ -2450,7 +2450,7 @@
       color: var(--skp-ink);
       border: 1.5px solid var(--pp-line);
       border-radius: 8px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
     }
     .steps, .summary-box {
@@ -2465,8 +2465,8 @@
       border: 1.5px solid var(--pp-line);
       font-weight: 900;
     }
-    .summary-box .s-label { color: var(--skp-dim); font-family: var(--font-sans); font-weight: 800; }
-    .summary-box .s-val { color: var(--skp-ink); font-family: var(--font-sans); font-weight: 900; }
+    .summary-box .s-label { color: var(--skp-dim); font-family: GNWMarks,var(--font-sans); font-weight: 800; }
+    .summary-box .s-val { color: var(--skp-ink); font-family: GNWMarks,var(--font-sans); font-weight: 900; }
     .stars-big { color: color-mix(in srgb, var(--skp-dim) 32%, transparent); }
     .stars-big .on { color: #f0a500; }
     .switch-btn {
@@ -2504,7 +2504,7 @@
       border: var(--skp-bw) solid var(--pp-line);
       border-radius: var(--skp-r);
       box-shadow: var(--pp-sh);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-weight: 900;
     }
 
@@ -2544,7 +2544,7 @@
       gap: 5px;
       cursor: pointer;
       box-shadow: var(--pp-sh-s);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11px;
       font-weight: 800;
     }
@@ -2586,7 +2586,7 @@
       background: var(--skp-tint, var(--surface-2));
       color: var(--skp-ink, var(--text));
       padding: 8px 9px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -2605,7 +2605,7 @@
       color: var(--skp-on, #fff);
     }
     .bgm-now-tag {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10.5px;
       font-weight: 800;
       color: var(--skp-fill, var(--accent));
@@ -2620,7 +2620,7 @@
       background: var(--skp-tint);
       color: var(--skp-ink);
       padding: 9px 6px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -2688,7 +2688,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 9px;
       letter-spacing: 0.08em;
     }
@@ -2699,7 +2699,7 @@
       flex-shrink: 0;
     }
     .rduo-logo {
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: clamp(12px, 3.6vw, 15px);
       letter-spacing: 0.14em;
       color: var(--rduo-lbl, #fff6f4);
@@ -2743,7 +2743,7 @@
       gap: 8px;
       padding: 2px 6px 4px;
       border-bottom: 1.5px solid rgba(255,255,255,0.12);
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: clamp(8px, 2.3vw, 10px);
       color: #f8f2e4;
       letter-spacing: 0.04em;
@@ -2809,7 +2809,7 @@
       border: none;
       background: var(--rduo-btn);
       color: var(--rduo-ink);
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 12px;
       display: flex; align-items: center; justify-content: center;
       padding: 0; cursor: pointer;
@@ -2855,7 +2855,7 @@
     }
     .rduo-menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rduo-btn-sh); }
     .rduo-menu-lbl {
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 8.5px;
       letter-spacing: 0.08em;
       color: var(--rduo-lbl);
@@ -2882,7 +2882,7 @@
       border: none;
       background: radial-gradient(circle at 35% 28%, #ffffff 0%, var(--rduo-btn) 65%, #dcd4c6 100%);
       color: var(--rduo-ink);
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 14px;
       display: flex; align-items: center; justify-content: center;
       transform: rotate(26deg);
@@ -2899,7 +2899,7 @@
       bottom: 2px;
       left: 50%;
       transform: translateX(-50%);
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 7.5px;
       color: rgba(255, 240, 236, 0.72);
       white-space: nowrap;
@@ -2924,7 +2924,7 @@
       left: 8px;
       bottom: 2px;
       display: inline-flex; align-items: center; gap: 5px;
-      font-family: var(--font-pixel); font-size: 7px;
+      font-family: GNWMarks,var(--font-pixel); font-size: 7px;
       color: rgba(255, 240, 236, 0.65);
       pointer-events: none;
     }
@@ -3131,7 +3131,7 @@
     .gn-open-mark i:nth-child(3) { background: #22c55e; }
     .gn-open-title {
       margin: 0;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: clamp(26px, 7.2vw, 32px);
       font-weight: 900;
       letter-spacing: -0.02em;
@@ -3164,7 +3164,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 800;
       color: var(--skp-dim);
@@ -3193,7 +3193,7 @@
       border-left: 6px solid var(--skp-fill);
     }
     .pvp-badge {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 10px;
       font-weight: 900;
       padding: 4px 8px;
@@ -3317,7 +3317,7 @@
       pointer-events: none;
     }
     .aqua-center-emboss {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 12px;
       font-weight: 900;
       letter-spacing: 0.14em;
@@ -3364,7 +3364,7 @@
       border: 2.5px solid rgba(30, 18, 8, 0.65);
       background: radial-gradient(circle at 34% 28%, #fffbe8 0%, #f7ce3b 55%, #c78b0c 100%);
       color: #2b1804;
-      font-family: var(--font-pixel);
+      font-family: GNWMarks,var(--font-pixel);
       font-size: 12px;
       display: flex;
       align-items: center;
@@ -3450,7 +3450,7 @@
       min-width: 0;
     }
     .gn-hero-info strong {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: clamp(16.5px, 4.4vw, 18.5px);
       font-weight: 900;
       color: var(--skp-ink);
@@ -3459,7 +3459,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .gn-hero-info > span { font-family: var(--font-sans); font-size: 12.5px; font-weight: 800; color: var(--skp-dim); }
+    .gn-hero-info > span { font-family: GNWMarks,var(--font-sans); font-size: 12.5px; font-weight: 800; color: var(--skp-dim); }
 
     /* V70: Compact Difficulty Trigger Pill right next to Level X / Y */
     .gn-hero-diff-pill {
@@ -3472,7 +3472,7 @@
       border: 1.8px solid var(--pp-line);
       background: var(--skp-tint);
       color: var(--skp-ink);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11px;
       font-weight: 900;
       line-height: 1.15;
@@ -3482,7 +3482,7 @@
       transition: transform 0.12s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
     .gn-hero-diff-pill:active { transform: translateY(1px) scale(0.96); }
-    .gn-hero-diff-pill .ghd-ico { font-family: var(--font-mono); font-size: 10px; opacity: 0.85; }
+    .gn-hero-diff-pill .ghd-ico { font-family: GNWMarks,var(--font-mono); font-size: 10px; opacity: 0.85; }
     .gn-hero-diff-pill .ghd-chev {
       font-size: 10px;
       opacity: 0.78;
@@ -3565,7 +3565,7 @@
       color: var(--skp-on, #ffffff) !important;
       box-shadow: 0 3px 0 color-mix(in srgb, var(--skp-fill) 55%, #111114), var(--pp-sh-s);
       padding: 14px 16px !important;
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 17px !important;
       font-weight: 900 !important;
       letter-spacing: 0.06em;
@@ -3606,7 +3606,7 @@
       color: var(--skp-ink) !important;
       box-shadow: var(--pp-sh-s) !important;
       padding: 10px 10px !important;
-      font-family: var(--font-sans) !important;
+      font-family: GNWMarks,var(--font-sans) !important;
       font-size: 13px !important;
       font-weight: 900 !important;
       cursor: pointer;
@@ -3655,7 +3655,7 @@
       background: transparent;
       color: var(--skp-dim);
       padding: 8px 6px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12.5px;
       font-weight: 900;
       letter-spacing: 0.03em;
@@ -3691,7 +3691,7 @@
       gap: 10px;
       cursor: pointer;
       text-align: left;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       transition: background 0.14s ease;
     }
     .gn-level-toggle:hover {
@@ -3716,14 +3716,14 @@
       flex-shrink: 0;
     }
     .gn-level-toggle-title {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 13px;
       font-weight: 900;
       color: var(--skp-ink);
       white-space: nowrap;
     }
     .gn-level-toggle-sub {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       color: var(--skp-dim);
@@ -3820,7 +3820,7 @@
       border-color: color-mix(in srgb, var(--pp-line) 45%, transparent);
     }
     .gn-chap-cur-lbl {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 13.5px;
       font-weight: 900;
       color: var(--skp-ink);
@@ -3829,7 +3829,7 @@
       text-overflow: ellipsis;
     }
     .gn-chap-cur-meta {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10.5px;
       font-weight: 800;
       color: var(--skp-dim);
@@ -3873,7 +3873,7 @@
       background: var(--skp-tint);
       color: var(--skp-ink);
       padding: 7px 9px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11.5px;
       font-weight: 800;
       text-align: center;
@@ -3884,7 +3884,7 @@
       color: var(--skp-on);
     }
 
-    /* V70: Soft Status Tints on Completed Level Tiles (3★ Gold / 1-2★ Soft Green) */
+    /* V70: Soft Status Tints on Completed Level Tiles (3  Gold / 1-2  Soft Green) */
     .gn-lobby-active .lvl-btn.lvl-3star {
       background: color-mix(in srgb, #f59e0b 17%, var(--pp-card)) !important;
       border-color: color-mix(in srgb, #d97706 72%, var(--pp-line)) !important;
@@ -4010,7 +4010,7 @@
       background: transparent !important;
       color: var(--skp-dim);
       padding: 6px 10px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
@@ -4113,7 +4113,7 @@
       outline: none;
       background: transparent;
       color: var(--skp-ink);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 16px;
       font-weight: 800;
     }
@@ -4124,7 +4124,7 @@
       background: var(--pp-card);
       color: var(--skp-ink);
       border-radius: 999px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11px;
       font-weight: 900;
       cursor: pointer;
@@ -4148,7 +4148,7 @@
       color: var(--skp-dim);
       border-radius: 999px;
       padding: 5px 11px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11.5px;
       font-weight: 900;
       white-space: nowrap;
@@ -4178,7 +4178,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 2px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -4258,7 +4258,7 @@
       text-overflow: ellipsis;
     }
     .gn-sr-tag {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10px;
       font-weight: 800;
       padding: 3px 7px;
@@ -4318,7 +4318,7 @@
       color: var(--skp-ink);
     }
     .set-acc-head::-webkit-details-marker { display: none; }
-    .set-acc-head strong { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 900; color: var(--skp-ink); line-height: 1.2; }
+    .set-acc-head strong { display: block; font-family: GNWMarks,var(--font-display); font-size: 15px; font-weight: 900; color: var(--skp-ink); line-height: 1.2; }
     .set-acc-head small { display: block; font-size: 11.5px; font-weight: 700; color: var(--skp-dim); margin-top: 2px; }
     .set-acc-chev { font-size: 16px; font-weight: 900; color: var(--skp-dim); transition: transform 0.2s ease; flex-shrink: 0; }
     .set-acc[open] .set-acc-chev { transform: rotate(180deg); color: var(--skp-fill); }
@@ -4333,7 +4333,7 @@
     .fb-input, .fb-textarea {
       width: 100%; border: 2px solid var(--pp-line); border-radius: 10px;
       background: var(--pp-sheet); color: var(--skp-ink);
-      padding: 10px 12px; font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+      padding: 10px 12px; font-family: GNWMarks,var(--font-sans); font-size: 13px; font-weight: 700;
       outline: none; user-select: text; -webkit-user-select: text;
     }
     .fb-input:focus, .fb-textarea:focus { border-color: var(--skp-fill); }
@@ -4364,7 +4364,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12.5px;
       font-weight: 900;
       box-shadow: 0 4px 0 #7f1d1d, 0 8px 18px rgba(0, 0, 0, 0.38);
@@ -4448,7 +4448,7 @@
       background: var(--skp-tint);
       color: var(--skp-ink);
       padding: 8px 6px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
@@ -4479,7 +4479,7 @@
       gap: 8px;
       cursor: pointer;
       box-shadow: var(--pp-sh-s);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       text-align: left;
     }
     .ct-theme-card.active {
@@ -4503,7 +4503,7 @@
       border: 2px solid rgba(248, 224, 176, 0.42);
       border-radius: 13px;
       padding: 9px 6px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 900;
       color: #fff6e0;
@@ -4542,7 +4542,7 @@
       gap: 4px;
       cursor: pointer;
       box-shadow: var(--pp-sh-s);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
     }
     .ct-promo-btn:active { transform: translateY(2px); }
     .ct-promo-ico { font-size: 30px; line-height: 1; }
@@ -4651,7 +4651,7 @@
       color: var(--skp-ink);
       box-shadow: var(--pp-sh-s);
       padding: 10px 14px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
@@ -4685,7 +4685,7 @@
       align-items: center;
       gap: 2px;
       color: #ffffff;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       cursor: pointer;
       box-shadow: var(--pp-sh-s);
     }
@@ -4740,7 +4740,7 @@
       gap: 10px;
     }
     .cg-setup-lbl {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11.5px;
       font-weight: 900;
       text-transform: uppercase;
@@ -4757,7 +4757,7 @@
       background: var(--skp-tint);
       color: var(--skp-ink);
       padding: 8px 6px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -4779,7 +4779,7 @@
       background: var(--pp-sheet);
       color: var(--skp-ink);
       padding: 7px 9px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12.5px;
       font-weight: 800;
       outline: none;
@@ -4808,7 +4808,7 @@
       border: 2.5px solid #fde68a;
       border-radius: 16px;
       padding: 12px 18px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 14px;
       font-weight: 900;
       letter-spacing: 0.02em;
@@ -4848,7 +4848,7 @@
       border: 2px solid #fde68a;
       border-radius: 13px;
       padding: 9px 14px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 12.5px;
       font-weight: 900;
       color: #fffbeb;
@@ -4915,7 +4915,7 @@
       padding: 16px 10px 8px;
       margin-top: 6px;
       border-top: 1.5px dashed color-mix(in srgb, var(--pp-line) 20%, transparent);
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.02em;
@@ -4928,7 +4928,7 @@
       left: 16px;
       right: 16px;
       text-align: center;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11px;
       font-weight: 800;
       color: var(--skp-dim);
@@ -4953,7 +4953,7 @@
       gap: 7px;
     }
     .party-names-lbl {
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
@@ -5029,7 +5029,7 @@
         background: #2d1f16;
         color: #f8f0dc;
         text-align: center;
-        font-family: var(--font-sans);
+        font-family: GNWMarks,var(--font-sans);
       }
       .gn-rotate-card { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; }
       .gn-rotate-card strong { font-size: 18px; }
@@ -5206,7 +5206,7 @@
     .gn-save-row .lang-btn { flex: 1 1 auto; justify-content: center; }
     .gn-save-row .lang-btn:disabled { opacity: .45; cursor: default; }
     .gn-save-pick { cursor: pointer; }
-    .gn-save-code { margin-top: 10px; width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.35; word-break: break-all; user-select: text; -webkit-user-select: text; }
+    .gn-save-code { margin-top: 10px; width: 100%; font-family: GNWMarks,ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.35; word-break: break-all; user-select: text; -webkit-user-select: text; }
     .gn-save-status { min-height: 1.2em; margin-top: 8px; font-weight: 700; }
     .gn-save-status.ok { color: #2c6343; }
     .gn-save-status.err { color: #b5482b; }
@@ -5263,7 +5263,7 @@
       pointer-events: none;
     }
     .pol-soon-headline {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: clamp(16.5px, 4.6vw, 20.5px);
       font-weight: 900;
       line-height: 1.18;
@@ -5364,7 +5364,7 @@
     .kn-level-legend i.h { background: #7b8794; } .kn-level-legend i.x { background: #e0483b; } .kn-level-legend i.g { background: #f2b630; }
 
     /* v47: backup reminder + install guide */
-    #gn-backup-banner { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 9000; max-width: 460px; margin: 0 auto; background: var(--pp-card, #fff8e8); color: var(--skp-ink, #2a2118); border: 2px solid var(--pp-line, #2a2118); border-radius: 16px; padding: 12px 14px; box-shadow: 0 5px 0 var(--pp-line, #2a2118); display: flex; flex-direction: column; gap: 10px; font-family: var(--font-sans); font-size: 13px; line-height: 1.4; }
+    #gn-backup-banner { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 9000; max-width: 460px; margin: 0 auto; background: var(--pp-card, #fff8e8); color: var(--skp-ink, #2a2118); border: 2px solid var(--pp-line, #2a2118); border-radius: 16px; padding: 12px 14px; box-shadow: 0 5px 0 var(--pp-line, #2a2118); display: flex; flex-direction: column; gap: 10px; font-family: GNWMarks,var(--font-sans); font-size: 13px; line-height: 1.4; }
     #gn-backup-banner .gn-bb-row { display: flex; gap: 8px; }
     #gn-backup-banner .gn-bb-row button { flex: 1; min-height: 40px; }
     #inst-steps { text-align: left; margin: 6px 0 14px; padding-left: 22px; font-size: 14px; line-height: 1.5; color: var(--skp-dim, inherit); }
@@ -5586,7 +5586,7 @@
       transform: scale(1.08);
     }
     .gn-path-stage .level-grid.is-path-map .lvl-btn.is-boss-node::before {
-      content: "★";
+      content: "";
       position: absolute;
       top: -6px;
       right: -2px;
@@ -5620,7 +5620,7 @@
       border-radius: 999px;
       background: #16a34a;
       color: #ffffff;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 9.5px;
       font-weight: 900;
       margin-left: 2px;
@@ -5680,13 +5680,13 @@
       gap: 8px;
     }
     .gn-misi-sec-title {
-      font-family: var(--font-display);
+      font-family: GNWMarks,var(--font-display);
       font-size: 13.5px;
       font-weight: 900;
       color: var(--skp-ink);
     }
     .gn-misi-date {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10px;
       font-weight: 800;
       color: var(--skp-dim);
@@ -5743,7 +5743,7 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 9.5px;
       font-weight: 800;
       color: var(--skp-dim);
@@ -5813,7 +5813,7 @@
       background: var(--skp-tint);
       color: var(--skp-ink);
       padding: 4px 9px;
-      font-family: var(--font-sans);
+      font-family: GNWMarks,var(--font-sans);
       font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
@@ -5874,7 +5874,7 @@
       background: #16a34a;
     }
     .gn-misi-frac {
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10px;
       font-weight: 800;
       color: var(--skp-dim);
@@ -5885,7 +5885,7 @@
       border: 1.5px solid var(--pp-line);
       border-radius: 999px;
       padding: 6px 10px;
-      font-family: var(--font-mono);
+      font-family: GNWMarks,var(--font-mono);
       font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
@@ -6109,7 +6109,7 @@
     .rm-tut-top .card-badge { margin-bottom: 0; }
     .rm-tut-skip {
       border: 1.5px solid var(--pp-line); border-radius: 999px; background: var(--skp-tint);
-      color: var(--skp-dim); font-family: var(--font-sans); font-size: 11px; font-weight: 800;
+      color: var(--skp-dim); font-family: GNWMarks,var(--font-sans); font-size: 11px; font-weight: 800;
       padding: 4px 10px; cursor: pointer;
     }
     .rm-tut-visual {
@@ -6124,7 +6124,7 @@
       border-radius: 9px; background: #fffdf7; border: 2px solid #2b2018;
       box-shadow: 0 3px 0 rgba(0, 0, 0, 0.34); display: inline-flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 3px;
-      font-family: var(--font-sans); font-weight: 900;
+      font-family: GNWMarks,var(--font-sans); font-weight: 900;
       font-size: 11.5px; line-height: 1.12; color: #181c28;
       padding: 7px 11px; text-align: center; white-space: nowrap; overflow: hidden;
     }
@@ -6149,7 +6149,7 @@
     .rm-mini-card.bad { border-color: #ef4444; opacity: 0.72; }
     .rm-mini-card.back { background: linear-gradient(135deg, #b91c1c, #7f1d1d); color: #fde68a; }
     .rm-tut-tag {
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 900; padding: 3px 9px;
+      font-family: GNWMarks,var(--font-mono); font-size: 10.5px; font-weight: 900; padding: 3px 9px;
       border-radius: 999px; background: rgba(15, 23, 42, 0.72); color: #fde047;
       border: 1px solid rgba(253, 224, 71, 0.4);
     }
@@ -6932,7 +6932,7 @@ sakuga-slider.kura-sakuga-slider {
 
 
 /* ============================================================================
-   V135: CENTERED HUB GREETING + LOCKED THEMES (9★) & INTERACTIVE THEME PREVIEW
+   V135: CENTERED HUB GREETING + LOCKED THEMES (9 ) & INTERACTIVE THEME PREVIEW
    ============================================================================ */
 
 /* 1. Center "Enjoy your childhood games, Rama!" */
@@ -7033,10 +7033,10 @@ sakuga-slider.kura-sakuga-slider {
   background-size: 8px 8px;
 }
 .tpv-stage[data-tpv-skin="pixel"] {
-  font-family: var(--font-pixel);
+  font-family: GNWMarks,var(--font-pixel);
 }
 .tpv-stage[data-tpv-skin="terminal"] {
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: GNWMarks,ui-monospace, Menlo, monospace;
 }
 .tpv-mini-topbar {
   display: flex;
@@ -7183,7 +7183,7 @@ html, body {
   background: var(--pp-card, #fffaf0);
   border: var(--pp-bw2, 1.8px) solid var(--pp-line, #3b2c20);
   box-shadow: var(--pp-sh-s, 0 2px 0 rgba(59, 44, 32, 0.18));
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 11.5px;
   font-weight: 700;
   color: var(--skp-dim, #6b5844);
@@ -7249,7 +7249,7 @@ html, body {
   color: #f8f0dc;
   border: 1.3px solid rgba(248, 240, 220, 0.85);
   box-shadow: 0 2px 4px rgba(24, 15, 8, 0.30);
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: clamp(9px, 1.9vw, 10.5px);
   font-weight: 900;
   line-height: 1.1;
@@ -7278,7 +7278,7 @@ html, body {
   border-radius: min(var(--skp-r, 12px), 11px);
   background: var(--skp-tint, #f6ecd6);
   border: 1.5px solid color-mix(in srgb, var(--pp-line, #3b2c20) 32%, transparent);
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 11.5px;
   font-weight: 700;
   color: var(--skp-dim, #6b5844);
@@ -7368,7 +7368,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   }
 }
 
-/* 3. Daily Share to Friends (+2★ / day) inside Star Wallet */
+/* 3. Daily Share to Friends (+2  / day) inside Star Wallet */
 #overlay-wallet .wallet-card {
   max-height: min(88vh, 720px);
   overflow-y: auto;
@@ -7386,7 +7386,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   gap: 8px;
 }
 .gn-share-reward-pill {
-  font-family: var(--font-mono);
+  font-family: GNWMarks,var(--font-mono);
   font-size: 10.5px;
   font-weight: 900;
   padding: 2px 8px;
@@ -7432,7 +7432,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   color: var(--skp-ink);
   border-radius: 999px;
   padding: 3px 9px;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 10.5px;
   font-weight: 800;
   cursor: pointer;
@@ -7446,7 +7446,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   border: var(--pp-bw2) solid var(--pp-line);
   border-radius: min(var(--skp-r), 10px);
   padding: 8px 10px;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 12px;
   font-weight: 900;
   cursor: pointer;
@@ -7530,7 +7530,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   margin: 0;
   cursor: pointer;
   min-width: 0;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
@@ -7597,7 +7597,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   border-radius: min(var(--skp-r, 12px), 12px);
   background: #16a34a;
   color: #ffffff;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 14px;
   font-weight: 900;
   padding: 12px 16px;
@@ -7734,7 +7734,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   text-align: left;
   cursor: pointer;
   color: var(--skp-ink, #2b2018);
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.35;
@@ -7749,7 +7749,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   background: var(--pp-card, #fffaf0);
   border: 1.4px solid color-mix(in srgb, var(--pp-line, #3b2c20) 45%, transparent);
   color: var(--skp-fill, #b5482b);
-  font-family: var(--font-mono);
+  font-family: GNWMarks,var(--font-mono);
   font-size: 10.5px;
   font-weight: 900;
   display: inline-flex;
@@ -7822,7 +7822,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   background: var(--skp-tint, #f6ecd6);
   border: 1.5px solid var(--pp-line, #3b2c20);
   color: var(--skp-ink, #2b2018);
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 11.5px;
   font-weight: 800;
   text-decoration: none;
@@ -8187,7 +8187,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   background: var(--skp-tint, #f6ecd6);
   border: 1.5px solid var(--pp-line, #3b2c20);
   color: var(--skp-fill, #b5482b);
-  font-family: var(--font-mono);
+  font-family: GNWMarks,var(--font-mono);
   font-size: 10.5px;
   font-weight: 900;
   letter-spacing: 0.02em;
@@ -8196,7 +8196,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   border: 0;
   background: transparent;
   color: var(--skp-dim, #7d6a55);
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 12px;
   font-weight: 800;
   padding: 3px 6px;
@@ -8216,7 +8216,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
 }
 .gn-coach-title {
   margin: 0 0 5px;
-  font-family: var(--font-display);
+  font-family: GNWMarks,var(--font-display);
   font-size: 18px;
   font-weight: 900;
   line-height: 1.2;
@@ -8237,7 +8237,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   color: var(--skp-ink, #2b2018);
   border-radius: 10px;
   padding: 7px 10px;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -8279,7 +8279,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   border: var(--pp-bw2, 1.8px) solid var(--pp-line, #3b2c20);
   border-radius: 10px;
   padding: 8px 13px;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 12.5px;
   font-weight: 900;
   cursor: pointer;
@@ -8332,7 +8332,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   background: rgba(34, 24, 17, 0.9);
   color: #fffaf0;
   border: 1.5px solid rgba(255, 250, 240, 0.35);
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 11.5px;
   font-weight: 900;
   white-space: nowrap;
@@ -8348,7 +8348,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
 }
 
 
-/* Gesture 8: 4-Way D-Pad Sweep (Gimbot Yellow Arrows ▲ ◄ ► ▼) */
+/* Gesture 8: 4-Way D-Pad Sweep (Gimbot Yellow Arrows        ) */
 .gn-gest-dpad .gn-gest-hand {
   margin: -7px 0 0 -21px;
   animation: gnGestDpad 2.6s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
@@ -8553,13 +8553,13 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   stroke-linejoin: round;
 }
 .gc-spin-lbl {
-  font-family: 'Bangers', var(--font-display, sans-serif);
+  font-family: GNWMarks,'Bangers', var(--font-display, sans-serif);
   font-size: 21px;
   letter-spacing: 0.05em;
   line-height: 1;
 }
 .gc-spin-sub {
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -8596,7 +8596,7 @@ html:not(.gn-fonts-ready) #view-splash .gn-splash-credit {
   padding: 6px 10px;
   margin: 0;
   cursor: pointer;
-  font-family: var(--font-sans);
+  font-family: GNWMarks,var(--font-sans);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.4;
@@ -8879,7 +8879,7 @@ html[data-skin=nostalgia]:not([data-mode=dark]) #view-hub .gn-footer {
       padding: 8px 11px; border-radius: 9px;
       border: 1.5px solid var(--border-strong, rgba(59, 36, 18, 0.25));
       background: #fffcf5; color: #2b160a;
-      font-family: var(--font-display, sans-serif); font-size: 13.5px; font-weight: 700;
+      font-family: GNWMarks,var(--font-display, sans-serif); font-size: 13.5px; font-weight: 700;
       outline: none;
     }
     .kr-pvp-name-input:focus {

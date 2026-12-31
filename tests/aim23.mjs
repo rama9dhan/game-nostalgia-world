@@ -1,0 +1,73 @@
+import {page,browser,wait,errors} from './browser.mjs'
+import assert from 'node:assert/strict'
+const click=s=>page.locator(s).first().evaluate(e=>e.click())
+const snap=async n=>{if(process.env.CAPTURES)await page.screenshot({path:process.env.CAPTURES+'/'+n+'.jpg',quality:94})}
+const until=f=>page.waitForFunction(f,null,{timeout:75000})
+const stats=()=>page.evaluate(()=>{let w=window.worldStats||{};return [w.x,w.z,w.water,w.vault,w.action,w.az,w.height,w.support,document.querySelector('#action')?.ariaLabel]})
+await page.addInitScript(()=>{if(window===top&&sessionStorage.qa16)localStorage.setItem('gnw:world:1',sessionStorage.qa16)})
+async function start(x,z,yaw=0,season="spring",cameraYaw=0,lang="id",extra={}){
+ await page.evaluate(data=>sessionStorage.qa16=JSON.stringify(data),{version:1,position:{x,z,yaw,cameraYaw},options:{quality:'low',season,lang,timeOfDay:'noon',camera:'close',master:0,weather:'clear',wet:false,...extra}})
+ await page.reload();await page.evaluate(()=>sessionStorage.removeItem('qa16'));await click('[data-act=continue]')
+ await page.waitForFunction(()=>window.worldStats||document.querySelector('[data-act=retry]'),null,{timeout:69000});assert.ok(await page.evaluate(()=>!!window.worldStats))
+ await wait(850);console.log('start',await stats())
+}
+
+
+const idle=()=>until(()=>worldStats.fire.on&&worldStats.fire.strength===0&&!worldStats.fire.aiming&&!worldStats.fire.casting&&worldStats.action==='freeze')
+const ready=()=>until(()=>worldStats.fire.aiming&&worldStats.fire.strength>.999)
+const launch=()=>until(()=>worldStats.fire.casting&&worldStats.fire.strength>.9&&!worldStats.fire.aiming)
+const inspect=async(tag,raised=false)=>{
+ const q=await page.evaluate(()=>[worldStats.fire.mode,worldStats.fire.target,worldStats.fire.strength,worldStats.fire.aiming,worldStats.fire.casting,...worldStats.wrist])
+ console.log(tag,JSON.stringify(q))
+ if(raised)assert.ok(q[6]>.7&&q[7]>.102&&q[7]<.36,tag)
+ else assert.ok(q[6]<.69&&Math.abs(q[7])<.096,tag)
+ await snap(tag)
+}
+try{
+ await page.setViewportSize({width:1056,height:640})
+ await start(.2,12.91,0,'spring',-1.12)
+ await inspect('before')
+ await click('[data-action=pause]');await click('[data-torch]')
+ await idle()
+ await inspect('flame-rest')
+ await page.keyboard.down('e');await ready();await inspect('flame-aim',true)
+ await page.keyboard.up('e');await launch()
+ await idle();await inspect('flame-recover')
+ await click('[data-flame=water]');await until(()=>worldStats.fire.mode==='water');await idle()
+ await inspect('water-rest')
+ await page.keyboard.press('Space');await launch();await idle()
+ await click('[data-flame=ice]');await until(()=>worldStats.fire.mode==='ice');await idle()
+ await inspect('ice-rest')
+ const btn=page.locator('#action')
+ await btn.hover();await page.mouse.down();await ready()
+ await inspect('ice-aim',true)
+ await page.mouse.up();await launch();await snap('ice-release')
+ await idle();await inspect('ice-recover')
+ await btn.click();await launch();await idle()
+ await page.keyboard.down('e');await ready()
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
+ await page.keyboard.up('e');await idle();await inspect('cancel')
+ await page.keyboard.down('e');await ready()
+ await click('[data-flame=water]');await page.keyboard.up('e');await idle()
+ assert.equal(await page.evaluate(()=>worldStats.fire.mode),'water')
+ await page.setViewportSize({width:390,height:844});await wait(670)
+ const cdp=await page.context().newCDPSession(page)
+ await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
+ const r=await btn.boundingBox(),p={x:r.x+r.width/2,y:r.y+r.height/2}
+ const touch=type=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchStart'?[p]:[]})
+ await touch('touchStart');await ready();await inspect('touch-aim',true)
+ await touch('touchCancel');await idle()
+ await inspect('touch-rest')
+ await touch('touchStart');await ready();await touch('touchEnd');await launch();await idle()
+ await touch('touchStart');await touch('touchEnd');await launch();await idle()
+ await page.keyboard.down('w')
+ await until(()=>worldStats.gait==='Walking'||Math.abs(worldStats.z-12.91)>.15||Math.abs(worldStats.x-.2)>.15)
+ assert.equal(await page.evaluate(()=>worldStats.fire.strength),0)
+ await page.keyboard.down('Shift');await wait(550)
+ assert.equal(await page.evaluate(()=>worldStats.fire.strength),0)
+ await page.keyboard.up('w');await page.keyboard.up('Shift')
+ await click('[data-flame=off]');await until(()=>!worldStats.fire.on)
+ assert.deepEqual(errors,[])
+ console.log("Idle, hold, release, tap, blur, switch, cancel, mouse / E / Space / touch and moving passed")
+}catch(e){await snap("fail-aim").catch(()=>{});console.log(await page.evaluate(()=>window.worldStats?.fire),errors.slice(0,3));throw e}finally{await browser.close()}
+

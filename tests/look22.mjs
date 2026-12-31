@@ -37,9 +37,9 @@ await size(990,636)
 async function clean(name){
  await click('[data-action=camera]');await click('[data-clean]');await wait(710);await snap(name);await page.mouse.click(411,374)
 }
-for(const [name,x,z,yaw,angle] of [['cups',-10,29.37,Math.PI,.08],['balon',31.52,31.15,0,Math.PI],['beach',-24.44,4.42,-1.57,1.57],['tree',2.98,3.75,2.41,-.46],['cinema',11.95,31.3,0,Math.PI]]){
+for(const [name,x,z,yaw,angle] of [['cups',-10,29.37,Math.PI,.08],['balon',22.34,28.14,Math.PI,0],['beach',-24.44,4.42,-1.57,1.57],['tree',2.98,3.75,2.41,-.46],['cinema',11.95,31.3,0,Math.PI]]){
  await start(x,z,yaw,'spring',angle)
- await until(()=>worldStats.animals?.length===7)
+ await until(()=>worldStats.cats?.length===7)
  if(name==='cups'||name==='balon'){await press('t');await until(()=>worldStats.flight?.y>6.65)}
  await wait(1080);await clean(name)
 }

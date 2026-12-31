@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,paint,box,pole,cyl,ball,bake,sign} from './art.js'
+import {group,paint,box,pole,cyl,ball,bake} from './art.js'
 import {tr} from './island-language.js'
 const link='https://rama9dhan.vercel.app'
 export function cinema(scene,street,hud,leave,watch){
@@ -10,9 +10,9 @@ export function cinema(scene,street,hud,leave,watch){
  const wood=0x9a5c32,gold=0xecbd73
  for(const side of [-1,1]){
   const u=side*3.7
-  pole(g,wood,[u,0,0],[u,5.9,0],.16)
+  pole(g,wood,[u,0,0],[u,5.36,0],.16)
   pole(g,wood,[u,3.65,0],[u,0,-1.12],.147)
-  pole(g,0x795031,[u,5.41,0],[u*1.1,0,1.51],.041)
+  pole(g,0x795031,[u,4.92,0],[u*1.1,0,1.51],.041)
   street.block(x-u*1.05,z-.75,.36,1.52)
   for(const v of [1.96,5.95]){
    pole(g,gold,[u,4.17,v],[u,3.92,v],.041)
@@ -31,8 +31,14 @@ export function cinema(scene,street,hud,leave,watch){
   }
   for(let j=0;j<4;j++){
    const v=2*j
-   pole(g,wood,[u,0,v],[u,4.22,v],.106)
-   street.block(x-u,z-v,.137,.137)
+   if(j<3){
+    pole(g,wood,[u,0,v],[u,4.22,v],.106)
+    street.block(x-u,z-v,.137,.137)
+   }else{
+    // Suspend the last lantern from a cantilever so no upright blocks the arcade.
+    pole(g,wood,[u,4.17,v-2],[u,4.17,v+.08],.075)
+    pole(g,wood,[u,3.47,v-2],[u,4.17,v-.83],.059)
+   }
    if(!j)continue
    for(let i=0;i<6;i++){
     const a=i/6,h=f=>4.12-.41*Math.sin(f*Math.PI)
@@ -44,9 +50,8 @@ export function cinema(scene,street,hud,leave,watch){
  }
  for(const h of [y-2,y+2])pole(g,wood,[-3.88,h,0],[3.88,h,0],.155)
  box(g,0xffdfaa,0,y,0,7.26,4.15,.064,.043)
- sign(root,'LAYAR TANCEP',0,5.19,.467,3.67,.694,0x7b3c1d)
  for(let i=0;i<18;i++){
-  const u=(i+.5)/18,Y=f=>5.89-.176*Math.sin(f*Math.PI)
+  const u=(i+.5)/18,Y=f=>5.34-.23*Math.sin(f*Math.PI)
   pole(g,0x3b2925,[-3.7+7.4*i/18,Y(i/18),.28],[-3.7+7.4*(i+1)/18,Y((i+1)/18),.28],.015)
   halos.push([-3.7+u*7.4,Y(u)-.069,.28,.74])
   ball(lights,0xffdbaa,-3.7+u*7.4,Y(u)-.069,.28,.093,.137,.093)
@@ -63,9 +68,31 @@ export function cinema(scene,street,hud,leave,watch){
   }
  }
  const booth=group(g,1.71,0,6.84)
- box(booth,wood,0,.619,0,.86,1.24,.654,.06)
+ box(booth,0x7d482a,0,.619,0,.86,1.24,.654,.04)
+ for(const s of [-1,1]){
+   for(let i=0;i<6;i++)box(booth,wood,0,.11+i*.203,s*.328,.827,.186,.032,.02)
+   for(const j of [-1,1]){
+     box(booth,0x503121,j*.384,.62,s*.343,.075,1.24,.052)
+     box(booth,0x54301b,0,.621+j*.548,s*.348,.864,.082,.042)
+   }
+   box(booth,0x885223,0,.621,s*.36,.071,1.24,.031).rotation.z=-.60
+ }
  box(booth,0x29434a,0,1.47,0,.57,.49,.623,.076)
- for(const s of [-1,1])pole(booth,0x24383c,[-.15,1.837,s*.173],[.15,1.837,s*.173],.401)
+ for(const s of [-1,1]){
+   const v=s*.203
+   pole(booth,0x182a31,[-.088,1.86,v],[.088,1.86,v],.387,1,22)
+   for(const d of [-1,1]){
+     const u=d*.093
+     pole(booth,0xb79e70,[u,1.86,v],[u+d*.021,1.86,v],.398,1,24)
+     pole(booth,0x314045,[u,1.86,v],[u+d*.031,1.86,v],.081)
+     for(let j=0;j<6;j++){
+      const y=1.86+.127*Math.sin(j*Math.PI/3),z=v+.127*Math.cos(j*Math.PI/3)
+      pole(booth,0x1d2833,[u,y,z],[u+d*.024,y,z],.092,1,10)
+     }
+   }
+ }
+ for(let j=0;j<5;j++)box(booth,0x172231,0,1.355+j*.057,.315,.378,.023,.023)
+ for(let j=0;j<2;j++)ball(booth,gold,.201,1.36+j*.127,.322,.055)
  pole(booth,0xc4ad83,[0,1.54,-.31],[0,1.54,-.49],.21)
  ball(lights,0xffefd6,1.71,1.54,6.34,.198)
  street.block(x,z,.32+7.1,.28)
@@ -127,7 +154,8 @@ export function cinema(scene,street,hud,leave,watch){
  hud.append(play)
  nav.innerHTML='<button type="button"></button><button type="button"></button><a href="'+link+'" target="_blank" rel="noopener noreferrer"></a>'
  document.body.append(nav)
- let approach=0,active=false,blend=0,live=false,loaded=false,pane,preview,coverReady=false,closing=false
+ const normal=new T.Quaternion()
+ let active=false,blend=0,live=false,loaded=false,pane,preview,coverReady=false,closing=false
  const eye=new T.Vector3(),m=new T.Matrix4(),local=new T.Matrix4(),view=new T.Matrix4()
  const [back,toggle,external]=nav.children
  const pos=screen.geometry.attributes.position
@@ -135,7 +163,7 @@ export function cinema(scene,street,hud,leave,watch){
   play.lastChild.textContent=tr('Sentuh Layar untuk Menonton','Tap Screen to Watch')
   back.textContent=tr('Kembali','Back')
   toggle.textContent=live?tr('Pratinjau','Preview'):tr('Jelajahi','Explore')
-  external.textContent=tr('Buka situs ↗','Open site ↗')
+  external.textContent=tr('Buka situs','Open site')
  }
  function detach(){
   if(!pane)return
@@ -172,27 +200,23 @@ export function cinema(scene,street,hud,leave,watch){
   open(){active=true;closing=false;play.hidden=true;nav.hidden=false;select(true)},
   tick(cam,dt,t,night,enabled,near){
    lamps.material.color.setScalar(1+night*4.2).multiply(tint)
-   fill.intensity=1.8+14.6*night
+   fill.visible=night>.05
+   fill.intensity=14.6*Math.max(0,night)
    haloMat.uniforms.gain.value=night*.99
    haze.visible=night>.08
    const prompt=enabled&&near&&!active&&blend<.05
    if(play.hidden===prompt){play.hidden=!prompt;if(prompt)labels()}
    beam.visible=active&&night>.23&&blend<.65
    blend=T.MathUtils.damp(blend,active?1:0,8.4,dt)
-   // Ease the portrait lens out only if the player is facing the cloth.
-   approach=T.MathUtils.damp(approach,prompt&&cam.aspect<.8&&cam.matrixWorld.elements[10]<-.72?1:0,6,dt)
-   if(approach>.001&&blend<.2){
-    const room=2*Math.atan(4.03/(Math.max(5,z-cam.position.z)*cam.aspect))*180/Math.PI
-    cam.fov+=Math.max(0,Math.min(102,room)-cam.fov)*approach
-    cam.updateProjectionMatrix()
-   }
    if(blend>.001){
     const dist=5.24
     const fov=2*Math.atan(Math.max(3.39,4.22/cam.aspect)/dist)*180/Math.PI
     eye.set(x,y+.12,z-dist)
     cam.position.lerp(eye,blend)
     cam.fov+=(fov-cam.fov)*blend;cam.updateProjectionMatrix()
-    cam.lookAt(x,y+.12,z);cam.updateMatrixWorld()
+    normal.copy(cam.quaternion)
+    cam.lookAt(x,y+.12,z)
+    cam.quaternion.slerp(normal,1-blend);cam.updateMatrixWorld()
    }else closing=false
    if(pane){
     pane.hidden=!loaded||!enabled||!live||blend<.97
@@ -210,7 +234,7 @@ export function cinema(scene,street,hud,leave,watch){
    for(let i=0;i<pos.count;i++)pos.setZ(i,.016*Math.sin(t*1.7+pos.getX(i)*3)*(1-Math.abs(pos.getY(i))*.5))
    pos.needsUpdate=true
   },
-  hide(){play.hidden=nav.hidden=true;detach();blend=0},
+  hide(){play.hidden=nav.hidden=true;active=live=closing=false;detach();blend=0;beam.visible=false;screen.material=idle},
   dispose(){
    removeEventListener('offline',offline);detach();nav.remove();play.remove();fill.removeFromParent()
    haze.dispose();haze.geometry.dispose();haloMat.dispose();woven.dispose();preview?.dispose();idle.dispose();show.dispose();screen.geometry.dispose()

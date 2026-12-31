@@ -177,7 +177,7 @@ function results(p, r) {
        <div class="res-reward">${symbol('coin')} +${sum.coins} ${L(p, 'Koin', 'Coins')} ${sum.bonus ? `(${sum.bonus})` : ''}</div>`
   const nextBtn =
     !isEnd && sum.nextLevel
-      ? button(`pickplay:${sum.nextLevel}`, L(p, `LEVEL ${sum.nextLevel} →`, `LEVEL ${sum.nextLevel} →`), 'primary')
+      ? button(`pickplay:${sum.nextLevel}`, L(p, `LEVEL ${sum.nextLevel}`, `LEVEL ${sum.nextLevel}`), 'primary')
       : button('play:current', L(p, 'MAIN LAGI', 'RACE AGAIN'), 'primary')
   return `<h2>${title}</h2>
     ${starRow}
@@ -442,7 +442,7 @@ export function dashboard(el, p) {
     // Never duplicate BOLT! in .signal while MangaFX already renders comic BOLT!!/NGEBUT!!
     const message =
       r.time < 0
-        ? '●'.repeat(clamp(1 + Math.floor((3 + r.time) / 0.6), 1, 5)).padEnd(5, '○')
+        ? '|'.repeat(clamp(1 + Math.floor((3 + r.time) / 0.6), 1, 5)).padEnd(5, '.')
         : r.time < 0.86
           ? L(p, 'GAS!', 'GO!')
           : c.finish

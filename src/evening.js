@@ -193,9 +193,9 @@ export function evening(scene, renderer) {
     pole(lamp, wood, [ax, 0, 31.65], [ax, 5.80, 31.65], 0.1)
     box(lamp, dark, ax, 0.22, 31.65, 0.24, 0.44, 0.24, 0.04)
     pole(lamp, dark, [ax, 5.03, 31.65], [ax + (ax < 13 ? 0.52 : -0.52), 5.63, 31.65], 0.045)
-    pole(lamp, wood, [ax, 0, 26.85], [ax, 3.85, 26.85], 0.09)
+    pole(lamp, wood, [ax, 0, 26.85], [ax, 4.24, 26.85], 0.09)
     // Side tension wire connecting front & rear poles cleanly
-    pole(lamp, ink, [ax, 5.50, 31.65], [ax, 3.72, 26.85], 0.014)
+    pole(lamp, ink, [ax, 5.50, 31.65], [ax, 4.13, 26.85], 0.014)
   }
   // Front entrance festoon string + colorful pennants across Arena Ceria (z = 31.65)
   for (let i = 0; i < 14; i++) {
@@ -219,7 +219,7 @@ export function evening(scene, renderer) {
   // Mid-aisle & booth-front festoon strings across Arena Ceria (z = 29.1 & z = 26.91)
   for (const fz of [29.1, 26.91]) {
     for (let i = 0; i < 14; i++) {
-      const pt = (j) => [7.6 + (j / 14) * 12.5, (fz > 28 ? 4.25 : 3.45) - 0.48 * Math.sin((j * pi) / 14), fz]
+      const pt = (j) => [7.6 + (j / 14) * 12.5, (fz > 28 ? 4.64 : 4.13) - 0.35 * Math.sin((j * pi) / 14), fz]
       const p0 = pt(i),
         p1 = pt(i + 1)
       pole(lamp, ink, p0, p1, 0.014)
@@ -233,7 +233,7 @@ export function evening(scene, renderer) {
       const u = j / steps
       return [
         T.MathUtils.lerp(sx, 13.85, u),
-        T.MathUtils.lerp(3.9, 3.4, u) - 0.32 * Math.sin(u * pi),
+        T.MathUtils.lerp(4.95, 4.09, u) - 0.24 * Math.sin(u * pi),
         T.MathUtils.lerp(31.65, 26.91, u),
       ]
     }
@@ -466,7 +466,7 @@ export function evening(scene, renderer) {
     [26.5, 2.8, 31.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 3.4], // South-east edge
     [-14.5, 2.8, 31.6, 0xfffaf0, 18.0, 1.25, 1, 9.0, 2.6], // South-west edge
   ]
-  lanternDefs.push([10.3,3.26,32.24],[14.2,3.28,34.84],[31.44,2.93,32.5],[30.41,3.37,28.87],[-24,2.14,6.96],[-14.4,2,26.12],[-10.55,1.1,27.5],[-18,1.45,26.6],[-12,4,23.2],[10.2,2.12,10.5],[18.35,1.1,12])
+  lanternDefs.push([10.3,3.26,32.24],[14.2,3.28,34.84],[22.34,2.93,26.18],[30.41,3.37,28.87],[-24,2.14,6.96],[-14.4,2,26.12],[-10.55,1.1,27.5],[-18,1.45,26.6],[-12,4,23.2],[10.2,2.12,10.5],[18.35,1.1,12])
   const emitters=lanternDefs.map(([x,y,z])=>({pos:new T.Vector3(x,y,z),d:0}))
   // Keep shader variants stable. Four nearby lamps illuminate actual surfaces.
   const lanterns=Array.from({length:4},()=>{

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id" data-skin="nostalgia">
 <head>
+  <link rel="preload" as="font" href="/legacy/assets/fonts/gnw-marks.woff2" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:GNWMarks;src:url(/legacy/assets/fonts/gnw-marks.woff2) format('woff2');font-weight:100 1000;unicode-range:U+E600-E63F;font-display:swap}body,button,input,select{font-family:GNWMarks,sans-serif}</style>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; object-src 'none'">
   <script src="isolate.js?v=253w3w3"></script>
   <style>.share-soc-btn:not(.soc-dl),#acc-install,#acc-feedback,#acc-support,#acc-social,#acc-wa-community,#gn-set-footer,.gn-lobby-stats-bar,#acc-save,#acc-faq { display:none!important }</style>
@@ -298,7 +300,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Main berdua di 1 layar (P1 Biru vs P2 Merah)</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -353,7 +355,7 @@
         <div class="set-acc" id="acc-theme">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-theme">Tema &amp; Tampilan</strong><small id="acc-sub-theme">Mode terang/gelap, 12 pilihan tema, warna &amp; efek</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -426,7 +428,7 @@
         <div class="set-acc" id="acc-diff">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-diff">Tingkat Kesulitan</strong><small id="acc-sub-diff">Easy, Medium, Hard, Extra Hard</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -438,7 +440,7 @@
         <div class="set-acc" id="acc-audio">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-audio">Suara &amp; Musik</strong><small id="acc-sub-audio">Atur volume, efek suara &amp; musik latar</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -491,7 +493,7 @@
         <div class="set-acc" id="acc-ctrl">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-ctrl">Kontrol &amp; Performa</strong><small id="acc-sub-ctrl">Getaran, garis bidik, resolusi &amp; FPS</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -535,7 +537,7 @@
         <div class="set-acc" id="acc-lang">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-lang">Bahasa &amp; Data</strong><small id="acc-sub-lang">Bahasa Indonesia / English &amp; Reset</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -583,7 +585,7 @@
         <div class="set-acc" id="acc-install">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-inst">Pasang di HP</strong><small id="acc-sub-inst">Buka cepat dari layar utama &amp; main tanpa internet</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -598,7 +600,7 @@
         <div class="set-acc" id="acc-save">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-save">Save &amp; Load Progress</strong><small id="acc-sub-save">Save ke file, pindahkan ke HP atau browser lain</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -634,7 +636,7 @@
         <div class="set-acc" id="acc-feedback">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-fb">Feedback &amp; Saran</strong><small id="acc-sub-fb">Request game baru atau lapor bug langsung di sini</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -656,7 +658,7 @@
         <div class="set-acc" id="acc-faq">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-faq">FAQ</strong><small id="acc-sub-faq">Pertanyaan yang sering ditanyain</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -673,7 +675,7 @@
               <span class="wa-acc-ico" aria-hidden="true"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.91-9.89 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7c0 5.45-4.44 9.87-9.9 9.87zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg></span>
               <div><strong id="acc-lbl-wa">Komunitas Game Nostalgia</strong><small id="acc-sub-wa">Gabung Grup WA Game Nostalgia</small></div>
             </div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -695,7 +697,7 @@
         <div class="set-acc" id="acc-social">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-soc">Ikuti social media kami</strong><small id="acc-sub-soc">Instagram, TikTok &amp; YouTube Game Nostalgia</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -718,7 +720,7 @@
         <div class="set-acc" id="acc-support">
           <button type="button" class="set-acc-head" aria-expanded="false">
             <div><strong id="acc-lbl-sup">Traktir Pembuat Game</strong><small id="acc-sub-sup">Dukung biar makin banyak game nostalgia seru!</small></div>
-            <span class="set-acc-chev">▾</span>
+            <span class="set-acc-chev"></span>
           </button>
           <div class="set-acc-collapse">
             <div class="set-acc-inner">
@@ -826,7 +828,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Langsung main berdua 1 papan di 1 HP/Tab</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -965,7 +967,7 @@
         </div>
         <div class="step">
           <span class="step-num">2</span>
-          <span id="cg-intro-s2">Biji terakhir jatuh di <strong>Lumbung sendiri</strong> → <strong>Jalan lagi!</strong> Jatuh di lubang berisi → <strong>Lanjut tebar!</strong></span>
+          <span id="cg-intro-s2">Biji terakhir jatuh di <strong>Lumbung sendiri</strong> · <strong>Jalan lagi!</strong> Jatuh di lubang berisi · <strong>Lanjut tebar!</strong></span>
         </div>
         <div class="step">
           <span class="step-num">3</span>
@@ -1052,7 +1054,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Adu gasing barengan 1 layar (P1 Bawah vs P2 Atas)</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -1411,7 +1413,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Multi-touch barengan atas & bawah di 1 layar</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -1854,7 +1856,7 @@
         </div>
       </header>
 
-      <div class="gs-hint-pill" id="gl-hint-pill">◎ Geser ke atas (swipe), atur jauh-dekatnya biar gelang masuk ke hadiah!</div>
+      <div class="gs-hint-pill" id="gl-hint-pill"> Geser ke atas (swipe), atur jauh-dekatnya biar gelang masuk ke hadiah!</div>
     </div>
   </section>
 
@@ -2335,7 +2337,7 @@
       <button type="button" class="in-game-boost-btn tt-extra-btn" id="btn-tt-extra" aria-label="Beli 1 Keping Ekstra">
         <span>＋1 KEPING</span><small>6 <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" class="km-vector" aria-hidden="true"><path d="M12 1 15.35 8.15 23 9 17.4 14.3 18.9 22 12 18.25 5.1 22 6.6 14.3 1 9 8.65 8.15Z"/></svg></small>
       </button>
-      <div class="gs-hint-pill" id="tt-hint-pill">● Seret 3 keping dari bawah &amp; lepas untuk menutup 100% lingkaran!</div>
+      <div class="gs-hint-pill" id="tt-hint-pill"> Seret 3 keping dari bawah &amp; lepas untuk menutup 100% lingkaran!</div>
     </div>
   </section>
 
@@ -3164,7 +3166,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Sisi Bawah (P1) vs Sisi Atas (P2) di 1 layar</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -3241,7 +3243,7 @@
       </header>
 
       <div class="km-slider-bar" id="km-slider-bar">
-        <span class="km-slider-lbl" id="km-lbl-pos">GESER ↔</span>
+        <span class="km-slider-lbl" id="km-lbl-pos">GESER</span>
         <input type="range" id="km-pos-slider" min="-100" max="100" value="0" aria-label="Posisi Striker Karambol" />
 
       </div>
@@ -3526,7 +3528,7 @@
       <h2>GIMBOT</h2>
       <p class="subtitle">Nostalgia Gimbot Brick Game 9999-in-1! Susun balok Tetris di layar LCD hijau jadul sampai penuh berbaris!</p>
       <div class="steps">
-        <div class="step"><span class="step-num">1</span><span>Pakai tombol kuning <strong>◄ / ►</strong> untuk menggeser balok, <strong>▼</strong> turun cepat, dan <strong>▲</strong> langsung jatuh (Hard Drop).</span></div>
+        <div class="step"><span class="step-num">1</span><span>Pakai tombol kuning <strong> / </strong> untuk menggeser balok, <strong></strong> turun cepat, dan <strong></strong> langsung jatuh (Hard Drop).</span></div>
         <div class="step"><span class="step-num">2</span><span>Tekan <strong>Tombol Merah Besar</strong> (atau tap layar) buat <strong>MUTER</strong> bentuk balok biar pas ngisi celah!</span></div>
         <div class="step"><span class="step-num">3</span><span>Penuhi 1 baris penuh untuk menghancurkannya! Capai target baris di tiap level sebelum balok menyentuh puncak layar.</span></div>
       </div>
@@ -3623,7 +3625,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Kocok dadu bergantian P1 vs P2 di 1 layar</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -3783,7 +3785,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Tulis S / O bergantian P1 vs P2 di 1 layar</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -3846,7 +3848,7 @@
           </button>
         </div>
       </header>
-      <div class="ar-pump-bar"><button type="button" class="ar-pump-btn" id="btn-so-left">PILIH: S</button><button type="button" class="ar-pump-btn" id="btn-so-right">◎ PILIH: O</button></div>
+      <div class="ar-pump-bar"><button type="button" class="ar-pump-btn" id="btn-so-left">PILIH: S</button><button type="button" class="ar-pump-btn" id="btn-so-right"> PILIH: O</button></div>
     </div>
   </section>
 
@@ -4018,7 +4020,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Duel Gasing Modern barengan di 1 stadion (P1 Bawah vs P2 Atas)</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
         <div class="special-row">
           <button type="button" class="special-card daily" id="btn-bx-daily" style="display:none;">
@@ -4151,7 +4153,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Main billiard 8-Ball bergantian P1 vs P2 di 1 layar</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
         <div class="special-row">
           <button type="button" class="special-card daily" id="btn-bp-daily" style="display:none;">
@@ -4285,7 +4287,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Adu strategi catur berdua di 1 layar</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
         <div class="special-row">
           <button type="button" class="special-card daily" id="btn-ct-daily">
@@ -4313,9 +4315,9 @@
           <div class="shop-items" id="ctm-skin-dots"></div>
           <div class="ct-side-head" style="margin-top:6px;"><span id="ctm-lbl-side">Warna Bidak Kamu (Solo)</span></div>
           <div class="ct-side-pills" id="ctm-side-pills">
-            <button type="button" class="ct-side-btn active" data-ctside="w">♔ Putih</button>
-            <button type="button" class="ct-side-btn" data-ctside="b">♚ Hitam</button>
-            <button type="button" class="ct-side-btn" data-ctside="r">⇄ Acak</button>
+            <button type="button" class="ct-side-btn active" data-ctside="w"> Putih</button>
+            <button type="button" class="ct-side-btn" data-ctside="b"> Hitam</button>
+            <button type="button" class="ct-side-btn" data-ctside="r"> Acak</button>
           </div>
         </div>
         <div class="chapter-tabs" id="ct-chapter-tabs"></div>
@@ -4353,9 +4355,9 @@
         </div>
       </header>
       <div class="ct-ctrl-bar" id="ct-ctrl-bar">
-        <button type="button" class="ct-ctrl-btn" id="btn-ct-undo">↺ Batal</button>
-        <button type="button" class="ct-ctrl-btn" id="btn-ct-flip">⇅ Putar</button>
-        <button type="button" class="ct-ctrl-btn" id="btn-ct-color">◐ Warna</button>
+        <button type="button" class="ct-ctrl-btn" id="btn-ct-undo"> Batal</button>
+        <button type="button" class="ct-ctrl-btn" id="btn-ct-flip"> Putar</button>
+        <button type="button" class="ct-ctrl-btn" id="btn-ct-color"> Warna</button>
         <button type="button" class="ct-ctrl-btn" id="btn-ct-hint"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" class="km-vector" aria-hidden="true"><path d="M12 0 Q12 11 24 12Q12 13 12 24Q12 13 0 12Q12 11 12 0Z"/></svg> Saran</button>
       </div>
     </div>
@@ -4369,19 +4371,19 @@
       <div class="ct-color-grid" id="ct-color-grid"></div>
       <div class="ct-side-head" style="margin:2px 0 6px;"><span id="ct-col-side-lbl">Warna Main (Lawan Bot)</span></div>
       <div class="ct-side-pills" id="ct-modal-side-pills" style="margin-bottom:10px;">
-        <button type="button" class="ct-side-btn active" data-ctside="w">♔ Putih</button>
-        <button type="button" class="ct-side-btn" data-ctside="b">♚ Hitam</button>
-        <button type="button" class="ct-side-btn" data-ctside="r">⇄ Acak</button>
+        <button type="button" class="ct-side-btn active" data-ctside="w"> Putih</button>
+        <button type="button" class="ct-side-btn" data-ctside="b"> Hitam</button>
+        <button type="button" class="ct-side-btn" data-ctside="r"> Acak</button>
       </div>
       <div class="ct-side-head" style="margin:2px 0 6px;"><span id="ct-col-cam-lbl">Sudut Kamera</span></div>
       <div class="ct-side-pills" id="ct-modal-cam-pills" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
-        <button type="button" class="ct-side-btn active" data-ctcam="3d">◉ Klasik</button>
-        <button type="button" class="ct-side-btn" data-ctcam="high">◉ Tinggi</button>
+        <button type="button" class="ct-side-btn active" data-ctcam="3d"> Klasik</button>
+        <button type="button" class="ct-side-btn" data-ctcam="high"> Tinggi</button>
       </div>
       <div class="ct-side-head" style="margin:2px 0 6px;"><span id="ct-col-fx-lbl">Efek Manga</span></div>
       <div class="ct-side-pills" id="ct-modal-fx-pills" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
         <button type="button" class="ct-side-btn active" data-ctfx="on"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" class="km-vector" aria-hidden="true"><path d="M12 0 Q12 11 24 12Q12 13 12 24Q12 13 0 12Q12 11 12 0Z"/></svg> Aktif</button>
-        <button type="button" class="ct-side-btn" data-ctfx="off">○ Biasa</button>
+        <button type="button" class="ct-side-btn" data-ctfx="off"> Biasa</button>
       </div>
       <button type="button" class="btn-primary" id="btn-ct-color-done">Selesai <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" class="km-vector" aria-hidden="true"><path d="M1 12 4 9 9 14 20 3 23 6 9 20Z"/></svg></button>
     </div>
@@ -4393,10 +4395,10 @@
       <h2 id="ct-promo-title">Pilih Bidak Baru</h2>
       <p class="subtitle" id="ct-promo-sub">Pionmu sampai garis akhir! Pilih bidak pengganti:</p>
       <div class="ct-promo-grid" id="ct-promo-grid">
-        <button type="button" class="ct-promo-btn" data-promo="Q"><span class="ct-promo-ico">♕</span><strong>Menteri</strong><small>Queen</small></button>
-        <button type="button" class="ct-promo-btn" data-promo="R"><span class="ct-promo-ico">♖</span><strong>Benteng</strong><small>Rook</small></button>
-        <button type="button" class="ct-promo-btn" data-promo="B"><span class="ct-promo-ico">♗</span><strong>Gajah</strong><small>Bishop</small></button>
-        <button type="button" class="ct-promo-btn" data-promo="N"><span class="ct-promo-ico">♘</span><strong>Kuda</strong><small>Knight</small></button>
+        <button type="button" class="ct-promo-btn" data-promo="Q"><span class="ct-promo-ico"></span><strong>Menteri</strong><small>Queen</small></button>
+        <button type="button" class="ct-promo-btn" data-promo="R"><span class="ct-promo-ico"></span><strong>Benteng</strong><small>Rook</small></button>
+        <button type="button" class="ct-promo-btn" data-promo="B"><span class="ct-promo-ico"></span><strong>Gajah</strong><small>Bishop</small></button>
+        <button type="button" class="ct-promo-btn" data-promo="N"><span class="ct-promo-ico"></span><strong>Kuda</strong><small>Knight</small></button>
       </div>
     </div>
   </div>
@@ -4409,7 +4411,7 @@
       <div class="steps">
         <div class="step"><span class="step-num">1</span><span><strong>Tap bidakmu</strong> buat lihat titik langkah sah, lalu <strong>tap petak tujuan</strong> buat melangkah atau makan bidak lawan.</span></div>
         <div class="step"><span class="step-num">2</span><span>Mendukung aturan lengkap: <strong>Rokade</strong> (geser Raja 2 petak), <strong>En Passant</strong>, <strong>Promosi Pion</strong>, serta peringatan <strong>SKAK!</strong></span></div>
-        <div class="step"><span class="step-num">3</span><span>Bisa main 50 Level, Endless Streak, atau <strong>Main Bareng 2 Pemain</strong> di 1 layar (pakai tombol ⇅ Putar kalau bergantian).</span></div>
+        <div class="step"><span class="step-num">3</span><span>Bisa main 50 Level, Endless Streak, atau <strong>Main Bareng 2 Pemain</strong> di 1 layar (pakai tombol  Putar kalau bergantian).</span></div>
       </div>
       <button class="btn-primary" id="btn-ct-intro-ok">Mulai Main</button>
     </div>
@@ -4483,7 +4485,7 @@
           <span class="gn-misi-sec-title" id="wl-share-title">Bagikan ke Teman</span>
           <span class="gn-wl-share-right">
             <span class="gn-share-reward-pill" id="wl-share-badge">+2<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" class="km-vector" aria-hidden="true"><path d="M12 1 15.35 8.15 23 9 17.4 14.3 18.9 22 12 18.25 5.1 22 6.6 14.3 1 9 8.65 8.15Z"/></svg> / hari</span>
-            <span class="gn-wl-share-chev" aria-hidden="true">▾</span>
+            <span class="gn-wl-share-chev" aria-hidden="true"></span>
           </span>
         </button>
         <div class="gn-wl-share-body">
@@ -4539,7 +4541,7 @@
             <strong>Main Bareng Remi (2–4 Pemain)</strong>
             <span>Susun Seri &amp; Kembang lalu Tutup Remi bareng teman!</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -4794,7 +4796,7 @@
             <strong>Main Bareng Gaple (2–4 Pemain)</strong>
             <span>Meja 4 kursi @ 7 kartu, layar tertutup aman saat oper HP!</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
 
         <div class="special-row">
@@ -4944,10 +4946,10 @@
 
       <div class="dm-dock" id="dm-dock">
         <button type="button" class="dm-act-btn curtain-btn hidden" id="btn-dm-curtain">Buka Kartu Tangan</button>
-        <button type="button" class="dm-act-btn hidden" id="btn-dm-left">◀ Pasang Kiri</button>
-        <button type="button" class="dm-act-btn hidden" id="btn-dm-right">Pasang Kanan ▶</button>
+        <button type="button" class="dm-act-btn hidden" id="btn-dm-left"> Pasang Kiri</button>
+        <button type="button" class="dm-act-btn hidden" id="btn-dm-right">Pasang Kanan </button>
         <button type="button" class="dm-act-btn pass-btn hidden" id="btn-dm-pass">LEWAT (PASS)</button>
-        <button type="button" class="dm-act-btn curtain-btn hidden" id="btn-dm-next-round">Ronde Berikutnya ►</button>
+        <button type="button" class="dm-act-btn curtain-btn hidden" id="btn-dm-next-round">Ronde Berikutnya </button>
         <button type="button" class="dm-act-btn center-btn hidden" id="btn-dm-center">Pusatkan Meja</button>
       </div>
     </div>
@@ -5045,7 +5047,7 @@
             <strong>Duel 1 vs 1 (2 Pemain)</strong>
             <span>Duel Gear Crash barengan di 1 stadion (P1 Bawah vs P2 Atas)</span>
           </div>
-          <span class="pvp-go">MAIN ►</span>
+          <span class="pvp-go">MAIN </span>
         </button>
         <div class="special-row">
           <button type="button" class="special-card daily" id="btn-gc-daily">
@@ -5395,7 +5397,7 @@
           </div>
           <div class="tpv-mini-side">
             <div class="tpv-mini-pill" id="tpv-sample-tag">Gaya Tema</div>
-            <div class="tpv-mini-btn" id="tpv-sample-btn">MAIN ►</div>
+            <div class="tpv-mini-btn" id="tpv-sample-btn">MAIN </div>
           </div>
         </div>
       </div>

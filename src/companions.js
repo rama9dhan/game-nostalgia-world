@@ -9,14 +9,14 @@ export function companions(parent, street, onMeow, floorY) {
   const cat = { id: 'cat', kind: 'cat', title: ['Kucing', 'Cat'], start: [1.45, 1.9], rig: kittenRig }
   const items = [cat]
 
-  // Six patrols independent of the resident switch.
+  // Short independent home loops. Keep stable ids for V22 saves.
   const strayDefs = [
-    { id: 'stray-0', coat: 'cat-calico', speed: 1.05, pts: [[-6.5, 4.6], [6.5, 4.6], [6.5, 5.8], [-6.5, 5.8]] }, // Belang Tiga — Jalan Utama
-    { id: 'stray-1', coat: 'cat-tuxedo', speed: 1.12, pts: [[10.5, 4.4], [18.5, 4.4], [18.5, 5.6], [10.5, 5.6]] }, // Tuxedo — Warung Nostalgia
-    { id: 'stray-2', coat: 'cat-grey',   speed: 0.98, pts: [[-17.5, 4.6], [-9.5, 4.6], [-9.5, 5.8], [-17.5, 5.8]] }, // Abu-Abu — Pos Ronda
-    { id: 'stray-3', coat: 'cat-calico', speed: 1.08, pts: [[-5.0, 17.6], [5.5, 17.6], [5.5, 16.0], [-5.0, 16.0]] }, // Belang Tiga — Lapangan
-    { id: 'stray-4', coat: 'cat-silver',   speed: 1.02, pts: [[-17.2, 17.6], [-10.2, 17.6], [-10.2, 18.8], [-17.2, 18.8]] }, // Abu-Abu Polos — SD Nostalgia
-    { id: 'stray-5', coat: 'cat-tuxedo', speed: 1.15, pts: [[-4.5, 30.4], [5.0, 30.4], [13.5, 30.4], [5.0, 31.0]] }, // Tuxedo — Pasar Malam & Arena Ceria
+    {id:'stray-0',coat:'cat-calico',speed:.87,landmark:'Rumahku',pts:[[-4.48,3.75],[-2.91,4.01],[-2.37,5.16],[-4.51,5.28]]},
+    {id:'stray-1',coat:'cat-tuxedo',speed:.93,landmark:'Warung Bu Sari',pts:[[12.12,3.61],[15.49,3.86],[16.12,4.94],[12.22,5.32]]},
+    {id:'stray-2',coat:'cat-grey',speed:.84,landmark:'Pos Ronda',pts:[[-15.73,3.91],[-12.66,3.69],[-11.92,4.96],[-14.47,5.19]]},
+    {id:'stray-3',coat:'cat-calico',speed:.95,landmark:'SD Nostalgia',pts:[[-13.7,16.44],[-11.55,16.68],[-10.94,17.95],[-14.68,18.21]]},
+    {id:'stray-4',coat:'cat-silver',speed:.88,landmark:'Toko Mainan',pts:[[14.65,16.42],[16.55,16.63],[16.68,17.87],[13.26,17.51]]},
+    {id:'stray-5',coat:'cat-tuxedo',speed:.91,landmark:'Pasar Malam',pts:[[-3.7,29.98],[-1.53,29.43],[1.33,30.17],[-1.19,30.88]]}
   ]
   const strays = strayDefs.map((d, idx) => {
     const rig = kitten(parent, d.coat, idx + 1)
@@ -37,11 +37,28 @@ export function companions(parent, street, onMeow, floorY) {
   })
 
   const all = [cat, ...strays]
-  const circuit=[[-22.3,4.75],[-7,4.75],[7,4.75],[29,4.75],[7,4.75],[7,17.75],[23.8,17.75],[37.9,17.75],[7,17.75],[7,30.75],[23,30.75],[-7,30.75],[-22.4,30.75],[-7,30.75],[-7,17.75],[-22.4,17.75],[-7,17.75],[-7,4.75]]
-  for(const o of strays){
-   const nodes=o.strayIndex%2?[...circuit].reverse():circuit
-   const start=nodes.findIndex(p=>p[1]>(o.z-1)&&p[1]<(o.z+1)&&Math.abs(p[0]-o.x)<14)
-   o.pts=[o.pts[0],...nodes.slice(start),...nodes.slice(0,start)]
+  const separation=2.51
+  // Validate each candidate before committing a step, including restored or dropped cats.
+  function clear(o,x,z){
+    if(!street.free(x,z))return false
+    for(const p of all){
+      if(p===o||p.active||!Number.isFinite(p.x))continue
+      if((p.x-x)**2+(p.z-z)**2<separation*separation)return false
+    }
+    return true
+  }
+  function validHome(o,x,z){
+    if(o===cat)return true
+    return o.pts.some(([a,b])=>(a-x)**2+(b-z)**2<4)
+  }
+  function resettle(o,x,z){
+    if(clear(o,x,z)){o.x=x;o.z=z;return true}
+    for(let i=1;i<=320;i++){
+      const angle=i*2.399963,r=.29*Math.sqrt(i)
+      const a=x+r*Math.sin(angle),b=z+r*Math.cos(angle)
+      if(clear(o,a,b)){o.x=a;o.z=b;return true}
+    }
+    return false
   }
   let planAt=0
   function plan(o,x,z,t){
@@ -74,14 +91,16 @@ export function companions(parent, street, onMeow, floorY) {
   function restore(data) {
     held = transfer = null
     petTime = 0
+    for(const o of all){o.x=o.z=NaN;o.active=false;o.shelter=null}
     for (const o of all) {
       const p = data?.[o.id]
-      const use = valid(p) && street.free(p.x, p.z)
+      const use = valid(p) && validHome(o,p.x,p.z) && clear(o,p.x,p.z)
       o.x = use ? p.x : o.home[0]
       o.z = use ? p.z : o.home[1]
       o.yaw = use ? p.yaw : 0
       o.active = !held && !!p?.active
       if (o.active) held = o
+      else resettle(o,o.x,o.z)
       o.route=null;o.failedUntil=0
       o.from = null
       o.pause = use ? .6 : 0
@@ -110,7 +129,7 @@ export function companions(parent, street, onMeow, floorY) {
   function place(o,x,z,yaw,r) {
     for (const a of [pi/2,-pi/2,0,pi,.75,-.75,2.35,-2.35]) {
       const u = x + sin(yaw + a)*r, v = z + cos(yaw + a)*r
-      if (!street.free(u,v) || !street.free((u+x)/2,(v+z)/2)) continue
+      if (!clear(o,u,v) || !street.free((u+x)/2,(v+z)/2)) continue
       Object.assign(o,{ x:u,z:v,yaw:atan2(x-u,z-v) })
       return true
     }
@@ -121,8 +140,8 @@ export function companions(parent, street, onMeow, floorY) {
     if (transfer && transfer.o!==o) transfer.o.from=null
     if (held) {
       const u=x+.62*sin(yaw),v=z+.62*cos(yaw)
-      if(street.free(u,v))Object.assign(o,{x:u,z:v,yaw:yaw+pi})
-      else if(!place(o,x,z,yaw,.59) && !place(o,x,z,yaw,.4))return false
+      if(clear(o,u,v))Object.assign(o,{x:u,z:v,yaw:yaw+pi})
+      else if(!place(o,x,z,yaw,.59) && !place(o,x,z,yaw,.4) && !resettle(o,x,z))return false
     }
     transfer = {o, age:0, rising:!held, pos:o.rig.root.position.clone(), angle:o.rig.root.rotation.y}
     for(const other of all)other.from=null
@@ -148,12 +167,12 @@ export function companions(parent, street, onMeow, floorY) {
   }
   function step(o,tx,tz,dt,pace) {
     const dx = tx-o.x, dz = tz-o.z, d = hypot(dx,dz)
-    if (d < .08) return 0
+    if (d < .08||dt<=0) return 0
     const rate = Math.min(pace, d / dt)
     const u = o.x + dx/d*rate*dt, v = o.z + dz/d*rate*dt
     const a=o.x, b=o.z
-    if (street.free(u,b)) o.x=u
-    if (street.free(o.x,v)) o.z=v
+    if (clear(o,u,b)) o.x=u
+    if (clear(o,o.x,v)) o.z=v
     if (hypot(a-o.x,b-o.z)<.0001) return 0
     o.yaw = atan2(o.x-a,o.z-b)
     return rate
@@ -173,13 +192,13 @@ export function companions(parent, street, onMeow, floorY) {
       if(f.age>=.92){f.o.from=transfer=null}
     }else if(petTime>0)bend=.86*Math.sin(Math.PI*petTime/.95)
     if(petTime>0&&petted?.come){
-      petted.x=T.MathUtils.damp(petted.x,petted.come.x,17,dt)
-      petted.z=T.MathUtils.damp(petted.z,petted.come.z,17,dt)
+      const u=T.MathUtils.damp(petted.x,petted.come.x,17,dt),v=T.MathUtils.damp(petted.z,petted.come.z,17,dt)
+      if(clear(petted,u,v)){petted.x=u;petted.z=v}
     }
     return { cat:!!held, grip, bend, settle, pet:petTime,
-      pat:petTime>0&&petted?new T.Vector3(petted.x,.283+floorY(petted.x,petted.z),petted.z):null }
+      pat:petTime>0&&petted?patPoint.set(petted.x,.283+floorY(petted.x,petted.z),petted.z):null }
   }
-  const arc=new T.Vector3()
+  const arc=new T.Vector3(),patPoint=new T.Vector3()
   function update(t,hero,dt,clean,anchor) {
     const {x,z}=hero.position, yaw=hero.rotation.y
     for (const o of all) {
@@ -196,7 +215,20 @@ export function companions(parent, street, onMeow, floorY) {
         o.x=x; o.z=z; o.yaw=yaw
         root.position.copy(anchor)
       } else {
-        if(o.shelter)pace=flee(o,dt)
+        let repel=null,nearest=3.24
+        if(!o.from&&!o.shelter&&o!==cat&&!(petTime>0&&o===petted))for(const other of all){
+          if(other===o||other.active)continue
+          const r=hypot(o.x-other.x,o.z-other.z)
+          if(r<nearest){nearest=r;repel=other}
+        }
+        if(o.shelter){
+          pace=flee(o,dt)
+          if(!clear(o,o.x,o.z)){o.x=ox;o.z=oz;pace=0}
+        }
+        else if(repel){
+          pace=step(o,2*o.x-repel.x,2*o.z-repel.z,dt,Math.min(3.93,1.4+5*(3.24-nearest)))
+          o.route=null
+        }
         else if (o===cat) {
           if (!o.from && !street.free(o.x,o.z)) {
             place(o,x,z,yaw,1.04)

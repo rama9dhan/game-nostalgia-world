@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preload" as="font" href="/legacy/assets/fonts/gnw-marks.woff2" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:GNWMarks;src:url(/legacy/assets/fonts/gnw-marks.woff2) format('woff2');font-weight:100 1000;unicode-range:U+E600-E63F;font-display:swap}body,button,input,select{font-family:GNWMarks,sans-serif}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Capsule Toggle · Capsule Club UI</title>
@@ -10,7 +12,7 @@
 <style>
   :root{ --ink:#3d2470; --cream:#fff8ee; --butter:#ffe27a; --pink:#ff9bc8; --mint:#a8f0cf; --pop:cubic-bezier(.2,.9,.25,1.25); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;background:#ffffff;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+  html,body{margin:0;height:100%;background:#ffffff;font-family:GNWMarks,Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
   #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
   #gl.dragging{cursor:grabbing}
   .dock{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:5}
@@ -332,7 +334,7 @@ function frame(now){
   if (openT < 0.03) cap.botMat.uniforms.partId.value = cap.pidTop;
   else cap.botMat.uniforms.partId.value = cap.pidBot;
 
-  // Track fill color smoothly matches active toy rarity (including live Holo foil on 5★!)
+  // Track fill color smoothly matches active toy rarity (including live Holo foil on 5 !)
   const curToy = TOYS[Math.max(0, activeToyIdx)];
   const curTier = TIERS[curToy.tier];
   const iu = trackInnerMat.uniforms;

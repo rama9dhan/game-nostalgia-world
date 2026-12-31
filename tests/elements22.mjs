@@ -35,8 +35,8 @@ const size=async (width,height)=>{await page.setViewportSize({width,height});awa
 try{
 await size(390,844)
 await start(3.28,2.48,2.46,'spring',-.53)
-await until(()=>worldStats.animals?.length===7)
-console.log('animals',await page.evaluate(()=>worldStats.animals))
+await until(()=>worldStats.cats?.length===7)
+console.log('animals',await page.evaluate(()=>worldStats.cats))
 await pause();await click('[data-torch]');await click('[data-flame=ice]');await wait(600);await snap('pose')
 for(let k=0;k<4;k++){await click('#action');await wait(310);console.log('frost',await page.evaluate(()=>worldStats.fire))}
 await snap('frost')
@@ -59,8 +59,8 @@ if(await page.locator('[data-flame=reset]').isVisible()){
 await size(1024,616);await hudCheck();await snap('wide')
 await click('[data-flame=ice]');await click('#action');await wait(480);await snap('cast')
 assert.ok(await page.evaluate(()=>{
- const a=worldStats.animals
- return a.length===7&&a.every((o,i)=>o[6]&&a.every((p,j)=>i===j||Math.hypot(o[1]-p[1],o[2]-p[2])>=1.599))
+ const a=worldStats.cats
+ return a.length===7&&a.every((o,i)=>o.free&&a.every((p,j)=>i===j||Math.hypot(o.x-p.x,o.z-p.z)>=2.499))
 }))
 assert.deepEqual(errors,[])
 }catch(e){await snap("err-elements22").catch(()=>{});console.log(errors.slice(0,3));throw e}finally{await browser.close()}

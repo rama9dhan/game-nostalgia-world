@@ -88,7 +88,7 @@ class SakugaProgress extends fx.Base {
         sfx('don', b.x - 26, top - 62, { size: 170, rot: -0.12, life: 1.05 }); }
       this.tag.x = 1.5; this.emit('sakuga:done');
     } else if (demo && this.doneAt && this.t - this.doneAt > 3.6) this.reset();
-    const n = this.doneAt ? 100 : Math.floor(p * 100), key = this.doneAt ? (this.getAttribute('done-label') || 'Complete ✓') : n + '%';
+    const n = this.doneAt ? 100 : Math.floor(p * 100), key = this.doneAt ? (this.getAttribute('done-label') || 'Complete ') : n + '%';
     if (key !== this.lastPct) { this.lastPct = key; this.pct.textContent = key; if (n % 5 === 0 && !this.doneAt) this.tag.x = 1.1; }
     this.pct.style.transform = `skewX(-12deg) scale(${this.tag.step(dt)})`;
     this.box.style.setProperty('--v', p); this.box.setAttribute('aria-valuenow', n);
@@ -553,7 +553,7 @@ function smokePlume(x, y, { ang = -0.76, startR = 62, len = 136, headR = 34, lif
 // 1c. PERSPECTIVE IMPACT RAYS & SHARP THRUST WEDGES (Promare / Trigger tapered diagonal energy darts + speed spikes — zero blunt caps!)
 function impactRays(x, y, { innerR = 64, outerR = 196, life = 0.44, layer } = {}) {
   innerR *= tune.fxScale; outerR *= tune.fxScale;
-  // 5 bold tapered cel thrust wedges pointing sharply outward in perspective (wide base at crater rim → razor tip!)
+  // 5 bold tapered cel thrust wedges pointing sharply outward in perspective (wide base at crater rim   razor tip!)
   const wedges = [
     { a: -2.42, hw: 0.085, l: 1.06 },
     { a: -0.72, hw: 0.095, l: 1.14 },
@@ -900,7 +900,7 @@ function liquidBurst(x, y, { halfW = 128, topH = 46, life = 0.72 } = {}) {
       const wy = y + oy + sa * lx + ny * ly;
       const wnx = ca * pnx + nx * pny;
       const wny = sa * pnx + ny * pny;
-      // Natural teardrop-crest width profile: razor-tapered tail (s=0) → sleek wave crest (s≈0.58) → fine tapered whip tip (s=1)
+      // Natural teardrop-crest width profile: razor-tapered tail (s=0)   sleek wave crest (s≈0.58)   fine tapered whip tip (s=1)
       const env = Math.pow(s, 1.05) * Math.pow(1 - s, 0.78) * 3.25 * decay;
       const ripple = 1 + 0.08 * Math.sin(s * Math.PI * 3 - 0.5);
       const wOut = thick * env * 1.15 * ripple;
@@ -1380,7 +1380,7 @@ function ignitionFlare(x, y, { r = 74, life = 0.22, layer } = {}) {
   }, layer);
 }
 
-// 11. VERTICAL ROCKET BEAM JET (AI Prompt Composer Beat 4: 3D launch collar + huge Yoshinari base clouds + tapered cel beam + wide shock ring + blazing pink nose flames + ↑ orb!)
+// 11. VERTICAL ROCKET BEAM JET (AI Prompt Composer Beat 4: 3D launch collar + huge Yoshinari base clouds + tapered cel beam + wide shock ring + blazing pink nose flames +   orb!)
 function beamJet(x, y, { height = 148, width = 34, life = 0.46, drawOrb = true, layer } = {}) {
   height *= tune.fxScale; width *= tune.fxScale;
   const baseLobes = [
@@ -1477,7 +1477,7 @@ function beamJet(x, y, { height = 148, width = 34, life = 0.46, drawOrb = true, 
       g.strokeStyle = P.fill; g.lineWidth = rLw; g.stroke();
     }
 
-    // 6. Fierce multi-spike blazing hot-pink & white rocket nose flames right under the launching ↑ orb!
+    // 6. Fierce multi-spike blazing hot-pink & white rocket nose flames right under the launching   orb!
     if (exit < 0.74) {
       const fSc = (1 - exit / 0.74) * back(clamp(t / 0.07));
       const fy = yTop + 4;
@@ -1505,7 +1505,7 @@ function beamJet(x, y, { height = 148, width = 34, life = 0.46, drawOrb = true, 
       g.fillStyle = P.fill; g.fill(fc);
     }
 
-    // 7. Crisp dark-navy ↑ rocket button orb riding proudly RIGHT ON TOP of the flames!
+    // 7. Crisp dark-navy   rocket button orb riding proudly RIGHT ON TOP of the flames!
     if (drawOrb && exit < 0.80) {
       const orbR = 19 * tune.fxScale * (1 - inn(clamp((k - 0.56) / 0.44)));
       if (orbR > 3) {
@@ -2023,7 +2023,7 @@ function auraSwirl(x, y, halfW = 92, { life = 0.72, layer } = {}) {
     const enter = out(clamp(k / 0.24)), exit = inn(clamp((k - 0.58) / 0.42));
     const s = back(clamp(t / 0.10)) * (1 - exit);
     if (s < 0.08) return;
-    // Sweeping curved lower aura tail linking left swirl → under bottom → right billowing cloud!
+    // Sweeping curved lower aura tail linking left swirl   under bottom   right billowing cloud!
     const sweep = new Path2D();
     sweep.moveTo(x - halfW * 1.02, y - 4 * sc);
     sweep.bezierCurveTo(x - halfW * 1.15, y + 36 * sc, x - halfW * 0.10, y + 48 * sc, x + halfW * 0.28, y + 34 * sc);
@@ -2168,7 +2168,7 @@ function suctionLines(x, y, rx = 86, ry = 32, { n = 16, len = 44, life = 0.22, l
 function zSlash(x, y, w = 196, h = 54, { life = 0.24, layer } = {}) {
   const sc = tune.fxScale;
   const hw = w * 0.52, hh = h * 0.88;
-  // Classic razor Z path: top-left → top-right → bottom-left → bottom-right!
+  // Classic razor Z path: top-left   top-right   bottom-left   bottom-right!
   const pts = [
     [x - hw * 1.10, y - hh * 0.42],
     [x + hw * 1.06, y - hh * 1.28],
@@ -2463,7 +2463,7 @@ function scrollRollShut(x, y, w = 164, h = 128, { life = 0.40, startP = 1, onSte
   let done = false;
   add(life, (k, t) => {
     if (isAlive && !isAlive()) return;
-    // Phase 1 (0..0.52): Immediate S-curve roll UP from bottom → top seam (zero bottom stall!)
+    // Phase 1 (0..0.52): Immediate S-curve roll UP from bottom   top seam (zero bottom stall!)
     // Phase 2 (0.44..1.0): Thick rolled scroll squashes & pops directly into a lively expanding hollow O-ring smoke cloud (zero frozen hang!)
     const rollK = clamp(k / 0.52);
     const easeRoll = 0.5 - 0.5 * Math.cos(rollK * Math.PI); // buttery immediate S-curve!

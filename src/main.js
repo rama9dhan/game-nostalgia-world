@@ -666,9 +666,10 @@ addEventListener('keydown', (e) => {
     back()
   }
 })
-addEventListener('pagehide', () => {
+addEventListener('pagehide', event => {
   if(active)save()
-  sound.stop()
+  if(event.persisted)sound.stop()
+  else sound.dispose()
   world?.pause()
 })
 addEventListener('pageshow', sync)

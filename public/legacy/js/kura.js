@@ -767,13 +767,13 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
         set('btn-tpv-dark', en ? 'Dark' : 'Gelap');
         set('tpv-sample-game', en ? 'Marbles' : 'Kelereng');
         set('tpv-sample-tag', en ? 'Theme Style' : 'Gaya Tema');
-        set('tpv-sample-btn', en ? 'PLAY ►' : 'MAIN ►');
-        set('tpv-price', en ? `Price: ${KURA_THEME_COST} ★` : `Harga: ${KURA_THEME_COST} ★`);
-        set('tpv-bank', en ? `Your Stars: ${avail} ★` : `Bintangmu: ${avail} ★`);
+        set('tpv-sample-btn', en ? 'PLAY ' : 'MAIN ');
+        set('tpv-price', en ? `Price: ${KURA_THEME_COST} ` : `Harga: ${KURA_THEME_COST} `);
+        set('tpv-bank', en ? `Your Stars: ${avail} ` : `Bintangmu: ${avail} `);
         set('btn-tpv-cancel', en ? 'Close' : 'Tutup');
         const buyBtn = document.getElementById('btn-tpv-buy');
         if (buyBtn) {
-          buyBtn.textContent = en ? `Unlock Theme · ${KURA_THEME_COST}★` : `Buka Tema · ${KURA_THEME_COST}★`;
+          buyBtn.textContent = en ? `Unlock Theme · ${KURA_THEME_COST}` : `Buka Tema · ${KURA_THEME_COST}`;
           buyBtn.classList.toggle('is-insufficient', avail < KURA_THEME_COST);
         }
         renderThemePreviewStage(skinId, _tpvPreviewDark);
@@ -804,7 +804,7 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
           const avail = typeof getAvailableStars === 'function' ? getAvailableStars() : 0;
           if (avail < KURA_THEME_COST) {
             if (typeof sound.playStoneThud === 'function') sound.playStoneThud(220);
-            if (typeof showToast === 'function') showToast(en ? `Need ${KURA_THEME_COST - avail} more ★!` : `Kurang ${KURA_THEME_COST - avail} ★ lagi!`, 1900);
+            if (typeof showToast === 'function') showToast(en ? `Need ${KURA_THEME_COST - avail} more !` : `Kurang ${KURA_THEME_COST - avail}  lagi!`, 1900);
             return;
           }
           if (typeof meta !== 'undefined' && meta) {
@@ -837,7 +837,7 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
             b.type = 'button'; b.dataset.k = id;
             const unlocked = kuraIsThemeUnlocked(id);
             b.classList.toggle('is-locked', !unlocked);
-            b.innerHTML = `<i><span class="kura-skin-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span></i><span>${label}</span><small class="kura-skin-cost">${unlocked ? '' : `${KURA_THEME_COST}★`}</small>`;
+            b.innerHTML = `<i><span class="kura-skin-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span></i><span>${label}</span><small class="kura-skin-cost">${unlocked ? '' : `${KURA_THEME_COST}`}</small>`;
             b.addEventListener('click', () => {
               sound.unlock();
               if (!kuraIsThemeUnlocked(id)) {
@@ -913,7 +913,7 @@ var $=(D,e)=>D+Math.random()*(e-D),E=(D,e,y)=>Math.max(e,Math.min(y,D));function
           b.classList.toggle('on', sid === sk && unlocked);
           b.classList.toggle('is-locked', !unlocked);
           const costEl = b.querySelector('.kura-skin-cost');
-          if (costEl) costEl.textContent = unlocked ? '' : `${KURA_THEME_COST}★`;
+          if (costEl) costEl.textContent = unlocked ? '' : `${KURA_THEME_COST}`;
         });
         document.querySelectorAll('#kura-comp-row [data-kcomp]').forEach(b => b.classList.toggle('active', b.dataset.kcomp === cp));
         document.querySelectorAll('#kura-aura-el-block [data-kaura]').forEach(b => b.classList.toggle('on', b.dataset.kaura === ae));

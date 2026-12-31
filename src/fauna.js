@@ -1,11 +1,10 @@
-import {wildlife} from './wildlife.js'
 import {flee} from './fire.js'
 import * as T from 'three'
 import {model,motion,prepare} from './village.js'
 const {sin,cos,PI,hypot}=Math
 export function fauna(actors,street,floorY){
  let held=null,age=0
- const releasePoint=new T.Vector3(),animals=[],wings=[],wild=wildlife(actors,floorY,street)
+ const releasePoint=new T.Vector3(),animals=[],wings=[]
  prepare(['bird','Chicken','butterfly']).then(()=>{
   const spawn=(n,x,z,w)=>{
    const root=model(actors,n,x,0,z,w,n==='Chicken'?.35:null)
@@ -36,12 +35,12 @@ export function fauna(actors,street,floorY){
     title:bird?['Pegang burung','Hold bird']:['Gendong ayam','Hold chicken']})
   }
   const beds=[[-17,2.7],[-12,2.5],[-8,2],[-3,2],[3,2.6],[8,2.4],[15.8,2.64],[19,2],[24,3],[33,2.2],
-    [-18,15],[-12,15.8],[-6.6,11.5],[6,12],[9,15],[18,15.5],[23,12],[34,14.2],[25,21.5],[32,24],
+    [-18,15],[-12,15.8],[-6.6,11.5],[6,12],[9,15],[18,15.5],[23,12],[34,14.2],[26.7,18.82],[32,24],
     [-18,20],[-10,19.7],[-3,20.4],[8,21],[19,20.2],[23,28],[-23,8],[-22.6,24]]
   beds.forEach(([x,z],i)=>wings.push({...spawn('butterfly',x,z,.125+.026*(i%3)),x,z}))
  })
  return {
-  animals,wild:wild.list,get count(){return wings.length},get held(){return held},
+  animals,get count(){return wings.length},get held(){return held},
   toggle(o,x,z,yaw){
    if(held){
     let ok=false
@@ -60,7 +59,6 @@ export function fauna(actors,street,floorY){
    return held?{grip:T.MathUtils.smoothstep(age,0,.45),bend:held.bird?0:.7*sin(PI*Math.min(1,age/.65)),wild:held.bird?'bird':'hen'}:{}
   },
   update(t,dt,hero,anchor,camera){
-   wild.update(dt)
    wings.forEach(({root,x,z,animate,scale},i)=>{
     const falloff=1-T.MathUtils.smoothstep(hypot(x-hero.position.x,z-hero.position.z),14,22)
     if(!falloff){root.visible=false;return}

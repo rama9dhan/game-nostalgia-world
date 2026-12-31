@@ -26,7 +26,7 @@ import { plant, updateFoliage } from './land.js'
 export const landmarks = [
   { id: 'bridge', x: 25, z: 5.94, title: ['Jembatan Bambu', 'Bamboo Bridge'] },
   { id: 'rice', x: 29, z: 16.3, title: ['Tepi Sungai', 'Riverbank'] },
-  { id: 'garden', x: 25, z: 20.1, title: ['Kebun Cabai', 'Chilli Garden'] },
+  { id: 'garden', x: 28.11, z: 18.62, title: ['Kebun Cabai', 'Chilli Garden'] },
 ]
 export function fields(scene, block, detail) {
   const g = group(scene)
@@ -261,6 +261,7 @@ export function fields(scene, block, detail) {
   const bladeSpots = []
   scene.userData.stepXZ={value:new T.Vector2()}
   const badBlade = (bx, bz) =>
+    (bx > 19 && bx < 25.47 && bz > 19.06 && bz < 27.32) ||
     (bz > 23.77 && bz < 32.44 && Math.abs(bx) < 20.25) ||
     (bx > 8.2 && bz > 6.16 && bz < 8.32) ||
     (bz > 5.5 && bz < 8.9 && [16, 25, 35].some((x) => Math.abs(bx - x) < 1.55)) ||

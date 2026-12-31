@@ -210,7 +210,7 @@
 
         const gsDailyDone = isDailyDone('gasing');
         const db = document.getElementById('gs-daily-badge');
-        db.textContent = gsDailyDone ? t('dailyDone') : '+3 ★';
+        db.textContent = gsDailyDone ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', gsDailyDone);
         document.getElementById('gs-daily-sub').textContent = getTodayKey();
 
@@ -241,7 +241,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.gsLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startGasingMatch('level', lvl); });
           } else {
@@ -412,7 +412,7 @@
         if (gs.endlessKO > meta.gsEndless.bestKO) meta.gsEndless.bestKO = gs.endlessKO;
         if ((gs.wave - 1) % 2 === 0) {
           meta.bonusStars += 1;
-          showToast(`Wave ${gs.wave}! +38% Putaran & +1 ★ Bonus!`, 2300);
+          showToast(`Wave ${gs.wave}! +38% Putaran & +1  Bonus!`, 2300);
         } else {
           showToast(`Wave ${gs.wave}! +38% Putaran Bonus!`, 2100);
         }
@@ -489,7 +489,7 @@
           if (matchOver) return; // result already decided: don't rewrite the score
           gs.koCount += 1;
           if (gs.mode === 'endless') gs.endlessKO += 1;
-          gsSpawnPop(top.x, top.y, reason === 'ringout' ? 'RING OUT! ✦' : 'JATUH! KO!', '#ffe082');
+          gsSpawnPop(top.x, top.y, reason === 'ringout' ? 'RING OUT! ' : 'JATUH! KO!', '#ffe082');
           doVibrate([15, 22, 18]);
           gnClimax({ x: gsView.cx + top.x * gsView.scale, y: gsView.cy + top.y * gsView.scale, text: reason === 'ringout' ? 'RING OUT!!' : 'KO!!', color: '#fde047', hitStop: 0.068, shake: 7.5, ringR: 86, sparks: 18, size: 27 });
           gsUpdateHud(true);
@@ -537,7 +537,7 @@
           const p1N = _gsN[0] || (enGs ? 'Player 1' : 'Pemain 1'), p2N = _gsN[1] || (enGs ? 'Player 2' : 'Pemain 2');
           document.getElementById('gs-end-badge').textContent = 'DUEL 1 vs 1';
           document.getElementById('gs-end-title').textContent = isWin ? `${p1N.toUpperCase()} ${enGs ? 'WINS!' : 'MENANG!'}` : `${p2N.toUpperCase()} ${enGs ? 'WINS!' : 'MENANG!'}`;
-          document.getElementById('gs-end-stars').innerHTML = `<span class="on">★</span><span class="on">★</span><span class="on">★</span>`;
+          document.getElementById('gs-end-stars').innerHTML = `<span class="on"></span><span class="on"></span><span class="on"></span>`;
           document.getElementById('gs-end-sub').textContent = isWin
             ? (enGs ? `${p1N}'s top (Bottom) stood strong in the arena!` : `Gasing ${p1N} (Bawah) bertahan di arena!`)
             : (enGs ? `${p2N}'s top (Top) knocked out the rival!` : `Gasing ${p2N} (Atas) menjatuhkan lawan!`);
@@ -554,7 +554,7 @@
 
           document.getElementById('gs-end-badge').textContent = `Endless • Wave ${gs.wave}`;
           document.getElementById('gs-end-title').textContent = settings.lang === 'en' ? 'GAME OVER' : 'SELESAI';
-          document.getElementById('gs-end-stars').innerHTML = `<span class="on">★</span>`;
+          document.getElementById('gs-end-stars').innerHTML = `<span class="on"></span>`;
           document.getElementById('gs-end-sub').textContent = t('gsEndlessSub')(gs.wave, gs.endlessKO);
           document.getElementById('gs-end-ko').textContent = String(gs.endlessKO);
           document.getElementById('gs-end-spin').textContent = `W${gs.wave}`;
@@ -596,7 +596,7 @@
           document.getElementById('gs-end-title').textContent = partial
             ? (settings.lang === 'en' ? 'NICE DUEL!' : 'LUMAYAN! LULUS')
             : (isWin ? t('winTitle') : (settings.lang === 'en' ? 'TOPPLED!' : 'KALAH!'));
-          document.getElementById('gs-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('gs-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('gs-end-sub').textContent = partial
             ? (settings.lang === 'en' ? `Level cleared! You knocked out ${gs.koCount}/${gs.totalEnemies} rivals (${pct}%). Try again for 3 stars!` : `Level lulus! Kamu menjatuhkan ${gs.koCount}/${gs.totalEnemies} lawan (${pct}%). Coba lagi buat 3 bintang!`)
             : (isWin ? t('gsWinSub') : (loseReason === 'ringout' ? t('gsLoseOut') : t('gsLoseSpin')));
@@ -874,7 +874,7 @@
                         });
                       }
                       if ((a.isPlayer && a.dashTimer > 0) || (b.isPlayer && b.dashTimer > 0)) {
-                        gsSpawnPop(cx, cy, imp > 340 ? 'CRUSH! ✦' : 'BENTUR! ✦', '#fff199');
+                        gsSpawnPop(cx, cy, imp > 340 ? 'CRUSH! ' : 'BENTUR! ', '#fff199');
                       }
                     }
                   }

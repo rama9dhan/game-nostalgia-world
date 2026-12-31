@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="preload" as="font" href="/legacy/assets/fonts/gnw-marks.woff2" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:GNWMarks;src:url(/legacy/assets/fonts/gnw-marks.woff2) format('woff2');font-weight:100 1000;unicode-range:U+E600-E63F;font-display:swap}body,button,input,select{font-family:GNWMarks,sans-serif}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Capsule Rail Loader · Capsule Club UI</title>
@@ -10,7 +12,7 @@
 <style>
   :root{ --ink:#3d2470; --cream:#fff8ee; --butter:#ffe27a; --pink:#ff9bc8; --mint:#a8f0cf; --pop:cubic-bezier(.2,.9,.25,1.25); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;background:#ffffff;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
+  html,body{margin:0;height:100%;background:#ffffff;font-family:GNWMarks,Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden}
   #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
   #gl.dragging{cursor:grabbing}
   #gl.hover-toy{cursor:pointer}
@@ -56,10 +58,10 @@
     <span id="statusText">LOADING · 0% · 0 / 5 CAPSULES</span>
   </button>
   <div class="controls">
-    <button class="chip primary" id="reloadBtn" type="button">↻ Load again</button>
-    <button class="chip" id="pauseBtn" type="button">❚❚ Pause</button>
+    <button class="chip primary" id="reloadBtn" type="button"> Load again</button>
+    <button class="chip" id="pauseBtn" type="button"> Pause</button>
     <button class="chip" id="speedBtn" type="button">» Speed: 1×</button>
-    <button class="chip on" id="soundBtn" type="button" aria-pressed="true">♪ Sound</button>
+    <button class="chip on" id="soundBtn" type="button" aria-pressed="true"> Sound</button>
   </div>
   <div class="hint" id="hintText">Drag along rail to scrub · Tap popped toys to inspect · Click anywhere for sound</div>
 </div>
@@ -685,7 +687,7 @@ bumperGroup.add(bumperStar);
 /* ---------------- 3. 5 SPLIT 3D GACHA BALLS THAT ROLL OUT & ALL POP OPEN! ---------------- */
 const balls = [];
 for (let i = 0; i < BALL_COUNT; i++){
-  const tier = i + 1; // 1★..5★
+  const tier = i + 1; // 1..5
   const cap = makeSplitCapsule(CAP_R, 0.94);
   styleSplitCapsule(cap, tier, { splitPids: false });
   cap.g.visible = false;
@@ -871,7 +873,7 @@ function updateUI(){
       statusPill.style.background = bt.tagBg === 'holo' ? '' : bt.tagBg;
       dot.style.background = bt.cap === 'holo' ? '#a6e4ff' : bt.cap;
     } else {
-      statusText.textContent = `100% COMPLETE · ALL 5 CAPSULES OPENED! ★`;
+      statusText.textContent = `100% COMPLETE · ALL 5 CAPSULES OPENED! `;
       statusPill.classList.add('holo');
       statusPill.style.background = '';
       dot.style.background = '#5ce09e';
@@ -940,7 +942,7 @@ function enterAnticipateAndPop(){
   if (phase !== 'loading') return;
   phase = 'anticipate';
   paused = false;
-  pauseBtn.textContent = '❚❚ Pause';
+  pauseBtn.textContent = ' Pause';
   phaseT = 0;
   progress = 1;
   trainPos = 5;
@@ -1033,7 +1035,7 @@ function restartLoader(autoPlay = true){
   lastCrankTick = 0;
   phaseT = 0;
   paused = !autoPlay;
-  pauseBtn.textContent = paused ? '▶ Resume' : '❚❚ Pause';
+  pauseBtn.textContent = paused ? ' Resume' : ' Pause';
   inspectedBallIdx = -1;
   hoveredBallIdx = -1;
   rattle = 0.95;
@@ -1127,7 +1129,7 @@ canvas.addEventListener('pointerdown', e => {
   }
   scrubDragging = true;
   paused = true;
-  pauseBtn.textContent = '▶ Resume';
+  pauseBtn.textContent = ' Resume';
   canvas.classList.add('dragging');
   canvas.setPointerCapture(e.pointerId);
   scrubFromWorldX(wp.x);
@@ -1155,7 +1157,7 @@ canvas.addEventListener('pointerup', () => {
   canvas.classList.remove('dragging');
   if (phase === 'loading' && progress < 0.995){
     paused = false;
-    pauseBtn.textContent = '❚❚ Pause';
+    pauseBtn.textContent = ' Pause';
     updateUI();
   }
 });
@@ -1165,7 +1167,7 @@ statusPill.addEventListener('click', () => {
   if (phase === 'popped') restartLoader(true);
   else {
     paused = !paused;
-    pauseBtn.textContent = paused ? '▶ Resume' : '❚❚ Pause';
+    pauseBtn.textContent = paused ? ' Resume' : ' Pause';
     RailSound.crank(paused ? 0 : 2);
     if (paused) RailSound.setRoll(0, 0);
     updateUI();
@@ -1174,7 +1176,7 @@ statusPill.addEventListener('click', () => {
 pauseBtn.addEventListener('click', () => {
   if (phase !== 'loading') return;
   paused = !paused;
-  pauseBtn.textContent = paused ? '▶ Resume' : '❚❚ Pause';
+  pauseBtn.textContent = paused ? ' Resume' : ' Pause';
   RailSound.crank(paused ? 0 : 2);
   if (paused) RailSound.setRoll(0, 0);
   updateUI();
@@ -1191,7 +1193,7 @@ speedBtn.addEventListener('click', () => {
 function toggleSound(){
   RailSound.unlock();
   RailSound.setEnabled(!RailSound.enabled);
-  soundBtn.textContent = RailSound.enabled ? '♪ Sound' : '✕ Muted';
+  soundBtn.textContent = RailSound.enabled ? ' Sound' : ' Muted';
   soundBtn.classList.toggle('on', RailSound.enabled);
   soundBtn.setAttribute('aria-pressed', String(RailSound.enabled));
   if (RailSound.enabled) RailSound.crank(2);
@@ -1202,18 +1204,18 @@ addEventListener('keydown', e => {
   if (e.key === ' '){
     e.preventDefault();
     if (phase === 'popped') restartLoader(true);
-    else { paused = !paused; pauseBtn.textContent = paused ? '▶ Resume' : '❚❚ Pause'; if (paused) RailSound.setRoll(0, 0); updateUI(); }
+    else { paused = !paused; pauseBtn.textContent = paused ? ' Resume' : ' Pause'; if (paused) RailSound.setRoll(0, 0); updateUI(); }
   } else if (e.key === 'r' || e.key === 'R'){
     restartLoader(true);
   } else if (e.key === 'm' || e.key === 'M'){
     toggleSound();
   } else if (e.key === 'ArrowRight'){
     e.preventDefault();
-    paused = true; pauseBtn.textContent = '▶ Resume';
+    paused = true; pauseBtn.textContent = ' Resume';
     scrubFromWorldX((SLOT_X[0] - 0.52) + Math.min(1, progress + 0.05) * (SLOT_X[4] + 0.42 - (SLOT_X[0] - 0.52)));
   } else if (e.key === 'ArrowLeft'){
     e.preventDefault();
-    paused = true; pauseBtn.textContent = '▶ Resume';
+    paused = true; pauseBtn.textContent = ' Resume';
     scrubFromWorldX((SLOT_X[0] - 0.52) + Math.max(0, progress - 0.05) * (SLOT_X[4] + 0.42 - (SLOT_X[0] - 0.52)));
   }
 });
@@ -1526,7 +1528,7 @@ window.__setProgress = (p, { pause = true } = {}) => {
   clearPopTimers();
   RailSound.setRoll(0, 0);
   paused = pause;
-  pauseBtn.textContent = paused ? '▶ Resume' : '❚❚ Pause';
+  pauseBtn.textContent = paused ? ' Resume' : ' Pause';
   phase = 'loading';
   inspectedBallIdx = -1;
   progress = Math.max(0, Math.min(1, p));

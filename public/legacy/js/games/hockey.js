@@ -102,7 +102,7 @@
 
         const done = isDailyDone('hockey');
         const db = document.getElementById('hk-daily-badge');
-        db.textContent = done ? t('dailyDone') : '+3 ★';
+        db.textContent = done ? t('dailyDone') : '+3 ';
         db.classList.toggle('done', done);
         document.getElementById('hk-daily-sub').textContent = getTodayKey();
 
@@ -138,7 +138,7 @@
           btn.type = 'button';
           btn.className = `lvl-btn${unlocked ? '' : ' locked'}${lvl === meta.hkLevels.highestUnlocked ? ' current' : ''}`;
           if (unlocked) {
-            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+            const starsHtml = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
             btn.innerHTML = `<span class="lvl-num">${lvl}</span><span class="lvl-stars">${starsHtml}</span>`;
             btn.addEventListener('click', () => { sound.unlock(); sound.playUiTap(); startHockeyMatch('level', lvl); });
           } else {
@@ -315,7 +315,7 @@
         } else {
           document.getElementById('hk-end-title').textContent = closeLoss ? (settings.lang === 'en' ? 'CLOSE ONE! CLEARED' : 'TIPIS! LULUS') : (isWin ? t('winTitle') : (settings.lang === 'en' ? 'DEFEAT' : 'KALAH'));
           document.getElementById('hk-end-stars').style.display = '';
-          document.getElementById('hk-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}">★</span>`).join('');
+          document.getElementById('hk-end-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= earned ? 'on' : ''}"></span>`).join('');
           document.getElementById('hk-end-sub').textContent = isWin ? t('hkWinSub') : t('hkLoseSub');
         }
         document.getElementById('hk-end-lbl-p1').textContent = hk.mode === 'pvp' ? _hkEndP1 : t('cgYou');
@@ -436,7 +436,7 @@
                   sound.playGoalHorn();
                   doVibrate([15, 22, 18]);
                   hkSpawnSparks(pk.x, tb.y + 6, th.p1, 20);
-                  hkSpawnPop(tb.x + tb.w * 0.5, midY, hk.mode === 'pvp' ? 'P1 GOOOL! ★' : 'GOOOL! ▲', th.p1);
+                  hkSpawnPop(tb.x + tb.w * 0.5, midY, hk.mode === 'pvp' ? 'P1 GOOOL! ' : 'GOOOL! ', th.p1);
                   gnClimax({ x: pk.x, y: tb.y + 26, text: hk.mode === 'pvp' ? 'P1 GOOOL!!' : 'GOOOL!!', color: th.p1 || '#38bdf8', hitStop: 0.062, shake: 7.2, ringR: 92, sparks: 18, size: 29 });
                   if (window.MangaFX) window.MangaFX.banner('hockey', hk.mode === 'pvp' ? 'P1 GOOOL!!' : 'GOOOL!!', 'SMASH!', { icon: 'puck', color: '#ff2e3b', dur: 0.82 });
                   hkUpdateHud(true, false);
@@ -458,7 +458,7 @@
                   sound.playGoalHorn();
                   doVibrate([18, 24, 18]);
                   hkSpawnSparks(pk.x, tb.y + tb.h - 6, th.p2, 20);
-                  hkSpawnPop(tb.x + tb.w * 0.5, midY, hk.mode === 'pvp' ? 'P2 GOOOL! ★' : 'KEBOBOLAN!', th.p2);
+                  hkSpawnPop(tb.x + tb.w * 0.5, midY, hk.mode === 'pvp' ? 'P2 GOOOL! ' : 'KEBOBOLAN!', th.p2);
                   gnClimax({ x: pk.x, y: tb.y + tb.h - 26, text: hk.mode === 'pvp' ? 'P2 GOOOL!!' : 'GOL LAWAN!', color: th.p2 || '#ff4d6d', hitStop: 0.056, shake: 6.5, ringR: 84, sparks: 16, size: 26 });
                   if (window.MangaFX) window.MangaFX.banner('hockey', hk.mode === 'pvp' ? 'P2 GOOOL!!' : 'GOL LAWAN!', 'CLASH!', { icon: 'puck', color: '#ff2e3b', dur: 0.78 });
                   hkUpdateHud(false, true);

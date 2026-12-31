@@ -188,6 +188,38 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  hud.append(panel)
  let dirty=false,on=false,burning=[],vapor=[],until=0,next=0,now=0,source=null,waiting=[]
  let mode='flame',selected=null,aim=null,cast=-10,handLive=false,hit=new T.Vector3()
+ // Selecting an element only equips it. A deliberate press or an active
+ // stream drives the pose. Keep the last goal while easing back to the gait.
+ const goal=new T.Vector3()
+ let press=null,lift=0,strength=0
+ function beginAim(id){
+   if(!on||press!==null)return false
+   press=id
+   return true
+ }
+ function endAim(id){
+   if(press===null||press!==id)return false
+   press=null
+   return true
+ }
+ function cancelAim(clear=false){
+   press=aim=null;cast=-10
+   if(clear)lift=strength=0
+ }
+ function locate(o,v){
+   if(o.rig)o.rig.root.getWorldPosition(v).y+=.19
+   else v.set(o.x,o.h?Math.min(1.35,o.h*.68):.052,o.z)
+ }
+ function pose(t,dt,state){
+   const stream=aim===mode&&t-cast<.48
+   const held=press!==null
+   if(!held&&!stream&&lift===0)return
+   if(held&&selected)locate(selected,goal)
+   else if(stream)goal.copy(hit)
+   lift=T.MathUtils.clamp(lift+dt*(held||stream?1/.17:-1/.27),0,1)
+   strength=lift*lift*(3-2*lift)
+   if(strength>0){state.torch=strength;state.torchTarget=goal}
+ }
  const soil={id:'soil',w:2,d:2,h:0,x:0,z:0},proxy={kind:'fuel',id:'freeze'}
  function ui(){
    panel.hidden=!on&&!burning.length&&!frozen.size
@@ -220,16 +252,17 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   }
  }
  function thaw(){for(const o of frozen)melt(o);repaint()}
- function toggle(){on=!on;selected=null;ui()}
+ function toggle(){cancelAim();on=!on;selected=null;ui()}
  function select(key){
    if(key==='reset')return reset(true)
    if(key==='thaw')return thaw()
    if(key==='off')return toggle()
+   if(mode!==key)cancelAim()
    mode=key;selected=null;on=true;ui()
  }
  ui()
  function reset(steam=false){
-   if(!steam)thaw()
+   if(!steam){cancelAim(true);thaw()}
   dirty=true;vapor=steam?burning:[];until=now+2.6;burning.forEach(o=>{o.lit=false})
   burning=[];waiting=[];if(!steam)on=false;selected=null;source=null;repaint()
   for(const o of animals())if(o.shelter){Object.assign(o,o.shelter.start);o.shelter=null;o.route=null}
@@ -237,7 +270,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  }
  function light(o){
   if(!o||o.lit||o.frozen||o.rig||!o.h)return
-  if(!burning.length){next=now+4;waiting=animals().filter(a=>!a.active&&!a.bird&&!a.model&&!a.frozen)}
+  if(!burning.length){next=now+4;waiting=animals().filter(a=>!a.active&&!a.bird&&!a.frozen)}
   dirty=true;o.lit=true;o.start=now;char.mark(o);burning.push(o);ui()
  }
  const dist=(o,x,z)=>Math.hypot(Math.max(0,Math.abs(o.x-x)-o.w/2),Math.max(0,Math.abs(o.z-z)-o.d/2))
@@ -267,11 +300,10 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  }
  function shoot(){
    const o=selected
-   if(!o)return
-   cast=now;aim=mode
-   if(o.rig&&o.air)return
-   if(o.rig)o.rig.root.getWorldPosition(hit).y+=o.deer?.58:.19
-   else hit.set(o.x,o.h?Math.min(1.35,o.h*.68):.052,o.z)
+   if(!on||!o||o.rig&&o.air)return
+   // Short taps need a wind-up. A held shot leaves the palm immediately.
+   cast=now+.14*(1-lift);aim=mode
+   locate(o,hit)
    if(mode==='water'||mode==='ice'){
     if(o.lit){o.lit=false;burning.splice(burning.indexOf(o),1);until=now+1.54;vapor=[o]}
     if(mode==='ice'&&!o.frozen)freeze(o)
@@ -290,6 +322,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   if(burning.length&&(weather==='rain'||weather==='storm'))reset(true)
   if(t>until)vapor.length=0
   handLive=on&&held
+  if(!held&&on&&(press!==null||aim!==null||lift))cancelAim(true)
   if(handLive)joints.RightHand.bone.localToWorld(tip.set(0,.081,.007))
   iceBurst(t-cast)
   if(!paused){
@@ -300,13 +333,6 @@ export function bonfire(scene,actors,hud,street,sites,animals){
    }
   }
   if(burning.length){
-   for(const a of animals())if(a.model&&!a.frozen){
-    let nearest=3.95
-    for(const o of burning){
-     const d=dist(o,a.x,a.z)
-     if(d<nearest){nearest=d;a.panic=1.89;a.dangerX=o.x;a.dangerZ=o.z}
-    }
-   }
    if(scene.fog)scene.fog.color.lerp(orange,Math.min(.42,.13+.029*burning.length))
    if(!paused&&t>=next){
     next=t+4.6
@@ -332,7 +358,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
    else if(!i&&handLive)l.position.copy(tip)
    else return
    l.color.setHex(site||mode==='flame'?0xff7126:mode==='water'?0x32aaff:0x6effff)
-   l.intensity=(site?21:2.2)*(1+.17*Math.sin(t*12+i)+.13*Math.cos(t*19-i))
+   l.intensity=(site?21:.18+2.02*strength)*(1+.17*Math.sin(t*12+i)+.13*Math.cos(t*19-i))
   })
   let count=0
   const data=fx.instanceMatrix.array
@@ -344,12 +370,13 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   }
   if(handLive){
    const type=mode==='flame'?4:mode==='water'?5:6,age=t-cast
-   emit(tip.x,tip.y,tip.z,.19,type,0)
-   for(let i=0;i<16;i++){
+   const glow=.3+.7*strength
+   emit(tip.x,tip.y,tip.z,.19*glow,type,0)
+   for(let i=0;i<4+12*strength;i++){
     const a=i*2.4+t*5
-    emit(tip.x+.094*Math.sin(a),tip.y+.091*Math.cos(a),tip.z+.064*Math.sin(a*3),.042,type,i)
+    emit(tip.x+.094*glow*Math.sin(a),tip.y+.091*glow*Math.cos(a),tip.z+.064*glow*Math.sin(a*3),.042*glow,type,i)
    }
-   if(age<.91&&aim===mode){
+   if(age>=0&&age<.91&&aim===mode){
     for(let i=0;i<118;i++){
      const u=(i/118+.81*age)%1
      if(u>age*5||u<(age-.48)*2.36)continue
@@ -389,11 +416,11 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   for(const o of frozen)if(o.parking===id||id==='coaster'&&o.name==='kereta'||id==='balloons'&&o.name==='balon'||id==='cups'&&o.name==='cangkir'||id==='wheel'&&o.name==='bianglala')return true
   return false
  }
- return {locked,bind:char.patch,select,shoot,caption,localize(say){buttons.forEach((b,i)=>{
+ return {locked,bind:char.patch,select,shoot,caption,pose,beginAim,endAim,cancelAim,localize(say){buttons.forEach((b,i)=>{
    const label=say(types[i]);b.setAttribute('aria-label',label)
    b.innerHTML=symbol(types[i])+'<span>'+label.replace(/ (Pulau|island)$/i,'<span class="suffix"> $1</span>')+'</span>'
   })},changed(){const flag=dirty;dirty=false;return flag},toggle,reset,near,light,tick,get on(){return on},get source(){return source},
-  stats:()=>({on,clock:now,ready:routes.ready,mode,handLive,frozen:frozen.size,target:selected?.id,count:burning.length,steam:vapor.length,sites:sites.length,shelter:animals().filter(o=>o.shelter).length}),
+  stats:()=>({on,clock:now,ready:routes.ready,mode,handLive,strength,aiming:press!==null,casting:aim===mode&&now>=cast&&now-cast<.91,frozen:frozen.size,target:selected?.id,count:burning.length,steam:vapor.length,sites:sites.length,shelter:animals().filter(o=>o.shelter).length}),
   dispose(){reset();shellGeo.dispose();crystal.dispose();char.dispose();mat.dispose();fx.geometry.dispose();fx.dispose();for(const b of [ripples,shards]){b.geometry.dispose();b.material.dispose();b.dispose();b.removeFromParent()}panel.remove()}}
 }
 export function flee(o,dt){

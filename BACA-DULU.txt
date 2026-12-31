@@ -1,4 +1,4 @@
-GAME NOSTALGIA WORLD    /    V22
+GAME NOSTALGIA WORLD    /    V23
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,14 +8,17 @@ GAME NOSTALGIA WORLD    /    V22
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Coba di V22
+Coba di V23
 
 • Datangi Layar Tancep saat malam dan ketuk “Sentuh Layar untuk Menonton”.
   Situs baru dimuat setelah kamu menekan tombol. Pilih pratinjau untuk
   melihat gambar lokal tanpa internet.
 • Pakai Es di dekat sakura. Lihat kristal menyebar dari tanah sampai tajuk.
 • Menyelam di dekat terumbu untuk melihat ikan badut dan botana biru.
-• Coba Cangkir Putar dan lihat Balon Pelangi dari udara.
+• Tekan B untuk mengambil skateboard. Putar kamera dan maju untuk
+  mengikuti arah pandangan.
+• Pilih Balon Pelangi di peta. Pintu masuk menghadap jalur Pasar Malam,
+  di sebelah Kebun Cabai. Tekan T dari jalan untuk melihatnya dari atas.
 
 Petunjuk bermain
 
@@ -25,7 +28,7 @@ Petunjuk bermain
   Pilih Simpan untuk kembali berinteraksi seperti biasa.
 • Cari Bajaj jingga dekat Toko Mainan. G untuk naik atau turun, K untuk
   klakson dan X untuk rem. Ikuti jejak bannya di pasir atau salju.
-• Cari bebek di pesisir dekat gazebo dan rusa di rumput lapangan.
+• Enam kucing kampung memiliki jalur sendiri. Si oren tetap mengikutimu.
   Berenang setelah gelap untuk melihat jejak plankton bercahaya.
 • Masuk kamar Rumahku dan pilih Pintu Ajaib.
 

@@ -1,11 +1,15 @@
-## Game Nostalgia World V22
+## Game Nostalgia World V23
 
-Dua ikan karang dibuat khusus lewat Meshy AI untuk proyek ini. Lihat MODEL-V22.md untuk nomor tugas. Material es, lampu plaza, geometri cangkir dan efek gerak sirip dibuat dalam kode. Situs Layar Tancep dimiliki pengelolanya dan dibuka hanya atas permintaan pemain.
+Karakter memakai kerangka serta animasi dari GLB V20 dan permukaan bertekstur dari V22. Tenda Pusat Hiburan, hiasan wahana, proyektor dan ikon vektor GNWMarks dibuat khusus untuk revisi ini. Tidak ada kredit Meshy yang digunakan untuk V23.
+
+## Warisan V22
+
+Dua ikan karang dibuat khusus lewat Meshy AI untuk proyek ini. Lihat MODEL-V23.md untuk nomor tugas. Material es, lampu plaza, geometri cangkir dan efek gerak sirip dibuat dalam kode. Situs Layar Tancep dimiliki pengelolanya dan dibuka hanya atas permintaan pemain.
 
 ## Aset warisan V21
 
 - Karakter utama dari Meshy_AI_Boy_Polished_Biped_Rig_20261230_animate.glb milik pengguna. Rig dan animasi disesuaikan untuk proyek ini.
-- Rusa, bebek, terumbu dan kembang sepatu dibuat baru melalui Meshy untuk proyek ini. Nomor tugas dan informasi kompresi ada di MODEL-V22.md.
+- Terumbu dan kembang sepatu dibuat baru melalui Meshy untuk proyek ini. Nomor tugas dan informasi kompresi ada di MODEL-V23.md.
 - Layar Tancep menampilkan situs portofolio pengguna https://rama9dhan.vercel.app dengan pratinjau lokal layar.webp. Konten situs tetap milik pembuatnya.
 - Motif kemasan mainan, genteng, anyaman, fungsionalitas elemen dan pendar air dibuat untuk proyek ini di Three.js. Catatan lama di bawah mendokumentasikan sumber aset versi sebelumnya.
 
