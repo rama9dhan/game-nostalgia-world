@@ -38,6 +38,7 @@ export function updateFoliage(t, low) {
 }
 
 function addWindSway(mat, amp = 0.09, freq = 1.35) {
+  mat.customProgramCacheKey=()=> 'sway-'+amp.toFixed(3)+'-'+freq.toFixed(2)
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniforms.uTime
     shader.uniforms.uWind = windUniforms.uWind
@@ -566,9 +567,9 @@ export function palms(scene,points,inland=false){
  v.needsUpdate=true;geo.computeVertexNormals()
  const mat=m.material
  mat.map.anisotropy=8;mat.roughness=.81
- mat.color.setHex(inland?0xb1f29d:0xe2ffd9)
+mat.color.setHex(0xffffff)
  mat.defines={...mat.defines,TREE_ANCHOR:1}
- addWindSway(mat,.013,.94)
+addWindSway(mat,inland?.012:.017,inland?.96:1.14)
  const sway=mat.onBeforeCompile
  mat.onBeforeCompile=s=>{
   sway(s)
@@ -580,10 +581,10 @@ export function palms(scene,points,inland=false){
    roots.push(x,z)
    dummy.position.set(x,0,z)
    dummy.rotation.y=i*2.3991+x*.542
-   const w=(inland?6.44:5.82)*s
-   dummy.scale.set(w,(inland?9.17:6.4)*s,w);dummy.updateMatrix()
+const w=(inland?6.65:5.64)*s*(1+.092*Math.cos(i*2.31))
+dummy.scale.set(w,(inland?9.17:6.4)*s*(1+.05*Math.sin(i*2.43)),w);dummy.updateMatrix()
    rows.setMatrixAt(i,dummy.matrix)
-   rows.setColorAt(i,new T.Color().setScalar(.88+.07*(i%4)))
+rows.setColorAt(i,new T.Color([0xfff9e2,0xffedcf,0xf3ffe6,0xfffdf4][i%4]))
  })
  geo.setAttribute('iceRoot',new T.InstancedBufferAttribute(new Float32Array(roots),2))
  rows.castShadow=rows.receiveShadow=true;rows.userData.snow=5
@@ -766,11 +767,6 @@ function lushUndergrowth(scene) {
       }
     }
   }
-  // Neat ferns along dry south riverbank (strictly outside water & bridges)
-  for (let x = 19.6; x < 37.5; x += 1.65) {
-    if ([25, 35].some((bx) => Math.abs(x - bx) < 1.65)) continue
-    fernSpots.push([x + rnd() * 0.35, 8.38 + rnd() * 0.18, 0.68 + rnd() * 0.34, rnd() * 6.28])
-  }
   const paved=(x,z)=>x>=-19.8&&x<20.25&&z>23.8&&z<32.35
   const outside=list=>{for(let i=list.length-1;i>=0;i--)if(paved(...list[i])||list[i][0]<-20.12||list[i][0]>25&&list[i][1]>28.3)list.splice(i,1)}
   outside(fernSpots)
@@ -827,30 +823,43 @@ function lushUndergrowth(scene) {
   outside(dSpots)
   blossoms(scene,dSpots,addWindSway)
 
-  // 3. Mossy woodland boulders tucked beside trees & stream banks (decorative)
-  const stones = group(scene)
-  for (let i = 0; i < 48; i++) {
-    const x = 19.5 + rnd() * 19
-    const side = i % 2 ? 1 : -1
-    if ([25, 35].some((bx) => Math.abs(x - bx) < 1.5)) continue
-    const z = side < 0 ? 6.24 + rnd() * 0.08 : 8.24 + rnd() * 0.22
-    const r = 0.18 + rnd() * 0.24
-    const rock=ball(stones,pick([0x686e60,0x5c6655,0x767465]),x,r*.36,z,r*1.52,r*.94,r*1.17,7)
-    rock.geometry=new T.DodecahedronGeometry(.51,1)
-    const verts=rock.geometry.attributes.position
-    const pigment=[]
-    for(let j=0;j<verts.count;j++){
-     const a=verts.getX(j),b=verts.getY(j),c=verts.getZ(j)
-     const v=1+.17*Math.sin(10*a+i+3*c)*Math.cos(4*b+7*c)
-     verts.setXYZ(j,v*a,v*b,v*c)
-     const moss=T.MathUtils.smoothstep(v*b+.12*Math.cos(a*14+c*6),.07,.32)
-     pigment.push(1-.21*moss,1+.56*moss,1-.43*moss)
-    }
-    rock.geometry.computeVertexNormals()
-    rock.geometry.setAttribute('color',new T.Float32BufferAttribute(pigment,3))
-    rock.rotation.y=i*2.41
+  function nurseryRow(name,spots,sway){
+    const src=shoalModel(name),geo=src.geometry,mat=src.material
+    geo.computeBoundingBox()
+    const b=geo.boundingBox,c=b.getCenter(new T.Vector3()),k=1/(b.max.y-b.min.y)
+    geo.translate(-c.x,-b.min.y,-c.z);geo.scale(k,k,k)
+    mat.map.anisotropy=8;mat.roughness=.79
+    if(sway)addWindSway(mat,sway,name==='sunflowers'?1.81:1.33)
+    const rows=new T.InstancedMesh(geo,mat,spots.length)
+    const transform=new T.Object3D()
+    spots.forEach(([x,z,size,yaw,y=.011],i)=>{
+      transform.position.set(x,y,z);transform.rotation.y=yaw;transform.scale.setScalar(size)
+      transform.updateMatrix();rows.setMatrixAt(i,transform.matrix)
+      rows.setColorAt(i,new T.Color([0xffffff,0xffedd7,0xfcffdf][i%3]))
+    })
+    rows.name=name;rows.userData.snow=2;rows.receiveShadow=true
+    rows.computeBoundingSphere();rows.boundingSphere.radius+=.11
+    scene.add(rows)
   }
-  bake(stones)
+  const hibiscus=[],gold=[]
+  for(let i=0;i<26;i++){
+    const x=19.72+i*.708
+    if(Math.abs(x-25)<1.36||Math.abs(x-35)<1.36)continue
+    const row=i%2===0?-1:1
+    hibiscus.push([x,7.24+row*1.27,.54+.16*Math.cos(i*4),i*2.4])
+    gold.push([x+.16,7.24-row*1.29,.78+.18*Math.sin(i*3.9),i*1.86])
+  }
+  for(let i=0;i<12;i++){
+    const x=-17.2+i*3.12
+    if(Math.abs(Math.abs(x)-7)>1.7){
+     gold.push([x,16.14,.76+.12*Math.sin(i),i*.8])
+     hibiscus.push([x,3.07,.66,i*1.06])
+    }
+  }
+  nurseryRow('bloom',hibiscus,.016)
+  nurseryRow('sunflowers',gold,.029)
+  nurseryRow('tembikar',[[-2.78,-1.4,.94,.21,.234],[2.71,-1.4,1.06,-.22,.234],
+    [-16.21,-.71,.93,1.2],[10.96,-.51,.82,-.4],[21.19,-.93,.86,.2],[36.55,-.92,1.03,1.1]],0)
 }
 const inkColor = 0x302b29
 

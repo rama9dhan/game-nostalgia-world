@@ -8,7 +8,7 @@ import {beach} from './island.js'
 
 const {sin,cos,PI,hypot}=Math
 const tau=PI*2
-import {inlet,rock,seabed} from './shoal.js'
+import {inlet,reefClearance,seabed} from './shoal.js'
 const ripples=`
 float caustic(vec2 p,float time){
  vec2 a=p*3.;
@@ -62,7 +62,7 @@ if(type===7){
  }
  return bake(g,false).geometry
 }
-const wrap=v=>T.MathUtils.euclideanModulo(v+11.5,23)-11.5
+const wrap=v=>T.MathUtils.euclideanModulo(v+21,42)-21
 function habitat(type,clock,granite){
  const mat=new T.MeshStandardMaterial({roughness:type<6?.32:type===17?.67:.77,metalness:type<6?.114:.015,vertexColors:type!==16,color:type===16?0xedd397:0xffffff,side:T.DoubleSide})
  mat.customProgramCacheKey=()=> 'reef'+type
@@ -181,7 +181,7 @@ const ray=stingray(scene,false)
  }))
  scene.add(roof)
  const meshes=Array.from({length:16},(_,type)=>{
-const mesh=type<=6?reefFish(type===6?'turtle':shoalNames[type],type):new T.InstancedMesh(shape(type),habitat(type,clock),380)
+const mesh=type<=6?reefFish(type===6?'turtle':shoalNames[type],type):new T.InstancedMesh(shape(type),habitat(type,clock),780)
    mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);return mesh
  })
  stats.detailed=shoalNames.length
@@ -289,7 +289,7 @@ shadows.count=0
  scene.add(shadows)
  const view=new T.Frustum(),vp=new T.Matrix4(),bounds=new T.Sphere()
  function inFrame(x,y,z,r){
-   bounds.center.set(x,y,z);bounds.radius=r
+   bounds.center.set(x,y,z);bounds.radius=r+1.6
    return view.intersectsSphere(bounds)
  }
  let cx=Infinity,cz=Infinity,lastQuality
@@ -298,12 +298,20 @@ shadows.count=0
    if(hypot(cx-x,cz-z)>.91||quality!==lastQuality){
      cx=x;cz=z;lastQuality=quality
      nearby.length=0
-     const radius=quality==='low'?12.5:17.4
+const radius=quality==='low'?23.5:29.5
      for(const c of beds)if((x-c[0][1])**2+(z-c[0][3])**2<radius**2)nearby.push(c)
    }
    for(let i=7;i<16;i++)meshes[i].count=0
-   for(const cluster of nearby)if(inFrame(cluster[0][1],-7.7,cluster[0][3],3.65))
-    for(const part of cluster)put(...part)
+const far=quality==='low'?21.75:27.75
+for(const cluster of nearby){
+ const root=cluster[0],d=hypot(x-root[1],z-root[3])
+ if(d>=far||!inFrame(root[1],root[2]+1,root[3],4.32))continue
+ const grow=1-T.MathUtils.smoothstep(d,far-6.9,far)
+ for(const part of cluster){
+  const [type,a,h,c,k,u,tilt,col]=part
+  put(type,a,h-.35*(1-grow),c,k*grow,u,tilt,col)
+ }
+}
    stats.coral=0
    for(let i=7;i<16;i++){
     const m=meshes[i];stats.coral+=m.count;m.instanceMatrix.needsUpdate=true
@@ -324,7 +332,7 @@ shadows.count=0
    fragmentShader:`varying vec2 q;void main(){float a=pow(sin(q.x*3.14159),3.)*smoothstep(.06,.92,q.y);gl_FragColor=vec4(.59,.91,1.,a*.152);}`
  }),27)
  shafts.frustumCulled=false;scene.add(shafts)
- let homeX,homeZ,previous=-20
+let homeX,homeZ,previous=-20
  function draw(renderer,cam,hero,t,x,z,quality,night,world,depth,adaptive){
   const fade=1-T.MathUtils.smoothstep(depth,.15,1.67)
   windowUniforms.blend.value=fade
@@ -332,10 +340,11 @@ shadows.count=0
   renderer.getDrawingBufferSize(windowUniforms.viewport.value)
   const w=Math.round((quality==='low'?416:704)*adaptive),h=Math.min(900,Math.round(w/cam.aspect))
   if(w!==coast.width||h!==coast.height){coast.setSize(w,h);lastCoast=-100}
-  village.visible=x< -15&&Math.abs(z-4.5)<22
+// The village fits inside one persistent fog volume. Leave individual parts to frustum culling.
+village.visible=true
   scene.background.copy(shallows).lerp(deep,T.MathUtils.smoothstep(-cam.position.y,0,7)).multiplyScalar(1-.42*night)
   scene.fog.color.copy(scene.background)
-  scene.fog.density=.095-.035*T.MathUtils.smoothstep(depth,.14,5.2)+.012*night
+scene.fog.density=.088-.026*T.MathUtils.smoothstep(depth,.14,5.2)+.009*night
   stats.depth=depth;stats.scale=adaptive;stats.shore=w
   clock.value=t;ray.update(t)
   sky.intensity=1.74-.55*night;sun.intensity=2.26-1.26*night
@@ -345,7 +354,7 @@ shadows.count=0
   populate(x,z,quality)
   roof.position.set(x,.042,z)
   specks.position.set(x,.19*sin(t),z)
-  if(homeX===undefined||t-previous>1||hypot(homeX-x,homeZ-z)>14){
+      if(homeX===undefined){
    homeX=x;homeZ=z
    for(const p of trail)p.set(x,2,z)
   }
@@ -359,7 +368,7 @@ shadows.count=0
       const a=t*(type===6?.154:.376)+id*.77+.172*(j%6)
       const r=(type===6?5.56:1.72)+.29*sin(id)+.13*(j%7)
       
-      let u=wrap(homeX-x+6.2*sin(id*2.9)+r*sin(a)+.51*sin(j*49)),v=wrap(homeZ-z+6.25*cos(id*.44)+r*cos(a)+.74*cos(j*17))
+      let u=wrap(homeX-x+(school===0?6.2:14.2)*sin(id*2.9)+r*sin(a)+.51*sin(j*49)),v=wrap(homeZ-z+(school===0?6.25:14.25)*cos(id*.44)+r*cos(a)+.74*cos(j*17))
       const y=.36*sin(type*1.68+j*1.27)+(type===6?-3.79:type===5?-2.63:type===0?-5.79:-4.46)+1.1*sin(id*3)+.38*sin(j*7.36+t*.62)+.28*cos(a*1.66)
       if(type===0&&j%4===0){
         u=wrap(homeX-x-1.24+1.57*cos(a)+.44*sin(j))
@@ -369,11 +378,15 @@ shadows.count=0
       const avoid=1+1.2*(1-T.MathUtils.smoothstep(d,.12,2.33))/d
       const size=type===6?1.16:type===5?.18+.081*cos(j):.393+.078*cos(j*22)+.047*type
       const X=x+u*avoid,Z=z+v*avoid
-      if(!inFrame(X,y,Z,size)||y<seabed(X,Z)+size*.48||rock(X,Z,y))continue
-      const scale=T.MathUtils.smoothstep(y-seabed(X,Z),size*.48,size*1.17)*(1-T.MathUtils.smoothstep(Math.max(Math.abs(u),Math.abs(v)),9.52,11.42))
-      const floorY=seabed(X,Z),gap=y-floorY,fade=1-T.MathUtils.smoothstep(gap,.32,4.77)
-      if(fade>.02&&beach(X,Z)<-5.87){
-        const radius=size*(1.46+.28*gap)
+          if(!inFrame(X,y,Z,size+.82))continue
+          const floorY=seabed(X,Z),gap=y-floorY
+          const scale=T.MathUtils.smoothstep(gap,size*.48,size*1.17)
+            *(1-T.MathUtils.smoothstep(Math.max(Math.abs(u),Math.abs(v)),14.3,20.7))
+            *T.MathUtils.smoothstep(reefClearance(X,Z,y),0,size*1.28)
+          if(scale<.001)continue
+          const fade=(1-T.MathUtils.smoothstep(gap,.32,4.77))*T.MathUtils.smoothstep(-beach(X,Z),5.71,6.21)
+          if(fade>.002){
+        const radius=size*scale*(1.46+.28*gap)
         dummy.position.set(X,floorY+.095,Z)
         dummy.rotation.set(-PI/2,a,0,'YXZ')
         dummy.scale.set(radius,radius*(type===6?.84:.48),1)
@@ -389,7 +402,7 @@ shadows.count=0
 shadows.visible=shadows.count>0
   if(shadows.instanceColor)shadows.instanceColor.needsUpdate=true
   stats.fish=quality==='low'?110:185
-  stats.visibleFish=meshes.slice(0,6).reduce((n,m)=>n+m.count,0)
+      stats.visibleFish=0;for(let i=0;i<6;i++)stats.visibleFish+=meshes[i].count
   hero.joints.Head.bone.localToWorld(mouth.copy(hero.joints.Head.eyes))
   const dt=Math.min(.1,Math.max(0,t-previous));previous=t
   bubbles.count=0

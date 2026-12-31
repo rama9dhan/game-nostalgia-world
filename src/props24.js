@@ -12,8 +12,18 @@ function preload(key){
  }).catch(e=>{pending.delete(key);throw e}))
  return pending.get(key)
 }
-export const prepareProps=()=>Promise.all(['sapu','telepon','coconut','fanpalm','garden','crab','ray'].map(preload))
-export const prepareShoal=()=>Promise.all([...shoalNames,'turtle'].map(preload))
+async function staged(names){
+ let cursor=0
+ async function pump(){
+  while(cursor<names.length){
+   await preload(names[cursor++])
+   if(cursor<names.length)await new Promise(requestAnimationFrame)
+  }
+ }
+ await Promise.all([pump(),pump(),pump()])
+}
+export const prepareProps=()=>staged(['sapu','telepon','coconut','fanpalm','garden','sunflowers','bloom','tembikar','crab','ray'])
+export const prepareShoal=()=>staged([...shoalNames,'turtle'])
 export function yardModel(key){
  const result=originals.get(key).clone()
  result.traverse(n=>{if(n.isMesh)n.material=n.material.clone()})

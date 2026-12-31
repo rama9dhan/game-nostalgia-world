@@ -6,6 +6,45 @@ export function software(gl) {
   return !!ext && /swiftshader|llvmpipe|software render/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
 }
 
+// Compile once per WebGL context. Queue image uploads in bounded batches so
+// the loading animation can keep drawing, including on integrated GPUs.
+export async function warmScene(renderer,scene,cam,pass,report){
+ const frame=()=>new Promise(requestAnimationFrame)
+ const upload=new Set()
+ const add=tex=>{if(tex?.isTexture&&tex.image&&tex.image.width&&!tex.isRenderTargetTexture&&!tex.isDepthTexture&&!tex.isVideoTexture)upload.add(tex)}
+ scene.traverse(o=>{
+   if(!o.material)return
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){
+     for(const key of ['map','normalMap','alphaMap','emissiveMap','roughnessMap','metalnessMap','aoMap','bumpMap'])add(m[key])
+     if(m.uniforms)for(const u of Object.values(m.uniforms))add(u.value)
+   }
+ })
+ let i=0,stamp=performance.now()
+ for(const tex of upload){
+   renderer.initTexture(tex);i++
+   if(i%14===0||performance.now()-stamp>7){report(90+4*i/upload.size);await frame();stamp=performance.now()}
+ }
+ const compile=async (root,view)=>{
+   if(renderer.compileAsync){
+     try{await renderer.compileAsync(root,view);return}catch{}
+   }
+   renderer.compile(root,view)
+ }
+ const mask=cam.layers.mask
+ try{
+   cam.layers.enable(0);cam.layers.enable(1);cam.layers.enable(2)
+   report(95);await frame()
+   await compile(scene,cam)
+   await pass.preheat?.(compile)
+   report(98);await frame()
+   // Warm the actual render-target formats as well as the main colour pass.
+   cam.position.set(0,2.13,5.82);cam.lookAt(0,.87,0)
+   cam.updateMatrixWorld(true)
+   pass.render(true)
+   await frame()
+ }finally{cam.layers.mask=mask;renderer.setRenderTarget(null)}
+}
+
 export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid') {
   // Count actual work across shadow, scenery, actor and post passes once.
   renderer.info.autoReset=false
@@ -192,6 +231,10 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
     let scale = .92, last = 0, samples = 0, weight = 0, stable = 0
 
     return {
+ async preheat(compile){
+  try{for(const m of [postMat,bright]){postQuad.material=m;await compile(postScene,postCam)}}
+  finally{postQuad.material=postMat}
+ },
       get scale() { return scale },
       render(invalidate) {
         renderer.info.reset()

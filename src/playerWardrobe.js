@@ -53,6 +53,7 @@ function tint(material, style) {
   const glance=material.userData.glance={value:0}
   const eyes=material.userData.eyes={value:0}
   const face=material.userData.face={value:new T.Vector3()}
+  material.customProgramCacheKey=()=>style.gender?'hero26-f':'hero26-m'
   material.onBeforeCompile = shader => {
     shader.uniforms.eyes=eyes;shader.uniforms.cottonTex={value:layers.cotton}
     shader.uniforms.threadTex={value:layers.weave}

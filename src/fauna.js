@@ -3,7 +3,7 @@ import * as T from 'three'
 import {model,motion,prepare} from './village.js'
 const {sin,cos,PI,hypot}=Math
 export function fauna(actors,street,floorY){
- let held=null,age=0
+ let held=null,age=0,releasing=false
  const releasePoint=new T.Vector3(),animals=[],wings=[]
  prepare(['bird','Chicken','butterfly']).then(()=>{
   const spawn=(n,x,z,w)=>{
@@ -41,7 +41,14 @@ export function fauna(actors,street,floorY){
  }).catch(()=>{})
  return {
   animals,get count(){return wings.length},get held(){return held},
+  returnCrab(){if(held?.crab){held.reset();held=null;releasing=false;age=0}},
   toggle(o,x,z,yaw){
+   if(o.crab){
+    if(held){if(held!==o||!o.release(x,z,yaw))return false;held=null;releasing=true}
+    else{o.lift();held=o;releasing=false}
+    age=0;return true
+   }
+   releasing=false
    if(held){
     let ok=false
     for(let a=0;a<7;a++){
@@ -56,6 +63,11 @@ export function fauna(actors,street,floorY){
   },
   pose(dt){
    age+=dt
+   if(held?.crab||releasing){
+    const grip=T.MathUtils.smoothstep(age,0,.54)
+    if(releasing&&age>.57){releasing=false;return {}}
+    return {grip:releasing?1-grip:grip,bend:.81*sin(PI*Math.min(1,age/.57)),wild:'crab'}
+   }
    return held?{grip:T.MathUtils.smoothstep(age,0,.45),bend:held.bird?0:.7*sin(PI*Math.min(1,age/.65)),wild:held.bird?'bird':'hen'}:{}
   },
   update(t,dt,hero,anchor,camera){

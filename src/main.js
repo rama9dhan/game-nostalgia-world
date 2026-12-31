@@ -643,8 +643,8 @@ async function begin(k) {
       setTime: sound.setTime, soundscape:sound.position,
       meow: sound.meow,
     })
-    progress(94)
-    await world.prime()
+    progress(90)
+    await world.prime(progress)
     progress(100)
     while(shown<100&&box.isConnected)await new Promise(requestAnimationFrame)
     if(screen()!=='loading')return

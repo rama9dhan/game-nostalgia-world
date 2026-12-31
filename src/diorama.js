@@ -1,3 +1,4 @@
+import {bunting} from './pasar26.js'
 import {arcadeBooth} from './arcade-row.js'
 import {schoolRoof,toyShop} from './architecture.js'
 import {restoreArchitecture,roof,snacks as stockShop} from './architecture.js'
@@ -295,7 +296,8 @@ export function assemble(scene, street, obstacle, templates = assets) {
       o.material.color.setHex([0xfff3ed,0xe1fffc,0xffefc8,0xe7edff][i])
     })
     solid(x,z-.33,2.81,2.83,1.96)
-    sign(props,['MANCING BOTOL','LEMPAR GELANG','LEMPAR KALENG','PING PONG'][i],x,2.42,z+.7,2.14,.4,colors[i])
+    bunting(scene,props,lamps,lit,i,x,z)
+    sign(props,['MANCING BOTOL','LEMPAR GELANG','LEMPAR KALENG','PING PONG'][i],x,2.175,z+.982,2.18,.357,colors[i])
   }
   street.fuel?.("bianglala",-12.66,21.77,7.48,3.6,8.3)
   const wheel=model(10,-12.66,21.77)
@@ -303,12 +305,6 @@ export function assemble(scene, street, obstacle, templates = assets) {
   const spin=ferris(wheel)
   const bridges = []
   for (const x of [25,35]) {
-    if(x===25){
-      const sx=x-1.45
-      pole(props,wood,[sx,0,8.97],[sx,1.66,8.97],.109)
-      sign(props,'JEMBATAN BAMBU',sx,1.51,9,2.1,.405,0x965631)
-      street.block(sx,8.97,.13,.13)
-    }
     const bridge=model(4,x,7.24,pi/2,.77,.86,.98)
     bridge.position.y=-.16
     bridge.updateMatrixWorld(true)

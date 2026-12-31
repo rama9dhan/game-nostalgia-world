@@ -919,9 +919,9 @@ export function evening(scene, renderer) {
     scene.fog.density=curFogD*(1-.946*T.MathUtils.smoothstep(cam.position.y,18,67))
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-    hemi.intensity=curHemiI*(.93+.094*k)
+    hemi.intensity=curHemiI*(.955+.154*k)
       sun.color.copy(curSunCol)
-    sun.intensity=curSunI*(1.304+.264*curMix-.202*k)
+    sun.intensity=curSunI*(1.337+.31*curMix-.202*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       keyAxis.subVectors(sun.position,sun.target.position).normalize()
@@ -930,12 +930,12 @@ export function evening(scene, renderer) {
       const day=1-T.MathUtils.smoothstep(k,.22,1)
       // Cool the open shade, keeping a warm mist only when looking into the light.
     hemi.color.lerp(blueShade,(.37+.097*curMix)*day)
-    sun.color.lerp(honey,.18*curMix*day)
+    sun.color.lerp(honey,(.075+.154*curMix)*day)
     hemi.groundColor.lerp(honey,.118*day).lerp(moonShade,.28*k)
       scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
       scene.fog.density*=1+.362*haze*day
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-    scene.environmentIntensity=.557-.196*k
+    scene.environmentIntensity=.594-.185*k
       if (lastSeason!==season || (Math.abs(lastShade-(k+curSunPos[0]*.006))>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k+curSunPos[0]*.006
@@ -946,7 +946,7 @@ export function evening(scene, renderer) {
       if (heroPos) {
         heroLight.position.set(heroPos.x-forward.x*1.05, heroPos.y+2.01, heroPos.z-forward.z*1.05)
         heroLight.color.setHex(0xfff5de).lerp(moonShade,.31*k)
-      heroLight.intensity=.501+.213*curMix+1.36*k
+      heroLight.intensity=.521+.24*curMix+1.62*k
       } else {
         heroLight.intensity = 0
       }
@@ -961,7 +961,7 @@ export function evening(scene, renderer) {
         const e=emitters[i]
         light.position.copy(e.pos)
         const strength=(1-T.MathUtils.smoothstep(e.d,23,130))*(1+.026*Math.sin(1.86*t+i))
-        light.intensity=lampK*strength*(q||i<2?9.5:0)
+        light.intensity=lampK*strength*(q||i<2?11.4:0)
       }
       lights.material.opacity = 0.018 + lampK * .62
       pools.material.opacity = q === 0 ? 0.015 + lampK * 0.12 : 0.035 + lampK * 0.235

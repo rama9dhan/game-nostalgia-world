@@ -1,4 +1,6 @@
-# Game Nostalgia World V25
+# Game Nostalgia World V26
+
+Di pantai barat, dekati kepiting, tekan E untuk mengangkat dan F untuk mengembalikannya ke pasir. Di Pasar Malam, naik Kereta Langit dan pilih kamera POV. Buka Pintu Ajaib berwarna hijau di sebelah pintu keluar kamar untuk menuju permainan.
 
 Ekstrak seluruh ZIP. Di Windows, jalankan [MULAI.cmd](MULAI.cmd) dengan Node.js 22.12+ atau 24. Pertahankan profil browser, alamat dan port versi lama untuk membuka simpanan yang sama.
 
@@ -11,8 +13,8 @@ Coba terbang dengan T di tanah lapang. Tekan T saat berenang untuk melihat terum
 Di peta, pilih Balon Pelangi untuk menuju bekas petak sawah di samping Kebun Cabai. Di Pasar Malam ada Kereta Langit, Cangkir Putar dan Bianglala. Dekati gerbang dengan tangan kosong dan tekan E. Tekan C untuk melihat kampung dari dalam kabin. Di pantai, perhatikan lumba-lumba yang melompat di luar dermaga.
 
 - [Petunjuk dan kontrol](BACA-DULU.txt)
-- [Daftar revisi dan cara mengujinya](CATATAN-V25.md)
-- [Daftar model GLB](MODEL-V25.md)
+- [Daftar revisi dan cara mengujinya](CATATAN-V26.md)
+- [Daftar model GLB](MODEL-V26.md)
 - [Sumber aset](ASSET_CREDITS.md)
 - [Penerapan prinsip animasi](ANIMASI.md)
 

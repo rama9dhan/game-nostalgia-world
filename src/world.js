@@ -1,3 +1,4 @@
+import {warmScene} from './renderer.js'
 import {coastLife} from './littoral.js'
 import {yard} from './yard.js'
 import {prepareProps,prepareShoal} from './props24.js'
@@ -170,7 +171,7 @@ export function createWorld(opt, callbacks) {
   const actors = new T.Group()
   scene.add(actors)
   const extras=yard(actors,block,obstacle,set.floorY,callbacks.effect,street.free)
-const shoreLife=coastLife(actors,set.floorY)
+const shoreLife=coastLife(actors,set.floorY,street.free)
   const midway=carnival(actors,block,obstacle,callbacks.effect)
   const sea=shoreline(actors)
   let vault=null
@@ -243,7 +244,7 @@ const shoreLife=coastLife(actors,set.floorY)
     if (!prop && !o.active) yaw = Math.atan2(o.x-x,o.z-z)
     const ok = o.kind==='wild'?flock.toggle(o,x,z,yaw):prop ? toys.use(o, x, z, yaw) : gear.toggle(o, x, z, yaw)
     if (!ok) {
-      hint.textContent = translate(['Cari tempat lebih lapang dulu', 'Find an open spot first']) + ' ×'
+      hint.textContent = o.crab?tr('Lepaskan di pasir pantai','Release it on beach sand'):translate(['Cari tempat lebih lapang dulu', 'Find an open spot first']) + ' ×'
       hint.hidden = false
       return
     }
@@ -368,9 +369,11 @@ function cancelBoarding(){
   const cab=cycles.bajaj
   cab.open=cab.doors(0,0);cab.exit=0;cab.brake=false
  }
- stepOn=null
+    if(stepOn.k==='vespa'){cycles.vespa.exit=0;cycles.vespa.brake=false;cycles.vespa.bank=0}
+    stepOn=null
 }
   function requestRide(k){
+    if(extras.calling)return
     if(fire.locked(k)){hint.hidden=false;hint.textContent=say('thaw');return}
     if(vertical.busy||sea.active||vault||crossing||gear.busy||gear.petting||gear.held||toys.held||flock.held||stepOn)return
     const riding=bike.mounted?bike.id:tricks.skating?'board':null
@@ -610,6 +613,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
   return reefp??=Promise.all([import('./reef.js'),prepareShoal()]).then(([m])=>{reefModule=m}).catch(()=>{reefp=null;diveWaiting=false})
  }
   const vertical=heights(hud,walkable,set.floorY,solids,toggleTravel,aimOptions)
+  const canDive=()=>sea.active&&!sea.riding&&sea.depth>=.32&&!preview&&!wheel.active&&!theater.active&&!vertical.busy
   function toggleTravel(broom=false){
    if(extras.calling)return
     if(!running||preview||wheel.active||crossing||vault||stepOn||sea.riding||gear.busy||gear.petting)return
@@ -623,7 +627,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
     gearButtons()
     if(sea.active){
      if(sea.depth<.32){hint.hidden=false;hint.textContent=tr('Berenang sedikit lebih jauh ×','Swim a little farther out ×');return}
-    if(!reefModule){diveWaiting=true;primeReef()}else vertical.submerge()
+    if(!reefModule){diveWaiting=true;primeReef()}else if(canDive())vertical.submerge()
     }else {
       vertical.launch(x,z,yaw)
       if(broom===true)extras.launch(vertical.flight,gear.cat)
@@ -760,6 +764,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
     if(o.kind==='visit')return (o.id==='cinema'?Math.abs(x-12)<3.52&&z>29.66&&z<36.37:distance(o)<(o.id==='bedroom'?2.02:1.57)) && (o.id!=='bedroom'||z<.21)
     if(bike.mounted&&['cat','pet','wild'].includes(o.kind))return false
+    if(o.crab&&(o.dropping||o.active))return false
     if(o.unreachable || o.kind==='wild'&&distance(o)>1.22)return false
     if ((gear.held||flock.held) && o.kind) return false
     if ((o.kind==='cat'||o.kind==='pet') && gear.busy) return false
@@ -851,7 +856,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
     near =
       selected && eligible(selected)
         ? selected
-        : [...points,...flock.animals].filter(eligible).sort((a, b) => rank(a) - rank(b))[0]
+        : [...points,...flock.animals,...shoreLife.crabs].filter(eligible).sort((a, b) => rank(a) - rank(b))[0]
     const ride=bike.mounted?bike.id:tricks.skating?'board':''
     let candidate=rideButtons.find(o=>o.id===ride)
     if(!candidate&&!pickup&&!stepOn&&!selected&&!tricks.seated){
@@ -918,7 +923,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
       if(near?.kind==='cat'||near?.kind==='pet')action.innerHTML=symbol('cat')
       if(near?.id==='boat'||near?.id==='speedboat')action.innerHTML=symbol('boat')
       if(!near&&holding){
-       action.innerHTML=symbol(gear.held?'cat':flock.held?'bird':'wave')
+       action.innerHTML=flock.held?.crab?flock.held.icon:symbol(gear.held?'cat':flock.held?'bird':'wave')
        action.setAttribute('aria-label',say('drop'))
       }
       if(near?.kind==='fuel'){
@@ -926,7 +931,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
       }
       action.hidden=!!(!near&&sea.active)
       const labelText=action.getAttribute('aria-label')||''
-      action.dataset.label=near===extras.broom?tr('Naik Sapu','Ride Broom'):near===extras.phone?tr('Angkat','Pick up'):!near?(holding?say('drop'):''):near.kind==='wild'?say('cat'):
+      action.dataset.label=near?.crab?tr('Angkat','Pick up'):near===extras.broom?tr('Naik Sapu','Ride Broom'):near===extras.phone?tr('Angkat','Pick up'):!near?(holding?say('drop'):''):near.kind==='wild'?say('cat'):
        ['cat','pet'].includes(near.kind)?say(near.kind):['bedroom','portal','wheel'].includes(near.id)?say(near.id):
        near.seat?say('seat'):near.kind==='fuel'||context||near.kind==='sea'||labelText.length<=16?labelText:say('play')
       action.classList.toggle('longLabel',action.dataset.label.length>11)
@@ -1362,7 +1367,7 @@ if(s.k==='bajaj'){
       entry=0
     }
     if(!reefp&&beachDistance(x,z)<8)primeReef()
-    if(diveWaiting&&reefModule){diveWaiting=false;if(sea.active&&!sea.riding)vertical.submerge()}
+    if(diveWaiting&&reefModule){diveWaiting=false;if(canDive())vertical.submerge()}
     immersed=vertical.wet
     if(immersed&&!pov){
       const target=target20.copy(player.root.position);target.y+=.764
@@ -1448,7 +1453,7 @@ if(s.k==='bajaj'){
       memory.animate(t, dt, speed, turn, { camAz: Math.atan2(cam.position.x - px, cam.position.z - pz) })
     }
     sea.draw(t,dt,cam,x,z,callbacks.effect,fly)
-shoreLife.tick(t,dt,x,z)
+shoreLife.tick(t,preview?0:dt,x,z,player.anchor,yaw)
     const curSeason = opt.season || 'spring'
     foliageCtrl.setSeason(curSeason)
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason,opt.weather)
@@ -1475,7 +1480,7 @@ shoreLife.tick(t,dt,x,z)
             : z>=3.18?'noon':'morning'
     const cloud=climate.update(t,x,z,cam,callbacks.effect)
     mirror(t,opt,x,z)
-    stepsFX.tick(t,x,(bike.mounted||tricks.skating)?set.floorY(x,z):player.root.position.y,z,yaw,opt,!vertical.busy&&!vault&&!sea.active&&!tricks.seated&&!crossing,bike.mounted?bike.id:tricks.skating?'board':false,player.root.userData.speed,gear.all,vertical.busy)
+    stepsFX.tick(t,x,(bike.mounted||tricks.skating)?set.floorY(x,z):player.root.position.y,z,yaw,opt,!vertical.busy&&!vault&&!sea.active&&!tricks.seated&&!crossing,bike.mounted?bike.id:tricks.skating?'board':false,player.root.userData.speed,gear.all,vertical.busy,shoreLife.crabs)
     scene.userData.stepXZ.value.set(x,z)
     coastFrame(t,activePeriod,x,z,cloud,opt.weather)
     sea.glows=sea.pulse(t,x,z,yaw,night,immersed||vertical.flight?0:sea.riding?1.27:Math.min(1.14,sea.depth*3),sea.stroke)
@@ -1537,7 +1542,10 @@ shoreLife.tick(t,dt,x,z)
       window.worldStats = {
         body:player.root.visible,up20:cam.matrixWorld.elements[5],tilt20:cam.rotation.x,dpr:renderer.getPixelRatio(),zoom20:rig.range,
 cabDoor:cycles.bajaj.open,
-shoreLife:shoreLife.stats,        yard:extras.stats(),far:cam.far,fog:scene.fog?.density,free24:street.free(x,z),airCast:aerial,rotor:fly?.broom?0:fly?.rpm||0,markersUp:!vertical.dive&&!preview&&!rig.clean&&!rig.filming,
+      warmed:primed,
+      train:midway.train.length,railLength:midway.trackLength,
+      scooterExit:cycles.vespa.exit||0,scooterBrake:cycles.vespa.brake,loadingDive:diveWaiting,
+crabs:shoreLife.crabs.map(c=>[c.id,c.x,c.z,c.active,c.dropping]),shoreLife:shoreLife.stats,        yard:extras.stats(),far:cam.far,fog:scene.fog?.density,free24:street.free(x,z),airCast:aerial,rotor:fly?.broom?0:fly?.rpm||0,markersUp:!vertical.dive&&!preview&&!rig.clean&&!rig.filming,
         garden:flowers.count,skyStats:climate.stats,pov,underwater:immersed,reef:immersed?reef.stats:null,diving:vertical.dive?.y,flight:vertical.flight?{y:vertical.flight.y,rpm:vertical.flight.rpm,roll:vertical.flight.bank,tilt:vertical.flight.pitch,broom:!!vertical.flight.broom,cat:gear.cat.perched,boost:vertical.flight.boost,v:Math.hypot(vertical.flight.vx,vertical.flight.vz),seat:vertical.flight.seatError}:null,eye:cam.position.toArray(),
         gulls:actors.userData.gulls,signs:signStats(),dolphins:sea.dolphins(),wheel:wheel.stats(),plankton:sea.glows,cinema:theater.active,fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
         wrist:player.root.worldToLocal(player.joints.RightHand.bone.getWorldPosition(contactProbe)).toArray(),
@@ -1603,6 +1611,7 @@ shoreLife:shoreLife.stats,        yard:extras.stats(),far:cam.far,fog:scene.fog?
   }
   function pause() {
     clearAim()
+    extras.cancelCall();diveWaiting=false;cancelBoarding()
     theater.close();theater.hide()
     vertical.clear()
     brake(false)
@@ -1643,24 +1652,25 @@ shoreLife:shoreLife.stats,        yard:extras.stats(),far:cam.far,fog:scene.fog?
   },aimOptions)
   canvas.addEventListener('webglcontextrestored', () => {
     quality = null
+    primed=false
     if (paused)callbacks.sync()
   },aimOptions)
+  let primed=false
   return {
-    async prime(){
+    async prime(report=()=>{}){
+      if(primed)return
       resize(true)
-      cam.layers.enable(1)
-      await renderer.compileAsync(actors,cam,scene)
-      await new Promise(requestAnimationFrame)
-      cam.layers.set(0)
+      await warmScene(renderer,scene,cam,pass,report)
+      primed=true
     },
     pause,
     fire,
     resume,
     refreshView(){resize(true);renderer.shadowMap.needsUpdate=true},
     preview(kind){
+      extras.cancelCall();diveWaiting=false;cancelBoarding()
       if(!running)resume()
       if(kind==='portal'||kind==='phone'&&preview!=='phone'&&!vertical.busy&&!wheel.active&&!sea.active&&!bike.mounted&&!tricks.skating){
-cancelBoarding()
         pickup=null;path=[];velX=velZ=0
         dismount()
         if(!bike.mounted&&!tricks.skating)tricks.reset()
@@ -1756,6 +1766,7 @@ cancelBoarding()
     },
     leaveRoom(){crossing={exit:true,u:0};path=[];tricks.reset()},
     start(p) {
+      extras.cancelCall();cancelBoarding()
       if(wheel.active)getOff()
       vertical.reset()
       diveWaiting=false
@@ -1783,7 +1794,7 @@ cancelBoarding()
         }
       }
       if (!valid(p) || !street.free(p.x, p.z)) p = spawn
-      if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
+      if(flock.held?.crab)flock.returnCrab();else if(flock.held)flock.toggle(flock.held,p.x,p.z,p.yaw)
       entry=p!==spawn||matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.55
       restoreGarage(p.rides)
       extras.park(p.rides?.sapu)
@@ -1812,6 +1823,7 @@ cancelBoarding()
       resume()
     },
     walk(id, instant) {
+      extras.cancelCall();diveWaiting=false;cancelBoarding()
       if(wheel.active)getOff()
       if(vertical.busy||sea.active||vault)return false
       const dest = [...activities, ...landmarks, ...gear.items, ...toys.items,...stations,gate,...visits,...flock.animals].find((g) => (g.routeId || g.id) === id)
@@ -1826,6 +1838,7 @@ cancelBoarding()
       selected = dest.native || dest.menu || dest.kind ? dest : null
       if (instant) {
         toys.settle()
+        if(flock.held?.crab)flock.returnCrab()
 
         const [u, v] = path.at(-1)
         x = fx = u
@@ -1853,6 +1866,7 @@ cancelBoarding()
 
       markers.dispose()
       clearTimeout(blockedTimer);theater.dispose();flowers.dispose();fire.dispose();extras.dispose()
+      shoreLife.dispose();mirror.dispose();stepsFX.dispose()
       snow.dispose()
       gear.dispose()
       player.dispose?.()

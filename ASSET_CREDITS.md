@@ -1,4 +1,15 @@
-## Game Nostalgia World V23
+# Game Nostalgia World V26
+
+## V26
+
+Empat aset dibuat khusus melalui Meshy AI. ID hasil bertekstur disertakan agar sumbernya dapat ditelusuri.
+
+- `bloom.glb` — `01a2ce44-85d9-712e-b654-ff2f38928493`
+- `sunflowers.glb` — `01a2ce44-721b-750a-8915-54faf1b2544e`
+- `arcadeseat.glb` — `01a2ce44-7f9d-73e0-bba7-5d83bc53097c`
+- `tembikar.glb` — `01a2ce44-8e2b-7790-a6ab-671d25c54d4b`
+
+Kelapa dan palem kipas V26 dibentuk secara prosedural. Batang, ruas, helaian daun, dan mahkota memakai geometri khusus. Keenam model disimpan sebagai GLB dengan kompresi Meshopt dan tekstur WebP. Tidak ada berkas unduhan dari galeri Discover yang dikemas ulang. Daftar di bagian V25 mencatat versi terdahulu dari kedua pohon.
 
 ## V25
 

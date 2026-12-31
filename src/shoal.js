@@ -25,6 +25,22 @@ export function rock(x,z,y,gap=0){
  }
  return false
 }
+// Distance from the three buildings and their projecting porches.
+// Fish fade at the boundary instead of disappearing on the collision plane.
+export function reefClearance(x,z,y){
+ const dx=x+36.5
+ if(Math.abs(dx)>4.6||z< -3||z>12)return 2
+ let gap=2
+ for(let i=0;i<row.length;i++){
+   const place=row[i],s=place[0],dz=z-4.5+s,a=-.07*s
+   const front=dx*cos(a)-dz*sin(a),side=Math.abs(dz*cos(a)+dx*sin(a))
+   gap=Math.min(gap,
+      Math.max(y+7.47-place[2],Math.sqrt(dx*dx+dz*dz)-place[1]),
+      Math.max(-front,front-2.43,side-.87,y+7.22),
+      Math.max(-front,front-1.94,side-.74,y+6.09))
+ }
+ return Math.max(0,gap)
+}
 
 export function inlet(scene,material,blooms=[]){
  const base=group(scene,-36.5,-8.66,4.5)

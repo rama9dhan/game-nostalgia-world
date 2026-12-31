@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {beach} from './island.js'
 import {shoalModel} from './props24.js'
 import {group,shadow} from './art.js'
 const {sin,cos,PI}=Math
@@ -60,7 +61,7 @@ export function stingray(parent,surface){
  }}
 }
 
-function sandCrab(parent,x,z,yaw,size,floorY){
+function sandCrab(parent,x,z,yaw,size,floorY,id,free){
  const body=shoalModel('crab'),p=group(parent),geo=body.geometry
  geo.computeBoundingBox()
  const base=-geo.boundingBox.min.y
@@ -88,15 +89,43 @@ function sandCrab(parent,x,z,yaw,size,floorY){
   `)
  }
  const dx=cos(yaw),dz=-sin(yaw)
- let along=0
- return function tick(t,dt,hx,hz){
-  const dist=Math.hypot(x-hx,z-hz)
-  p.visible=dist<28
+ let along=0,age=0,wait=0
+ const spawnX=x,spawnZ=z,origin=new T.Vector3()
+ const crab={id:'crab'+id,kind:'wild',crab:true,title:['Angkat kepiting','Hold crab'],x,z,yaw,rig:{root:p},active:false,dropping:false,
+  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="6" ry="4"/><path d="M10 9V7m4 2V7M6 12C1 12 1 7 2 5l2 2 2-3q2 4-1 6m13 2c5 0 5-5 4-7l-2 2-2-3q-2 4 1 6M6 14l-3 1-1 2m6-1-3 2v2m13-6 3 1 1 2m-6-1 3 2v2"/></svg>',
+  reset(){x=spawnX;z=spawnZ;along=age=0;crab.x=x;crab.z=z;crab.active=crab.dropping=false;p.position.set(x,floorY(x,z)+.006,z);p.rotation.set(0,yaw,0)},
+  lift(){age=0;crab.active=true;origin.copy(p.position)},
+  release(hx,hz,face){
+    for(let i=0;i<14;i++){
+      const a=face+Math.ceil(i/2)*(i%2?-1:1)*.46
+      const u=hx+.68*sin(a),v=hz+.68*cos(a),sand=beach(u,v)
+      if(sand<.26||sand>3.64||!free(u,v))continue
+      age=along=0;origin.copy(p.position);crab.active=false;crab.dropping=true
+      x=crab.x=u;z=crab.z=v;return true
+    }
+    return false
+  },
+  dispose(){p.removeFromParent();p.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o!==shade)o.material.dispose()}})},
+  tick(t,dt,hx,hz,anchor,face){
+  const dist=Math.hypot(crab.x-hx,crab.z-hz)
+  p.visible=crab.active||crab.dropping||dist<28
   if(!p.visible)return
-  const alarm=1-ss(dist,.5,1.85),target=.73*sin(t*1.31+x)*cos(.38*t+z)
-  const retreat=((hx-x)*dx+(hz-z)*dz>along?-1:1)*1.05
-  const goal=alarm>.06?T.MathUtils.lerp(target,retreat,alarm):target
-  const delta=T.MathUtils.clamp(goal-along,-dt*1.08,dt*1.08)
+  age+=dt;pulse.value=t
+  if(crab.active||crab.dropping){
+    const k=ss(age,.034,.524),carry=crab.active
+    shade.visible=false
+    if(carry){p.position.lerpVectors(origin,anchor,k);p.position.y+=.097*sin(PI*k)}
+    else{p.position.set(x,floorY(x,z)+.006,z).lerp(origin,1-k);p.position.y+=.091*sin(PI*k)}
+    const a=carry?face:yaw
+    p.rotation.y+=Math.atan2(sin(a-p.rotation.y),cos(a-p.rotation.y))*Math.min(1,10*dt)
+    if(!carry&&k>=1){crab.dropping=false;wait=1.7}
+    return
+  }
+  wait=Math.max(0,wait-dt)
+  const target=.79*sin(t*1.31+spawnX)*cos(.38*t+spawnZ)
+  let delta=T.MathUtils.clamp(target-along,-dt*.65,dt*.65)*ss(dist,.6,1.22)
+  const u=x+dx*(along+delta),v=z+dz*(along+delta)
+  if(wait||beach(u,v)<.22||beach(u,v)>3.76||!free(u,v))delta=0
   along+=delta
   step.value+=delta*2*PI/(size*.412)
   pulse.value=t
@@ -106,15 +135,18 @@ function sandCrab(parent,x,z,yaw,size,floorY){
   }
   const px=x+dx*along,pz=z+dz*along
   p.position.set(px,floorY(px,pz)+.006,pz)
+  crab.x=px;crab.z=pz;p.rotation.y=yaw
   shade.visible=dist<13
- }
+ }}
+ crab.reset()
+ return crab
 }
-export function coastLife(parent,floorY){
+export function coastLife(parent,floorY,free){
  const ray=stingray(parent,true)
  const crabs=[[-25.18,4.26,1.57,.421],[-24.96,8.05,1.57,.302],[-24.62,23.8,1.52,.38],
-  [1.73,38.35,Math.PI,.37],[24.42,-11.7,0,.415],[41.87,22.6,-1.53,.38]].map(a=>sandCrab(parent,...a,floorY))
- return {stats:{crabs:crabs.length,ray:ray.pos},tick(t,dt,x,z){
+  [1.73,38.35,Math.PI,.37],[24.42,-11.7,0,.415],[41.87,22.6,-1.53,.38]].map((a,i)=>sandCrab(parent,...a,floorY,i,free))
+ return {crabs,stats:{crabs:crabs.length,ray:ray.pos},dispose(){ray.dispose();for(const c of crabs)c.dispose()},tick(t,dt,x,z,anchor,yaw){
   ray.update(t)
-  for(let i=0;i<crabs.length;i++)crabs[i](t,dt,x,z)
+ for(let i=0;i<crabs.length;i++)crabs[i].tick(t,dt,x,z,anchor,yaw)
  }}
 }

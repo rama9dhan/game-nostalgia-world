@@ -72,7 +72,7 @@ export function wetRoads(parent,renderer){
  puddle.visible=false
  parent.add(puddle)
  let fade=0,last=performance.now()
- return (t,opt,x,z)=>{
+const update=(t,opt,x,z)=>{
   const after=opt.wet
   const wet=opt.season!=='winter' && (after||['rain','storm'].includes(opt.weather))
   const now=performance.now()
@@ -84,5 +84,14 @@ export function wetRoads(parent,renderer){
   mat.uniforms.wet.value=fade*(after?.932:.985)
   mat.uniforms.tick.value=t
  }
+update.dispose=()=>{
+ puddle.removeFromParent()
+ // Reflector owns its target and shader material.
+ if(puddle.dispose)puddle.dispose()
+ else{target.dispose();mat.dispose()}
+ puddle.geometry.dispose()
+}
+update.surface=puddle
+return update
 }
 

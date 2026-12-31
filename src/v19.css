@@ -109,3 +109,28 @@ body #postcard.lagoon .ginger{width:min(124px,23vh);height:min(106px,19.6vh);dis
 #film21 :is(button,a):hover{filter:brightness(1.12)}
 @media(max-width:430px),(max-height:440px){#film21 button,#film21 a{font-size:12px;padding:5px 10px;min-height:36px}}
 @media(max-height:440px){#film21:not([hidden]){bottom:calc(4px + env(safe-area-inset-bottom))}}
+/* Match the actual centre line of the movement stick, including safe areas. */
+#hud.vertical{--move-size:clamp(140px,22vmin,192px);--flight-h:113px}
+#hud.vertical #stick{width:var(--move-size);height:var(--move-size);bottom:var(--padBottom)}
+#hud.vertical #heights.vertical{
+ right:max(var(--padEdge),calc(env(safe-area-inset-right) + 10px));
+ bottom:calc(var(--padBottom) + (var(--move-size) - var(--flight-h))/2);
+ height:var(--flight-h);grid-template-rows:1fr 1fr;row-gap:6px;align-items:center
+}
+#hud.vertical #heights.vertical [data-height=switch]{grid-column:2/-1;justify-self:end}
+#hud.vertical #heights.vertical output{min-width:54px}
+#hud.vertical.airCast #action:not([hidden]){bottom:calc(var(--padBottom) + (var(--move-size) + var(--flight-h))/2 + 11px);right:max(var(--padEdge),env(safe-area-inset-right))}
+@media(max-height:500px),(max-width:480px){
+ #hud.vertical{--move-size:clamp(104px,30vmin,138px);--flight-h:98px}
+ #hud.vertical #heights.vertical{column-gap:5px}
+ #hud.vertical #heights.vertical .heightBtn[data-height]{width:46px;height:46px;min-width:0}
+ #hud.vertical #heights.vertical output{min-width:0;font-size:11px;padding:0 6px}
+}
+@media(max-height:480px) and (min-width:481px){
+ #hud.vertical.airCast #action:not([hidden]){bottom:calc(var(--padBottom) + (var(--move-size) - var(--padSize))/2);right:calc(max(var(--padEdge),env(safe-area-inset-right)) + 164px)}
+}
+@media(max-width:360px){
+ #hud.vertical #heights.vertical{right:max(10px,env(safe-area-inset-right))}
+ #hud.vertical{--padEdge:12px}
+ #hud #torch17 button:not([hidden]){padding-inline:3px;min-width:39px}
+}

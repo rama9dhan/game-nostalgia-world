@@ -40,10 +40,18 @@ export function contactFX(parent){
  }
  const paws=make(new T.PlaneGeometry(.117,.117).rotateX(-Math.PI/2),96,{map:new T.CanvasTexture(paw),opacity:.78})
  const tracks=[],last=new WeakMap()
+ const pin=document.createElement('canvas');pin.width=128;pin.height=96
+ const pen=pin.getContext('2d');pen.fillStyle='#fff'
+ for(const side of [-1,1])for(let j=-1;j<=1;j++){
+  pen.beginPath();pen.ellipse(64+side*(42-6*j*j),47+22*j+side*4,4.2,10,side*(.63+j*.4),0,Math.PI*2);pen.fill()
+ }
+ const traces=make(new T.PlaneGeometry(.245,.142).rotateX(-Math.PI/2),144,{map:new T.CanvasTexture(pin),color:0x965129,opacity:.72})
+ const trail=Array.from({length:144},()=>({t:-99,x:0,z:0,y:0,a:0}))
+ let tip=0
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
  const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
- const pool=[],stats={sand:0,tire:0,lanes:0,paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
- const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x11528aa),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
+ const pool=[],stats={crab:0,sand:0,tire:0,lanes:0,paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
+ const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x8fa8c2),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
   d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
@@ -97,10 +105,11 @@ export function contactFX(parent){
   stats.lanes=tires.count
   if(tires.count)alpha.needsUpdate=tires.instanceMatrix.needsUpdate=tires.instanceColor.needsUpdate=true
  }
- function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0,cats=[],airborne=false){
+ function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0,cats=[],airborne=false,crabs=[]){
  if(airborne){
    prev=lastTire=null;dist=path.length=pool.length=tracks.length=0
    marks.count=waves.count=drops.count=paws.count=tires.count=0
+ traces.count=0
    for(const cat of cats)last.delete(cat)
    return
  }
@@ -153,6 +162,22 @@ export function contactFX(parent){
    stats.spray++;if(pool.length>64)pool.shift()
   }
   marks.count=waves.count=drops.count=paws.count=0
+ traces.count=0
+ for(const o of crabs){
+  const dx=o.x-(o.px??o.x),dz=o.z-(o.pz??o.z)
+  if(o.active||o.dropping||Math.hypot(x-o.x,z-o.z)>16){o.px=o.x;o.pz=o.z;continue}
+  if(o.px!==undefined&&dx*dx+dz*dz<.009)continue
+  if(o.px!==undefined&&dx*dx+dz*dz<.49){
+   const f=trail[tip++%trail.length]
+   f.x=o.x;f.z=o.z;f.y=o.rig.root.position.y+.014;f.t=t;f.a=o.yaw;stats.crab++
+  }
+  o.px=o.x;o.pz=o.z
+ }
+ for(const f of trail)if(t>=f.t&&t-f.t<6.2){
+  const s=1-T.MathUtils.smoothstep(t-f.t,3.2,6.2)
+  d.position.set(f.x,f.y,f.z);d.rotation.set(0,f.a,0);put(traces,s,1,s)
+ }
+ if(traces.count)traces.instanceMatrix.needsUpdate=true
   while(tracks.length&&t-tracks[0].t>8)tracks.shift()
   for(const f of tracks){
    const k=1-T.MathUtils.smoothstep(t-f.t,5,8)
@@ -184,5 +209,7 @@ export function contactFX(parent){
   if(marks.count)fades.needsUpdate=true
   for(const m of [marks,waves,drops,paws])if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
  }
- return {stats,tick}
+return {stats,tick,dispose(){
+ for(const m of [marks,waves,drops,paws,traces,tires]){m.removeFromParent();m.dispose();m.material.map?.dispose();m.material.dispose();m.geometry.dispose()}
+}}
 }

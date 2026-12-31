@@ -37,11 +37,18 @@ function seat(parent,color,tea=false){
  box(h,cream,0,.317,0,1.141,.056,1.187,.1)
  box(h,0x692023,0,.385,-.26,.94,.107,.395,.14)
  box(h,0xab3427,0,.645,-.475,.94,.659,.15,.17)
+  for(const s of [-1,1]){
+   ball(h,0x923730,.37*s,.71,-.41,.163,.53,.162,10)
+   for(const z of [-.41,.41])cyl(h,gold,.489*s,-.013,z,.088,.019,1,16).rotation.z=PI/2
+   for(const z of [-.33,0,.33])ball(h,cream,.578*s,.437,z,.036,.091,.091,9)
+   ball(h,cream,.376*s,.424,.621,.142,.136,.039,10)
+   box(h,0x862c1b,.453*s,.429,-.142,.069,.129,.62,.18)
+  }
  for(const s of [-1,1]){
   box(h,color,.526*s,.42,0,.11,.424,1.14,.11)
   box(h,gold,.526*s,.633,0,.118,.055,1.14,.1)
   pole(h,ink,[s*.486,.57,.386],[s*.486,.833,.118],.054)
-  for(const z of [-.41,.41])cyl(h,0x292334,.416*s,-.013,z,.196,.13,1,12).rotation.z=PI/2
+  for(const z of [-.41,.41])cyl(h,0x292334,.416*s,-.013,z,.196,.13,1,20).rotation.z=PI/2
  }
  box(h,color,0,.41,.54,1.03,.325,.14,.14)
  ball(h,gold,0,.383,.607,.24,.23,.061)
@@ -82,41 +89,61 @@ export function carnival(parent,block,obstacle,sound){
    }
  }
  // Closed centripetal spline, sampled uniformly by travelled distance.
- const curve=new T.CatmullRomCurve3([[31.5,.98,27.44],[36,1.18,27.37],[38.72,2.29,26.63],[39.27,4.13,24.44],[38.72,6.69,22.19],[36.8,7.71,21.15],[34.8,6.21,21.55],[32.7,2.12,23.36],[30.95,1.28,23.57],[29.44,3.59,22.16],[27.4,4.64,21.43],[26.48,3.75,23.52],[27.06,1.68,26.05],[28.65,1.06,27.23]].map(p=>new T.Vector3(...p)),true)
- curve.arcLengthDivisions=900
+ let knots=[[31.5,.98,27.44],[36,1.18,27.37],[38.68,2.55,26.22],[39.22,4.21,24.48],[38.92,7.19,22.25],[36.69,8.02,21.31],[34.79,5.79,21.8],[33.07,3.11,22.06],[31.05,2.44,22.22],[29.27,3.04,22.02],[28.12,3.82,22.12],[26.72,3.39,22.76],[26.55,2.05,24.35],[27.09,1.55,26.05],[28.65,1.06,27.23]].map(p=>new T.Vector3(...p))
+ // Round both valleys before sampling. Subdivide the closed polygon cyclically
+ // to keep the station tangent and avoid kinks on the two innermost rails.
+ for(let pass=0;pass<3;pass++){
+   const next=[],n=knots.length
+   for(let j=0;j<n;j++){
+     const a=knots[(j+n-1)%n],b=knots[j],c=knots[(j+1)%n]
+     next.push(b.clone().multiplyScalar(.75).addScaledVector(a,.125).addScaledVector(c,.125),b.clone().lerp(c,.5))
+   }
+   knots=next
+ }
+ const curve=new T.CatmullRomCurve3(knots,true,'centripetal')
+curve.arcLengthDivisions=2048
  const length=curve.getLength(),m=new T.Matrix4(),up=new T.Vector3(0,1,0)
  const point=new T.Vector3(),forward=new T.Vector3(),right=new T.Vector3(),top=new T.Vector3(),ahead=new T.Vector3()
+const behind=new T.Vector3()
  function frame(u){
    u=T.MathUtils.euclideanModulo(u,1)
    curve.getPointAt(u,point);curve.getTangentAt(u,forward)
-   curve.getTangentAt((u+.036)%1,ahead)
+curve.getTangentAt((u+.025)%1,ahead)
+curve.getTangentAt((u+.975)%1,behind)
    right.crossVectors(up,forward).normalize()
-   const bank=T.MathUtils.clamp(ahead.dot(right)*.53,-.39,.39)
+const bank=.38*Math.tanh(ahead.sub(behind).dot(right)*1.08)
    right.applyAxisAngle(forward,-bank)
    top.crossVectors(forward,right)
    m.makeBasis(right,top,forward).setPosition(point)
  }
  const offset=(x,y,z=0)=>new T.Vector3(x,y,z).applyMatrix4(m).toArray()
- for(let i=0,last;i<=180;i++){
-   frame(i/180)
-   const rails=[offset(-.425,-.116),offset(.425,-.116),offset(0,-.377)]
-   if(i){
-    for(let j=0;j<3;j++)pole(base,j===2?red:gold,last[j],rails[j],j===2?.171:.096,1,7)
+// Build continuous sweeps from the very same banked sockets that place the bogies.
+for(const lateral of [-.425,.425,0]){
+ const samples=[]
+ for(let i=0;i<256;i++){
+   frame(i/256)
+   samples.push(new T.Vector3(lateral,lateral?-.116:-.377,0).applyMatrix4(m))
+ }
+ const path=new T.CatmullRomCurve3(samples,true,'centripetal')
+ path.arcLengthDivisions=2048
+ const rail=new T.Mesh(new T.TubeGeometry(path,448,lateral?.053:.089,lateral?10:12,true))
+ rail.userData.tint=new T.Color(lateral?gold:red);base.add(rail)
+}
+for(let i=1;i<=180;i++){
+ frame(i/180)
     if(i%2===0){
      pole(base,red,offset(-.61,-.19),offset(.61,-.19),.091)
      for(const d of [-1,1])light(...offset(.62*d,-.17),.115,i%6?cream:0xff7523)
     }
     if(i%9===0){
-     const [x,y,z]=rails[2]
+const [x,y,z]=offset(0,-.377)
      cyl(base,teal,x,y*.5,z,.144,y,1.12)
      cyl(base,gold,x,.143,z,.42,.286)
      for(const d of [-1,1])pole(base,0xb13a2a,[x,y*.71,z],offset(.42*d,-.183),.077)
     }
-   }
-   last=rails
  }
  box(base,0x774433,31.65,.29,27.52,5.2,.59,1.63)
- const train=[red,teal,0x254789].map(c=>seat(root,c))
+const train=[red,teal,0x284b99,0xe48224,0x95335e].map(c=>seat(root,c))
  const turn=group(root,bx,0,bz),hub=group(turn)
  const teas=group(root,-10.2,0,25.85),canopy=group(root,-10.2,0,25.85)
  for(const [p,r] of [[hub,2.85],[canopy,1.696]]){
@@ -200,6 +227,7 @@ export function carnival(parent,block,obstacle,sound){
  bulbs.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:true})
  let travel=0,speed=0,dock=0,theta=0,tea=0,ride='',click=0
  return {
+train,trackLength:length,
   board(id){ride=id;dock=1
    if(id==='coaster')travel=speed=click=0
    if(id==='balloons')theta=0
@@ -209,12 +237,12 @@ export function carnival(parent,block,obstacle,sound){
   update(dt,night,locked=()=>false){
    dock=Math.max(0,dock-dt)
    bulbs.material.color.setScalar(1.3+night*5.6)
-   const roll=dock&&ride==='coaster'?0:Math.sqrt(Math.max(6,19+12*(7.72-train[0].position.y)))
+const roll=dock&&ride==='coaster'?0:Math.sqrt(14+11.5*Math.max(0,7.83-train[0].position.y))
    speed=locked("coaster")?0:T.MathUtils.damp(speed,roll,1.65,dt)
-   travel+=speed*dt
+travel=(travel+speed*dt)%length
    if(ride==='coaster'&&Math.floor(travel/1.28)!==click){click=Math.floor(travel/1.28);sound('rail',speed*.095)}
    for(let i=0;i<train.length;i++){
-     frame((travel-i*1.52)/length)
+frame((travel-i*1.81)/length)
      train[i].position.copy(point);train[i].quaternion.setFromRotationMatrix(m)
    }
    if(!locked("balloons"))theta+=dt*(ride==='balloons'?(dock?0:.59):.29)

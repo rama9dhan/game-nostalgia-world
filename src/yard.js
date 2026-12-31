@@ -217,6 +217,14 @@ if(drop){
  }
  return {broom,phone,fly,launch,tick,perch,
   park,save:()=>({x:broom.x,z:broom.z,yaw:parkedYaw}),
+   cancelCall(){
+    if(!called&&!notice)return
+    called=false;started=-10
+    grip.position.copy(hook);grip.quaternion.copy(restQ);grip.scale.setScalar(1)
+    grip.updateWorldMatrix(true,true);cord()
+    if(notice&&notice.el.textContent===notice.text)notice.el.hidden=true
+    notice=null
+   },
   handset,get calling(){return called},
    call(t,hint){
     if(t-started<2.18)return

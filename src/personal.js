@@ -34,6 +34,7 @@ export function album(frames,canvas,cam,open){
   })
  }
  async function apply(i,blob,persist=false){
+if(closed||!frames[i])return
   const token=++current[i]
    let next=original[i],c
   if(blob){
@@ -59,6 +60,7 @@ export function album(frames,canvas,cam,open){
  }
  frames.forEach((_,i)=>access(i).then(blob=>{if(blob&&!current[i])return apply(i,blob)}).catch(()=>{}))
  function edit(panel,index){
+ if(closed||!frames[index])return
    panel.innerHTML=`<small>${tr('DINDING KAMAR','BEDROOM WALL')}</small><h2>${tr('Posterku','My posters')}</h2><nav></nav><p>${tr('Foto dipotong sesuai bingkai dan disimpan di perangkat ini.','Pictures are cropped to fit and saved on this device.')}</p><input type="file" accept="image/*" hidden><button data-pick>${tr('Pilih foto','Choose photo')}</button> <button data-restore>${tr('Foto awal','Restore original')}</button> <button data-dismiss>${tr('Selesai','Done')}</button><p role="status"></p>`
   const field=panel.querySelector('input'),message=panel.querySelector('[role=status]')
   panel.classList.add('printBook')

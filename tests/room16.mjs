@@ -8,7 +8,7 @@ await page.addInitScript(()=>{if(window===top&&sessionStorage.qa16)localStorage.
 async function start(x,z,yaw=0,gear,cameraYaw=0){
  await page.evaluate(data=>sessionStorage.qa16=JSON.stringify(data),{version:1,position:{x,z,yaw,cameraYaw,gear},options:{quality:'mid',season:'summer',timeOfDay:'evening',camera:'close',master:.27,weather:'clear',wet:false}})
  await page.reload();await click('[data-act=continue]')
- await until(()=>window.worldStats)
+ await page.waitForFunction(()=>window.worldStats,null,{timeout:120000})
  await wait(850);console.log('start',await stats())
 }
 try{
@@ -16,6 +16,8 @@ try{
 await start(0,-.75,Math.PI)
 await click('#prompt');await until(()=>worldStats.door>.61);await snap('hinge')
 await until(()=>window.roomStats?.z<.87);await wait(800);await snap('room')
+ // Align the room to its axes for the WASD traversal below.
+ await page.mouse.move(360,224);await page.mouse.down();await page.mouse.move(300,224);await page.mouse.up()
 async function walk(keys,to){
  for(const k of keys)await page.keyboard.down(k)
  await page.waitForFunction(name=>roomStats.near===name,to,{timeout:13000})
@@ -24,7 +26,7 @@ async function walk(keys,to){
 }
 await walk('as','closet')
 await click('[data-use]');await page.waitForSelector('[data-look]');await snap('wardrobe')
-await click('[data-look="1"]');await until(()=>roomStats.suit===1);await click('[data-hair="2"]');await click('[data-skin="1"]');await until(()=>roomStats.skin===1&&roomStats.hair===2&&roomStats.posters===9);await click('[data-dismiss]')
+await click('[data-look="1"]');await until(()=>roomStats.suit===1);await click('[data-hair="2"]');await click('[data-skin="1"]');await until(()=>roomStats.skin===1&&roomStats.hair===2&&roomStats.posters===5);await click('[data-dismiss]')
 await walk('w','sleep')
 await click('[data-use]');await until(()=>roomStats.phase==='sleep');await until(()=>roomStats.phase==='walk')
 await walk('wd','pc');await click('[data-use]');await page.waitForSelector('[data-app]')

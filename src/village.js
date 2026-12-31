@@ -5,11 +5,11 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const assets=new Map(),loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 
-export const interior=['Chair_2','Bookshelf','Bed_Single','Houseplant_3','Light_Desk','furniture-kit__desk','furniture-kit__computerScreen']
+export const interior=['arcadeseat','Bookshelf','Bed_Single','Light_Desk','furniture-kit__desk','furniture-kit__computerScreen']
 export function prepare(names){
  return Promise.all(names.map(n=>{
   if(!assets.has(n)){
-   const p=loader.loadAsync('/models/village/'+n+'.glb').then(g=>{
+   const p=loader.loadAsync((n==='arcadeseat'?'/models/':'/models/village/')+n+'.glb').then(g=>{
     const extras=[]
     g.scene.traverse(m=>{if(m.isLight||m.isCamera)extras.push(m)})
     extras.forEach(m=>m.removeFromParent())

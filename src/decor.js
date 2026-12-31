@@ -101,7 +101,7 @@ export function decor(scene){
   slab(comic,0xffedbd,0,0,.201,.304,.028,.018,.005)
  }
  // Fan sound is deliberately visual only. Its speed coasts down after switch-off.
- let spin=7,angle=.094,pitch=.317,joystick=[0,0],pointer
+ let spin=7,angle=-.539,pitch=.41,joystick=[0,0],pointer
  const pad=document.createElement('div');pad.className='roomStick';pad.innerHTML='<i></i>';document.getElementById('inside').append(pad)
  function stick(e){
   if(e.pointerId!==pointer)return
@@ -122,9 +122,9 @@ export function decor(scene){
  return {frames,fan:true,get angle(){return angle},get stick(){return joystick},update(cam,dt,hero,phase){
   spin=T.MathUtils.damp(spin,this.fan?9:0,2.8,dt);rotor.rotation.z+=dt*spin
   pad.hidden=phase!=='walk'
-  const dst=cam.aspect<1?Math.min(11.8,6.15/cam.aspect):6.57
+    const dst=Math.min(30,Math.max(7.1,9.9/cam.aspect))
   const x=Math.sin(angle),z=Math.cos(angle)
-  origin.set(hero.x*.187,1,hero.z*.19)
+    origin.set(hero.x*.112+.29*(1-T.MathUtils.smoothstep(cam.aspect,.55,1.25)),1.11,hero.z*.12)
   cam.position.set(origin.x+dst*x*Math.cos(pitch),origin.y+dst*Math.sin(pitch),origin.z+dst*z*Math.cos(pitch))
   cam.lookAt(origin)
   for(const o of scene.children)if(o!==hero&&o.isMesh){

@@ -121,6 +121,11 @@ export function cradle(root,joints) {
       const land=bike.landing,shift=cabExit?exit:M.smoothstep(exit,.31,.93)
       point.x=M.lerp(point.x,land.x,shift)
       point.z=M.lerp(point.z,land.z,shift)
+    if(cabExit){
+      // Pass forward of the closed passenger door, then settle on the seat.
+      const aisle=.207*Math.sin(Math.PI*shift)
+      point.x+=aisle*Math.sin(frame.rotation.y);point.z+=aisle*Math.cos(frame.rotation.y)
+    }
       point.y+=(cabExit?.012:.069)*Math.sin(Math.PI*shift)-.155*shift
     }
     root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
@@ -155,7 +160,7 @@ if(!i&&!cabExit){
         pin.lerp(check,alpha)
 if(i||cabExit){
           const arc=Math.sin(alpha*Math.PI)
-          pin.x+=(cabExit?.04:.21)*arc*Math.sin(yaw);pin.z+=(cabExit?.04:.21)*arc*Math.cos(yaw);pin.y+=(cabExit?.105:.251)*arc
+          pin.x+=(cabExit?.107:.21)*arc*Math.sin(yaw);pin.z+=(cabExit?.107:.21)*arc*Math.cos(yaw);pin.y+=(cabExit?.105:.251)*arc
         }
       }else if(!i&&bike.rest>0){
         const r=bike.rest
@@ -460,8 +465,9 @@ target.x-=above?.105:.02
       delay=M.damp(delay,shoulders.y,17,dt)
       if(delay<.4)delay=shoulders.y
       anchor.set(shoulders.x*.55+.009*energy*Math.sin(phase),
-        shoulders.y-.129-.148*bend+settle+.24*(delay-shoulders.y),
-        shoulders.z+.277+.014*bend+.006*energy*Math.cos(phase))
+        shoulders.y-.081-.148*bend+settle+.24*(delay-shoulders.y),
+        shoulders.z+.236+.014*bend+.006*energy*Math.cos(phase))
+if(state.wild==='crab')anchor.set(shoulders.x*.5,shoulders.y-.215-.115*bend,shoulders.z+.23)
       if(state.wild==='hen')anchor.set(shoulders.x*.35,shoulders.y-.213+.16*(delay-shoulders.y)-.117*bend,shoulders.z+.229+.005*Math.cos(phase)*energy)
       if(state.wild==='bird')anchor.set(-.194,.935,.294)
       if(state.catCam)anchor.set(.153,shoulders.y-.093+.004*Math.sin(phase),shoulders.z+.294)
@@ -475,8 +481,11 @@ target.x-=above?.105:.02
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
         if((state.selfie&&!state.catCam||state.pet||state.wild==='bird')&&s>0)continue
-      const carryCat=state.grip>.72&&!state.item&&!state.wild&&!state.phone&&!state.catCam&&!state.drive&&!state.pat
-      target.set(s*(carryCat?.135:.124),carryCat?-.119:-.099+(s>0?.011:0),.019-s*.008)
+      const carryCat=state.grip>.035&&!state.item&&!state.wild&&!state.phone&&!state.catCam&&!state.drive&&!state.pat
+const cupped=carryCat||state.wild==='crab'
+target.set(s*.124,-.099+(s>0?.011:0),.019-s*.008)
+if(carryCat)target.set(s*(s>0?.133:.111),s>0?-.071:-.112,s>0?.018:-.019)
+if(state.wild==='crab')target.set(s*.094,-.009,.018)
         if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)
         if(device.visible)target.set(s*.107,-.033,-.046)
@@ -492,7 +501,7 @@ target.x-=above?.105:.02
           target.set(-.025,.051+.008*Math.cos(state.pet*20),-.155+.039*Math.sin(state.pet*19))
             .applyQuaternion(root.quaternion).add(state.pat)
         }
-        pole.set(s*.51,-.86,-.64).applyQuaternion(root.quaternion)
+        pole.set(s*(cupped?.69:.51),cupped?-.67:-.86,cupped?-1.03:-.64).applyQuaternion(root.quaternion)
         if(device.visible&&(!state.catCam||s<0)){
           save(side.hand)
           device.localToWorld(side.pin.set(.075*s,0,0))
@@ -505,9 +514,9 @@ target.x-=above?.105:.02
         const hand=bone(n+'Hand')
         save(hand)
         hand.parent.getWorldQuaternion(wristSpace).invert()
-      if(carryCat){
-       orientation.copy(root.quaternion).multiply(delta.setFromAxisAngle(up,s*Math.PI*.5))
-       orientation.multiply(turn.setFromAxisAngle(axis,-Math.PI*.5))
+if(cupped){
+       orientation.copy(root.quaternion).multiply(delta.setFromAxisAngle(up,s*(Math.PI*.5+.15)))
+       orientation.multiply(turn.setFromAxisAngle(axis,-Math.PI*.5+(carryCat&&s>0?.61:.22)))
        hand.quaternion.slerp(orientation.premultiply(wristSpace),grip)
        fitted[s>0?0:1]=.4
        continue

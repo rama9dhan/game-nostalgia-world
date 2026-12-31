@@ -42,11 +42,11 @@ export function doorPair(frame){
   panels.push({h,side,dir})
  }
  const ss=T.MathUtils.smoothstep
- return function pose(u,side){
+ return function pose(u,side,both=false){
   let open=0
   for(let i=0;i<4;i++){
    const p=panels[i],v=u-(p.dir>0?.027:0)
-   const k=p.side===side&&u<1?ss(v,.046,.305)-ss(v,.69,.954)+.022*Math.sin(Math.PI*ss(v,.285,.4))+.019*Math.sin(Math.PI*ss(v,.94,.973)):0
+   const k=(p.dir<0||both)&&p.side===side&&u<1?ss(v,.046,.305)-ss(v,.69,.954)+.022*Math.sin(Math.PI*ss(v,.285,.4))+.019*Math.sin(Math.PI*ss(v,.94,.973)):0
    p.h.rotation.y=p.side*p.dir*1.47*k
    open=Math.max(open,k)
   }

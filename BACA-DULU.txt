@@ -1,4 +1,4 @@
-GAME NOSTALGIA WORLD    /    V25
+GAME NOSTALGIA WORLD    /    V26
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,7 +8,18 @@ GAME NOSTALGIA WORLD    /    V25
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Coba di V25
+Coba di V26
+
+- Dekati kepiting yang berjalan di pasir pantai. Tekan E untuk mengangkat,
+  lalu tekan F untuk melepasnya saat berada di atas pasir. Di HP, gunakan
+  tombol aksi dan Turunkan.
+- Lihat rangkaian lima gerbong Kereta Langit di Pasar Malam. Coba kamera POV.
+- Pintu Ajaib berwarna hijau dengan bintang kuning ada di sebelah pintu
+  keluar kamar. Seret layar untuk melihat lemari dan poster.
+- Susuri tepi kanal dekat jembatan dan mampir ke halaman Pos Ronda.
+  Coba menyelam di pantai barat untuk melihat terumbu dari jauh.
+
+Kontrol lainnya
 
 - Sapu Terbang melayang di kanan halaman Rumahku. Dekati dengan tangan kosong
   dan tekan E. Gunakan WASD atau analog untuk bergerak. Spasi naik, Shift

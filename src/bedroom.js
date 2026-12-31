@@ -1,3 +1,4 @@
+import {skyPaper,playroom} from './room26.js'
 import {tr} from './island-language.js'
 import {records} from './storage.js'
 import {outfits,appearance,complexions,hairColors} from './wardrobe.js'
@@ -18,7 +19,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,38)
  const r=new T.WebGLRenderer({antialias:true})
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
- r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.03
+ r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.99
  el.prepend(r.domElement)
  const wood=0x975433,dark=0x593628,cream=0xfce5b7
  const sun=new T.DirectionalLight(0xffce84,2.3),lamp=new T.PointLight(0xffbc68,3,4),hemi=new T.HemisphereLight(0xffe9ce,0xc47e61,1.48)
@@ -32,10 +33,23 @@ export async function bedroom(data,save,done,wear=()=>{}){
  scene.add(sun,lamp,hemi)
  function light(){
   const night=opt.timeOfDay==='night',gold=opt.timeOfDay==='evening'
-  scene.background=new T.Color(night?0x1c253e:gold?0x8a5244:0xeab673)
+    scene.background?.dispose()
+    scene.background=tex((ctx,w,h)=>{
+      const gradient=ctx.createRadialGradient(w*.5,h*.41,8,w*.5,h*.43,w*.74)
+      const colors=night?['#475879','#253050','#111733']:gold?['#ffc886','#bf6850','#613244']:['#fff6d5','#f0bf8d','#bc725b']
+      colors.forEach((color,i)=>gradient.addColorStop(i*.5,color))
+      ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
+      ctx.fillStyle='#fff9db29'
+      for(let i=0;i<77;i++){
+        const x=(i*173.6)%w,y=(i*93.4)%h,d=1.4+i%4
+        ctx.beginPath()
+        for(let j=0;j<8;j++){const a=j*Math.PI*.25,r=j%2?d*.31:d;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}
+        ctx.closePath();ctx.fill()
+      }
+    },512,512)
   hemi.intensity=night?.56:1.52;sun.intensity=night?.36:gold?1.25:1.68
   sun.color.setHex(night?0x7ba9ff:gold?0xffa05c:0xffe1a6)
-  lamp.intensity=night?4.8:1.28;warm.intensity=night?1.6:gold?18:11.8
+  lamp.intensity=night?4.8:1.28;warm.intensity=night?1.6:gold?10.4:7.1
  }
  light()
  const tile=tex((c,w,h)=>{
@@ -53,10 +67,11 @@ export async function bedroom(data,save,done,wear=()=>{}){
  slab(scene,dark,0,-.07,2.37,6,.13,.072)
  slab(scene,dark,0,.12,-2.27,6,.24,.08)
  slab(scene,dark,-2.89,.12,0,.08,.24,4.75)
- slab(scene,cream,0,1.68,-2.4,6,.01+3.34,.15)
+const paper=skyPaper()
+ slab(scene,paper,0,1.68,-2.4,6,.01+3.34,.15)
  const trim=0x8b5131
  for(let i=0;i<18;i++)slab(scene,i%2?wood:trim,.12+i*.16,.44,-2.298,.156,.86,.06)
- slab(scene,cream,-3,1.67,0,.14,3.36,4.8)
+ slab(scene,paper,-3,1.67,0,.14,3.36,4.8)
  for(const x of [-2.92,0,2.93])slab(scene,dark,x,1.7,-2.22,.17,3.45,.2)
  slab(scene,dark,0,3.31,-2.18,6.15,.22,.26)
  const view=new T.TextureLoader().load('/hills-day.webp')
@@ -76,7 +91,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  const halo=new T.Sprite(new T.SpriteMaterial({map:glow,transparent:true,opacity:.43,depthWrite:false,blending:T.AdditiveBlending}))
  halo.position.set(-1.34,2.12,-1.93);halo.scale.set(4.9,3.94,1);scene.add(halo)
  const sunpatch=tex((c,w,h)=>{
-  c.filter='blur(9px)';c.fillStyle='#ffe6a688'
+  c.filter='blur(9px)';c.fillStyle='#ffe6a661'
   for(let i=0;i<6;i++)for(let j=0;j<5;j++)c.fillRect(28+i*77,24+j*92,62,80)
  },512,512)
  const patch=mesh(scene,new T.PlaneGeometry(2.36,2.81),new T.MeshBasicMaterial({map:sunpatch,blending:T.AdditiveBlending,transparent:true,depthWrite:false}),-.63,.034,.72)
@@ -177,7 +192,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  slab(scene,cream,1.07,.808,-1.296,.62,.067,.237)
  for(let i=0;i<12;i++)for(let j=0;j<4;j++)slab(scene,0xa59b86,.815+i*.046,.851,-1.37+j*.047,.039,.018,.039,.004)
  model(scene,'Light_Desk',.28,.78,-1.72,.34,.51,.4)
- model(scene,'Chair_2',1.05,0,-.69,.62,.92,.57,Math.PI)
+model(scene,'arcadeseat',1.05,0,-.69,.686,1.244,.664,Math.PI)
  model(scene,'Bookshelf',2.5,0,-1.87,.86,1.98,.52)
  for(const y of [.17,.62,1.05,1.46])for(let j=0;j<7;j++)
   slab(scene,[0xa23523,0xffdc85,0x296f6c,0x33457a][j%4],2.19+.102*j,y+.155,-1.664,.094,.27+.081*Math.sin(j),.24)
@@ -185,42 +200,23 @@ export async function bedroom(data,save,done,wear=()=>{}){
   slab(scene,dark,x,2,-1.83,.142,.046,.14)
   mesh(scene,new T.CylinderGeometry(.111,.027,.247,12),0xefad2b,x,2.143,-1.83)
  }
- model(scene,'Houseplant_3',2.62,0,.41,.45,.65,.42)
- const custom=[]
  const sideWall=new T.Group(),frontWall=new T.Group(),doorway=new T.Group(),leaf=new T.Group()
  scene.add(sideWall,frontWall,doorway)
- slab(sideWall,cream,3,1.67,-.82,.13,3.34,3.16)
- slab(sideWall,cream,3,1.67,2.17,.13,3.34,.46)
- slab(sideWall,cream,3,2.82,1.35,.13,1.05,1.24)
- slab(frontWall,cream,0,1.68,2.43,6,3.36,.11)
- for(let j=0;j<2;j++){
-  const parent=j?frontWall:sideWall
-  for(let i=j?0:1;i<5;i++){
-   const a=new T.Group();parent.add(a)
-   a.position.set(j?-2.3+i*1.14:2.902,1.8+.24*Math.sin(i*2),j?2.33:-1.94+i*.56)
-   a.rotation.y=j?Math.PI:-Math.PI/2
-   const w=j?.88:.44
+ slab(sideWall,paper,3,1.67,-.82,.13,3.34,3.16)
+ slab(sideWall,0x71bcdd,3,1.67,2.17,.13,3.34,.46)
+ slab(sideWall,0x71bcdd,3,2.82,1.35,.13,1.05,1.24)
+ slab(frontWall,paper,0,1.68,2.43,6,3.36,.11)
+for(let i=0;i<5;i++){
+ const a=new T.Group();frontWall.add(a)
+ a.position.set(-2.3+i*1.14,1.8+.24*Math.sin(i*2),2.33)
+ a.rotation.y=Math.PI
+ const w=.88
    slab(a,dark,0,0,0,w,1.07,.06)
    slab(a,0xffedcb,0,0,.04,w-.054,.98,.04)
-   if(!j){
-    const title=['','KAMPUNG','BALAP','KETAPEL','PLETOKAN'][i]
-    const thumb=tex((c,w,h)=>{
-     c.fillStyle=['','#147972','#c2451b','#395383','#82242c'][i];c.fillRect(0,0,w,h)
-     c.fillStyle='#fff4bf';c.textAlign='center';c.font='900 56px Nunito';c.fillText(title,w/2,100,w-48)
-     c.save();c.beginPath();c.arc(w/2,440,213,0,Math.PI*2);c.clip();c.fillStyle='#ffe19b';c.fillRect(0,0,w,h);c.restore()
-     c.fillStyle='#fff2ba';c.font='900 88px Nunito';c.fillText('0'+i,w/2,878)
-    },512,1024)
-    new T.TextureLoader().load('/'+['','rumahku','mini4wd-sketch','ketapel-sketch','pletokan-sketch'][i]+'.webp',map=>{
-     const c=thumb.image.getContext('2d');c.save();c.beginPath();c.arc(256,440,207,0,Math.PI*2);c.clip();c.drawImage(map.image,48,232,416,416);c.restore();thumb.needsUpdate=true;map.dispose()
-    })
-    const sheet=mesh(a,new T.PlaneGeometry(.366,.868),new T.MeshStandardMaterial({map:thumb}),0,0,.067)
-    sheet.name=title;custom.push(sheet);continue
-   }
    slab(a,[0x3d88ab,0xe7753d,0x347467,0x975343,0xf4b755][i],0,.09,.073,w-.11,.66,.03)
    mesh(a,new T.CircleGeometry(w*.215,18),0xffce75,.012,.14,.094)
    for(let y=0;y<2;y++)slab(a,dark,0,-.318-y*.067,.08,w*(.65-.14*y),.02,.021)
   }
- }
  doorway.position.set(2.91,0,1.34);doorway.rotation.y=-Math.PI/2
  slab(doorway,0x080505,0,1.16,0,1.24,2.32,.072)
  for(const s of [-1,1])slab(doorway,dark,s*.629,1.16,.048,.114,2.34,.158)
@@ -233,7 +229,8 @@ export async function bedroom(data,save,done,wear=()=>{}){
  }
  mesh(leaf,new T.SphereGeometry(.069,14,9),0xf4c060,-1.018,1.043,.108)
  const magic=new T.Group();scene.add(magic)
- magic.position.set(-.232,0,-1.521)
+magic.position.set(2.815,0,-.018);magic.rotation.y=-Math.PI/2
+playroom(scene,magic)
  for(const s of [-1,1])slab(magic,0x157974,s*.507,1.09,0,.097,2.18,.18)
  slab(magic,0x4ae2d2,0,2.174,0,1.133,.125,.18)
  slab(magic,0x28a49f,0,1.083,-.03,.974,2.08,.114)
@@ -241,7 +238,6 @@ export async function bedroom(data,save,done,wear=()=>{}){
  mesh(magic,new T.SphereGeometry(.064,20,12),0xffbc49,.35,1.011,.124)
  const room=decor(scene)
  let chosen=0,notice=0
- room.frames.push(...custom)
  const photos=album(room.frames,r.domElement,cam,i=>{
   if(phase==='walk'){chosen=i;near='poster';use()}
  })
@@ -258,7 +254,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  }
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
- const targets={portal:[-.104,-.663],exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1.04,.162],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
+ const targets={portal:[2.227,.135],exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1.04,.162],pc:[1.05,-.1],comics:[1.878,-.573],fan:[-1,.95],poster:[-.88,.79]}
  const names={portal:opt.lang==='en'?'Magic Door':'Pintu Ajaib',exit:'Ke kampung',closet:'Ganti outfit',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
  function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){
@@ -335,20 +331,18 @@ export async function bedroom(data,save,done,wear=()=>{}){
     ;[x,z]=[x*Math.cos(a)+z*Math.sin(a),z*Math.cos(a)-x*Math.sin(a)]
     if(t<.58&&!x&&!z)z=-1
    }
-   if(dest==='exit'&&pos.x>1.6&&pos.z<.9)pos.x=Math.min(pos.x,1.73)
-   if(dest){
-    x=targets[dest][0]-pos.x;z=targets[dest][1]-pos.z
-    if(dest==='exit'&&pos.z<1.02)x=Math.min(x,1.68-pos.x)
-    if(dest==='comics'&&pos.z>-.36){x=1.786-pos.x;if(pos.x<1.61)z=.019-pos.z}
-    if(dest!=='comics'&&pos.x>1.92&&pos.z<-.16)z=0
-    if(pos.z<-.17&&pos.x<.54&&targets[dest][0]>.54)z=.01-pos.z
-    if(dest==='sleep'&&pos.x>1.51&&pos.z<-.17)z=.01-pos.z
+if(dest){
+ x=targets[dest][0]-pos.x;z=targets[dest][1]-pos.z
+ // Use the aisle in front of the desk to reach either side.
+ if((pos.x<.55&&targets[dest][0]>1.55||pos.x>1.55&&targets[dest][0]<.55)&&pos.z<.037){x=0;z=.12-pos.z}
+ else if(dest==='comics'&&pos.x<1.69){x=1.83-pos.x;z=.098-pos.z}
+ else if(dest==='sleep'&&pos.z<-.17)z=.1-pos.z
    }
    const d=Math.hypot(x,z)
    if(d>.06){
     const rate=Math.min(dt*2,d)/d
     const u=T.MathUtils.clamp(pos.x+x*rate,-1.05,2.61),v=T.MathUtils.clamp(pos.z+z*rate,-.71,2.07)
-    const free=(x,z)=>Math.hypot(x-2.32,z-.125)>.418&&!(Math.abs(x-1.05)<.51&&z<-.17)&&!(x>1.67&&x<2.19&&z<-.67)
+    const free=(x,z)=>!(x>2.422&&z<.747)&&!(x>2.025&&z<-.343)&&!(Math.abs(x-1.05)<.51&&z<-.17)&&!(x>1.67&&x<2.19&&z<-.67)
     if(free(u,pos.z))pos.x=u
     if(free(pos.x,v))pos.z=v
    }
@@ -362,7 +356,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
     ctl.firstChild.textContent=names[near]||''
     action.disabled=!near
    }
-   if(dest&&d<.08)use()
+    if(dest&&d<.08){use();if(closed)return}
   }else if(phase==='exit'){
    const k=T.MathUtils.smoothstep(time,.18,1.12)
    leaf.rotation.y=1.42*T.MathUtils.smoothstep(time,0,.66)
@@ -394,14 +388,15 @@ export async function bedroom(data,save,done,wear=()=>{}){
   const side=Math.sin(room.angle),front=Math.cos(room.angle)
   sideWall.visible=side<.01
   doorway.visible=side<.72||phase==='exit'
+magic.visible=side<.72
   frontWall.visible=front<.03
-  if(location.search.includes('stats'))window.roomStats={posters:room.frames.length,hair:opt.avatar.hairColor,skin:opt.avatar.skin,near,suit:opt.avatar.suit,phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
+  if(location.search.includes('stats'))window.roomStats={chair:'arcadeseat',portal:targets.portal,posters:room.frames.length,hair:opt.avatar.hairColor,skin:opt.avatar.skin,near,suit:opt.avatar.suit,phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
   halo.visible=patch.visible=opt.timeOfDay!=='night';r.render(scene,cam);raf=requestAnimationFrame(loop)
  }
  function finish(result=false){
   if(closed)return
   closed=true;photos.close();controller.abort();cancelAnimationFrame(raf);hero.dispose()
-  disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(result)
+  scene.background?.dispose();sun.shadow.dispose();warm.shadow.dispose();disposeScene(scene);r.dispose();el.remove();delete window.roomStats;done(result)
  }
  function back(){if(phase==='inspect'){q('#readable')?.remove();phase='walk';ctl.hidden=false}else if(phase==='pc')stand();else if(phase==='walk'){dest='exit';if(pos.x>2.22&&pos.z>1.12){near='exit';use()}}}
  on('keydown',e=>{if(phase!=='walk')return
