@@ -152,7 +152,6 @@ export function shoreline(parent){
    if(!r)this.speed=0
    if(!r&&!d){this.effort=0;this.lastLand={x,z,yaw};return yaw}
    player.contact.visible=false
-   if(!r)this.swimmer={x,z,yaw}
    const boat=r?.id==='boat'
    state.water=r?.id||'swim';this.effort=T.MathUtils.damp(this.effort,T.MathUtils.smoothstep(speed,.09,1.62),3.75,dt)
    // Integrate the stroke instead of multiplying the global clock by speed.
@@ -173,11 +172,11 @@ export function shoreline(parent){
     }
    }else player.root.position.y=T.MathUtils.lerp(player.root.position.y,base-.931+.026*sin(this.stroke*2-.25)+.012*sin(this.stroke-.36)+.162*this.effort+.041*state.inhale,d)
    state.waterLevel=base-player.root.position.y
-   spent+=dt*(.21+speed)
-   if(spent>(r?.17:.29)){
+      if(r)spent+=dt*(.21+speed)
+      if(r&&spent>.17){
     spent=0
     for(const side of [-1,1]){
-     const u=(boat?.53:.193)*side,v=boat?1.36:r?.68:.04
+          const u=(boat?.53:.193)*side,v=boat?1.36:.68
      Object.assign(pool[cursor++%pool.length],{age:0,x:x+cos(yaw)*u-sin(yaw)*v,z:z-sin(yaw)*u-cos(yaw)*v,yaw,side})
     }
    }
@@ -195,14 +194,14 @@ export function shoreline(parent){
    let count=0
    for(const p of pool){
     p.age+=dt
-    if(p.age>.88)continue
+      if(!this.riding||p.age>.88)continue
     const k=p.age/.88,a=p.x+cos(p.yaw)*k*p.side*.48,b=p.z-sin(p.yaw)*k*p.side*.48
     obj.position.set(a,waterY(a,b,t)+.042,b)
     obj.rotation.z=p.yaw+p.side*1.44+p.age*.32
     obj.scale.setScalar(Math.sin(k*PI)**.53*(.12+.18*k))
     obj.updateMatrix();foam.setMatrixAt(count++,obj.matrix)
    }
-   if(fly&&fly.y<5&&beach(x,z)<-.17){
+   if(fly&&!fly.broom&&fly.y<5&&beach(x,z)<-.17){
      const strength=fly.rpm*(1-T.MathUtils.smoothstep(fly.y,.4,5))
      for(let i=0;i<10&&count<foam.instanceMatrix.count;i++){
        const k=(t*1.49+.1*i)%1,a=i*1.934+t*.51,r=k*1.51*strength
@@ -216,9 +215,9 @@ export function shoreline(parent){
    foam.count=count;foam.instanceMatrix.needsUpdate=!!count
    spray.count=0
    const r=this.riding
-   if(this.active&&(r||this.swimmer)){
-    const {x,z,yaw}=r||this.swimmer
-    const power=r?Math.min(1,this.speed/5):.22
+    if(this.active&&r){
+       const {x,z,yaw}=r
+       const power=Math.min(1,this.speed/5)
     const rows=r?64:18
     for(let i=0;i<rows&&power>.025;i++){
      const side=i%2?1:-1,h=(t*(2.01+(i%7)*.06)+i*.618)%1

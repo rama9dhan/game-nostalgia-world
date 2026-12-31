@@ -1,3 +1,4 @@
+import {tr} from '../island-language.js'
 import './pencil.css'
 import { selectCourse, nostalgia, MAPS } from './track.js'
 import {
@@ -382,7 +383,7 @@ export function mount(root, opt, exit, win, tour, model) {
     state = 'lost'
     cancelAnimationFrame(raf)
     pages.innerHTML =
-      '<div class="sheet card">Graphics context lost. Reopen to retry.<button data-do="exit">Back to World</button></div>'
+      '<div class="sheet card">'+tr('Tampilan terhenti. Buka ulang untuk mencoba lagi.','Graphics context lost. Reopen to retry.')+'<button data-do="exit">'+tr('Kembali ke Dunia','Back to World')+'</button></div>'
   }
   function frame(now) {
     input.poll()
@@ -425,7 +426,7 @@ export function mount(root, opt, exit, win, tour, model) {
               manga.boost(accent, tour ? (tour.en ? 'NITRO!!' : 'NGEBUT!!') : 'BOLT!!')
               sound.playBoost()
             } else if (ev.type === 'lap' && r.mode === 'endless') {
-              notice = `+12 koin (Lap ${ev.lap})`
+      notice = tr('+12 koin (Putaran '+ev.lap+')','+12 coins (Lap '+ev.lap+')')
               until = r.time + 1.8
               sound.beep(true)
             }

@@ -84,3 +84,7 @@ https://www.aquariumofpacific.org/onlinelearningcenter/species/mandarin_goby
 ### V20 · Permukiman karang
 
 [Rock 01](https://polyhaven.com/a/rock_01) dari Poly Haven (CC0), tekstur batu. Versi runtime memakai intensitas abu-abu 256 × 256 dalam WebP. Model dan ornamen rumah dibangun secara prosedural dari referensi ilustrasi yang disediakan pemilik proyek.
+
+### V24 · Penerbangan dan terumbu
+
+Sapu Lidi, Telepon Umum Koin, Moorish Idol, kepe-kepe, injel regal dan chromis dibuat khusus untuk proyek ini dengan Blender dan tekstur prosedural. Proporsi serta detail memakai tiga lembar referensi milik pengguna. Ekspor akhir memakai Meshopt dan WebP. Tidak ada foto referensi maupun video yang disertakan di dalam game.

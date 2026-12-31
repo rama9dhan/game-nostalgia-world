@@ -76,7 +76,7 @@ export function horizon(){
    float dip=clamp(cameraPosition.y*.00056,0.,.029);
    float elevation=v.y+dip;
    float coastLight=1.-.57*uClouds.x;
-   vec3 sea=mix(mix(vec3(.165,.519,.89),vec3(.42,.205,.145),uMix),vec3(.018,.041,.086),smoothstep(.22,1.,uNight))*.84*coastLight;
+  vec3 sea=mix(mix(vec3(.401,.768,.975),vec3(1.,.459,.211),uMix),vec3(.043,.103,.22),smoothstep(.22,1.,uNight))*.84*coastLight;
    if(elevation<.14){
      float streak=noise(vec2(axis.x*73.+axis.y*98.+t*.08,elevation*1235.+t*.36));
      vec3 distant=sea*(1.+(.059*streak+.064*billow)*(1.-smoothstep(.0,.078,-elevation)));

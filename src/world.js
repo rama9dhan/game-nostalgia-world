@@ -1,3 +1,5 @@
+import {yard} from './yard.js'
+import {prepareProps} from './props24.js'
 import {cinema} from './cinema.js'
 import {balloonSite} from './island.js'
 import {carnival,stations} from './carnival.js'
@@ -42,11 +44,11 @@ import { createPass } from './renderer.js'
 import { cameraRig } from './camera.js'
 import { evening } from './evening.js'
 import { fields, landmarks } from './sawah.js'
-import {rotorWind,sightline} from './land.js'
+import {rotorWind} from './land.js'
 import {shadow, loadArt as loadTextures, paint, batchScenery, atlas } from './art.js'
 export const loadArt = (progress=()=>{}) => {
  let count=0
- return Promise.all([Promise.all([loadTextures(),loadSurfaces()]),preloadPlayer(),loadSet(),Promise.all([loadCats(),prepare(['mini-skate__skateboard','mini-arcade__arcade-machine','mini-arcade__air-hockey'])])].map(p=>p.then(()=>progress(15+(++count)*18))))
+ return Promise.all([Promise.all([loadTextures(),loadSurfaces(),prepareProps()]),preloadPlayer(),loadSet(),Promise.all([loadCats(),prepare(['mini-skate__skateboard','mini-arcade__arcade-machine','mini-arcade__air-hockey'])])].map(p=>p.then(()=>progress(15+(++count)*18))))
 }
 import { details } from './details.js'
 import { places } from './places.js'
@@ -65,7 +67,7 @@ import { icon, menu } from './menu.js'
 import { exprNames } from './wardrobe.js'
 export function createWorld(opt, callbacks) {
   const scene = new T.Scene(),
-    cam = new T.PerspectiveCamera(47, 1, 0.052, 160)
+    cam = new T.PerspectiveCamera(47, 1, 0.052, 450)
   const renderer = new T.WebGLRenderer({
     antialias: true,
     alpha: false,
@@ -75,7 +77,7 @@ export function createWorld(opt, callbacks) {
   // Draw nearby opaque surfaces first, so occluded stalls skip fragment work.
   renderer.setOpaqueSort((a,b) => a.groupOrder-b.groupOrder || a.renderOrder-b.renderOrder || a.z-b.z || a.id-b.id)
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.067
+  renderer.toneMappingExposure = 1.04
   renderer.outputColorSpace = T.SRGBColorSpace
   const canvas = renderer.domElement
   canvas.id = 'game'
@@ -162,6 +164,7 @@ export function createWorld(opt, callbacks) {
 
   const actors = new T.Group()
   scene.add(actors)
+  const extras=yard(actors,block,obstacle,set.floorY,callbacks.effect)
   const midway=carnival(actors,block,obstacle,callbacks.effect)
   const sea=shoreline(actors)
   let vault=null
@@ -427,8 +430,10 @@ export function createWorld(opt, callbacks) {
   function brake(down){
     bike.brake=down&&bike.mounted
   }
-  addEventListener('keyup',e=>{if(e.code==='KeyX')brake(false)})
-  addEventListener('blur',()=>brake(false))
+  const aimEvents=new AbortController()
+  const aimOptions={signal:aimEvents.signal}
+  addEventListener('keyup',e=>{if(e.code==='KeyX')brake(false)},aimOptions)
+  addEventListener('blur',()=>brake(false),aimOptions)
   let crossing=null,stepHeight=null
   const activities = [mini, clash, ...games, ...tokoSpots]
   const markers = gameMarkers(actors, cam, prompt, [...activities,...visits.filter(o=>o.id==='ketapel')])
@@ -583,8 +588,8 @@ export function createWorld(opt, callbacks) {
   const propeller=copter(actors),windKite=kite(actors)
   actors.traverse(o=>o.layers.mask=actors.layers.mask)
   let reef,immersed=false,wasPov=false
-  const vertical=heights(hud,walkable,set.floorY,solids,toggleTravel)
-  function toggleTravel(){
+  const vertical=heights(hud,walkable,set.floorY,solids,toggleTravel,aimOptions)
+  function toggleTravel(broom=false){
     if(!running||preview||wheel.active||crossing||vault||stepOn||sea.riding||gear.busy||gear.petting)return
     if(vertical.flight){vertical.land();return}
     if(vertical.dive){vertical.dive.exit=true;return}
@@ -598,7 +603,10 @@ export function createWorld(opt, callbacks) {
     if(sea.active){
      if(sea.depth<.32){hint.hidden=false;hint.textContent=tr('Berenang sedikit lebih jauh ×','Swim a little farther out ×');return}
      vertical.submerge()
-    }else vertical.launch(x,z,yaw)
+    }else {
+      vertical.launch(x,z,yaw)
+      if(broom===true)extras.launch(vertical.flight,gear.cat)
+    }
   }
   const wheel=passenger(hud,cam,set.spin,say,getOff,capturePolaroid,()=>callbacks.open('pause'),midway,()=>callbacks.open('phone'))
   function getOff(){
@@ -623,22 +631,22 @@ export function createWorld(opt, callbacks) {
       if (!near && toys.held) toggle(toys.held)
       else use(near)
     }
-  })
-  // Use the existing click path for mouse, touch and accessible activation.
+  },aimOptions)
+  // Capture the release even when a thumb slides past the action button.
   // Keyboard actions outside the elemental mode still fire on keydown.
-  const aimEvents=new AbortController()
-  const aimOptions={signal:aimEvents.signal}
   const mayAim=()=>running&&!rig.filming&&!rig.clean&&torchReady()&&near?.kind==='fuel'
-  let aimPointer=null,armClick=false
+  let aimPointer=null
   for(const button of [action,prompt])button.addEventListener('pointerdown',e=>{
     if(e.button!==0||!mayAim()||aimPointer!==null)return
-    armClick=false
-    if(fire.beginAim(e.pointerId))aimPointer=e.pointerId
+    if(fire.beginAim(e.pointerId)){
+      aimPointer=e.pointerId
+      if(button.hasPointerCapture(e.pointerId)||e.isTrusted)try{button.setPointerCapture(e.pointerId)}catch{}
+    }
   },aimOptions)
   function liftPointer(e){
     if(e.pointerId!==aimPointer)return
     aimPointer=null
-    armClick=fire.endAim(e.pointerId)&&e.type==='pointerup'&&mayAim()
+    if(fire.endAim(e.pointerId)&&e.type==='pointerup'&&mayAim())use(near)
   }
   addEventListener('pointerup',liftPointer,aimOptions)
   addEventListener('pointercancel',liftPointer,aimOptions)
@@ -646,11 +654,11 @@ export function createWorld(opt, callbacks) {
     if(fire.endAim(e.code)&&mayAim())use(near)
   },aimOptions)
   function clearAim(){
-    aimPointer=null;armClick=false;fire.cancelAim()
+    aimPointer=null;fire.cancelAim()
   }
   addEventListener('blur',clearAim,aimOptions)
   addEventListener('keydown', (e) => {
-    if(theater.active){if(e.code==='Escape')theater.close();return}
+    if(theater.active)return
     if (!running || preview || e.ctrlKey || e.metaKey || rig.filming) return
     if(!wheel.active&&vertical.key(e))return
     if(e.repeat)return
@@ -680,7 +688,7 @@ export function createWorld(opt, callbacks) {
     if (e.code === 'KeyG' && near?.kind === 'pet' && eligible(near)) toggle(near)
     if (e.code === 'KeyP' && near?.rig && (near.kind === 'cat' || near.kind === 'pet')) pet(near)
     if(e.code==='KeyR')rig.command('reset',yaw)
-  })
+  },aimOptions)
   let oldW = 0,
     oldH = 0
   let renderRatio=1,adaptive=1,windowMs=0,windowCount=0,steady=0
@@ -717,12 +725,13 @@ export function createWorld(opt, callbacks) {
     }
   }
   const recover=()=>resize(true)
-  addEventListener('nostalgia-layout', recover)
+  addEventListener('nostalgia-layout',recover,aimOptions)
   const distance = (o) => Math.hypot(o.x - x, o.z - z)
   const cinemaVisit=visits.find(o=>o.id==='cinema')
   const canWatch=()=>!gear.held&&!flock.held&&!toys.held&&!stepOn&&!gear.busy&&eligible(cinemaVisit)
   const eligible = (o) => {
     if(o.frozen||fire.locked(o.id))return false
+    if(o===extras.phone||o===extras.broom)return handsFree()&&distance(o)<(o===extras.broom?1.18:1.46)
     if(o===gate||o.kind==='ride')return !gear.busy&&!sea.active&&!gear.held&&!flock.held&&!toys.held&&distance(o)<1.57
     if(o.kind==='sea')return sea.near(x,z)===o
     if(vertical.busy||sea.active)return false
@@ -764,6 +773,8 @@ export function createWorld(opt, callbacks) {
       return
     }
     if(!eligible(o))return
+    if(o===extras.broom){toggleTravel(true);return}
+    if(o===extras.phone){path=[];yaw=Math.atan2(o.x-x,o.z-z);extras.call(t,hint);return}
     if(o===gate||o.kind==='ride'){
       if(!dismount())return
       if(fire.on)fire.toggle()
@@ -839,6 +850,8 @@ export function createWorld(opt, callbacks) {
     }
     const holding=gear.held||flock.held||toys.held
     if(holding&&!tricks.seated)near=null
+    if(eligible(extras.broom)&&(!candidate||distance(extras.broom)<distance(candidate)))near=extras.broom
+    if(eligible(extras.phone))near=extras.phone
     if(torchReady())near=fire.near(x,z,yaw)
     const context=near?.kind==='vehicle'
     const labelRide=say(ride?'down':near?.id)
@@ -880,6 +893,7 @@ export function createWorld(opt, callbacks) {
       if(near===gate){action.innerHTML=symbol('wheel');action.setAttribute('aria-label',say('wheel'));prompt.textContent=say('wheel')}
       if(near?.id==='portal'||near?.id==='bedroom')action.innerHTML=symbol('door')
       if(near?.kind==='wild')action.innerHTML=symbol('bird')
+      if(near?.icon)action.innerHTML=near.icon
       if(near?.kind==='cat'||near?.kind==='pet')action.innerHTML=symbol('cat')
       if(near?.id==='boat'||near?.id==='speedboat')action.innerHTML=symbol('boat')
       if(!near&&holding){
@@ -931,10 +945,6 @@ export function createWorld(opt, callbacks) {
       callbacks.save()
       return
     }
-    if (rig.clean) {
-      if (!rig.dragged) rig.stop()
-      return
-    }
     if (rig.filming || b?.dataset.action === 'camera' || b?.dataset.cam) {
       rig.command(b?.dataset.cam || b?.dataset.action, yaw)
       return
@@ -951,8 +961,7 @@ export function createWorld(opt, callbacks) {
     }
     if (b === hint) hint.hidden = true
     else if (b === action || b === prompt) {
-      if(near?.kind==='fuel'&&e.detail>0&&!armClick)return
-      armClick=false
+      if(near?.kind==='fuel'&&e.detail>0)return
       use(near)
     }
     else if (b) callbacks.open(b.dataset.action)
@@ -1089,6 +1098,7 @@ export function createWorld(opt, callbacks) {
       x=fx=f.x;z=fz=f.z;yaw=f.yaw;stepHeight=null
       player.contact.visible=false
       player.root.position.set(x,f.y,z)
+      if(f.broom)extras.fly(f,t)
       player.animate(t,dt,0,yaw,{flight:f,mood:'happy',night:curNight})
       if(!vertical.flight){player.contact.visible=true;previous=null;action.dataset.ride='change';callbacks.step('grass')}
       return
@@ -1256,9 +1266,10 @@ export function createWorld(opt, callbacks) {
     }
     wasPov=pov
     windKite(t,cam.position,opt.weather)
-    propeller(player,vertical.flight,pov||lensLive&&!selfie||rig.filming)
+    propeller(player,vertical.flight?.broom?null:vertical.flight,pov||lensLive&&!selfie||rig.filming)
     const fly=vertical.flight
-    rotorWind.value.set(x,fly?fly.y+1.45:0,z,fly?.rpm||0)
+    extras.tick(t,fly,gear.cat)
+    rotorWind.value.set(x,fly?fly.y+1.45:0,z,fly?.broom?0:fly?.rpm||0)
     lowShade.visible=false
     if(fly&&beachDistance(x,z)>0){
       const floor=set.floorY(x,z),rise=Math.max(0,fly.y-floor)
@@ -1271,11 +1282,29 @@ export function createWorld(opt, callbacks) {
       const f=vertical.flight
       const altitude=T.MathUtils.smoothstep(f.y,1,12)
       const v=target20.set(x,f.y+.9,z)
-      const tilt=T.MathUtils.clamp(.214+.40*altitude+rig.pitch,-1.42,1.42)
-      const r=rig.range
+      const high=T.MathUtils.smoothstep(f.y,18,72)
+      const tilt=T.MathUtils.clamp(.214+.40*altitude+.865*high+rig.pitch,-1.53,1.539)
+      const r=rig.range+high*(cam.aspect<1?3:1.8)
+      if(high>0){
+        const angle=T.MathUtils.radToDeg(2*Math.atan(.609/Math.min(1,cam.aspect)))
+        cam.fov=T.MathUtils.lerp(cam.fov,Math.min(116,angle),high)
+        cam.updateProjectionMatrix()
+      }
       cam.position.set(x+Math.sin(rig.az)*r*Math.cos(tilt),v.y+r*Math.sin(tilt),z+Math.cos(rig.az)*r*Math.cos(tilt))
       cam.position.y=Math.max(cam.position.y,.32+set.floorY(cam.position.x,cam.position.z))
+      // Frame the whole coast without a yaw reversal at the zenith.
+      const survey=high*(1-T.MathUtils.smoothstep(Math.abs(rig.pitch),.025,.46))
+      if(survey>0){
+        const mult=survey*r/Math.max(1,cam.position.y)
+        v.x+=mult*(8.63-cam.position.x)+survey*(cam.position.x-x)
+        v.z+=mult*(13.25-cam.position.z)+survey*(cam.position.z-z)
+      }
       cam.lookAt(v)
+      if(survey>0){
+        const h=Math.max(.1,cam.position.y-v.y),dx=cam.position.x-v.x,dz=cam.position.z-v.z
+        cam.rotation.set(-T.MathUtils.clamp(Math.PI/2-Math.atan2(dx*Math.sin(rig.az)+dz*Math.cos(rig.az),h),.1,2.23),rig.az,0,'YXZ')
+        cam.rotateY(Math.atan2(dx*Math.cos(rig.az)-dz*Math.sin(rig.az),Math.hypot(h,dx*Math.sin(rig.az)+dz*Math.cos(rig.az))))
+      }
     }
     if(pov){
       const head=player.joints.Head
@@ -1353,7 +1382,8 @@ export function createWorld(opt, callbacks) {
     player.root.userData.selfie=preview==='phone'&&selfie
     const safe=vertical.flight?.safe||(sea.active&&sea.lastLand)
     if(safe){catTarget.position=safe;catTarget.rotation.y=safe.yaw}
-    gear.update(t, safe?catTarget:player.root, preview&&!lensLive?0:dt, !!preview || rig.clean || rig.filming,player.anchor)
+    gear.cat.perched=extras.perch(gear.cat,fly,t,preview&&!lensLive?0:dt)
+    gear.update(t,safe?catTarget:player.root,preview&&!lensLive?0:dt,!!preview||rig.clean||rig.filming,player.anchor,gear.cat.perched)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
     player.root.visible = !theater.active&&!pov&&!rig.filming&&(preview!=='phone'||selfie||!lensLive)
@@ -1375,7 +1405,7 @@ export function createWorld(opt, callbacks) {
     foliageCtrl.setSeason(curSeason)
     const night = sky.update(cam, z, rig.night, quality, t, opt.timeOfDay || 'auto', player.root.position, curSeason,opt.weather)
     flowers.update(t,night)
-    fire.tick(t,player,torchReady(),opt.weather,!!preview&&!lensLive)
+    fire.tick(t,player,torchReady(),opt.weather,!!preview&&!lensLive,night)
     lightCats(night)
     curNight = night
     set.update(t,night,fire.locked("wheel"))
@@ -1386,10 +1416,6 @@ export function createWorld(opt, callbacks) {
     theater.tick(cam,dt,t,night,!preview&&!wheel.active&&!rig.filming&&!vertical.busy,canWatch()&&!rig.clean)
     cam.updateMatrixWorld()
     clearForegroundSigns()
-    sightline.value.copy(player.root.position)
-    sightline.value.y+=.88
-    sightline.value.applyMatrix4(cam.matrixWorldInverse)
-    if(!player.root.visible)sightline.value.z=0
     snow.update(curSeason === 'winter', t, cam, quality, night, renderer.getPixelRatio())
     const activePeriod =
       opt.timeOfDay && opt.timeOfDay !== 'auto'
@@ -1452,7 +1478,8 @@ export function createWorld(opt, callbacks) {
     if (location.search.includes('stats'))
       window.worldStats = {
         body:player.root.visible,up20:cam.matrixWorld.elements[5],tilt20:cam.rotation.x,dpr:renderer.getPixelRatio(),zoom20:rig.range,
-        garden:flowers.count,skyStats:climate.stats,pov,underwater:immersed,reef:immersed?reef.stats:null,diving:vertical.dive?.y,flight:vertical.flight?{y:vertical.flight.y,rpm:vertical.flight.rpm,roll:vertical.flight.bank}:null,eye:cam.position.toArray(),
+        yard:extras.stats(),far:cam.far,fog:scene.fog?.density,free24:street.free(x,z),
+        garden:flowers.count,skyStats:climate.stats,pov,underwater:immersed,reef:immersed?reef.stats:null,diving:vertical.dive?.y,flight:vertical.flight?{y:vertical.flight.y,rpm:vertical.flight.rpm,roll:vertical.flight.bank,tilt:vertical.flight.pitch,broom:!!vertical.flight.broom,cat:gear.cat.perched,boost:vertical.flight.boost,v:Math.hypot(vertical.flight.vx,vertical.flight.vz),seat:vertical.flight.seatError}:null,eye:cam.position.toArray(),
         gulls:actors.userData.gulls,signs:signStats(),dolphins:sea.dolphins(),wheel:wheel.stats(),plankton:sea.glows,cinema:theater.active,fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
         wrist:player.root.worldToLocal(player.joints.RightHand.bone.getWorldPosition(contactProbe)).toArray(),
         support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(contactProbe).distanceTo(gear.held.rig.root.position)):null,
@@ -1636,7 +1663,8 @@ export function createWorld(opt, callbacks) {
         o.root.removeFromParent()
       }
       player = playerActor(actors, config)
-      player.root.position.set(x, 0, z)
+      player.root.position.set(x,set.floorY(x,z),z)
+      stepHeight=null
       player.root.rotation.y = yaw
       player.root.add(heroPoseSprite)
       memory = playerActor(actors, config)
@@ -1646,6 +1674,7 @@ export function createWorld(opt, callbacks) {
     position: pos,
     trace: route,
     escape() {
+      if(theater.active){theater.close();return true}
       if (!polaroidModal.hidden) {
         polaroidModal.hidden = true
         return true
@@ -1754,7 +1783,7 @@ export function createWorld(opt, callbacks) {
       aimEvents.abort()
 
       markers.dispose()
-      clearTimeout(blockedTimer);theater.dispose();flowers.dispose();fire.dispose()
+      clearTimeout(blockedTimer);theater.dispose();flowers.dispose();fire.dispose();extras.dispose()
       snow.dispose()
       gear.dispose()
       player.dispose?.()

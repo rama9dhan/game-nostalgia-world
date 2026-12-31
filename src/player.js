@@ -160,7 +160,7 @@ function gestures(model) {
         tilt('LeftLeg',.57*f,0,0)
         tilt('LeftArm',-.39*f,0,-.31*f)
       }
-      if(state.flight){
+      if(state.flight&&!state.flight.broom){
         const {weight:f,lean,bank,press,lag}=state.flight
         const beat=Math.sin(life*2.62)
         tilt('Hips',.18*f+.9*lean,bank*.17,-bank)
@@ -169,9 +169,9 @@ function gestures(model) {
         tilt('Head',-.048*f-.24*lean+.047*beat*f,0,bank*.11)
         for(const [side,s] of [['Left',1],['Right',-1]]){
           const wave=Math.sin(life*2.62+s*.92)
-          tilt(side+'UpLeg',-.64*press+f*(-.32+.16*wave+.106*s)+.32*lag,0,s*.16*f)
-          tilt(side+'Leg',1.19*press+f*(.81+.26*Math.sin(life*2.62+s*.92-.66)-s*.23)-.23*lag,0,0)
-          tilt(side+'Foot',-.42*press+(.3+.2*Math.sin(life*2.62-1.74+s))*f,0,.072*s*f)
+          tilt(side+'UpLeg',f*(-.32+.16*wave+.106*s)+.32*lag,0,s*.16*f)
+          tilt(side+'Leg',f*(.81+.26*Math.sin(life*2.62+s*.92-.66)-s*.23)-.23*lag,0,0)
+          tilt(side+'Foot',(.3+.2*Math.sin(life*2.62-1.74+s))*f,0,.072*s*f)
           tilt(side+'Shoulder',.059*lag,.05*s*lag,.07*s*f)
           tilt(side+'Arm',.32*press+.061*f+.39*lag+.08*wave*f,.06*s*f,s*(.29*f+.087*wave*f+.19*lean)+.21*bank)
           tilt(side+'ForeArm',-.238*f-.079*Math.sin(life*2.62+s*.92-.62)*f,-.067*s*f,s*.059*f)
@@ -292,7 +292,7 @@ export function playerActor(parent, config) {
     anchor: support.anchor,
     greet: pose.greet,
     animate(_t, dt, speed, yaw, state = {}) {
-      if(root.userData.riding&&!state.cycle||root.userData.inBoat&&!state.hull||root.userData.board&&!state.skate)root.rotation.set(0,yaw,0,'YXZ')
+      if(root.userData.swept&&!state.flight?.broom||root.userData.riding&&!state.cycle||root.userData.inBoat&&!state.hull||root.userData.board&&!state.skate)root.rotation.set(0,yaw,0,'YXZ')
       root.userData.inBoat=!!state.hull
       if(state.hull)root.quaternion.copy(state.hull.quaternion)
       else if (!state.cycle&&Number.isFinite(yaw)) {
@@ -300,6 +300,7 @@ export function playerActor(parent, config) {
         root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-17 * dt))
       }
       root.userData.riding = !!state.cycle
+      root.userData.swept=!!state.flight?.broom
       root.userData.board=!!state.skate
       root.userData.speed=speed
       const pace = state.flight||state.depth>.36 || state.water==='boat'||state.water==='surf'||state.cycle || state.skate || state.sit || state.bike || !Number.isFinite(speed) ? 0 : speed

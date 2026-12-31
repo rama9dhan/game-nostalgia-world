@@ -1,4 +1,4 @@
-GAME NOSTALGIA WORLD    /    V23
+GAME NOSTALGIA WORLD    /    V24
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,7 +8,18 @@ GAME NOSTALGIA WORLD    /    V23
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Coba di V23
+Coba di V24
+
+- Sapu Lidi melayang di kanan halaman Rumahku. Dekati dengan tangan kosong
+  dan tekan E. Gunakan WASD atau analog untuk bergerak. Spasi naik, Shift
+  turun, R melesat, T mendarat. Tombol petir di layar juga bisa ditahan.
+  Baling-Baling Bambu dan Sapu Lidi bisa mencapai ketinggian 75 m.
+- Cari boks Telepon Umum biru di sisi jalan depan Pos Ronda.
+  Tekan Angkat Telepon untuk mendengarkan koin dan nada sambung.
+- Lihat ikan terumbu saat menyelam, lalu berenang menjelang malam.
+  Plankton bercahaya sepanjang hari dan semakin terang pada malam hari.
+
+Fitur lain
 
 • Datangi Layar Tancep saat malam dan ketuk “Sentuh Layar untuk Menonton”.
   Situs baru dimuat setelah kamu menekan tombol. Pilih pratinjau untuk

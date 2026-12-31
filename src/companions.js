@@ -42,7 +42,7 @@ export function companions(parent, street, onMeow, floorY) {
   function clear(o,x,z){
     if(!street.free(x,z))return false
     for(const p of all){
-      if(p===o||p.active||!Number.isFinite(p.x))continue
+      if(p===o||p===cat&&p.perched||p.active||!Number.isFinite(p.x))continue
       if((p.x-x)**2+(p.z-z)**2<separation*separation)return false
     }
     return true
@@ -199,10 +199,10 @@ export function companions(parent, street, onMeow, floorY) {
       pat:petTime>0&&petted?patPoint.set(petted.x,.283+floorY(petted.x,petted.z),petted.z):null }
   }
   const arc=new T.Vector3(),patPoint=new T.Vector3()
-  function update(t,hero,dt,clean,anchor) {
+  function update(t,hero,dt,clean,anchor,perched=false) {
     const {x,z}=hero.position, yaw=hero.rotation.y
     for (const o of all) {
-      if(o.frozen)continue
+      if(o.frozen||perched&&o===cat)continue
       const root = o.rig.root
       const ox=o.x,oz=o.z
       const dist = hypot(o.x-x,o.z-z)
@@ -217,7 +217,7 @@ export function companions(parent, street, onMeow, floorY) {
       } else {
         let repel=null,nearest=3.24
         if(!o.from&&!o.shelter&&o!==cat&&!(petTime>0&&o===petted))for(const other of all){
-          if(other===o||other.active)continue
+          if(other===o||other===cat||other.active)continue
           const r=hypot(o.x-other.x,o.z-other.z)
           if(r<nearest){nearest=r;repel=other}
         }

@@ -37,5 +37,4 @@ export function shoreFence(x,z){
 }
 // A single footprint drives the visible platform, entrance, map, collision and fire.
 export const balloonSite=Object.freeze({x:22.34,z:22.71,w:5.84,d:5.84})
-export const fields=[[22,12.25,3.48,7.48],[30,12.25,7.7,7.48]]
 

@@ -9,16 +9,6 @@ export function restoreArchitecture(o,id){
  const g=o.geometry
  if(!g.index)return
  const pts=Array.from({length:g.attributes.position.count},(_,j)=>new T.Vector3().fromBufferAttribute(g.attributes.position,j).applyMatrix4(o.matrixWorld))
- if(id===5){
-   for(let j=0;j<pts.length;j++){
-     const v=pts[j]
-     if(Math.abs(v.x-2.466)<.025&&Math.abs(v.z-1.458)<.053&&v.y<.31){
-       v.y=.025
-       const q=v.clone().applyMatrix4(o.matrixWorld.clone().invert())
-       g.attributes.position.setXYZ(j,q.x,q.y,q.z)
-     }
-   }
- }
  const indices=g.index.array,keep=[]
  for(let j=0;j<indices.length;j+=3){
   const a=pts[indices[j]],b=pts[indices[j+1]],c=pts[indices[j+2]]
@@ -31,9 +21,11 @@ export function restoreArchitecture(o,id){
     if(z>1.74&&x< -1.53&&x> -2.52&&ymin>.78&&ymax<1.81)continue
    }
   if(id===5){
-    if(ymax>3.105||x>.3&&x<.97&&z>.09&&z<1.85&&ymax>.063&&ymin>.015)continue
-    if(z>5.54&&x>1.79&&x<4.94&&ymin>1.68)continue
-    if(x>.35&&x<.912&&z>.1&&z<1.78&&ymin>.39)continue
+      // Retain the moulded plinth, perimeter wall and courtyard, including
+      // the flag. Replace the broken upper storeys as complete orthogonal bays.
+      const X=x*.745-14,Z=z*.545+8.78
+      if(ymax>3.105||ymax>.53&&((Z<8.32&&X< -9.36)||(X< -14.061&&Z<11.53)))continue
+      if(z>5.54&&x>1.79&&x<4.94&&ymin>1.68)continue
    }
   if(id===6&&z>1.798&&ymax<2.32)continue
   if(id===6&&z>1.8&&ymin>2.84&&ymax<3.76)continue
@@ -148,7 +140,7 @@ export function schoolRoof(scene,props){
   frame.rotation.y=node.rotation.y=turn
   const eave=2.764,slope=Math.atan2(ridge-eave,d),len=Math.hypot(ridge-eave,d)
   const gable=new T.Shape()
-  gable.moveTo(-d,2.526);gable.lineTo(d,2.526);gable.lineTo(d,eave);gable.lineTo(0,ridge);gable.lineTo(-d,eave);gable.closePath()
+   gable.moveTo(-d,2.43);gable.lineTo(d,2.43);gable.lineTo(d,eave);gable.lineTo(0,ridge);gable.lineTo(-d,eave);gable.closePath()
   for(const side of [-1,1]){
    const geo=new T.PlaneGeometry(w,len,Math.ceil(w/.214)*6,10)
    const p=geo.attributes.position,uv=geo.attributes.uv
@@ -172,6 +164,58 @@ export function schoolRoof(scene,props){
  }
  wing(-14.39,6.858,9.86,1.417,0,4.39)
  wing(-16.815,9.282,4.97,2.814,Math.PI/2,4.314)
+ const cream=0xffdfac,red=0xa23a26,teak=0x573121,green=0x21614c
+ function block(x,z,w,d){
+   box(props,red,x,.66,z,w,.89,d)
+   box(props,cream,x,1.86,z,w,1.534,d)
+   box(props,0xffe0a9,x,1.115,z,w+.045,.075,d+.045)
+   box(props,teak,x,2.534,z,w+.036,.156,d+.036)
+ }
+ block(-14.39,6.705,9.49,1.524)
+ block(-17.496,9.30,3.506,4.974)
+ // Stepped end caps and pilasters tie the gable to the red plinth.
+ for(const [x,z,a,width] of [[-9.626,6.703,Math.PI/2,1.562],[-17.496,11.804,0,3.51]]){
+   const end=group(props,x,0,z);end.rotation.y=a
+   for(const side of [-1,1]){
+     const edge=side*(width*.5-.063)
+     box(end,0xd59e6f,edge,1.493,.018,.113,2.078,.092)
+     box(end,red,edge,.76,.036,.155,.681,.147,.01)
+     box(end,cream,edge,1.111,.038,.166,.075,.155)
+     box(end,teak,edge,2.454,.04,.164,.146,.158)
+   }
+   box(end,0xa55037,0,2.37,.026,width,.044,.047)
+   for(let j=-2;j<=2;j++)box(end,0x63382b,j*.164,2.133,.034,.115,.196,.044,.012)
+   box(end,cream,0,1.988,.046,.937,.057,.107)
+ }
+ function bay(x,z,a,door){
+   const f=group(props,x,0,z)
+   f.rotation.y=a
+   const w=door?.804:1.092,h=door?1.924:1.036,b=door?.446:1.28
+   box(f,teak,0,b+h/2,.021,w+.145,h+.054,.11,.012)
+   box(f,green,0,b+h/2,.082,w,h,.079,.015)
+   for(const s of [-1,1]){
+     box(f,green,s*(w/2+.025),b+h/2,.087,.073,h,.12,.008)
+     box(f,0x253f40,s*w*.232,1.857,.128,w*.387,.708,.032)
+     box(f,0x406d60,s*w*.232,1.872,.151,.023,.736,.017)
+     if(door)box(f,0x307958,s*.184,.968,.128,.317,.776,.03,.014)
+   }
+   for(const y of [1.664,1.93,2.194])box(f,green,0,y,.156,w,.035,.026)
+   box(f,cream,0,2.401,.069,w+.195,.081,.22,.01)
+   box(f,door?0xb79575:cream,0,b,.099,w+.164,.077,.215,.013)
+   if(door)ball(f,0xeeb659,.287,1.319,.193,.04,.04,.04,8)
+ }
+ for(const x of [-14.79,-13.19,-11.71,-10.279])bay(x,7.49,0,x===-10.279)
+ for(const z of [8.172,9.51,10.99])bay(-15.72,z,Math.PI/2,z===9.51)
+ for(const x of [-18.16,-16.64,-15.09,-13.54,-11.99,-10.44])bay(x,5.926,Math.PI,false)
+ for(const z of [7.9,9.36,10.83])bay(-19.269,z,-Math.PI/2,false)
+ for(const x of [-15.36,-12.71,-9.86]){
+   box(props,0x78251c,x,1.562,8.06,.136,2.34,.14,.015)
+   box(props,cream,x,.57,8.06,.215,.326,.218)
+ }
+ box(props,0xcfac89,-12.64,.422,7.933,6.21,.092,.962)
+ box(props,0xc39e76,-15.33,.422,9.972,.974,.092,3.37)
+ box(props,plank,-17.496,2.605,11.795,3.596,.199,.09)
+ 
 }
 export function toyShop(scene,props,street){
  const shelf=group(props,14,0,11.476)

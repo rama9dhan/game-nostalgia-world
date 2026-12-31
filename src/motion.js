@@ -75,7 +75,7 @@ export function streets() {
   }
   return { free, block, route }
 }
-export function input(el, interact, escape) {
+export function input(el, interact, options) {
   const keys = new Set()
   let dx = 0,
     dz = 0,
@@ -123,16 +123,16 @@ export function input(el, interact, escape) {
   }
   stick.onpointermove = drag
   stick.onlostpointercapture = stick.onpointercancel = stick.onpointerup = release
-  addEventListener('pointermove', drag)
-  addEventListener('pointerup', release)
-  addEventListener('pointercancel', release)
+  addEventListener('pointermove', drag, options)
+  addEventListener('pointerup', release, options)
+  addEventListener('pointercancel', release, options)
   addEventListener('touchend', (e) => {
     if (ptr !== null && e.touches.length === 0) reset()
-  })
-  addEventListener('touchcancel', reset)
+  }, options)
+  addEventListener('touchcancel', reset, options)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) reset()
-  })
+  }, options)
   addEventListener('keydown', (e) => {
     if (!enabled || e.altKey || e.metaKey || e.ctrlKey) return
     if (
@@ -155,9 +155,9 @@ export function input(el, interact, escape) {
       e.preventDefault()
       if (!e.repeat) interact(e.code)
     }
-  })
-  addEventListener('keyup', (e) => keys.delete(e.code))
-  for (const event of ['blur', 'resize', 'pagehide']) addEventListener(event, reset)
+  }, options)
+  addEventListener('keyup', (e) => keys.delete(e.code), options)
+  for (const event of ['blur', 'resize', 'pagehide']) addEventListener(event, reset, options)
   const held = (...codes) => Number(codes.some((k) => keys.has(k)))
   return {
     enable(v) {

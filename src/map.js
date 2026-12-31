@@ -1,4 +1,3 @@
-import {fields as plots} from './island.js'
 import { zones, activities as games, tokoSpots } from './registry.js'
 import {
   createElement,
@@ -38,20 +37,6 @@ const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('')
 const xy = (x, z) => 'left:' + (X(x)+125) / 8.4 + '%;top:' + (Y(z)+76) / 5.8 + '%'
 const pathOf = (path) => path.map(([x, z]) => X(x) + ',' + Y(z)).join(' ')
 function drawing() {
-  const field = plots
-    .map(
-      ([x, z, w, d]) =>
-        '<rect x="' +
-        (X(x) - w * 5) +
-        '" y="' +
-        (Y(z) - d * 5) +
-        '" width="' +
-        w * 10 +
-        '" height="' +
-        d * 10 +
-        '" rx="5" fill="url(#crop)" stroke="#f6dd87" stroke-width="3"/>',
-    )
-    .join('')
   const roofs = zones
     .filter((z) => !['field', 'fair'].includes(z.id))
     .concat([
@@ -65,9 +50,6 @@ function drawing() {
     .map(([x,z])=>'<use href="#tree" transform="translate('+X(x)+' '+Y(z)+') scale(.83)"/>').join('')
   return `<svg class="cartography" viewBox="-125 -76 840 580" aria-hidden="true">
     <defs>
-      <pattern id="crop" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
-        <rect width="9" height="9" fill="#a9bd61"/><path d="M2 0V9" stroke="#7e9c4a" stroke-width="3"/>
-      </pattern>
       <pattern id="lawn" width="51" height="36" patternUnits="userSpaceOnUse">
         <rect width="51" height="36" fill="#c7cf90"/>
         <path d="M8 6l3 4 2-5 M37 24l2 4 3-4" fill="none" stroke="#a3b975" stroke-width="2"/>
@@ -89,7 +71,6 @@ function drawing() {
     <path d="M-102 257H-16" stroke="#995931" stroke-width="27" />
     <path d="M-100 257H-16" stroke="#dc9857" stroke-width="24" stroke-dasharray="10 2"/>
     <g fill="#dfd098">${[0, 13, 26].map((z) => [-14, 0, 14].map((x) => '<rect x="' + (X(x) - 53) + '" y="' + (Y(z) - 51) + '" width="106" height="99" rx="16"/>').join('')).join('')}</g>
-    ${field}
     <use href="#roads" stroke="#c4a873" stroke-width="25"/><use href="#roads" stroke="#f6e2ae" stroke-width="21"/>
     <path d="M319 152H620" stroke="#8ba790" stroke-width="22"/><path d="M319 152H620" stroke="#6fb1ba" stroke-width="16"/>
     <path d="M323 150H620" stroke="#d7f1dd" stroke-width="2" stroke-dasharray="15 7 4 11"/>
@@ -98,7 +79,7 @@ function drawing() {
     <rect x="184" y="174" width="92" height="61" rx="4" fill="#99b56c" stroke="#f4eab3" stroke-width="3"/>
     <path d="M230 174V235" stroke="#f4eab3" stroke-width="2"/><circle cx="230" cy="205" r="14" fill="none" stroke="#f4eab3" stroke-width="2"/>
     ${repeat(6, (i) => '<path d="M' + (175 + i * 18) + ' 326l10-23 9 23v11h-19z" fill="' + (i % 2 ? '#dc7554' : '#ffedbb') + '"/>')}
-    ${repeat(4, (i) => '<rect x="' + [446, 459, 494, 507][i] + '" y="278" width="10" height="59" fill="url(#crop)"/>')}
+    ${repeat(4, i=>'<rect x="'+(X(26.98+i*3.29)-15)+'" y="'+(Y(19.62)-3)+'" width="30" height="6" rx="3" fill="#659749"/>')}
     ${forest}
     <polyline id="traced" fill="none" stroke="#924428" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 8"/>
   </svg>`

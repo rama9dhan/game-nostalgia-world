@@ -28,7 +28,6 @@ import {
   pick,
 } from './art.js'
 
-export const sightline={value:new T.Vector3()}
 export const rotorWind={value:new T.Vector4()}
 const windUniforms = {  uTime: { value: 0 }, uWind: { value: 1 } }
 export function updateFoliage(t, low) {
@@ -41,23 +40,6 @@ function addWindSway(mat, amp = 0.09, freq = 1.35) {
     shader.uniforms.uTime = windUniforms.uTime
     shader.uniforms.uWind = windUniforms.uWind
     shader.uniforms.rotorWind=rotorWind
-    shader.uniforms.sightline=sightline
-    shader.vertexShader='varying vec3 leafView;\n'+shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nleafView=mvPosition.xyz;')
-    shader.fragmentShader='uniform vec3 sightline;varying vec3 leafView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-      // Open a sightline through foreground leaves as the camera orbits a tree.
-      float cut=1.-smoothstep(1.42,2.92,-leafView.z);
-      cut*=1.-smoothstep(.62,1.61,length(leafView.xy));
-      if(sightline.z<-.08){
-        float depth=leafView.z/sightline.z;
-        float ray=length(leafView.xy-sightline.xy*depth);
-        float opening=(1.-smoothstep(.93,1.57,ray))*(1.-smoothstep(.96,1.12,depth));
-        cut=max(cut,opening);
-      }
-      float flying=smoothstep(3.9,6.1,cameraPosition.y);
-      float aperture=(1.-smoothstep(.97,2.56,length(leafView.xy)))*(1.-smoothstep(2.35,4.93,-leafView.z));
-      cut=max(cut,aperture*flying);
-      float dith=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-      if(cut>.001&&cut>mix(.46,.18+.72*dith,flying))discard;`)
     shader.vertexShader =
       'uniform vec4 rotorWind;uniform float uTime, uWind;\n' +
       shader.vertexShader.replace(
@@ -402,7 +384,7 @@ export function canopy(scene, dynamic = false) {
     spring: [0xffcfe2, 0xffe6f0, 0xffb5d3, 0xfff4f8, 0xffa0c7],
     summer: [0xc3ef9d,0xe1ff87,0x67c9a3,0xa3ec8b,0x46b285],
     winter: [0xcce3e8, 0x90b2aa, 0xf1fcff, 0x8bacb0, 0x9ac0c5],
-    fall: [0xed3321,0xffb621,0xff7024,0xae441f,0xd01928,0xffcc50,0xe6821c,0xad3921],
+    fall:[0xd92419,0xffbb10,0xfa6511,0xbb1a1c,0xf79714,0xffce24],
   }
   let meshRef = null
   let curSeason = null
@@ -431,7 +413,7 @@ export function canopy(scene, dynamic = false) {
     for (let i = 0; i < cards.length; i++) {
       const sd = seeds[i]
       const tier=T.MathUtils.clamp((cards[i].elements[13]-2.15)/2.8,0,1)
-      const index=mode==='fall'?((Math.floor(i/37)*5+Math.floor((i%37)/12))%pal.length):sd.pi%pal.length
+        const index=mode==='fall'?sd.tree%pal.length:sd.pi%pal.length
       col.setHex(pal[index]).multiplyScalar((multBase+sd.r*multSpan)*(dynamic?.90+.32*tier:1.03))
       if(mode==='spring')col.lerp(new T.Color(0xf461a6),(1-tier)*.35)
       meshRef.setColorAt(i, col)
@@ -447,7 +429,7 @@ export function canopy(scene, dynamic = false) {
       obj.scale.set(w, h*.88, w*.79)
       obj.updateMatrix()
       cards.push(obj.matrix)
-      seeds.push({ pi: Math.floor(rnd() * 100), r: rnd() })
+      seeds.push({tree:Math.abs(Math.round(tx*31.37+tz*17.61)),pi:Math.floor(rnd()*100),r:rnd()})
     },
     finish() {
       if (!cards.length) return

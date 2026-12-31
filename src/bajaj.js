@@ -8,13 +8,13 @@ export function bajaj(parent,floorY,free){
  shell.rotation.y=Math.PI
  const grips=[],pedals=[]
  for(const s of [1,-1]){
-  grips.push(group(fork,s*.226,1.069,-.1))
-  pedals.push(group(frame,s*.154,.349,.515))
-  pole(fork,0x30232a,[.16*s,1.069,-.10],[.294*s,1.069,-.10],.05)
+  grips.push(group(fork,s*.226,1.037,-.174))
+  pedals.push(group(frame,s*.154,.337,.428))
+  pole(fork,0x30232a,[.16*s,1.037,-.174],[.294*s,1.037,-.174],.05)
  }
- pole(fork,0x8895a2,[-.296,1.069,-.1],[.296,1.069,-.1],.023)
+ pole(fork,0x8895a2,[-.296,1.037,-.174],[.296,1.037,-.174],.023)
  const cab=chassis(parent,floorY,free,{frame,fork,rear,front,grips,pedals,R:.269,half:.786,motor:true})
- cab.id='bajaj';cab.seat.set(0,.777,.287)
+ cab.id='bajaj';cab.seat.set(0,.766,.112)
  let rig
  loadRaceModel(true).then(asset=>{
   if(!asset)return

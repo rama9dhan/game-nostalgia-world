@@ -21,61 +21,78 @@ export function sea(scene,coast=false){
   ${coast?islandGLSL+polarLight:''}
   float hash(vec2 p){return fract(sin(dot(p,vec2(41.23,289.3)))*4258.5);}
   float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
+  // Two warped interference grids refract over the sand, fading before
+  // their frequency would exceed the projected pixel footprint.
+  float causticBand(vec2 p,float time){
+    p+=.29*sin(p.yx*1.43+vec2(time,-time))+.133*sin(2.51*p+time);
+    float r=cos(p.x*2.41+sin(p.y+time))+sin(p.y*2.23+sin(p.x-time))+.45*sin(p.x+p.y);
+    return 1.-smoothstep(.014,.19,abs(r));
+  }
   void main(){
    vec2 q=P.xz;float t=clock;
-   ${coast?'if(beach(P.xz)>1.15)discard;':''}
+  ${coast?'float shore=-beach(q); if(shore< -1.15)discard;':''}
    float d=length(cameraPosition-P);
    vec3 eye=normalize(cameraPosition-P);
-   vec3 N=normalize(cross(dFdx(P),dFdy(P)));if(N.y<0.)N=-N;
-   vec2 s=vec2(n(q*vec2(1.7,3.)+t*.75),n(q.yx*2.-t*.64))-.5;
-   N=normalize(N+vec3(s.x,0.,s.y)*.235);
-   float f=pow(1.-max(0.,dot(eye,N)),3.);
-   vec3 light=${coast?'keyAxis':'normalize(vec3(-.8,.56-dusk*.32,-.25))'};
-   float spec=pow(max(0.,dot(reflect(-eye,N),light)),68.);
+  float fine=1.-smoothstep(7.,36.,d);
+  vec2 drift=vec2(.64,-.36)*t;
+  vec2 s=vec2(n(q*vec2(.71,1.14)+drift),n(q.yx*vec2(.82,1.44)-drift*.73))-.5;
+  vec2 w=mat2(.866,-.5,.5,.866)*q;
+  vec2 crossFlow=vec2(n(w*vec2(3.76,1.84)+s-t*.51),n(w.yx*vec2(2.51,4.95)-s+t*.63))-.5;
+  float micro=n(w*vec2(7.82,13.16)+crossFlow*.53+drift.yx);
+  float surface=amplitude;
+  vec3 phase=vec3(.32*q.x+.23*q.y+t*1.5,.54*q.y-.17*q.x+2.1*t,q.x-.7*q.y+2.6*t);
+  vec3 grad=cos(phase)*vec3(.31,.19,.09)*surface;
+  vec2 slope=vec2(dot(grad,vec3(.32,-.17,1.)),dot(grad,vec3(.23,.54,-.7)));
+  slope+=(s*.24+crossFlow*(.057+.152*fine)+vec2(.088,-.115)*(micro-.5)*fine)*(1.-.71*smoothstep(23.,92.,d));
+  vec3 N=normalize(vec3(-slope.x,1.,-slope.y));
+  float f=.025+.975*pow(1.-clamp(dot(eye,N),0.,1.),4.7);
+  vec3 light=${coast?'normalize(keyAxis)':'normalize(vec3(-.8,.56-dusk*.32,-.25))'};
+  float spec=pow(max(0.,dot(reflect(-eye,N),light)),72.);
    vec3 sky=mix(vec3(.45,.78,.98),vec3(1.,.47,.18),dusk);
    sky=mix(sky,vec3(.035,.065,.16),night);
-   float shallow=${coast?'smoothstep(-14.,-.16,beach(P.xz))':'smoothstep(.18,.68,P.y/amplitude+.16*s.x)'};
+  float depth=${coast?'max(0.,shore+1.49*s.x+.67*s.y)':'max(0.,6.5-16.*(P.y/max(.1,amplitude)+.14*s.x))'};
+  float shallow=1.-smoothstep(2.,19.,depth);
    vec3 c=mix(vec3(.002,.061,.192),vec3(.012,.61,.545),shallow);
    c=mix(c,sky,f*.83)*(.81+.33*N.y-.65*night);
    float foam=smoothstep(.31,.62,(P.y+.083)/max(amplitude,.15)+.18*s.y);
-   ${coast?`
-   float shore=-beach(P.xz);
-   float line=shore+.16*sin(t*1.36)+s.y*.19;
-   float roll=fract((shore+t*.64+.12*sin((P.z+P.x)*1.6)+.19*s.x)/3.65);
-   foam=(1.-smoothstep(.04,.4,abs(line+.02)))*(.72+.46*s.x)+smoothstep(.8,.996,roll)*(1.-smoothstep(.996,1.,roll))*(1.-smoothstep(.12,5.8,shore))*(.56+s.y);
-   vec3 mirror=reflect(-eye,N);
-   vec3 aurora=curtains(mirror,t);
-   c=mix(vec3(.003,.029,.087),vec3(.009,.327,.299),shallow)*(.85-.69*night);
-   float daylight=(1.-smoothstep(.03,.88,dusk))*(1.-night);
-   vec3 reef=mix(vec3(.005,.115,.31),vec3(.006,.516,.568),smoothstep(-19.,-3.,-shore));
-   reef=mix(reef,vec3(.163,.764,.624),1.-smoothstep(.15,3.85,shore));
-   c=mix(c,reef,daylight);
-   vec3 twilight=mix(vec3(.165,.519,.89),vec3(.42,.205,.145),dusk);
-   twilight=mix(twilight,vec3(.018,.041,.086)+aurora*.75,night);
-   c=mix(c,twilight,.075+.66*f);
-   vec2 bearing=normalize(-eye.xz+vec2(.0001));
-   float angle=length(bearing-normalize(keyAxis.xz+vec2(.0001)));
-   float glint=exp(-angle*15.)*(.155+1.72*smoothstep(-.07,.21,s.y+s.x*.47));
-   float sunPath=1.-smoothstep(.23,.78,keyAxis.y);
-   float micro=n(q*vec2(4.5,11.)-vec2(.13,t*1.28));
-   float caustic=pow(max(0.,1.-5.*abs(micro+s.x*.35-.52)),3.);
-   float flecks=smoothstep(.63,.89,micro+s.y*.37);
-   float sparkle=pow(max(0.,dot(mirror,keyAxis)),168.);
-   vec3 beam=mix(mix(vec3(1.2,1.09,.86),vec3(1.88,.75,.219),dusk),vec3(.25,.54,.96),night);
-   c+=beam*(glint*sunPath*(1.-.64*night)+sparkle*(.55+2.2*flecks))*smoothstep(.03,.92,shore);
-   c+=vec3(.064,.194,.125)*shallow*(.33+.085*caustic)*smoothstep(.2,2.,shore)*(1.-night);
-   c+=vec3(.115,.23,.185)*caustic*(1.-smoothstep(1.,5.,shore))*(1.-night);
-   c+=vec3(.012,.044,.079)*night*shallow;
-   float crest=smoothstep(.62,.88,micro+.17*s.y);
-   c+=vec3(.88,1.,1.12)*daylight*(crest*pow(max(.0,1.-angle*.49),9.)*.46 + .125*caustic*shallow);
-   foam*=.64+.53*micro;
-   sky=twilight;
-   `:''}
-   c=mix(c,vec3(.87,.97,1.)*(1.-.72*night),clamp(foam,0.,.96));
-   c+=${coast?'.165*(1.-.85*night)':'1.7'}*spec*mix(vec3(1.,.93,.77),sky,.55);
-   c=mix(c,sky,smoothstep(52.,158.,d)*.8);
-   c=mix(c,sky*.84,smoothstep(39.,88.,d));
-   ${coast?'c+=sky*(.095*micro-.048)*smoothstep(33.,63.,d)*(1.-smoothstep(69.,115.,d));':''}
+  vec3 mirror=reflect(-eye,N);
+  float closeup=1.-smoothstep(9.,31.,d);
+  float lagoon=1.-smoothstep(.24,5.72,depth);
+  float reefs=n(q*.27+vec2(.13,-.19)*s);
+  vec3 ocean=mix(vec3(.003,.042,.151),vec3(.003,.145,.305),shallow);
+  ocean=mix(ocean,mix(vec3(.004,.294,.236),vec3(.008,.51,.472),reefs),shallow*shallow);
+  ocean=mix(ocean,vec3(.111,.67,.593)+vec3(.24,.121,.005)*reefs,lagoon);
+  vec2 bed=q*1.45-slope*(2.12+depth*.09)+s*.53;
+  float net=causticBand(bed,t*.65)*.69+causticBand(bed.yx*1.57+2.,-t*.47)*.31;
+  ocean+=vec3(.286,.40,.244)*net*closeup*shallow*(.48+.52*lagoon);
+  ocean*=.91+.105*reefs+.13*dot(light,N);
+  vec3 sunset=vec3(.096,.293,.349)+lagoon*vec3(.102,.217,.121);
+  c=mix(ocean,sunset+.16*ocean,dusk*.74);
+  c=mix(c,vec3(.002,.014,.063)+ocean*vec3(.015,.092,.181),night);
+  float edge=pow(1.-clamp(mirror.y,0.,1.),3.);
+  vec3 horizon=mix(vec3(.401,.768,.975),vec3(1.,.459,.211),dusk);
+  horizon=mix(horizon,vec3(.043,.103,.22),night);
+  sky=mix(mix(vec3(.049,.329,.735),vec3(.207,.126,.287),dusk),vec3(.013,.027,.102),night);
+  sky=mix(sky,horizon,edge);
+  ${coast?`
+    if(night>.025)sky+=curtains(mirror,t)*(.73*night);
+    float line=shore+.148*sin(1.36*t)+.142*sin(q.x*1.73+q.y*1.88+t)+s.y*.53+crossFlow.x*.17;
+    float crest=abs(fract((line+t*.56+.15*s.x)/3.32)-.5)*3.32;
+    float froth=smoothstep(.18,.76,micro*.56+crossFlow.y*.46+reefs*.4);
+    foam=(1.-smoothstep(.008,.162+.29*froth,abs(line-.075)))*(.24+.83*froth);
+    foam+=(1.-smoothstep(.01,.069+froth*.14,crest))*froth*(1.-smoothstep(.31,4.65,shore))*.68;
+    foam+=.28*pow(froth,4.)*(1.-smoothstep(.04,1.5,abs(line)));
+  `:'foam*=smoothstep(.34,.76,micro);'}
+  c=mix(c,sky,clamp(f*.92+.042,.0,.965));
+  vec3 beam=mix(mix(vec3(1.18,1.09,.81),vec3(1.97,.78,.198),dusk),vec3(.231,.58,1.),night);
+  float alignment=max(.0,dot(mirror,light));
+  float path=length(normalize(-eye.xz+.00001)-normalize(light.xz+.00001));
+  float glints=exp(-13.*path)*(1.-smoothstep(.19,.80,light.y))*smoothstep(-.13,.55,s.y+crossFlow.x*.86+micro-.31);
+  c+=beam*(.21*spec+pow(alignment,348.)*(.62+micro*3.21)+1.32*glints)*(1.-night*.57);
+  c=mix(c,mix(vec3(.87,.97,1.),horizon,.24)*(1.-.72*night),clamp(foam,0.,.938));
+  float oceanRange=length(cameraPosition.xz-q);
+  float aerial=smoothstep(9.,49.,cameraPosition.y);
+  c=mix(c,horizon*.84,smoothstep(mix(53.,143.,aerial),mix(132.,335.,aerial),oceanRange));
    gl_FragColor=vec4(c*(1.-.57*cloud),1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -83,6 +100,12 @@ export function sea(scene,coast=false){
  })
  const geo=new T.PlaneGeometry(coast?338:360,coast?420:360,coast?175:290,coast?152:290)
  geo.rotateX(-Math.PI/2)
+ if(coast){
+   // Spread only the offshore rings, keeping near-shore density for the surf.
+   const p=geo.attributes.position
+   const spread=v=>v+Math.sign(v)*Math.pow(Math.max(0,Math.abs(v)-89),2)*.042
+   for(let i=0;i<p.count;i++)p.setXYZ(i,spread(p.getX(i)),0,spread(p.getZ(i)))
+ }
  const ocean=new T.Mesh(geo,mat)
  if(coast)ocean.position.set(7,-.112,12)
  scene.add(ocean)

@@ -1,5 +1,4 @@
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+import {shoalModel,shoalNames} from './props24.js'
 import {nursery} from './tropical.js'
 const scratchColor=new T.Color()
 import * as T from 'three'
@@ -22,63 +21,6 @@ function shape(type){
  const g=group(new T.Group())
  const oval=(c,x,y,z,w,h,d,k=8)=>ball(g,c,x,y,z,w,h,d,k)
  const rod=(c,u,v,w=.05)=>pole(g,c,u,v,w,.72,5)
- if(type<6){
-  const height=[.46,.545,.735,.878,.691,.352][type]
-  const tail=[0xff620e,0xffde13,0xffdd00,0x292831,0xfdd419,0x49cdf0][type]
-  const tint=[0xff7123,0x274dca,0xffe800,0xffdf40,0xffb517,0x43c7db][type]
-  // Loft cross-sections from the caudal peduncle to the snout. Keep
-  // attachment points on the body so the same wave moves skin and fins.
-  function surface(w,h,sample){
-   const pos=[],idx=[],rgb=[]
-   for(let i=0;i<=w;i++)for(let j=0;j<=h;j++){
-    const [x,y,z,col]=sample(i/w,j/h)
-    pos.push(x,y,z);rgb.push(...col.toArray())
-    const k=i*(h+1)+j,l=k+h+1
-    if(i<w&&j<h)idx.push(k,k+1,l,k+1,l+1,l)
-   }
-   const geo=new T.BufferGeometry()
-   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
-   geo.setIndex(idx);geo.computeVertexNormals()
-   const o=new T.Mesh(geo);o.userData.tint=new T.Color(0xffffff);g.add(o)
-   return o
-  }
-  const profile=u=>Math.pow(Math.max(0,sin(PI*u)),type===0?.69:.81)*(.76+.51*u)
-  const body=surface(32,18,(u,v)=>{
-    const p=profile(u),a=tau*v,s=type>1&&type<5?.092:.017
-    return [u-.5,height*.5*(p+.135*(1-u))*cos(a)-s*u**7,.144*(p+.088*(1-u))*sin(a),new T.Color(0xffffff)]
-  })
-  function stripe(c,u,v){
-   const k=(type===0||type===3)&&v>.78?.086:.79+.19*cos(u*76)+.2*v
-   return new T.Color(v>.97?0xffedcf:c).multiplyScalar(k)
-  }
-  surface(21,6,(u,v)=>{
-    const end=.163+.085*Math.pow(Math.abs(u*2-1),1.65)
-    return [-.414-end*v,(u-.5)*(.065+v*(type===5?.31:.34)),.019*sin(u*PI*2)*v,stripe(tail,u,v)]
-  })
-  for(const s of [-1,1]){
-   surface(18,5,(u,v)=>{
-    let x=.215-u*.584,y=height*.45*profile(x+.5)
-    return [x-.16*v,s*(y+(.062+height*.17)*v*(.24+sin(PI*u))),s*.011*v,stripe(type===1?0x1e3480:tint,u,v)]
-   })
-   surface(10,5,(u,v)=>[.155-.249*v+.022*cos(u*PI),-.018+(u-.61)*(.044+.109*v),s*(.121+.134*v-.086*v*v),stripe(type===1?tail:tint,u,v)])
-   const x=type===3?.254:.29,y=height*.126
-   oval(0xffcf67,x,y,s*.105,.093,.093,.033,12)
-   oval(0x121b35,x+.004,y,s*.117,.075,.077,.026,12)
-   oval(0xffffff,x+.014,y+.017,s*.13,.022,.022,.011)
-  }
-  if(type===3)surface(23,3,(u,v)=>[.067-.83*u+(v-.5)*(.13-.122*u),.36+.46*(1-Math.exp(-u*4))+.11*sin(u*5),.047*sin(u*6),new T.Color(0xfff6d9)])
-  oval(type===3?0x282332:tail,.46,type>1&&type<5?-.075:-.019,0,.115,.052,.059)
-  const item=bake(g,false)
-  const variation=new T.InstancedBufferAttribute(new Float32Array(type===5?135:14),1)
-  item.geometry.setAttribute('patternId',variation)
-  // The lofted body is a separate pigment region.
-  const a=item.geometry.attributes.position
-  const mask=new Float32Array(a.count)
-  mask.fill(1,0,body.geometry.attributes.position.count)
-  item.geometry.setAttribute('skin',new T.BufferAttribute(mask,1))
-  return item.geometry
- }
  if(type===6){
   oval(0xccc176,0,-.044,0,1.08,.24,.84,14)
   oval(0x466141,0,.049,0,1.12,.42,.88,14)
@@ -134,15 +76,6 @@ function shape(type){
  return bake(g,false).geometry
 }
 const wrap=v=>T.MathUtils.euclideanModulo(v+11.5,23)-11.5
-const patterns=[[0,0,0,0],[0,2,0,2],[0,3,0,4],[0,1,2,0],[1,3,4,0],[5,3,4,1,5,3]]
-const pigments=[
- 'mix(vec3(.01),mix(vec3(1.,.159,.01),vec3(1.),step(.67,abs(sin(10.*x+1.5*y)))),step(.064,abs(abs(sin(10.*x+1.5*y))-.67)))',
- 'mix(vec3(.014,.12,1.3),vec3(.002,.004,.017),max(step(.146,y+.031*cos(9.*x)),smoothstep(.73,1.,length(vec2(x+.128,y*2.)*4.))*step(.065, y-.012+.24*cos(x*6.))*step(x,.292)))',
- 'vec3(1.,.79,.005)',
- 'mix(mix(vec3(1.),vec3(1.,.71,.012),step(.17,-x)),vec3(.011,.013,.025),step(.49,cos(x*14.+y*1.66+2.6)))',
- 'mix(mix(vec3(1.,.65,.014),vec3(1.),step(-.54,cos(x*32.+y*13.))),vec3(.017,.019,.024),step(.23,x)*(1.-step(.37,x)))',
- 'mix(vec3(.31,.85,.92),vec3(.017,.29,.67),smoothstep(-.13,.12,y))',
-]
 function habitat(type,clock,granite){
  const mat=new T.MeshStandardMaterial({roughness:type<6?.32:type===17?.67:.77,metalness:type<6?.114:.015,vertexColors:type!==16,color:type===16?0xedd397:0xffffff,side:T.DoubleSide})
  mat.customProgramCacheKey=()=> 'reef'+type
@@ -152,72 +85,27 @@ function habitat(type,clock,granite){
     s.uniforms.granite={value:granite}
     s.fragmentShader='uniform sampler2D granite;\n'+s.fragmentShader
    }
-   const fish=type<6
-   const motion=fish?`
-      float phase=reefTime*8.+instanceMatrix[3].x*.43;
-      transformed.z+=sin(phase+position.x*4.)*(.012+.126*smoothstep(.03,.63,-position.x));
-      transformed.z+=.117*smoothstep(.46,.74,position.y)*sin(phase*.42+position.x*5.);
-      transformed.y+=.034*sin(phase*1.53)*smoothstep(.12,.2,abs(position.z));`:
+    const motion=
     type===6?`transformed.y+=.29*sin(reefTime*2.+position.x*2.4)*smoothstep(.32,.72,abs(position.z));`:
     [10,13,14].includes(type)?`transformed.x+=.18*position.y*sin(reefTime*1.49+position.y*2.2+instanceMatrix[3].z+position.x*2.);`:''
-   if(type<6||type>=7&&type<16){
+    if(type>=7&&type<16){
      s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
        float grooves=sin(localP.x*104.+sin(localP.y*76.)+localP.z*28.);
        float edge=cos(localP.y*138.+grooves*1.84);
-       normal=normalize(normal+vec3(grooves,edge,0.)*${fish?'.042':'.087'});
+      normal=normalize(normal+vec3(grooves,edge,0.)*.087);
        roughnessFactor=clamp(roughnessFactor+.076*edge,.2,.94);`)
    }
-   const decl='varying vec3 reefP,localP; varying float coat,variant; uniform float reefTime;\n'
-   s.vertexShader=decl+(fish?'attribute float skin,patternId;\n':'')+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    const decl='varying vec3 reefP,localP; uniform float reefTime;\n'
+    s.vertexShader=decl+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    ${motion}
-   coat=${fish?'skin':'0.'};variant=${fish?'patternId':'0.'}; localP=position;
+       localP=position;
    vec4 world=vec4(transformed,1.);
    #ifdef USE_INSTANCING
     world=instanceMatrix*world;
    #endif
    reefP=(modelMatrix*world).xyz;`)
-   if(fish)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(.29,.134,.16);\n#include <opaque_fragment>')
    s.fragmentShader=decl+ripples+"\n"+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     float x=localP.x,y=localP.y;
-    ${fish?`if(coat>.5){
-       vec3 ink=${pigments[type]};
-       float u=x+.059*sin(y*7.);
-       float v=y+.039*sin(x*10.);
-       if(variant>.5&&variant<1.5){
-         // Angelfish: dark pinstripes edge the gold and ivory bands.
-         float b=cos(u*30.+.17*sin(30.*v));
-         ink=mix(vec3(.003,.012,.047),vec3(1.48,.38,.003),smoothstep(-.08,.14,b));
-         ink=mix(ink,vec3(.89,1.,1.),1.-smoothstep(-.56,-.36,b));
-         ink=mix(ink,vec3(.004,.067,1.48),smoothstep(.154,.25,abs(y)-.18*x));
-       }else if(variant>1.5&&variant<2.5){
-         // Mandarin whorls with a cobalt border.
-         float whorl=sin(31.*v+2.4*cos(19.*u))+sin(22.*u+3.*v);
-         ink=mix(vec3(.003,.037,.67),vec3(.008,1.06,.82),smoothstep(.06,.59,whorl));
-         ink=mix(ink,vec3(1.55,.152,.002),1.-smoothstep(-.57,-.31,whorl));
-       }else if(variant>2.5&&variant<3.5){
-         ink=mix(vec3(1.2,.018,.28),vec3(1.6,.39,.037),smoothstep(-.13,.21,y+.21*x));
-         ink=mix(ink,vec3(.46,.014,.96),smoothstep(.215,.35,-x));
-         ink+=vec3(.52,.4,.94)*(1.-smoothstep(.0,.022,abs(v-.05)))*smoothstep(.01,.31,x);
-       }else if(variant>3.5&&variant<4.5){
-         ink=mix(vec3(.45,.006,1.),vec3(1.33,.72,.005),1.-smoothstep(-.17,.05,x+.06*sin(y*20.)));
-       }else if(variant>4.5){
-         ink=mix(vec3(.001,.054,.53),vec3(.004,.93,1.14),smoothstep(-.09,.09,y));
-         ink+=vec3(.64,.52,.30)*(1.-smoothstep(.0,.028,abs(v)));
-       }
-       float scale=sin(x*122.+cos(y*127.))*cos(y*127.);
-       if(variant<.5){
-         ${type===1?`float arch=length(vec2(x+.013,y*1.12-.045));
-         float stripe=max(smoothstep(.082,.123,y+.043*cos(8.*x)),(1.-smoothstep(.036,.075,abs(y+.064-.31*x)))*step(x,.071));
-         ink=mix(vec3(.008,.101,1.16),vec3(.001,.006,.023),stripe);
-         ink=mix(ink,vec3(.015,.19,1.39),1.-smoothstep(.079,.11,arch));`:''}
-         ${type===2?`ink=mix(vec3(1.18,.68,.013),vec3(.068,.016,.006),1.-smoothstep(.055,.079,abs(x-.299-.121*y)));
-         ink=mix(ink,vec3(.014,.006,.018),1.-smoothstep(.055,.069,length(vec2(x+.232,y-.126))));`:''}
-         ink=mix(ink,vec3(1.,.94,.82),.27*smoothstep(.029,.224,-y));
-       }
-       diffuseColor.rgb=ink*(.89+.19*smoothstep(-.14,.18,y)+.065*scale)+vec3(.2,.28,.36)*pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
-     }else if(variant>.5&&diffuseColor.r+diffuseColor.g+diffuseColor.b>.12&&min(diffuseColor.r,diffuseColor.g)<.59){
-       diffuseColor.rgb=mix(diffuseColor.rgb,variant<1.5?vec3(.017,.08,1.):variant<2.5?vec3(.0,.8,.76):variant<3.5?vec3(1.,.11,.16):variant<4.5?vec3(1.,.71,.04):vec3(.04,.38,1.),.84);
-     }`:''}
     ${type===7?'diffuseColor.rgb*=.52+.48*smoothstep(-.37,.45,sin(x*43.+sin(y*41.+localP.z*17.)*2.+localP.z*30.));':''}
     ${type===16?'diffuseColor.rgb*=.81+.074*sin(reefP.z*31.+3.*sin(reefP.x*1.88))+.12*fract(946.57*sin(dot(floor(reefP.xz*260.),vec2(21.71,7.26))));':''}
     ${type===17?`
@@ -306,23 +194,17 @@ export function makeReef(){
  }))
  scene.add(roof)
  const meshes=Array.from({length:16},(_,type)=>{
-   const mesh=new T.InstancedMesh(shape(type),habitat(type,clock),type===5?135:type===6?3:type<6?14:380)
+   const mesh=type<6?reefFish(shoalNames[type],type):new T.InstancedMesh(shape(type),habitat(type,clock),type===6?3:380)
    mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);return mesh
  })
- let retired=false
- const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
- stats.detailed=0
+ stats.detailed=shoalNames.length
  function reefFish(name,index){
-  loader.load('/models/'+name+'.glb',asset=>{
-   const src=asset.scene.getObjectByProperty('isMesh',true),mesh=meshes[index],geo=src.geometry,mat=src.material
-   if(retired){mat.map?.dispose();geo.dispose();mat.dispose();return}
-   asset.scene.updateMatrixWorld(true)
-   geo.applyMatrix4(src.matrixWorld)
+   const src=shoalModel(name),geo=src.geometry,mat=src.material
    geo.computeBoundingBox()
    const b=geo.boundingBox,c=b.getCenter(new T.Vector3()),s=1.12/(b.max.x-b.min.x)
    geo.translate(-c.x,-c.y,-c.z);geo.scale(s,s,s)
    if(mat.map)mat.map.anisotropy=8;mat.side=T.DoubleSide;mat.roughness=.31;mat.metalness=.026
-   mat.customProgramCacheKey=()=>name+'-tide22'
+   mat.customProgramCacheKey=()=> 'reef-swim24'
    mat.onBeforeCompile=shader=>{
     shader.uniforms.clock22=clock
     const header='uniform float clock22; varying vec3 ray22, scale22;\n'
@@ -341,11 +223,8 @@ export function makeReef(){
      outgoingLight+=diffuseColor.rgb*(.39+.41*sun+.075*glint)+vec3(.071,.13,.17)*rim;
      #include <opaque_fragment>`)
    }
-   mesh.geometry.dispose();mesh.material.dispose()
-   mesh.geometry=geo;mesh.material=mat;stats.detailed++
-  },undefined,err=>console.warn('Reef fish '+name,err))
+   return new T.InstancedMesh(geo,mat,index===5?125:12)
  }
- reefFish('ocellaris',0);reefFish('tang',1)
  function put(type,x,y,z,size,yaw=0,tilt=0,col=0xffffff){
     const mesh=meshes[type]
     if(mesh.count>=mesh.instanceMatrix.count)return
@@ -475,7 +354,6 @@ export function makeReef(){
   shadows.count=0
   for(let type=0;type<=6;type++){
     const m=meshes[type];m.count=0
-    const pigment=m.geometry.attributes.patternId
     const count=type===6?3:type===5?(quality==='low'?50:125):12
     for(let j=0;j<count;j++){
       const school=type===5?Math.floor(j/24):j%4
@@ -505,13 +383,8 @@ export function makeReef(){
         shadows.setColorAt(shadows.count,shade.setScalar(fade))
         shadows.setMatrixAt(shadows.count++,dummy.matrix)
       }
-      if(pigment){
-       // Stable markings stay with the animal even when the instance buffer is compacted.
-       pigment.setX(m.count,patterns[type][school])
-      }
       put(type,x+u*avoid,y,z+v*avoid,size*scale,a+(type===0&&j%4===0?PI/2:0),.09*sin(j+t*.86))
     }
-    if(pigment)pigment.needsUpdate=true
     m.instanceMatrix.needsUpdate=true
   }
   shadows.instanceMatrix.needsUpdate=true
@@ -551,5 +424,5 @@ export function makeReef(){
   }
   finally{if(hero.root.parent!==parent)parent.add(hero.root);cam.layers.mask=mask;renderer.setRenderTarget(null)}
  }
- return {draw,stats,dispose(){retired=true;for(const m of meshes){m.material.map?.dispose();m.material.dispose();m.geometry.dispose();m.dispose()}gardens.dispose();coast.dispose();granite.dispose()}}
+ return {draw,stats,dispose(){for(const m of meshes){m.material.dispose();m.geometry.dispose();m.dispose()}gardens.dispose();coast.dispose();granite.dispose()}}
 }

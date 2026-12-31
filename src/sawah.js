@@ -1,4 +1,4 @@
-import {fields as planted,islandRails} from './island.js'
+import {islandRails} from './island.js'
 import * as T from 'three'
 import {
   group,
@@ -137,10 +137,8 @@ export function fields(scene, block, detail) {
       }
     }
   }
-  // Irrigated rice plots with walkable bunds between them.
-  const tufts = [],
-    colors = [],
-    plots = []
+  // Roadside grass, independent of the river surface.
+  const tufts=[],colors=[]
   for (let i = 0; i < 12; i++) {
     const a = i * 2.4,
       r = 0.144 + rnd() * 0.135,
@@ -175,57 +173,6 @@ export function fields(scene, block, detail) {
           transformed.z += cos(uTime * 1.7 + p * 0.8) * 0.04 * position.y * uWind;
         }`,
       )
-  }
-  for (const [x, z, w, d] of planted) {
-    block(x, z, w, d)
-    const pool = new T.Mesh(new T.PlaneGeometry(w,d), surface)
-    pool.position.set(x,.021,z)
-    pool.rotation.x=-pi/2
-    scene.add(pool)
-    for(const side of [-1,1]){
-      tile(box(g,0x71623b,x+w*side*.5,.046,z,.11,.12,d),3)
-      tile(box(g,0x766844,x,.038,z+d*side*.5,w,.11,.11),3)
-    }
-    const cols = Math.floor(w / 0.32),
-      rows = Math.floor(d / 0.32)
-    const part = geometry.clone()
-    plots.push({ part, x, z, w, d })
-    const rice = new T.InstancedMesh(part, straw, cols * rows)
-    const obj = new T.Object3D()
-    for (let i = 0; i < cols * rows; i++) {
-      obj.position.set(
-        x - w / 2 + (((i % cols) + 0.5) * w) / cols + rnd() * 0.064,
-        0,
-        z - d / 2 + ((Math.floor(i / cols) + 0.5) * d) / rows,
-      )
-      obj.rotation.y = rnd() * 6.28
-      obj.scale.y = 0.65 + rnd() * 0.53
-      obj.updateMatrix()
-      rice.setMatrixAt(i, obj.matrix)
-      rice.setColorAt(i, new T.Color().setScalar(0.67 + rnd() * 0.8))
-    }
-    rice.receiveShadow = true
-    rice.userData.snow = 4
-    scene.add(rice)
-  }
-  // Bird-scarer bamboo stakes & string with colorful fluttering plastic pennants across the rice field
-  const scarerLines = [
-    [[26.8, 1.65, 9.2], [33.4, 1.65, 15.2]],
-    [[21.0, 1.55, 9.4], [23.2, 1.55, 15.4]],
-  ]
-  const flagCols = [red, yellow, white, 0x3b82f6, 0x14b8a6]
-  for (const [pA, pB] of scarerLines) {
-    pole(g, wood, [pA[0], 0, pA[2]], pA, 0.045)
-    pole(g, wood, [pB[0], 0, pB[2]], pB, 0.045)
-    const point=u=>[pA[0]+(pB[0]-pA[0])*u,pA[1]-.16*Math.sin(u*Math.PI),pA[2]+(pB[2]-pA[2])*u]
-    for(let i=0;i<8;i++)pole(g,white,point(i/8),point((i+1)/8),.012)
-    for (let f = 1; f <= 7; f++) {
-      const u = f / 8
-      const fx = pA[0] + (pB[0] - pA[0]) * u
-      const fz = pA[2] + (pB[2] - pA[2]) * u
-      const fy = pA[1] - 0.16 * Math.sin(u * Math.PI)
-      box(g, flagCols[f % flagCols.length], fx, fy - 0.1, fz, 0.14, 0.18, 0.015).rotation.y = f * 0.45
-    }
   }
 
   for (const x of [26.98,30.27,33.56,36.85]) {
@@ -309,12 +256,5 @@ export function fields(scene, block, detail) {
     strawUniforms.uTime.value = t
     strawUniforms.uWind.value = low ? .45 : 1
     updateFoliage(t, low)
-    for (const { part, x, z, w, d } of plots) {
-      const dist = Math.hypot(
-        Math.max(0, Math.abs(x - cam.x) - w / 2),
-        Math.max(0, Math.abs(z - cam.z) - d / 2),
-      )
-      part.setDrawRange(0, dist > 24 ? 6 : dist > 13 || low ? 18 : 36)
-    }
   }
 }

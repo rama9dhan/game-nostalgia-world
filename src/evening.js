@@ -907,7 +907,7 @@ export function evening(scene, renderer) {
 
       skyUniforms.uMix.value = curMix
       scene.userData.dusk=curMix
-      renderer.toneMappingExposure=1.019+.042*curMix-.061*k
+    renderer.toneMappingExposure=1.034+.041*curMix-.043*k
       skyUniforms.uNight.value=k
       skyUniforms.uTint.value.copy(curSkyTint)
       scene.userData.clouds=skyUniforms.uClouds.value
@@ -916,12 +916,12 @@ export function evening(scene, renderer) {
 
       scene.background.copy(curBg)
       scene.fog.color.copy(curFog)
-      scene.fog.density = curFogD
+    scene.fog.density=curFogD*(1-.906*T.MathUtils.smoothstep(cam.position.y,18,67))
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-      hemi.intensity = curHemiI*(.932-.053*k)
+    hemi.intensity=curHemiI*(.88+.055*k)
       sun.color.copy(curSunCol)
-      sun.intensity = curSunI*(1.192+.173*curMix-.206*k)
+    sun.intensity=curSunI*(1.276+.231*curMix-.228*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       keyAxis.subVectors(sun.position,sun.target.position).normalize()
@@ -929,11 +929,13 @@ export function evening(scene, renderer) {
       const haze=Math.pow(Math.max(0,forward.dot(keyAxis)),3)
       const day=1-T.MathUtils.smoothstep(k,.22,1)
       // Cool the open shade, keeping a warm mist only when looking into the light.
-      hemi.color.lerp(blueShade,(.314+.105*curMix)*day)
+    hemi.color.lerp(blueShade,(.37+.097*curMix)*day)
+    sun.color.lerp(honey,.18*curMix*day)
+    hemi.groundColor.lerp(moonShade,.22*k)
       scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
       scene.fog.density*=1+.362*haze*day
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-      scene.environmentIntensity = .503 - .244*k
+    scene.environmentIntensity=.524-.22*k
       if (lastSeason!==season || (Math.abs(lastShade-(k+curSunPos[0]*.006))>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k+curSunPos[0]*.006
@@ -944,7 +946,7 @@ export function evening(scene, renderer) {
       if (heroPos) {
         heroLight.position.set(heroPos.x-forward.x*1.05, heroPos.y+2.01, heroPos.z-forward.z*1.05)
         heroLight.color.setHex(0xfff5de).lerp(moonShade,.31*k)
-        heroLight.intensity = .392 + k * 1.09
+      heroLight.intensity=.446+.183*curMix+1.27*k
       } else {
         heroLight.intensity = 0
       }

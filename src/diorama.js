@@ -273,7 +273,7 @@ export function assemble(scene, street, obstacle, templates = assets) {
 
     ['POS RONDA',-14,1.85,-1.09,2.23,.39,0x7a4025],
     ['SD NOSTALGIA',-11.5,1.91,12.075,2.58,.50,0x994630],
-    ['SD NOSTALGIA',-16.73,2.68,11.64,3.68,.54,0x923d2a],
+    ['SD NOSTALGIA',-16.754,2.682,11.844,3.68,.54,0x923d2a],
     ['TOKO MAINAN',14,3.315,11.57,5.15,.88,0x195f80],
     ['PUSAT HIBURAN',14,3.28,25.18,4.23,.57,0x245d58],
   ]

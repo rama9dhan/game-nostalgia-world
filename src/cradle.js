@@ -128,7 +128,7 @@ export function cradle(root,joints) {
     bike.seatError=hips.getWorldPosition(check).distanceTo(point)
     const weight=bike.powering&&!bike.motor?Math.min(1,speed*.32):0
     // Lean into the reach of the outside grip. The seat remains the fixed pivot.
-    const tuck=(bike.id==='bajaj'?.21:bike.motor?.389+1.82*bike.steer*bike.steer:0)*(1-release)
+    const tuck=(bike.id==='bajaj'?.338:bike.motor?.389+1.82*bike.steer*bike.steer:0)*(1-release)
     pitch(bone('Spine'),bike.motor?tuck:.46-.358*bike.rest+.034*weight+.012*Math.sin(crankAngle*2)*weight)
     pitch(bone('Neck'),bike.motor?-.79*tuck:-.31+.21*bike.rest)
     pitch(bone('Head'),-.054)
@@ -222,6 +222,72 @@ export function cradle(root,joints) {
     }
     board.contact=press
   }
+  const verticalGrip=new Quaternion(),yawGrip=new Quaternion()
+  function launchPose(f){
+    // Keep both ankle pins in the actor frame while the pelvis drops.
+    const u=f.press*(1-f.weight)
+    for(const side of arms){
+      side.foot.getWorldPosition(side.pin)
+      side.foot.getWorldQuaternion(side.footQ)
+    }
+    hips.position.y-=.096*u
+    hips.position.z-=.042*u
+    for(const side of arms){
+      for(let j=3;j<6;j++)save(side.segments[j])
+      side.leg(side.pin,pole.set(.16*side.sign,0,1).applyQuaternion(root.quaternion),1)
+      side.foot.quaternion.copy(side.foot.parent.getWorldQuaternion(delta).invert().multiply(side.footQ))
+    }
+  }
+  function straddle(f){
+    const shaft=f.broom,u=f.straddle
+    shaft.getWorldQuaternion(basis)
+    root.quaternion.copy(basis)
+    root.updateMatrixWorld(true)
+    shaft.localToWorld(point.set(0,.191,.001))
+    hips.getWorldPosition(measured)
+    root.position.add(target.copy(point).sub(measured).multiplyScalar(u))
+    root.updateMatrixWorld(true)
+    f.seatError=hips.getWorldPosition(check).distanceTo(point)
+    pitch(hips,.342*u)
+    const lean=u*(.596+.115*f.lean)
+    pitch(bone('Spine'),lean)
+    pitch(bone('Neck'),-.68*(lean+.342*u)-f.pitch*.34)
+    pitch(bone('Head'),-.17*lean)
+    for(let i=0;i<2;i++){
+      const side=arms[i],s=side.sign
+      for(const j of side.segments)save(j)
+      // Ankles trail behind the bent knees. Keep both shins clear of the pole.
+      side.foot.getWorldPosition(measured)
+      shaft.localToWorld(side.pin.set(.143*s,-.281+.046*f.lag,-.043-.126*f.lag+.021*s))
+      side.pin.lerp(measured,1-u)
+      pole.set(s*.71,-.13,1).applyQuaternion(basis)
+      side.leg(side.pin,pole,1)
+      orientation.copy(basis).multiply(turn.setFromAxisAngle(axis,(.59+.31*f.lag)*u)).multiply(side.shoeRest)
+      side.foot.quaternion.copy(side.foot.parent.getWorldQuaternion(delta).invert().multiply(orientation))
+      // Turn the grip axis onto local Z. The spacing leaves room for both thumbs.
+      const z=i?.281:.182
+      shaft.localToWorld(side.pin.set(0,0,z))
+      pole.set(s*.85,-.63,-.47).applyQuaternion(basis)
+      const r=.024
+      side.hand.getWorldScale(handScale)
+      const radius=Math.round(r/handScale.x*1e5)/1e5
+      yawGrip.setFromAxisAngle(up,s*Math.PI/2)
+      verticalGrip.setFromAxisAngle(axis,Math.PI*.91)
+      orientation.copy(basis).multiply(yawGrip).multiply(verticalGrip)
+      offset.copy(centre(side.grip,radius)).multiply(handScale).applyQuaternion(orientation)
+      if(u<.999){
+        const reach=M.smoothstep(u,.19,.98)
+        side.arm(target.copy(side.pin).sub(offset),pole,reach)
+        turn.copy(side.hand.parent.getWorldQuaternion(delta)).invert().multiply(orientation)
+        side.hand.quaternion.slerp(turn,reach)
+        if(u>.94)fitted[i]=radius
+      }else{
+        fitted[i]=radius
+        placeLimb(side.arm,side.hand,offset,side.pin,pole,orientation,f.errors,i)
+        contact[i]=f.errors[i]
+      }
+    }
+  }
   const device=new Group()
   root.add(device)
   slab(device,0x153c47,0,0,0,.15,.079,.012,.006)
@@ -273,6 +339,13 @@ export function cradle(root,joints) {
     update(state,dt,speed){
       state.fitted=fitted;fitted.fill(0);contact.fill(null)
       if(!state.torch)tracking=false
+      if(state.flight){
+        const f=state.flight
+        loaded=true;hipPos.copy(hips.position);device.visible=false;phone=0
+        if(f.broom)straddle(f)
+        else if(f.press>.00001&&f.weight<1)launchPose(f)
+        return
+      }
       if(state.water==='swim'&&!state.phone&&state.depth>.2){
         loaded=true;hipPos.copy(hips.position);device.visible=false;phone=0
         // A trailing underwater pull, a bent high elbow on recovery, then

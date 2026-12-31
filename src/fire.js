@@ -179,7 +179,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   }
   shards.instanceMatrix.needsUpdate=true
  }
- const lamps=[0,1].map(()=>{const l=new T.PointLight(0xff7126,0,8,1.65);scene.add(l);return l})
+ const lamps=[0,1].map(()=>{const l=new T.PointLight(0xff7126,0,8,1.65);l.visible=false;scene.add(l);return l})
  const frozen=new Set(),shellGeo=new T.IcosahedronGeometry(1,1)
  const crystal=new T.MeshPhysicalMaterial({flatShading:true,color:0x82eaff,emissive:0x054867,roughness:.075,clearcoat:1,transparent:true,opacity:.43,depthWrite:false})
  const panel=document.createElement('div'),types=['flame','water','ice','reset','thaw','off']
@@ -266,7 +266,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   dirty=true;vapor=steam?burning:[];until=now+2.6;burning.forEach(o=>{o.lit=false})
   burning=[];waiting=[];if(!steam)on=false;selected=null;source=null;repaint()
   for(const o of animals())if(o.shelter){Object.assign(o,o.shelter.start);o.shelter=null;o.route=null}
-  lamps.forEach(l=>l.intensity=0);if(!steam)handLive=fx.visible=false
+  lamps.forEach(l=>{l.visible=false;l.intensity=0});if(!steam)handLive=fx.visible=false
  }
  function light(o){
   if(!o||o.lit||o.frozen||o.rig||!o.h)return
@@ -316,7 +316,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
    repaint()
  }
  const tip=new T.Vector3(),orange=new T.Color(0xf5874e)
- function tick(t,player,held,weather,paused){
+ function tick(t,player,held,weather,paused,night=0){
   const {root,joints}=player
   now=t;clock.value=t
   if(burning.length&&(weather==='rain'||weather==='storm'))reset(true)
@@ -353,12 +353,13 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   source=burning[0]
   lamps.forEach((l,i)=>{
    const site=burning[i]
-   l.intensity=0
+   l.intensity=0;l.visible=false
    if(site)l.position.set(site.x,1.65,site.z+site.d*.5+.58)
-   else if(!i&&handLive)l.position.copy(tip)
+   else if(!i&&handLive&&(strength>.02||night>.12))l.position.copy(tip)
    else return
    l.color.setHex(site||mode==='flame'?0xff7126:mode==='water'?0x32aaff:0x6effff)
    l.intensity=(site?21:.18+2.02*strength)*(1+.17*Math.sin(t*12+i)+.13*Math.cos(t*19-i))
+   l.visible=l.intensity>.01
   })
   let count=0
   const data=fx.instanceMatrix.array

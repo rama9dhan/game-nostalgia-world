@@ -204,7 +204,10 @@ export function audio(opt){
  function effect(k,intensity=1){
   if(!active||!ctx)return
   const hit=(a,b,l,v,d=0,w='sine')=>voice(a,b,l,v,d,0,w,fx)
-  if(k==='rail'){hit(155,57,.12,.078*intensity,0,'noise');hit(367,184,.064,.034,.049)}
+  if(k==='payphone'){
+   hit(310,73,.083,.071,0,'noise');hit(2218,2130,.26,.065,.084);hit(3190,2913,.154,.05,.15)
+   hit(425,425,1.236,.064,.33);hit(196,49,.078,.08,1.99,'noise')
+  }else if(k==='rail'){hit(155,57,.12,.078*intensity,0,'noise');hit(367,184,.064,.034,.049)}
   else if(k==='thunder'){
    hit(190,21,2.6,.57,0,'noise');hit(91,27,2.37,.26,.13,'noise');hit(54,25,1.69,.064,.24)
   }else if(k==='dolphin'){

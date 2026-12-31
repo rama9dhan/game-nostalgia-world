@@ -36,6 +36,8 @@ body #postcard small{display:inline-block;min-width:40px;color:#006f68;font-size
 #hud #heights.vertical [data-height=up]{grid-area:2/1}
 #hud #heights.vertical [data-height=down]{grid-area:2/2}
 #hud #lens button[data-clean]{grid-column:1/-1;width:100%;min-height:43px;margin-top:7px;display:flex;align-items:center;justify-content:center;gap:9px}
+#hud #heights.vertical [data-height=boost]{grid-area:2/3}
+#hud.vertical #heights [data-height=boost][aria-pressed=true]{background:#cd6923}
 #hud #action[hidden],#hud #heights[hidden],#hud.clean>*{display:none!important}
 #gondola [data-ridephone]{position:absolute;top:max(env(safe-area-inset-top),14px);right:130px;padding:11px}
 @media(max-height:480px),(max-width:480px){

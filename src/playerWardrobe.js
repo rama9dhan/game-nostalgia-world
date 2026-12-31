@@ -172,7 +172,7 @@ function tint(material, style) {
         vec3 outline=vec3(.056,.045,.033);
         #if NUM_DIR_LIGHTS > 0
           float graze=smoothstep(-.17,.72,dot(normal,directionalLights[0].direction));
-          outline+=min(vec3(1.9),directionalLights[0].color)*.107*graze;
+          outline+=min(vec3(1.9),directionalLights[0].color)*.133*graze;
         #endif
         outgoingLight+=outline*contour*smoothstep(.24,1.19,restPoint.y);
         #include <opaque_fragment>
