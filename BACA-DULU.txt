@@ -1,4 +1,4 @@
-GAME NOSTALGIA WORLD    /    V24
+GAME NOSTALGIA WORLD    /    V25
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,12 +8,17 @@ GAME NOSTALGIA WORLD    /    V24
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Coba di V24
+Coba di V25
 
-- Sapu Lidi melayang di kanan halaman Rumahku. Dekati dengan tangan kosong
+- Sapu Terbang melayang di kanan halaman Rumahku. Dekati dengan tangan kosong
   dan tekan E. Gunakan WASD atau analog untuk bergerak. Spasi naik, Shift
   turun, R melesat, T mendarat. Tombol petir di layar juga bisa ditahan.
-  Baling-Baling Bambu dan Sapu Lidi bisa mencapai ketinggian 75 m.
+  Baling-Baling Bambu dan Sapu Terbang bisa mencapai ketinggian 75 m.
+  Sapu menunggu di tempat kamu mendarat, termasuk setelah membuka ulang game.
+- Buka Kekuatan Elemen saat terbang. Tahan E atau tombol aksi untuk membidik
+  dan lepas untuk menyemprot. Simpan elemen untuk kembali naik sapu.
+- Temui kepiting di pasir pantai barat. Dari sana lihat ke arah laut
+  dan tunggu pari mendekati permukaan, lalu menyelam untuk mencari penyu.
 - Cari boks Telepon Umum biru di sisi jalan depan Pos Ronda.
   Tekan Angkat Telepon untuk mendengarkan koin dan nada sambung.
 - Lihat ikan terumbu saat menyelam, lalu berenang menjelang malam.

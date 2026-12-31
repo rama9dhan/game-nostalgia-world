@@ -201,17 +201,6 @@ export function shoreline(parent){
     obj.scale.setScalar(Math.sin(k*PI)**.53*(.12+.18*k))
     obj.updateMatrix();foam.setMatrixAt(count++,obj.matrix)
    }
-   if(fly&&!fly.broom&&fly.y<5&&beach(x,z)<-.17){
-     const strength=fly.rpm*(1-T.MathUtils.smoothstep(fly.y,.4,5))
-     for(let i=0;i<10&&count<foam.instanceMatrix.count;i++){
-       const k=(t*1.49+.1*i)%1,a=i*1.934+t*.51,r=k*1.51*strength
-       const px=x+r*cos(a),pz=z+r*sin(a)
-       obj.position.set(px,waterY(px,pz,t)+.031,pz)
-       obj.scale.setScalar(.316*Math.sin(k*PI)*strength)
-       obj.rotation.z=a+k
-       obj.updateMatrix();foam.setMatrixAt(count++,obj.matrix)
-     }
-   }
    foam.count=count;foam.instanceMatrix.needsUpdate=!!count
    spray.count=0
    const r=this.riding

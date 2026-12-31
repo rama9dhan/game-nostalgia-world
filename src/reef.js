@@ -1,3 +1,4 @@
+import {stingray} from './littoral.js'
 import {shoalModel,shoalNames} from './props24.js'
 import {nursery} from './tropical.js'
 const scratchColor=new T.Color()
@@ -21,21 +22,7 @@ function shape(type){
  const g=group(new T.Group())
  const oval=(c,x,y,z,w,h,d,k=8)=>ball(g,c,x,y,z,w,h,d,k)
  const rod=(c,u,v,w=.05)=>pole(g,c,u,v,w,.72,5)
- if(type===6){
-  oval(0xccc176,0,-.044,0,1.08,.24,.84,14)
-  oval(0x466141,0,.049,0,1.12,.42,.88,14)
-  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
-    const x=i*.193,z=j*.16,k=1-(x/.538)**2-(z/.43)**2
-    if(k<.09)continue
-    oval((i+j)%2?0x9da044:0x888434,x,.056+.184*Math.sqrt(k),z,.207,.058,.183,6)
-  }
-  oval(0xb7ba65,.586,.022,0,.403,.247,.246,12)
-  for(const s of [-1,1]){
-    oval(0x132532,.659,.054,s*.109,.053,.051,.028)
-    oval(0x80994a,.186,-.04,s*.521,.23,.09,.74,12).rotation.y=-s*.72
-    oval(0x749350,-.441,-.075,s*.322,.356,.095,.197).rotation.y=s*.6
-  }
- }else if(type===7){
+if(type===7){
    oval(0x91a571,0,.16,0,1,.82,.86,11)
  }else if(type===8||type===10){
    const fan=type===10
@@ -86,7 +73,6 @@ function habitat(type,clock,granite){
     s.fragmentShader='uniform sampler2D granite;\n'+s.fragmentShader
    }
     const motion=
-    type===6?`transformed.y+=.29*sin(reefTime*2.+position.x*2.4)*smoothstep(.32,.72,abs(position.z));`:
     [10,13,14].includes(type)?`transformed.x+=.18*position.y*sin(reefTime*1.49+position.y*2.2+instanceMatrix[3].z+position.x*2.);`:''
     if(type>=7&&type<16){
      s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -136,7 +122,8 @@ export function makeReef(){
  const sky=new T.HemisphereLight(0xe7ffff,0x4b9fb6,1.68)
  const sun=new T.DirectionalLight(0xfff2d5,2.37);sun.position.set(-6,12,4)
  scene.add(sky,sun)
- const stats={fish:0,turtles:3,coral:0}
+const ray=stingray(scene,false)
+ const stats={ray:ray.pos,fish:0,turtles:3,coral:0}
  const floor=new T.Mesh(new T.PlaneGeometry(156,150,260,250).rotateX(-PI/2),habitat(16,clock))
  const a=floor.geometry.attributes.position
  for(let i=0;i<a.count;i++)a.setY(i,seabed(a.getX(i),a.getZ(i)))
@@ -194,26 +181,33 @@ export function makeReef(){
  }))
  scene.add(roof)
  const meshes=Array.from({length:16},(_,type)=>{
-   const mesh=type<6?reefFish(shoalNames[type],type):new T.InstancedMesh(shape(type),habitat(type,clock),type===6?3:380)
+const mesh=type<=6?reefFish(type===6?'turtle':shoalNames[type],type):new T.InstancedMesh(shape(type),habitat(type,clock),380)
    mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);return mesh
  })
  stats.detailed=shoalNames.length
  function reefFish(name,index){
    const src=shoalModel(name),geo=src.geometry,mat=src.material
+if(index===6)geo.rotateY(PI/2)
    geo.computeBoundingBox()
    const b=geo.boundingBox,c=b.getCenter(new T.Vector3()),s=1.12/(b.max.x-b.min.x)
    geo.translate(-c.x,-c.y,-c.z);geo.scale(s,s,s)
    if(mat.map)mat.map.anisotropy=8;mat.side=T.DoubleSide;mat.roughness=.31;mat.metalness=.026
-   mat.customProgramCacheKey=()=> 'reef-swim24'
+mat.customProgramCacheKey=()=>index===6?'flippers25':index===0?'anemone25':'reef-swim24'
    mat.onBeforeCompile=shader=>{
     shader.uniforms.clock22=clock
     const header='uniform float clock22; varying vec3 ray22, scale22;\n'
     shader.vertexShader=header+shader.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
+${index===6?`
+float paddle25=smoothstep(.152,.551,abs(position.z));
+float beat25=clock22*2.83+instanceMatrix[3].z*.7+position.x*.97-1.56*paddle25;
+transformed.y+=.164*paddle25*sin(beat25);
+transformed.x+=.044*paddle25*cos(beat25);
+transformed.z*=1.-.054*paddle25*abs(sin(beat25));`:`
      float beat=clock22*9.1+instanceMatrix[3].z*.62+position.x*6.;
      float tail=smoothstep(.016,.52,-position.x);
      transformed.z+=(.009+.137*tail)*sin(beat);
-     transformed.y+=.023*sin(beat*1.33)*smoothstep(.081,.163,abs(position.z));
+     transformed.y+=.023*sin(beat*1.33)*smoothstep(.081,.163,abs(position.z));`}
      scale22=position;
      ray22=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;`)
     shader.fragmentShader=header+ripples+'\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -221,6 +215,7 @@ export function makeReef(){
      float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.7);
      float glint=.5+.5*sin(scale22.x*139.+sin(scale22.y*173.));
      outgoingLight+=diffuseColor.rgb*(.39+.41*sun+.075*glint)+vec3(.071,.13,.17)*rim;
+${index===0?'outgoingLight+=vec3(.22,.068,.007)*smoothstep(.1,.44,diffuseColor.r-diffuseColor.b)*(.7+.3*glint);':''}
      #include <opaque_fragment>`)
    }
    return new T.InstancedMesh(geo,mat,index===5?125:12)
@@ -284,6 +279,9 @@ export function makeReef(){
  const stamp=shadow(scene,0,0,1)
  stamp.removeFromParent()
  const shadows=new T.InstancedMesh(stamp.geometry,stamp.material.clone(),196)
+// A shallow first dive can have an empty shadow pass. Always bind instanceColor.
+shadows.setColorAt(0,shade.setScalar(0))
+shadows.count=0
  shadows.frustumCulled=false;shadows.material.opacity=.56
  shadows.material.onBeforeCompile=s=>{
    s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.a*=vColor.r;')
@@ -339,7 +337,7 @@ export function makeReef(){
   scene.fog.color.copy(scene.background)
   scene.fog.density=.095-.035*T.MathUtils.smoothstep(depth,.14,5.2)+.012*night
   stats.depth=depth;stats.scale=adaptive;stats.shore=w
-  clock.value=t
+  clock.value=t;ray.update(t)
   sky.intensity=1.74-.55*night;sun.intensity=2.26-1.26*night
   cam.updateMatrixWorld()
   view.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
@@ -388,6 +386,7 @@ export function makeReef(){
     m.instanceMatrix.needsUpdate=true
   }
   shadows.instanceMatrix.needsUpdate=true
+shadows.visible=shadows.count>0
   if(shadows.instanceColor)shadows.instanceColor.needsUpdate=true
   stats.fish=quality==='low'?110:185
   stats.visibleFish=meshes.slice(0,6).reduce((n,m)=>n+m.count,0)
@@ -424,5 +423,5 @@ export function makeReef(){
   }
   finally{if(hero.root.parent!==parent)parent.add(hero.root);cam.layers.mask=mask;renderer.setRenderTarget(null)}
  }
- return {draw,stats,dispose(){for(const m of meshes){m.material.dispose();m.geometry.dispose();m.dispose()}gardens.dispose();coast.dispose();granite.dispose()}}
+ return {draw,stats,dispose(){ray.dispose();for(const m of meshes){m.material.dispose();m.geometry.dispose();m.dispose()}gardens.dispose();coast.dispose();granite.dispose()}}
 }

@@ -1,3 +1,4 @@
+import {tr} from './island-language.js'
 export const platforms={
  Instagram:['https://www.instagram.com/','#bc3867'],
  Threads:['https://www.threads.com/','#3e3535'],
@@ -10,8 +11,8 @@ export async function connectAccount(name){return adapters.get(name)?.connectAcc
 export async function publishMedia(name,file,caption){
  if(adapters.has(name))return adapters.get(name).publishMedia(file,caption)
  if(navigator.canShare?.({files:[file]})){
-  try{await navigator.share({files:[file],text:caption});return 'Dibagikan melalui menu perangkat.'}
-  catch(e){if(e.name==='AbortError')return 'Dibatalkan.'}
+  try{await navigator.share({files:[file],text:caption});return tr('Dibagikan melalui menu perangkat.','Shared via the device menu.')}
+  catch(e){if(e.name==='AbortError')return tr('Dibatalkan.','Cancelled.')}
  }
  return false
 }

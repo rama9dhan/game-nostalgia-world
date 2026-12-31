@@ -188,6 +188,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  hud.append(panel)
  let dirty=false,on=false,burning=[],vapor=[],until=0,next=0,now=0,source=null,waiting=[]
  let mode='flame',selected=null,aim=null,cast=-10,handLive=false,hit=new T.Vector3()
+let airborne=false
  // Selecting an element only equips it. A deliberate press or an active
  // stream drives the pose. Keep the last goal while easing back to the gait.
  const goal=new T.Vector3()
@@ -224,7 +225,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  function ui(){
    panel.hidden=!on&&!burning.length&&!frozen.size
    buttons.forEach((b,i)=>{
-    b.hidden=i===3?!burning.length:i===4?!frozen.size:!on
+b.hidden=i===3?!burning.length&&!(airborne&&on):i===4?!frozen.size&&!(airborne&&on):!on
     b.setAttribute('aria-pressed',String(mode===types[i]))
    })
  }
@@ -289,7 +290,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
     test(o,dist(o,x,z),o.frozen?-2:o.h>2?-.32:0)
    }
    if(mode==='ice')for(const o of animals()){
-    if(o.rig&&!o.active&&!o.frozen&&!o.from&&!o.air)test(o,Math.hypot(o.x-x,o.z-z),-1.44)
+    if(o.rig&&!o.perched&&!o.active&&!o.frozen&&!o.from&&!o.air)test(o,Math.hypot(o.x-x,o.z-z),-1.44)
    }
    if(mode==='flame')for(const o of frozen)if(o.id!=='soil')test(o,Math.hypot(o.x-x,o.z-z),-2.1)
    soil.x=x+2.7*sx;soil.z=z+2.7*sz
@@ -316,7 +317,8 @@ export function bonfire(scene,actors,hud,street,sites,animals){
    repaint()
  }
  const tip=new T.Vector3(),orange=new T.Color(0xf5874e)
- function tick(t,player,held,weather,paused,night=0){
+ function tick(t,player,held,weather,paused,night=0,flying=false){
+if(flying!==airborne){airborne=flying;ui()}
   const {root,joints}=player
   now=t;clock.value=t
   if(burning.length&&(weather==='rain'||weather==='storm'))reset(true)

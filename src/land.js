@@ -1,3 +1,5 @@
+import {shoalModel} from './props24.js'
+import {grove,toneAt,autumnTones} from './grove25.js'
 import {blade,veins,mapleEdge} from './maple.js'
 import {layers} from './surfaces.js'
 import {blossoms} from './blossoms.js'
@@ -134,10 +136,16 @@ export function terrain(scene,contact) {
     for (const z of [0, 13, 26])
       for (const x of [-14, 0, 14, 24, 34]) {
         if ((z === 13 && x === 0) || (x > 20 && z > 0)) continue
-        for (let i = 0; i < 12; i++) {
-          c.fillStyle = '#3827130e'
-          c.fillRect(x - 4.8 + i * 0.05, z - 5.8, 9.6 - i * 0.1, 6.65 - i * 0.14)
-        }
+      c.save()
+      c.translate(x,z-2.61)
+      c.scale(5.91,4.21)
+      const contactShade=c.createRadialGradient(0,0,.13,0,0,1)
+      contactShade.addColorStop(0,'#291f1388')
+      contactShade.addColorStop(.52,'#38271366')
+      contactShade.addColorStop(.78,'#46362231')
+      contactShade.addColorStop(1,'#46362200')
+      dot(0,0,1,1,contactShade)
+      c.restore()
       }
     for (let i = 0; i < 22000; i++)
       dot(
@@ -156,11 +164,12 @@ export function terrain(scene,contact) {
   const material = new T.MeshStandardMaterial({ map: tex, roughness: 0.92, metalness: 0.02 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: atlas }
+  shader.uniforms.surfTime=windUniforms.uTime
     for(const [name,value] of Object.entries({contact,earth:layers.earth,relief:layers.relief,soil:layers.soil}))shader.uniforms[name]={value}
     shader.vertexShader='varying vec2 shoreXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshoreXZ=(modelMatrix*vec4(position,1.)).xz;')
     shader.fragmentShader=islandGLSL+'varying vec2 shoreXZ;\n'+shader.fragmentShader
     shader.fragmentShader =
-      'uniform sampler2D grit,earth,relief,soil,contact;\n' +
+      'uniform float surfTime;uniform sampler2D grit,earth,relief,soil,contact;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -195,11 +204,19 @@ export function terrain(scene,contact) {
       float grain=fract(52.982*fract(dot(shore*86.,vec2(.067,.006))));
       vec3 dunes=mix(vec3(.58,.338,.167),vec3(.94,.703,.386),smoothstep(.31,1.27,bay+.06*grain));
       diffuseColor.rgb=mix(diffuseColor.rgb,dunes*(.83+.18*patches.g+.093*fine.r+.055*grain),sand);
+  float wash=wash25(shore,-bay,surfTime)+.09*(fine.r-.45)+.075*(grain-.5);
+  float film=1.-smoothstep(.13,.48,-wash);
+  float wetSand=1.-smoothstep(.49,1.69,bay+.15*fine.g);
+  float froth=1.-smoothstep(.034,.266,abs(fine.g+patches.g*.4-.67));
+  float edging=1.-smoothstep(.014,.108,abs(wash));
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.67,.74,.83),wetSand);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.55,.51),.47*film);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.985,.934),clamp(.69*edging+film*(.28+.49*froth+.22*grain),0.,.96));
     `,
       )
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=mix(roughnessFactor,.22+.69*dirtArm.g,earthy);`)
+        roughnessFactor=mix(roughnessFactor,.22+.69*dirtArm.g,earthy);roughnessFactor=mix(roughnessFactor,.245+.13*fine.r,wetSand);`)
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec2 slope=texture2D(relief,dirtUv).xy*2.-1.;
@@ -303,7 +320,7 @@ function getMapleFoliage() {
   mapleFoliageTex = paint(256, 256, (c, W) => {
     c.clearRect(0, 0, W, W)
     // Lush Canadian Red Maple leaf clusters (vibrant scarlet, crimson, vermilion & deep maple red)
-    const shades = ['#fffdf7','#ead7c3','#ecded5','#fff3ed','#ffefcf','#fffefa','#d3b8a7']
+ const shades=['#ffffff','#efefef','#ededed','#f7f7f7','#eeeeee','#fafafa','#c2c2c2']
     for (let i = 0; i < 66; i++) {
       const a = (i * 2.39996) % (pi * 2)
       const rad = Math.sqrt((i + 0.5) / 66) * (W * 0.37)
@@ -321,7 +338,7 @@ function getMapleFoliage() {
       c.closePath()
       c.fill()
       // Subtle dark crimson mid-vein accent
-      c.strokeStyle = 'rgba(110, 12, 16, 0.35)'
+  c.strokeStyle='rgba(49,49,49,.27)'
       c.lineWidth = 1.2
       c.beginPath()
       c.moveTo(0, sz * 0.55)
@@ -384,7 +401,7 @@ export function canopy(scene, dynamic = false) {
     spring: [0xffcfe2, 0xffe6f0, 0xffb5d3, 0xfff4f8, 0xffa0c7],
     summer: [0xc3ef9d,0xe1ff87,0x67c9a3,0xa3ec8b,0x46b285],
     winter: [0xcce3e8, 0x90b2aa, 0xf1fcff, 0x8bacb0, 0x9ac0c5],
-    fall:[0xd92419,0xffbb10,0xfa6511,0xbb1a1c,0xf79714,0xffce24],
+   fall:autumnTones,
   }
   let meshRef = null
   let curSeason = null
@@ -400,7 +417,7 @@ export function canopy(scene, dynamic = false) {
       mat.emissiveIntensity = 0.09
     } else if (mode === 'fall') {
       mat.emissive.setHex(0xa81c16)
-      mat.emissiveIntensity = 0.07
+ mat.emissiveIntensity=.018
     } else {
       mat.emissive.setHex(0x28541e)
       mat.emissiveIntensity = 0.14
@@ -408,7 +425,7 @@ export function canopy(scene, dynamic = false) {
     mat.needsUpdate = true
     const pal = palettes[mode]
     const multBase = mode === 'spring' ? 0.93 : mode === 'fall' ? 0.88 : 0.86
-    const multSpan = mode === 'spring' ? 0.15 : mode === 'fall' ? 0.22 : 0.24
+    const multSpan = mode === 'spring' ? 0.15 : mode === 'fall' ? 0.105 : 0.24
     const col = new T.Color()
     for (let i = 0; i < cards.length; i++) {
       const sd = seeds[i]
@@ -429,7 +446,7 @@ export function canopy(scene, dynamic = false) {
       obj.scale.set(w, h*.88, w*.79)
       obj.updateMatrix()
       cards.push(obj.matrix)
-      seeds.push({tree:Math.abs(Math.round(tx*31.37+tz*17.61)),pi:Math.floor(rnd()*100),r:rnd()})
+      seeds.push({tree:toneAt(tx,tz),pi:Math.floor(rnd()*100),r:rnd()})
     },
     finish() {
       if (!cards.length) return
@@ -472,7 +489,8 @@ export function canopy(scene, dynamic = false) {
     setSeason: applySeason,
   }
 }
-// Curved coconut fronds, with separate tapered leaflets and drooping tips.
+// Shared geometry, independent transforms and explicit root attributes for frost.
+// The standalone race chunk can start before any island templates are loaded.
 export function palm(scene, x, z, s) {
   const g = group(scene, x, 0, z)
   g.scale.setScalar(s)
@@ -536,22 +554,59 @@ export function palm(scene, x, z, s) {
 }
 const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
 addWindSway(leafMat, 0.075, 1.1)
+export function palms(scene,points,inland=false){
+ const m=shoalModel(inland?'fanpalm':'coconut'),geo=m.geometry
+ const v=geo.attributes.position
+ for(let i=0;i<v.count;i++){
+  const h=v.getY(i)+.5
+  const taper=inland?1-.19*T.MathUtils.smoothstep(h,.54,.83):1.09
+  const bend=inland?.018*h:.117*h*h
+  v.setXYZ(i,v.getX(i)*taper+bend,h-(inland?.046:.062),v.getZ(i)*taper)
+ }
+ v.needsUpdate=true;geo.computeVertexNormals()
+ const mat=m.material
+ mat.map.anisotropy=8;mat.roughness=.81
+ mat.color.setHex(inland?0xb1f29d:0xe2ffd9)
+ mat.defines={...mat.defines,TREE_ANCHOR:1}
+ addWindSway(mat,.013,.94)
+ const sway=mat.onBeforeCompile
+ mat.onBeforeCompile=s=>{
+  sway(s)
+  s.vertexShader=s.vertexShader.replace('clamp(position.y * 0.35 + 0.35, 0.0, 1.2)','smoothstep(.38,.81,position.y)')
+ }
+ const rows=new T.InstancedMesh(geo,mat,points.length),dummy=new T.Object3D()
+ const roots=[]
+ points.forEach(([x,z,s],i)=>{
+   roots.push(x,z)
+   dummy.position.set(x,0,z)
+   dummy.rotation.y=i*2.3991+x*.542
+   const w=(inland?6.44:5.82)*s
+   dummy.scale.set(w,(inland?9.17:6.4)*s,w);dummy.updateMatrix()
+   rows.setMatrixAt(i,dummy.matrix)
+   rows.setColorAt(i,new T.Color().setScalar(.88+.07*(i%4)))
+ })
+ geo.setAttribute('iceRoot',new T.InstancedBufferAttribute(new Float32Array(roots),2))
+ rows.castShadow=rows.receiveShadow=true;rows.userData.snow=5
+ rows.name=inland?'Washingtonia':'Cocos';scene.add(rows)
+}
 function mango(scene, leaves, x, z, s) {
   const g = group(scene, x, 0, z)
   g.scale.setScalar(s)
   shadow(g, 0, 0, 4.6, 3.6)
   pole(g, dark, [0, 0, 0], [0.14, 2.58, 0], 0.5, 0.49, 10)
+  pole(g,wood,[.127,2.23,0],[.112,3.71,.15],.334,.38,11)
   for (let i = 0; i < 9; i++) {
     const a = i * 2.4,
       dx = Math.cos(a),
       dz = Math.sin(a),
       h = 3.2 + rnd() * 1.64
     const branch = [dx * 1.27, h - 0.68, dz * 1.27]
-    pole(g, wood, [0.11, 1.44 + rnd() * 0.85, 0], branch, 0.168, 0.48)
+  pole(g,wood,[.106,1.37+rnd()*.79,0],[dx*1.31,h-.65,dz*1.31],.201,.48,9)
+  ball(g,wood,branch[0],branch[1],branch[2],.129,.136,.126,9)
     pole(g, dark, [0.02, 0.47, 0], [dx * 0.53, 0.02, dz * 0.53], 0.18, 0.31)
     for (let j = -1; j <= 1; j++) {
       const b = a + j * 0.32
-      pole(g, dark, branch, [1.91 * Math.cos(b), h, 1.91 * Math.sin(b)], 0.062, 0.27, 5)
+      pole(g,dark,branch,[2.02*Math.cos(b),h+.29,2.02*Math.sin(b)],.084,.28,7)
       const r = j === 0 ? 1 : 1.97
       leaves.add(
         x + Math.cos(b) * s * r,
@@ -585,16 +640,10 @@ function tagTree(o,x,z){
  for(let i=0;i<roots.length;i+=2){roots[i]=x;roots[i+1]=z}
  o.geometry.setAttribute('iceRoot',new T.BufferAttribute(roots,2))
 }
-export function garden(scene, block, hide, detail) {
+export function garden(scene, block, hide, detail, crown) {
   const leaves = canopy(scene, false)
   const seasonalTrees = canopy(scene, true)
-  const trees = [
-    [-19.8,-2,.9],[-9.3,-2,.86],[-20.2,12.62,.73],
-    [-19.6,21.85,1.1],[8.69,21,.76],[17.45,20.82,.69],
-    [25.79,31.98,.88],[5.72,-1.15,.75],[18.78,1.34,.71],
-    [29.13,1.3,.75],[24.93,.17,.69],
-    [-6.02,-1.77,.76],[2.5,21.5,.96],[-4.55,20.04,.84],
-  ]
+  const trees=grove
   const trunks = group(scene)
   for (const [x, z, s] of trees) {
     mango(trunks, seasonalTrees, x, z, s)
@@ -602,22 +651,13 @@ export function garden(scene, block, hide, detail) {
     hide({ position: { x, z } }, .51*s, 3.1*s)
     hide({ position: { x, z } }, 2.3*s, 6.9*s, 2.3*s)
   }
-  // Evergreen coconut palms (framing Lapangan & outer Sawah/Pasar Malam, zero roof clipping)
-  const palmsGroup = group(scene)
-  for (const [x, z, s] of [
-    [-5.4, 9.2, 1.14],
-    [5.4, 9.2, 1.12],
-    [-5.2, 15.3, 1.18],
-    [5.65, 15.3, 1.06],
-  ]) {
-    palm(palmsGroup, x, z, s)
-    block(x, z, 0.38, 0.38,'pohon',4.25)
-    hide({ position: { x, z } }, 0.23, 5)
-  }
-  for(const [x,z,s] of [[-18,34.4,.94],[-15.56,36.2,.845],[-5.86,36.1,.87],[-2,34.9,.973],[3.05,35.5,1.01],[5.24,33.9,.986],[18.7,34,1.09],[21.83,33.09,1.15],[25.8,36.2,.82],[37.46,36.32,.865],[39.5,32.85,.96]] ){
-    palm(palmsGroup,x,z,s)
-    block(x,z,.48,.48,'pohon',5.65*s)
-    hide({position:{x,z}},.28,5.66*s)
+  const palmsGroup=group(scene)
+  const palmsLA=[[-5.4,9.2,1.05],[5.4,9.2,.96],[-5.2,15.3,1.06],[5.65,15.3,.92],[-15.6,33.8,.94],[-4.7,34.4,1.09],[3,34.3,.97],[18.7,33.5,.98],[34.1,33.1,.95]]
+  palms(palmsGroup,palmsLA,true)
+  for(const [x,z,s] of palmsLA){
+   block(x,z,.4,.4,'pohon',8.5*s)
+   hide({position:{x,z}},.22,8.45*s)
+    crown?.(x,7.46*s,z,1.67*s)
   }
   batchScenery(trunks)
   batchScenery(palmsGroup)
@@ -690,39 +730,10 @@ export function garden(scene, block, hide, detail) {
 
 // Critterz-inspired lush ferns, swaying wildflowers/daisies & mossy woodland stones along paths
 function lushUndergrowth(scene) {
-  // 1. Arching emerald woodland fern fronds (instanced + wind-swaying)
-  const fVerts = [], fCols = []
-  for (let frond = 0; frond < 7; frond++) {
-    const a = frond * (pi * 2 / 7) + (frond % 2) * 0.25
-    const dx = Math.cos(a), dz = Math.sin(a)
-    const sx = -dz, sz = dx
-    const len = 0.44 + (frond % 3) * 0.12
-    const arch = 0.24 + (frond % 2) * 0.1
-    const baseC = new T.Color(0x285426)
-    const tipC = new T.Color(frond % 2 ? 0x6ea83e : 0x569438)
-    for (let k = 0; k < 4; k++) {
-      const u0 = k / 4, u1 = (k + 1) / 4
-      const w0 = (1 - u0 * 0.65) * 0.11
-      const y0 = Math.sin(u0 * pi * 0.72) * arch
-      const y1 = Math.sin(u1 * pi * 0.72) * arch
-      const p0x = dx * len * u0, p0z = dz * len * u0
-      const p1x = dx * len * u1, p1z = dz * len * u1
-      fVerts.push(
-        p0x - sx * w0, y0, p0z - sz * w0,
-        p0x + sx * w0, y0, p0z + sz * w0,
-        p1x, y1, p1z,
-      )
-      const c0 = baseC.clone().lerp(tipC, u0)
-      const c1 = baseC.clone().lerp(tipC, u1)
-      fCols.push(c0.r, c0.g, c0.b, c0.r, c0.g, c0.b, c1.r, c1.g, c1.b)
-    }
-  }
-  const fGeo = new T.BufferGeometry()
-  fGeo.setAttribute('position', new T.Float32BufferAttribute(fVerts, 3))
-  fGeo.setAttribute('color', new T.Float32BufferAttribute(fCols, 3))
-  fGeo.computeVertexNormals()
-  const fMat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.78 })
-  addWindSway(fMat, 0.05, 1.55)
+ const garden=shoalModel('garden')
+ const fGeo=garden.geometry,fMat=garden.material
+ fGeo.translate(0,.386,0);fMat.map.anisotropy=8
+ addWindSway(fMat,.021,1.45)
 
   const inRiver = (x, z) => x > 18.8 && z > 6.18 && z < 8.32
   const onCrossRoad = (x, z) =>
@@ -763,19 +774,31 @@ function lushUndergrowth(scene) {
   const paved=(x,z)=>x>=-19.8&&x<20.25&&z>23.8&&z<32.35
   const outside=list=>{for(let i=list.length-1;i>=0;i--)if(paved(...list[i])||list[i][0]<-20.12||list[i][0]>25&&list[i][1]>28.3)list.splice(i,1)}
   outside(fernSpots)
-  const ferns = new T.InstancedMesh(fGeo, fMat, fernSpots.length)
+// Local bounds keep off-camera gardens out of both the colour and shadow passes.
+  const plots=new Map()
+  for(const shrub of fernSpots){
+    const key=64*Math.floor(shrub[0]/12)+Math.floor(shrub[1]/10)
+    if(!plots.has(key))plots.set(key,[])
+    shrub.push(.82+rnd()*.34)
+    plots.get(key).push(shrub)
+  }
   const o = new T.Object3D()
-  fernSpots.forEach(([x, z, sc, ry], i) => {
+  for(const plot of plots.values()){
+  const ferns = new T.InstancedMesh(fGeo, fMat, plot.length)
+  plot.forEach(([x, z, sc, ry, tone], i) => {
     o.position.set(x, 0.01, z)
     o.rotation.set(0, ry, 0)
-    o.scale.set(sc, sc * (0.85 + rnd() * 0.35), sc)
+   o.scale.setScalar(.66*sc)
     o.updateMatrix()
     ferns.setMatrixAt(i, o.matrix)
-    ferns.setColorAt(i, new T.Color().setScalar(0.82 + rnd() * 0.34))
+    ferns.setColorAt(i, new T.Color().setScalar(tone))
   })
   ferns.receiveShadow = true
   ferns.userData.snow = 4
+  ferns.computeBoundingSphere()
+  ferns.boundingSphere.radius+=.13
   scene.add(ferns)
+  }
 
   const dSpots = []
   // Crisp, manicured wildflower borders strictly hugging road curbs (never in river or yards!)
@@ -849,7 +872,7 @@ function seasonFloor(scene,trees){
   litter.geometry=autumn?leaf:petals
   let seed=391
   const random=()=>((seed=(seed*16807)%2147483647)/2147483647)
-  const palette=autumn?[0xff8f23,0xde3919,0xffb63b,0xa84325,0xcf3b12]:[0xffb4ce,0xffedf5,0xff97ad,0xffdbed]
+ const palette=autumn?autumnTones:[0xffb4ce,0xffedf5,0xff97ad,0xffdbed]
   let count=0
   for(let i=0;i<amount;i++){
     const [cx,cz]=trees[i%trees.length],a=random()*pi*2,r=.27+random()**1.35*2.81
@@ -860,7 +883,7 @@ function seasonFloor(scene,trees){
     transform.position.set(x,.024+random()*.009,z)
     transform.scale.set(s*.79,1,s);transform.rotation.set(.081*random(),random()*pi*2,.136*random())
     transform.updateMatrix();litter.setMatrixAt(count,transform.matrix)
-    litter.setColorAt(count++,new T.Color(palette[i%palette.length]))
+  litter.setColorAt(count++,new T.Color(palette[autumn?toneAt(x,z):i%palette.length]))
   }
   litter.count=count;litter.instanceColor.needsUpdate=litter.instanceMatrix.needsUpdate=true;litter.computeBoundingSphere()
  }

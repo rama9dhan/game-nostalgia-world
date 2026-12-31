@@ -53,16 +53,24 @@ function dust(parent){
  update.dispose=()=>{obj.removeFromParent();g.dispose();m.dispose()}
  return update
 }
-export function yard(parent,block,obstacle,floorY,effect){
+export function yard(parent,block,obstacle,floorY,effect,free){
  const frame=new T.Group(),booth=new T.Group(),sparks=dust(parent)
  parent.add(frame,booth)
- const broom={kind:'visit',id:'sapu',x:2.54,z:1.12,title:['Naik Sapu Lidi','Ride Broomstick'],icon:broomIcon}
+ const broom={kind:'visit',id:'sapu',x:2.54,z:1.12,title:['Naik Sapu Terbang','Ride Flying Broom'],icon:broomIcon}
+ let parkedYaw=1.36
+ function park(at){
+  const ok=Number.isFinite(at?.x)&&Number.isFinite(at.z)&&Number.isFinite(at.yaw)&&free(at.x,at.z)&&beach(at.x,at.z)>-.22
+  broom.x=ok?at.x:2.54;broom.z=ok?at.z:1.12;parkedYaw=ok?at.yaw:1.36
+  parked.set(broom.x,floorY(broom.x,broom.z)+.306,broom.z)
+  frame.position.copy(parked);frame.rotation.set(0,parkedYaw,0)
+ }
+ const rush={value:0},breeze={value:0}
  const phone={kind:'visit',id:'telepon',x:-11.89,z:3.121,title:['Angkat Telepon','Pick up phone'],icon:phoneIcon}
  const parked=new T.Vector3(broom.x,floorY(broom.x,broom.z)+.306,broom.z)
  frame.position.copy(parked);frame.rotation.y=1.36
  booth.position.set(phone.x,floorY(phone.x,phone.z),phone.z)
  block(phone.x,phone.z,.75,.53);obstacle(phone.x,phone.z,.75,1.945,.55)
- let receiver,wire,started=-10,called=false,airborne=false,notice
+ let receiver,wire,started=-10,called=false,perched=false,notice
  const load=(path,root)=>{
    const scene=yardModel(path)
    scene.traverse(o=>{
@@ -71,17 +79,75 @@ export function yard(parent,block,obstacle,floorY,effect){
     o.castShadow=!o.material.transparent;o.receiveShadow=true
     if(o.material.map)o.material.map.anisotropy=8
     if(o.name==='Hood'){o.material.depthWrite=false;o.material.side=T.DoubleSide;o.renderOrder=2}
+   if(path==='sapu'){
+    o.material.customProgramCacheKey=()=> 'flex25'
+    o.material.onBeforeCompile=s=>{
+     s.uniforms.uBreeze=breeze;s.uniforms.uSpeed=rush
+     s.vertexShader='uniform float uBreeze,uSpeed;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     float rear=smoothstep(.08,1.1,-position.z),brush=smoothstep(.59,1.1,-position.z);
+     float sweep=uBreeze*5.+position.z*3.;
+     transformed.y+=rear*(.017+.038*uSpeed)*sin(sweep)+brush*.014*sin(17.*uBreeze+position.x*40.);
+     transformed.x+=rear*rear*(.011+.032*uSpeed)*cos(sweep*.72+position.y*6.);
+     `)
+    }
+   }
     if(o.name==='Receiver')receiver=o
     if(o.name==='Wire')wire=o
    })
    root.add(scene)
  }
  load('sapu',frame);load('telepon',booth)
+ // The cradle origin sits halfway up the handle, away from the loudspeakers.
+ const grip=new T.Group(),hook=new T.Vector3(-.102,1.23,.176)
+ const localEar=new T.Vector3(),handsetQ=new T.Quaternion()
+ const earRotation=new T.Quaternion().setFromEuler(new T.Euler(0,-1.571,.43,'YXZ'))
+ const restQ=new T.Quaternion(),lead=new T.Vector3()
+ const cable=new T.BufferGeometry(),coords=new T.BufferAttribute(new Float32Array(145*6*3),3).setUsage(T.DynamicDrawUsage)
+ const idx=[]
+ for(let i=0;i<144;i++)for(let k=0;k<6;k++){
+   const a=6*i+k,b=6*i+(k+1)%6
+   idx.push(a,b,b+6,a,b+6,a+6)
+ }
+ cable.setAttribute('position',coords);cable.setIndex(idx)
+ wire.geometry=cable;wire.frustumCulled=false
+ wire.material.dispose();wire.material=new T.MeshBasicMaterial({color:0x232535,side:T.DoubleSide})
+ receiver.parent.add(grip);grip.position.copy(hook);grip.add(receiver);receiver.position.sub(hook)
+ function cord(){
+  grip.localToWorld(lead.set(0,-.17,-.012));booth.worldToLocal(lead)
+  for(let i=0;i<=144;i++){
+   const u=i/144,bow=sin(PI*u),loop=32*PI*u
+   const x=lerp(-.111,lead.x,u)-.127*bow+.009*bow*cos(loop)
+   const y=lerp(.912,lead.y,u)-(.105+Math.max(0,lead.z-.2)*.34)*bow
+   const z=lerp(.128,lead.z,u)+.246*bow+.01*bow*sin(loop)
+   for(let j=0;j<6;j++){
+    const q=j*PI/3
+    coords.setXYZ(6*i+j,x+.006*cos(q),y+.005*sin(q),z+.005*sin(q+PI*u))
+   }
+  }
+  coords.needsUpdate=true
+ }
+ cord()
+ function handset(t,hero,state){
+  const age=t-started
+  if(age<0||age>2.25&&!called)return
+  const k=ss(age,.03,.64)*(1-ss(age,1.53,2.16))
+  called=age<2.17
+  hero.localToWorld(localEar.set(-.203,1.043,.058))
+  booth.worldToLocal(localEar)
+  grip.position.lerpVectors(hook,localEar,k)
+  grip.position.z+=.165*sin(PI*k);grip.position.y+=.054*sin(PI*k)
+  grip.quaternion.slerpQuaternions(restQ,handsetQ.copy(hero.quaternion).multiply(earRotation),k)
+  grip.scale.setScalar(1-.227*k)
+  grip.updateWorldMatrix(true,true)
+  if(k>0){state.receiver=grip;state.pickupPhone=k;state.mood='curious'}
+  cord()
+ }
  const stick=new T.Vector3(),arc=new T.Vector3(),start=new T.Vector3()
  function launch(f,cat){
    f.broom=frame;f.errors=[0,0];f.straddle=0;f.perch=!cat.active&&!cat.from&&!cat.frozen
    f.pitch=0;f.target=4.84
-   airborne=true
+  perched=f.perch
    start.copy(cat.rig.root.position)
  }
  function fly(f,t){
@@ -90,58 +156,77 @@ export function yard(parent,block,obstacle,floorY,effect){
    const attach=ss(f.age,0,.35),drop=ss(f.settle||0,.21,.54)
    frame.position.set(f.x,f.y+.523+.042*f.weight,f.z)
    frame.position.lerp(parked,1-attach)
-   if(drop)frame.position.y-=.217*drop
-   frame.rotation.set(f.pitch,f.yaw+Math.atan2(sin(1.36-f.yaw),cos(1.36-f.yaw))*(1-attach),-f.bank*.84,'YXZ')
+if(drop){
+ if(!f.landingPad){
+  const x=f.x+.47*cos(f.yaw),z=f.z-.47*sin(f.yaw)
+  f.landingPad=free(x,z)&&beach(x,z)>-.22?{x,z,yaw:f.yaw}:{x:f.x,z:f.z,yaw:f.yaw}
+ }
+ const at=f.landingPad
+ frame.position.y=lerp(frame.position.y,floorY(at.x,at.z)+.306,drop)
+ frame.position.x=lerp(f.x,at.x,drop);frame.position.z=lerp(f.z,at.z,drop)
+}
+   frame.rotation.set(f.pitch,f.yaw+Math.atan2(sin(parkedYaw-f.yaw),cos(parkedYaw-f.yaw))*(1-attach),-f.bank*.84,'YXZ')
    frame.updateMatrixWorld(true)
  }
  function tick(t,f,cat){
-   if(receiver&&wire){
-    const age=t-started
-    const k=ss(age,0,.38)*(1-ss(age,1.61,2.15))
-    receiver.rotation.z=.28*k
-    receiver.position.set(.343*k,.164*k,.27*k)
-    wire.scale.set(1,1+.22*k,1+.82*k)
-    wire.position.set(.049*k,-.15*k,.04*k)
-    called=k>.01
-   }
+  breeze.value=t;rush.value=f?.broom?f.lean:0
    if(!f?.broom){
-     if(airborne){
-       airborne=false
+     if(perched){
+   perched=false
        cat.rig.root.rotation.set(0,cat.yaw,0)
        cat.rig.root.scale.setScalar(1)
        cat.rig.shade.visible=!cat.active
      }
      frame.position.copy(parked);frame.position.y+=.041*sin(2.35*t)
-     frame.rotation.set(.027*sin(t*2.11),1.36+.027*sin(t*1.62),0,'YXZ')
+     frame.rotation.set(.027*sin(t*2.11),parkedYaw+.027*sin(t*1.62),0,'YXZ')
    }
    if(notice&&t-started>2.29){if(notice.el.textContent===notice.text)notice.el.hidden=true;notice=null}
    sparks(t,f,frame)
  }
  function perch(cat,f,t,dt){
-   if(!f?.perch||cat.frozen)return false
+  if(!f?.perch)return false
+  if(cat.frozen){
+   if(perched){
+    cat.rig.root.rotation.set(0,cat.yaw,0)
+    cat.rig.root.scale.setScalar(1)
+    cat.rig.shade.visible=!cat.active
+    perched=f.perch=false
+   }
+   return false
+  }
    const root=cat.rig.root
    const u=ss(f.age,.012,.68)*(1-ss(f.settle||0,0,.49))
-   if(f.settle)start.set(f.x-.62*cos(f.yaw),f.y,f.z+.62*sin(f.yaw))
+  if(f.settle){
+   let sx=f.x-.62*cos(f.yaw),sz=f.z+.62*sin(f.yaw)
+   if(!(free(sx,sz)&&beach(sx,sz)>-.22)){
+    const p=free(f.x,f.z)&&beach(f.x,f.z)>-.22?f:f.safe
+    sx=p.x;sz=p.z
+   }
+   start.set(sx,floorY(sx,sz),sz)
+  }
    frame.localToWorld(stick.set(0,.028,.691))
    arc.copy(start).lerp(stick,u);arc.y+=.355*sin(PI*u)
    root.position.copy(arc);root.quaternion.copy(frame.quaternion)
    root.rotateY(.18*sin(t*1.5));root.rotateZ(.21*f.bank)
-   root.scale.set(1,1-.133*u,1)
+   root.scale.setScalar(1-.055*u)
    cat.rig.shade.visible=false
-   cat.rig.animate(dt,false,false,0,true,0,false)
+   cat.rig.animate(dt,false,false,0,true,0,false,u)
    cat.x=f.safe.x;cat.z=f.safe.z;cat.yaw=f.yaw;cat.route=null;cat.stuck=0
    if(f.settle&&u===0){cat.x=start.x;cat.z=start.z}
    return true
  }
  return {broom,phone,fly,launch,tick,perch,
+  park,save:()=>({x:broom.x,z:broom.z,yaw:parkedYaw}),
+  handset,get calling(){return called},
    call(t,hint){
     if(t-started<2.18)return
-    started=t;effect?.('payphone')
+    called=true;started=t;effect?.('payphone')
     hint.hidden=false;hint.textContent=tr('Koin masuk. Terdengar nada sambung.','Coin accepted. Dial tone.')
     notice={el:hint,text:hint.textContent}
    },
-   stats(){return {loaded:frame.children.length+booth.children.length,called,position:frame.position.toArray()}},
+   stats(){return {loaded:frame.children.length+booth.children.length,called,ear:grip.position.toArray(),position:frame.position.toArray()}},
    dispose(){
+  cable.dispose()
      for(const node of [frame,booth]){node.traverse(o=>{if(o.isMesh)o.material.dispose()});node.removeFromParent()}
      sparks.dispose()
    }

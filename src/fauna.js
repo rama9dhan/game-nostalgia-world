@@ -38,7 +38,7 @@ export function fauna(actors,street,floorY){
     [-18,15],[-12,15.8],[-6.6,11.5],[6,12],[9,15],[18,15.5],[23,12],[34,14.2],[26.7,18.82],[32,24],
     [-18,20],[-10,19.7],[-3,20.4],[8,21],[19,20.2],[23,28],[-23,8],[-22.6,24]]
   beds.forEach(([x,z],i)=>wings.push({...spawn('butterfly',x,z,.125+.026*(i%3)),x,z}))
- })
+ }).catch(()=>{})
  return {
   animals,get count(){return wings.length},get held(){return held},
   toggle(o,x,z,yaw){
@@ -74,6 +74,7 @@ export function fauna(actors,street,floorY){
    animals.forEach((o,i)=>{
     if(o.frozen)return
     const [x,z]=o.home,{root,animate}=o.rig
+   const oldX=o.x,oldZ=o.z
     const dist=hypot(hero.position.x-o.x,hero.position.z-o.z)
     if(held===o){
      const a=T.MathUtils.smoothstep(age,.06,.53)
@@ -84,7 +85,7 @@ export function fauna(actors,street,floorY){
     if(o.shelter){
      const running=flee(o,dt)
      root.position.set(o.x,floorY(o.x,o.z),o.z);root.rotation.set(0,o.yaw||0,0)
-     o.clip=running?'Run':'Idle';animate(o.clip,dt,running?1.57:1);return
+     o.clip=running?'Run':'Idle';animate(o.clip,dt,running?Math.min(4,hypot(o.x-oldX,o.z-oldZ)/Math.max(dt,.001)/1.49):1);return
     }
     o.freeTime=(o.freeTime||0)+dt
     o.phase=(o.phase??i*.74)+((dist>1.36||o.air)?dt:0)
@@ -105,12 +106,13 @@ export function fauna(actors,street,floorY){
      root.position.lerpVectors(o.start,releasePoint.set(o.x,floorY(o.x,o.z),o.z),T.MathUtils.smoothstep(o.freeTime,0,.44))
      o.homeChanged=true
     }else root.position.set(o.x,height+floorY(o.x,o.z),o.z)
-    const heading=air?atan(f):o.bird?-.62:cos(o.phase*1.05)>0?1.62:-1.62
+   const stride=hypot(o.x-oldX,o.z-oldZ)/Math.max(dt,.001)
+   const heading=air?atan(f):o.bird?-.62:stride>.01?Math.atan2(o.x-oldX,o.z-oldZ):root.rotation.y
      const turn=heading-root.rotation.y
      root.rotation.y+=Math.atan2(sin(turn),cos(turn))*(1-Math.exp(-8*dt))
      root.rotation.z=air?.3*sin(f*PI*2):0
-    o.clip=o.bird?'ArmatureAction':walk?'Run':dist<1.36||phase>10?'Idle':'Idle_Peck'
-    animate(o.clip,dt,o.bird?(air?(sin(f*PI*6)>.17?.18:2.32):0):walk?1.15:1)
+    o.clip=o.bird?'ArmatureAction':walk&&stride>.018?'Run':dist<1.36||phase>10?'Idle':'Idle_Peck'
+    animate(o.clip,dt,o.bird?(air?(sin(f*PI*6)>.17?.18:2.32):0):o.clip==='Run'?stride/1.49:1)
     o.unreachable=air
    })
   }

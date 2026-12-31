@@ -1,11 +1,13 @@
 
-body #postcard{background:radial-gradient(ellipse at 50% 62%,#fff8df,#ffe2ab);backdrop-filter:none}
-body #postcard article{background:none;rotate:none;box-shadow:none;border:none;padding:94px 7px 24px;width:min(86vw,434px);overflow:visible}
-body #postcard .trail{height:16px;background:#f6d59e;border:3px solid #fff9eb;box-shadow:0 1px 4px #b8774555;margin:10px auto 17px}
-body #postcard .trail i{background:linear-gradient(90deg,#ed9432,#ffc346 62%,#00a798);min-width:2%}
-body #postcard .trail svg{height:62px;width:102px;bottom:6px;right:-48px;animation:none;overflow:visible;filter:drop-shadow(0px 4px 1px #bf742933)}
-body #postcard h2{font-size:16px;color:#864220;font-family:Nunito,sans-serif}
-body #postcard small{display:inline-block;min-width:40px;color:#006f68;font-size:15px}
+body #postcard.lagoon{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#fff5ce88,transparent 70%),linear-gradient(170deg,#ffce8b,#ffedc7 28%,#81dacc 72%,#23bcae);backdrop-filter:none}
+body #postcard.lagoon article{background:none;rotate:none;box-shadow:none;border:none;padding:0;width:min(83vw,410px);overflow:visible;text-align:center;transform:none}
+body #postcard.lagoon h2{color:#1b635b;letter-spacing:.01em;font:900 clamp(19px,3.8vw,26px)/1.4 Nunito,sans-serif;text-shadow:0 2px 0 #fff9de}
+body #postcard.lagoon small{font-size:.85em;color:#195b53;display:inline-block;min-width:56px}
+body #postcard.lagoon .trail{width:95%;height:24px;overflow:hidden;border:4px solid #fffbe7;background:#19555636;box-shadow:0 4px 9px #00584930,inset 0 3px 4px #07412b39;margin:15px auto 22px;border-radius:24px}
+body #postcard.lagoon .trail i{background:linear-gradient(#fff7,transparent 54%),linear-gradient(93deg,#0acabb,#47e4bb,#ffce57);box-shadow:inset 0 -2px 2px #20856940;min-width:3%;border-radius:18px;height:100%;display:block}
+body #postcard.lagoon .ginger{width:min(124px,23vh);height:min(106px,19.6vh);display:block;margin:auto;filter:drop-shadow(0 9px 8px #23684e30);animation:peek25 2.1s ease-in-out infinite}
+@keyframes peek25{0%,100%{transform:translateY(4px) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){body #postcard.lagoon .ginger{animation:none}}
 .bound{transform-origin:58px 34px;animation:bound .53s infinite}
 .stride{transform-origin:72px 39px;animation:stride .53s infinite}
 .stride.hind{transform-origin:46px 40px;animation-direction:reverse}
@@ -23,9 +25,9 @@ body #postcard small{display:inline-block;min-width:40px;color:#006f68;font-size
 #hud #heights [data-height=down] svg{transform:rotate(135deg)}
 #hud #heights .heightBtn:active{background:#ea8836}
 #heights output{font-size:12px;min-height:23px;padding:0 10px;border-width:1px;background:#193943cc;pointer-events:none}
-#hud #heights [hidden],#hud #heights[hidden],#hud.vertical #loads,#hud.vertical #prompt,#hud.vertical #action,#hud.vertical [data-action=map],#hud.vertical [data-emote],#hud.clean #heights,#hud.onWheel #heights{display:none!important}
+#hud #heights [hidden],#hud #heights[hidden],#hud.vertical #loads,#hud.vertical #prompt,#hud.vertical:not(.airCast) #action,#hud.vertical [data-action=map],#hud.vertical [data-emote],#hud.clean #heights,#hud.onWheel #heights{display:none!important}
 #hud #heights.vertical{left:auto;right:max(16px,env(safe-area-inset-right));top:auto;bottom:calc(20px + env(safe-area-inset-bottom));align-items:flex-end}
-#hud #heights.vertical [data-height=up],#hud #heights.vertical [data-height=down]{width:59px;height:57px;border-radius:50%}
+#hud #heights.vertical [data-height=up],#hud #heights.vertical [data-height=down],#hud #heights.vertical [data-height=boost]{width:59px;height:57px;border-radius:50%}
 @media(max-height:480px),(max-width:480px){#hud #heights{top:calc(57px + env(safe-area-inset-top))}#hud #heights.vertical{bottom:9px;top:auto;gap:5px}#hud #heights .heightBtn{font-size:11px;min-height:34px;padding:0 8px}}
 
 #hud #heights .heightBtn,#hud #switchEye{width:46px;height:46px;min-height:0;border-radius:50%;display:grid;place-items:center;padding:0;pointer-events:auto}
@@ -51,6 +53,9 @@ body #postcard small{display:inline-block;min-width:40px;color:#006f68;font-size
 #hud #heights:not(.vertical){top:calc(90px + env(safe-area-inset-top))}
 #hud #heights.swimmer:not(.vertical){left:auto;right:calc(19px + env(safe-area-inset-right));top:auto;bottom:calc(102px + env(safe-area-inset-bottom))}
 #hud #heights .heightBtn[data-height]{width:56px;height:56px}
+@media(min-width:481px) and (min-height:481px){#hud #heights.vertical .heightBtn[data-height]:not([data-height=switch]){width:59px;height:57px}}
+#hud.vertical.airCast #action:not([hidden]){display:flex!important;bottom:calc(156px + env(safe-area-inset-bottom));right:calc(19px + env(safe-area-inset-right));top:auto;z-index:16}
+@media(max-height:480px){#hud.vertical.airCast #action:not([hidden]){right:calc(206px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}}
 #hud #switchEye{top:calc(156px + env(safe-area-inset-top))}
 @media(max-height:480px),(max-width:480px){
  #hud #heights:not(.vertical),#hud #switchEye{top:calc(85px + env(safe-area-inset-top))}

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync, existsSync} from 'node:fs'
 const files = readdirSync('public/models',{recursive:true}).filter(s=>s.endsWith('.glb'))
-assert.equal(files.length,44)
-for(const name of ['sapu','telepon','idol','regal','butterfly','chromis']){
+assert.equal(files.length,50)
+for(const name of ['turtle','ray','crab','fanpalm','coconut','garden','sapu','telepon','idol','regal','butterfly','chromis']){
  const data=readFileSync('public/models/'+name+'.glb')
  assert.equal(data.toString('ascii',0,4),'glTF')
  assert.equal(data.readUInt32LE(8),data.byteLength)
@@ -20,5 +20,5 @@ for(const name of ['sapu','telepon','idol','regal','butterfly','chromis']){
  console.log(name, data.length, 'bytes',gltf.meshes.length,'meshes',gltf.images.length,'WebP')
 }
 for(const f of ['src/pixel-world.js','src/pencil/hobby.js'])assert.ok(!existsSync(f))
-console.log(files.length,'GLBs including 6 new Meshopt models')
+console.log(files.length,'GLBs including 12 V24/V25 Meshopt models')
 

@@ -167,14 +167,14 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
           col*=mix(shade,vec3(1.047,1.009,.965),key);
           col+=vec3(.002,.003,.006)*night*(1.-key);
           float luma = dot(col, vec3(0.299, 0.587, 0.114));
-          col = max(vec3(0.),mix(vec3(luma), col, 1.048-.014*night));
+          col = max(vec3(0.),mix(vec3(luma), col, 1.112-.032*night-.045*smoothstep(.6,1.8,luma)));
           vec2 d = (vUv - 0.5) * vec2(1.05, 1.0);
           float vig = 1.0 - dot(d, d) * 0.17;
           col *= clamp(vig, 0.90, 1.0);
           vec3 daylight=vec3(.997,1.014,1.018);
           col*=mix(daylight,vec3(1.054,1.003,.944),sunset*key);
           float shadows=1.-smoothstep(.02,.38,lightness);
-          col+=shadows*vec3(.0013,.0031,.0059);
+          col+=shadows*vec3(.0024,.0043,.0071);
           col*=1.+.059*smoothstep(.027,.31,lightness)-.044*shadows;
 
           gl_FragColor = vec4(col, 1.0);

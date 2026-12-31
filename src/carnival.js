@@ -27,7 +27,7 @@ function seat(parent,color,tea=false){
    }
    box(h,0x702f27,0,.375,-.249,.717,.121,.362,.05)
    box(h,0xab3427,0,.583,-.43,.607,.495,.149,.068)
-   for(const s of [-1,1])pole(h,gold,[s*.482,.62,.344],[s*.472,.833,.118],.036)
+   for(const s of [-1,1])pole(h,gold,[s*.496,.645,.365],[s*.472,.833,.118],.036)
    pole(h,0x452239,[-.516,.833,.118],[.516,.833,.118],.045,1,20)
    bake(h,false)
    return car
@@ -53,7 +53,7 @@ export function rideBounds(block,obstacle=()=>{}){
  const bound=(x,z,w,d,h)=>{block(x,z,w,d);obstacle(x,z,w,h,d)}
  bound(32.84,24.25,14.68,8.41,10.24)
  bound(bx,bz,bw,bd,6.16)
- bound(-10.2,25.85,2.93,2.86,3.72)
+ bound(-10.2,25.85,3.38,3.39,3.72)
 }
 export function carnival(parent,block,obstacle,sound){
  const root=group(parent),base=group(root),lamps=group(root)
@@ -119,24 +119,24 @@ export function carnival(parent,block,obstacle,sound){
  const train=[red,teal,0x254789].map(c=>seat(root,c))
  const turn=group(root,bx,0,bz),hub=group(turn)
  const teas=group(root,-10.2,0,25.85),canopy=group(root,-10.2,0,25.85)
- for(const [p,r] of [[hub,2.85],[canopy,1.39]]){
+ for(const [p,r] of [[hub,2.85],[canopy,1.696]]){
   cyl(p,red,0,.124,0,r*2,.248,1,48)
   cyl(p,gold,0,.265,0,r*2.01,.075,1,48)
   cyl(p,teal,0,.323,0,r*1.95,.07,1,48)
-  cyl(p,teal,0,r*.87+(p===canopy?.4:0),0,.337,r*1.7+(p===canopy?.8:0),1.08,16)
+  cyl(p,teal,0,(p===canopy?1.39:r)*.87+(p===canopy?.4:0),0,.337,(p===canopy?1.39:r)*1.7+(p===canopy?.8:0),1.08,16)
   for(let i=0;i<10;i++)cyl(p,gold,0,r*(.21+.144*i),0,.387,.081)
  }
- cyl(canopy,red,0,3.118,0,2.78,.67,.06,32)
+ cyl(canopy,red,0,3.118,0,3.41,.67,.06,32)
  for(let i=0;i<12;i++){
   const a=i*TAU/12
-  ball(canopy,i%2?cream:teal,1.19*sin(a),2.75,1.19*cos(a),.6,.4,.45)
+  ball(canopy,i%2?cream:teal,1.494*sin(a),2.75,1.494*cos(a),.6,.4,.45)
  }
  ball(canopy,gold,0,3.56,0,.26)
  bake(canopy,false)
  const cup=seat(teas,0xe16936,true)
- cup.position.set(0,.373,.693)
+ cup.position.set(0,.373,.98)
  const cup2=seat(teas,teal,true)
- cup2.position.set(0,.373,-.693);cup2.rotation.y=PI
+ cup2.position.set(0,.373,-.98);cup2.rotation.y=PI
  const balloons=[]
  for(let i=0;i<6;i++){
   const a=TAU*i/6,color=[red,teal,0xe39c23,0xa04d83,0x3176a0,0xf2582a][i]

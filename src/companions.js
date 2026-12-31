@@ -287,7 +287,7 @@ export function companions(parent, street, onMeow, floorY) {
       o.love=Math.max(0,o.love-dt)
       const actual=dt>0?hypot(o.x-ox,o.z-oz)/dt:0
       o.stuck=pursuing&&dist>1.53&&actual<.1?(o.stuck||0)+dt:0
-      o.rate=T.MathUtils.damp(o.rate||0,pace>0&&actual<16?actual:0,21,dt)
+    o.rate=pace>0&&actual<16?actual:0
       o.rig.animate(dt,o.rate>.081&&!o.from,contact,o.rate,true,o.love,fast||actual>2.41||!!o.shelter)
     }
   }

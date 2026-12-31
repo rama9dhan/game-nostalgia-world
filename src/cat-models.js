@@ -75,7 +75,7 @@ export function kitten(parent, coat, index) {
   return {
     root, shade,
     get mode() { return bound>.46&&current===actions.Walking?'Running':current.getClip().name },
-    animate(dt, moving, held, pace, visible, love=0,rush=false) {
+    animate(dt, moving, held, pace, visible, love=0,rush=false,seat=0) {
       root.visible = visible
       if (!visible) return
       const next = held ? actions.Carry : moving ? actions.Walking : actions.Idle
@@ -83,7 +83,8 @@ export function kitten(parent, coat, index) {
         if(held) mixer.stopAllAction();else current.fadeOut(.16)
         current = next.reset().play();if(!held)current.fadeIn(.16);else current.time=.12
       }
-      current.timeScale = held?0:moving ? T.MathUtils.clamp(pace / .83,.1,3.3) : 1
+  const strideLength=rush?Math.min(2.34,1.05+pace*.115):.48
+  current.timeScale=held?0:moving?current.getClip().duration*pace/strideLength:1
       for(const [b,q] of added)b.quaternion.copy(q)
       mixer.update(dt)
       for(const [b,q] of added)q.copy(b.quaternion)
@@ -130,6 +131,20 @@ export function kitten(parent, coat, index) {
       plume.rotateY(.018*curl*Math.sin(clock*2.5))
       face.rotateZ((.14*smile+.043*curl)*Math.sin(clock*2.1))
       face.rotateX(-.11*smile+.035*curl*Math.cos(clock*3.82))
+    if(seat){
+      // Fold hind paws under the haunches. Front paws stay together on the grip.
+      const relax=seat*(1-.08*Math.sin(clock*2))
+      mesh.position.y=-.051*seat
+      chest.rotation.x=-.58*seat
+      face.rotation.x=.52*seat+.046*relax*Math.sin(clock*2.4)
+      face.rotation.y=.21*seat*Math.sin(clock*1.37)
+      plume.rotation.x=.31*seat+.18*seat*Math.sin(clock*2.62)
+      plume.rotation.y=.55*seat
+      for(const [paw,h,s] of paws){
+        paw.rotation.x=h>0?.51*seat:-.76*seat
+        paw.rotation.z=h>0?-s*.14*seat:s*.25*seat
+      }
+    }
       face.rotateY(.13*curl*Math.sin(clock*1.68))
     },
     dispose() {

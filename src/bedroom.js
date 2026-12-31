@@ -1,3 +1,4 @@
+import {tr} from './island-language.js'
 import {records} from './storage.js'
 import {outfits,appearance,complexions,hairColors} from './wardrobe.js'
 import {createElement,Bed,Monitor,DoorOpen,Shirt,BookOpen,Fan,Image as Photo,Footprints} from 'lucide'
@@ -384,7 +385,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
     data.day++;opt.timeOfDay='auto';light();stand()
     const saved=save();tuck(0)
     q('.curtain').style.opacity=0
-    q('header strong').textContent='Pagi • Hari '+data.day+(saved?' • Tersimpan':' • Gagal menyimpan')
+    q('header strong').textContent=tr('Pagi • Hari ','Morning • Day ')+data.day+(saved?tr(' • Tersimpan',' • Saved'):tr(' • Gagal menyimpan',' • Save failed'))
    }
   }
   windowMat.color.setHex(opt.timeOfDay==='night'?0x385279:opt.timeOfDay==='evening'?0xffaf78:0xffffff)

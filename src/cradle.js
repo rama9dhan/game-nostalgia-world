@@ -116,12 +116,12 @@ export function cradle(root,joints) {
     root.updateMatrixWorld(true)
     frame.getWorldQuaternion(basis)
     frame.localToWorld(point.copy(seat))
-    const exit=bike.exit||0,release=M.smoothstep(exit,.55,.92)
+    const exit=bike.exit||0,cabExit=bike.id==='bajaj',release=cabExit?M.smoothstep(exit,.04,.37):M.smoothstep(exit,.55,.92)
     if(exit){
-      const land=bike.landing,shift=M.smoothstep(exit,.31,.93)
+      const land=bike.landing,shift=cabExit?exit:M.smoothstep(exit,.31,.93)
       point.x=M.lerp(point.x,land.x,shift)
       point.z=M.lerp(point.z,land.z,shift)
-      point.y+=.069*Math.sin(Math.PI*shift)-.155*shift
+      point.y+=(cabExit?.012:.069)*Math.sin(Math.PI*shift)-.155*shift
     }
     root.position.add(target.copy(point).sub(hips.getWorldPosition(measured)))
     root.updateMatrixWorld(true)
@@ -143,19 +143,19 @@ export function cradle(root,joints) {
       pole.set(.185*s,0,1).applyQuaternion(basis)
       let pin=pedals[i]
       if(exit){
-        const land=bike.landing,alpha=i?M.smoothstep(exit,.29,.76):M.smoothstep(exit,.01,.31)
+        const land=bike.landing,alpha=cabExit?M.smoothstep(exit,i?.2:.09,i?.88:.79):i?M.smoothstep(exit,.29,.76):M.smoothstep(exit,.01,.31)
         const span=i?-.098:.104,yaw=frame.rotation.y
         pin=pedals[i].getWorldPosition(side.pin)
         check.set(land.x+span*Math.cos(yaw),frame.position.y+.012,land.z-span*Math.sin(yaw))
-        if(!i){
+if(!i&&!cabExit){
           const k=M.smoothstep(exit,.37,.84)
           check.x=M.lerp(frame.position.x+.339*Math.cos(yaw),check.x,k)
           check.z=M.lerp(frame.position.z-.339*Math.sin(yaw),check.z,k)
         }
         pin.lerp(check,alpha)
-        if(i){
+if(i||cabExit){
           const arc=Math.sin(alpha*Math.PI)
-          pin.x+=.21*arc*Math.sin(yaw);pin.z+=.21*arc*Math.cos(yaw);pin.y+=.251*arc
+          pin.x+=(cabExit?.04:.21)*arc*Math.sin(yaw);pin.z+=(cabExit?.04:.21)*arc*Math.cos(yaw);pin.y+=(cabExit?.105:.251)*arc
         }
       }else if(!i&&bike.rest>0){
         const r=bike.rest
@@ -300,7 +300,7 @@ export function cradle(root,joints) {
   // authored idle/walk/run clip, independent of the two-hand carry solver.
   const sight=new Vector3(),direction=new Vector3()
   let tracking=false
-  function pointHand(goal,weight,dt){
+  function pointHand(goal,weight,dt,above=false){
     const side=arms[1],hand=side.hand
     save(side.shoulder);save(side.segments[1]);save(hand)
     side.shoulder.getWorldPosition(shoulders)
@@ -309,21 +309,22 @@ export function cradle(root,joints) {
     // A nearby target may be beside or behind the player. Keep the elbow
     // outside the ribs, with forward reach inside the measured 303 mm arm.
     const az=M.clamp(Math.atan2(sight.x,Math.max(.16,sight.z)),-.85,.59)
-    const elevation=M.clamp(Math.atan2(sight.y,Math.max(.32,Math.hypot(sight.x,sight.z))),-.67,.45)
+    const elevation=M.clamp(Math.atan2(sight.y,Math.max(.32,Math.hypot(sight.x,sight.z))),above?-.74:-1.28,.56)
     sight.set(Math.sin(az)*Math.cos(elevation),Math.sin(elevation),Math.cos(az)*Math.cos(elevation))
     if(!tracking)direction.copy(sight)
     else direction.lerp(sight,1-Math.exp(-22*dt)).normalize()
     tracking=true
     target.copy(direction).multiplyScalar(.272)
-    target.x-=.02
+target.x-=above?.105:.02
     target.applyQuaternion(root.quaternion).add(shoulders)
     pole.set(-.55,-.97,-.16).applyQuaternion(root.quaternion)
     side.arm(target,pole,weight)
     hand.parent.getWorldQuaternion(wristSpace).invert()
-    fingers.set(.094,.955,.282).normalize().applyQuaternion(hand.quaternion)
-    palm.copy(direction).applyQuaternion(root.quaternion).applyQuaternion(wristSpace)
-    turn.setFromUnitVectors(fingers,palm).multiply(hand.quaternion)
-    hand.quaternion.slerp(turn,weight)
+    // Local +Z is the palm normal. Open fingers point up relative to the shot.
+    orientation.copy(root.quaternion).multiply(turn.setFromAxisAngle(up,Math.atan2(direction.x,direction.z)))
+    orientation.multiply(turn.setFromAxisAngle(axis,.1745-Math.asin(M.clamp(direction.y,-1,1))))
+    hand.quaternion.slerp(orientation.premultiply(wristSpace),weight)
+    if(weight>.12) fitted[1]=.5
   }
   let phone=0
   let loaded=false,energy=0,phase=0,delay=0
@@ -344,6 +345,10 @@ export function cradle(root,joints) {
         loaded=true;hipPos.copy(hips.position);device.visible=false;phone=0
         if(f.broom)straddle(f)
         else if(f.press>.00001&&f.weight<1)launchPose(f)
+      if(state.torch&&state.torchTarget){
+       fitted[1]=0;contact[1]=null
+       pointHand(state.torchTarget,state.torch,dt,true)
+      }
         return
       }
       if(state.water==='swim'&&!state.phone&&state.depth>.2){
@@ -403,6 +408,18 @@ export function cradle(root,joints) {
         pedal(state.cycle)
         return
       }
+    if(state.receiver){
+      loaded=true;hipPos.copy(hips.position);device.visible=false;phone=0
+      const arm=arms[1],r=state.receiver,k=state.pickupPhone
+      save(arm.hand);save(arm.shoulder);save(arm.segments[1])
+      pole.set(-.53,-1,-.12).applyQuaternion(root.quaternion)
+      r.localToWorld(arm.pin.set(0,-.023,0))
+      // Match the fingers to the physical diameter before bringing the receiver to the ear.
+      if(k>.77){
+        align(arm,r,arm.pin,.024/.773,Math.PI/2,Math.PI,boatError,1)
+      }else arm.arm(arm.pin,pole,M.smoothstep(k,0,.46))
+      return
+    }
       phone=M.damp(phone,state.phone?1:0,8,dt)
       device.visible=phone>.02&&!state.selfie
       if(state.torch&&state.torchTarget){
@@ -458,7 +475,8 @@ export function cradle(root,joints) {
         const s=side.sign,n=s>0?'Left':'Right'
         save(bone(n+'Arm'));save(bone(n+'ForeArm'))
         if((state.selfie&&!state.catCam||state.pet||state.wild==='bird')&&s>0)continue
-        target.set(s*.124,-.099+(s>0?.011:0),.019-s*.008)
+      const carryCat=state.grip>.72&&!state.item&&!state.wild&&!state.phone&&!state.catCam&&!state.drive&&!state.pat
+      target.set(s*(carryCat?.135:.124),carryCat?-.119:-.099+(s>0?.011:0),.019-s*.008)
         if(state.wild==='hen')target.set(s*.112,.069,.016)
         if(state.wild==='bird')target.set(.034,-.044,-.073)
         if(device.visible)target.set(s*.107,-.033,-.046)
@@ -487,6 +505,13 @@ export function cradle(root,joints) {
         const hand=bone(n+'Hand')
         save(hand)
         hand.parent.getWorldQuaternion(wristSpace).invert()
+      if(carryCat){
+       orientation.copy(root.quaternion).multiply(delta.setFromAxisAngle(up,s*Math.PI*.5))
+       orientation.multiply(turn.setFromAxisAngle(axis,-Math.PI*.5))
+       hand.quaternion.slerp(orientation.premultiply(wristSpace),grip)
+       fitted[s>0?0:1]=.4
+       continue
+      }
         fingers.set(-s*.094,.955,.282).normalize().applyQuaternion(hand.quaternion)
         palm.set(-s*.98,.074,.36)
         if(state.selfie&&s<0)palm.set(-.036,-1,-.102)

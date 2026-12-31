@@ -1,3 +1,4 @@
+import {grove,autumnTones} from './grove25.js'
 import {blade} from './maple.js'
 import {extraPosts} from './lamps.js'
 import {horizon,blendProbes} from './horizon.js'
@@ -686,9 +687,7 @@ export function evening(scene, renderer) {
   const mapleTex = paint(64, 64, (c) => {
     c.clearRect(0, 0, 64, 64)
     const g = c.createRadialGradient(30, 26, 4, 32, 32, 28)
-    g.addColorStop(0, '#ff6a42')
-    g.addColorStop(0.52, '#e02424')
-    g.addColorStop(1, '#9c1118')
+ g.addColorStop(0,'#fff');g.addColorStop(.5,'#efefef');g.addColorStop(1,'#cecece')
     c.fillStyle = g
     c.beginPath()
     blade(c,32,32,29)
@@ -712,9 +711,9 @@ export function evening(scene, renderer) {
   })
   const mapleMesh = new T.InstancedMesh(new T.PlaneGeometry(0.2, 0.22), mapleMat, mapleCount)
   const mapleSeeds = Array.from({ length: mapleCount }, (_, i) => ({
-    x0: -24.0 + rnd() * 54.0,
+  x0:grove[i%grove.length][0]+rnd()*1.8-.9,
     y0: 0.4 + rnd() * 6.8,
-    z0: -4.0 + rnd() * 34.0,
+  z0:grove[i%grove.length][1]+rnd()*1.8-.9,
     fall: 0.58 + rnd() * 0.58,
     sway: 0.5 + rnd() * 0.85,
     freq: 0.75 + rnd() * 1.05,
@@ -722,6 +721,7 @@ export function evening(scene, renderer) {
     spin: (rnd() - 0.5) * 3.8,
     sc: 0.78 + rnd() * 0.72,
   }))
+ for(let i=0;i<mapleCount;i++)mapleMesh.setColorAt(i,new T.Color(autumnTones[(i%grove.length)%3]))
   scene.add(mapleMesh)
 
   // 7. Full-village fluttering emerald-green Summer leaves
@@ -916,12 +916,12 @@ export function evening(scene, renderer) {
 
       scene.background.copy(curBg)
       scene.fog.color.copy(curFog)
-    scene.fog.density=curFogD*(1-.906*T.MathUtils.smoothstep(cam.position.y,18,67))
+    scene.fog.density=curFogD*(1-.946*T.MathUtils.smoothstep(cam.position.y,18,67))
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
-    hemi.intensity=curHemiI*(.88+.055*k)
+    hemi.intensity=curHemiI*(.93+.094*k)
       sun.color.copy(curSunCol)
-    sun.intensity=curSunI*(1.276+.231*curMix-.228*k)
+    sun.intensity=curSunI*(1.304+.264*curMix-.202*k)
       sun.position.set(curSunPos[0], curSunPos[1], curSunPos[2])
 
       keyAxis.subVectors(sun.position,sun.target.position).normalize()
@@ -931,11 +931,11 @@ export function evening(scene, renderer) {
       // Cool the open shade, keeping a warm mist only when looking into the light.
     hemi.color.lerp(blueShade,(.37+.097*curMix)*day)
     sun.color.lerp(honey,.18*curMix*day)
-    hemi.groundColor.lerp(moonShade,.22*k)
+    hemi.groundColor.lerp(honey,.118*day).lerp(moonShade,.28*k)
       scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
       scene.fog.density*=1+.362*haze*day
       scene.environment = radiance.update(curMix,T.MathUtils.smoothstep(k,.22,1))
-    scene.environmentIntensity=.524-.22*k
+    scene.environmentIntensity=.557-.196*k
       if (lastSeason!==season || (Math.abs(lastShade-(k+curSunPos[0]*.006))>.004 && t-shadowTime>.18) || t-shadowTime>1.5) {
         shadowTime=t
         lastShade=k+curSunPos[0]*.006
@@ -946,7 +946,7 @@ export function evening(scene, renderer) {
       if (heroPos) {
         heroLight.position.set(heroPos.x-forward.x*1.05, heroPos.y+2.01, heroPos.z-forward.z*1.05)
         heroLight.color.setHex(0xfff5de).lerp(moonShade,.31*k)
-      heroLight.intensity=.446+.183*curMix+1.27*k
+      heroLight.intensity=.501+.213*curMix+1.36*k
       } else {
         heroLight.intensity = 0
       }

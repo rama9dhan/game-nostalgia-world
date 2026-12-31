@@ -137,44 +137,6 @@ export function fields(scene, block, detail) {
       }
     }
   }
-  // Roadside grass, independent of the river surface.
-  const tufts=[],colors=[]
-  for (let i = 0; i < 12; i++) {
-    const a = i * 2.4,
-      r = 0.144 + rnd() * 0.135,
-      h = 0.39 + rnd() * 0.36
-    const x=.109*Math.sin(a),z=.12*Math.cos(a),w=.009+.011*rnd(),u=Math.cos(a)*w,v=Math.sin(a)*w
-    tufts.push(x-u,0,z+v,x+u,0,z-v,x+Math.sin(a)*r*.42,h,z+Math.cos(a)*r*.42)
-    colors.push(.027,.078,.017,.065,.19,.024,.34,.59,.089)
-  }
-  const geometry = new T.BufferGeometry()
-  geometry.setAttribute('position', new T.Float32BufferAttribute(tufts, 3))
-  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  geometry.computeVertexNormals()
-  const strawUniforms = { uTime: { value: 0 }, uWind: { value: 1 } }
-  const straw = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
-  straw.onBeforeCompile = (shader) => {
-    shader.uniforms.stepXZ=scene.userData.stepXZ
-    shader.uniforms.uTime = strawUniforms.uTime
-    shader.uniforms.uWind = strawUniforms.uWind
-    shader.vertexShader =
-      'uniform vec2 stepXZ; uniform float uTime, uWind;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        if (uWind > 0.01 && position.y > 0.05) {
-          float p = instanceMatrix[3].x * 0.55 + instanceMatrix[3].z * 0.42;
-          float gust = sin(uTime * 2.1 + p) * 0.065 + sin(uTime * 1.15 + p * 0.5) * 0.035;
-          vec2 away=instanceMatrix[3].xz-stepXZ;
-          float bend=(1.-smoothstep(.035,.52,length(away)))*position.y;
-          transformed.xz+=away*bend*1.32;
-          transformed.y-=bend*.44;
-          transformed.x += gust * position.y * uWind;
-          transformed.z += cos(uTime * 1.7 + p * 0.8) * 0.04 * position.y * uWind;
-        }`,
-      )
-  }
-
   for (const x of [26.98,30.27,33.56,36.85]) {
     box(g, 0x6d5438, x, 0.09, 19.62, 3.19, 0.17, .79, 0.05)
     block(x, 19.62, 3.19, .74)
@@ -204,57 +166,12 @@ export function fields(scene, block, detail) {
     }
   }
   bakeCells(g)
-  // Tidy clumps of grass strictly lining the road edges (zero in river, bridges, or cross-streets)
-  const bladeSpots = []
-  scene.userData.stepXZ={value:new T.Vector2()}
-  const badBlade = (bx, bz) =>
-    (bx > 19 && bx < 25.47 && bz > 19.06 && bz < 27.32) ||
-    (bz > 23.77 && bz < 32.44 && Math.abs(bx) < 20.25) ||
-    (bx > 8.2 && bz > 6.16 && bz < 8.32) ||
-    (bz > 5.5 && bz < 8.9 && [16, 25, 35].some((x) => Math.abs(bx - x) < 1.55)) ||
-    Math.abs(Math.abs(bx) - 7) < 1.48 ||
-    (bz > 5.8 && bz < 26.5 && (Math.abs(bx - 24.5) < 1.35 || Math.abs(bx - 34.5) < 1.35))
-  for (const lz of [4.75, 17.75, 30.75]) {
-    for (let x = -20.2; x < 37.0; x += 0.226) {
-      for (const side of [-1, 1]) {
-        const bx = x + rnd() * 0.25
-        const bz = lz + side * (1.38 + rnd() * 0.20)
-        if (badBlade(bx, bz)) continue
-        if (lz === 4.75 && side === 1 && bx > 8.4) continue
-        bladeSpots.push([bx, bz, 0.13 + rnd() * 0.23, rnd() * 6])
-      }
-    }
-  }
-  for (const lx of [-7, 7]) {
-    for (let z = -6.0; z < 32.8; z += 0.42) {
-      if ([4.75, 17.75, 30.75].some((lz) => Math.abs(z - lz) < 1.65)) continue
-      for (const side of [-1, 1]) {
-        const bx = lx + side * (1.38 + rnd() * 0.18)
-        const bz = z + rnd() * 0.24
-        if (badBlade(bx,bz)) continue
-        bladeSpots.push([bx, bz, 0.14 + rnd() * 0.26, rnd() * 6])
-      }
-    }
-  }
-  const blades = new T.InstancedMesh(geometry, straw, bladeSpots.length)
-  const obj = new T.Object3D()
-  bladeSpots.forEach(([bx, bz, sy, ry], i) => {
-    obj.position.set(bx, 0, bz)
-    obj.scale.set(1, sy, 1)
-    obj.rotation.y = ry
-    obj.updateMatrix()
-    blades.setMatrixAt(i, obj.matrix)
-  })
-  blades.userData.snow = 4
-  scene.add(blades)
-  blades.receiveShadow=true
+ scene.userData.stepXZ={value:new T.Vector2()}
   return (t, cam, low) => {
     waterUniforms.winterSnow.value=scene.userData.winter?1:0
     waterUniforms.uTime.value = t
     waterUniforms.darkness.value=scene.userData.night || 0
     glints.position.x = 0.09 * Math.sin(t * 1.85)
-    strawUniforms.uTime.value = t
-    strawUniforms.uWind.value = low ? .45 : 1
     updateFoliage(t, low)
   }
 }

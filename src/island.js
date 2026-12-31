@@ -19,6 +19,11 @@ float beach(vec2 p){
   39.95-p.y+.76*sin(p.x*.36)+.4*cos(p.x));
  float f=max(0.,8.-abs(a-b));
  return min(a,b)-f*f/32.;
+}
+// Shared run-up on water and sand, positive towards the open sea.
+float wash25(vec2 q,float d,float t){
+ float a=1.36*t+.54*sin(.59*q.y+.31*q.x)+.36*cos(.67*q.x-.22*q.y-.37*t);
+ return d+.28+.51*sin(a)+.14*cos(a*2.03+.8)+.092*sin(4.2*q.x-3.6*q.y+.74*t)+.045*cos(9.72*q.y+7.32*q.x-1.5*t);
 }`
 export const islandRails=[]
 for(const [axis,fixed,a,b,gaps] of [

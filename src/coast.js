@@ -5,7 +5,7 @@ import * as T from 'three'
 import {sea} from './adventures/speedboat/ocean.js'
 import {mesh,tex} from './village.js'
 import {group,bake,box,pole,cyl,sign,ball} from './art.js'
-import {palm} from './land.js'
+import {palms} from './land.js'
 export const visits=[
  ...seats.map(([x,z],i)=>({id:'lounge'+i,x,z,title:[['Duduk di pantai utara','Duduk dekat dermaga','Duduk di pantai selatan'][i],['North beach seat','Seat near the pier','South beach seat'][i]],seat:true})),
  {id:'ketapel',x:6.44,z:13.49,title:['Ketapel Buah','Fruit slingshot']},
@@ -13,7 +13,7 @@ export const visits=[
  {id:'cinema',x:12,z:31.74,title:['Tonton Layar Tancep','Watch outdoor cinema']},
  {id:'speedboat',x:-32,z:16.78,title:['Dermaga • Speedboat','Pier • Speedboat']}
 ].map(o=>({...o,kind:'visit'}))
-export function coast(scene,actors,street){
+export function coast(scene,actors,street,crown){
  activities(scene)
  activityBounds(street)
  const animate=sea(actors,true),shore=group(scene)
@@ -27,14 +27,10 @@ export function coast(scene,actors,street){
    cyl(shore,0xf7d489,x,.72,17.75+s*1.39,.208,.11)
   }
  }
- for(const [x,z,s] of [[-24.25,1,.82],[-24.7,9.5,.73],[-24,13.5,.82],[-23.4,23,.9],[-24,28,1]]){
-  const tree=group(scene);palm(tree,x,z,s)
-
-  street.block(x,z,.46,.46);street.fuel?.("pohon",x,z,.83,.83,4.25*s)
- }
- for(const [x,z,s] of [[-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,26,.8],[38,35,.85],[26,36,.76],[20,35,.87],[7.35,36,1.04],[2,35,.8],[-10,36,.84],[-18,35,.93]]){
-  const tree=group(scene);palm(tree,x,z,s);street.block(x,z,.42,.42);street.fuel?.("pohon",x,z,.83,.83,4.25*s)
- }
+ const trees=[[-24.25,1,.82],[-24.1,8.6,.78],[-24,13.65,.82],[-23.4,23,.9],[-24,28,.92],
+ [-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,27,.8],[39,35,.85],[26,36,.76],[20.76,37.33,.79],[7.35,36,1.04],[-10,36,.84],[-19.4,36,.93]]
+ palms(scene,trees)
+ for(const [x,z,s] of trees){crown?.(x,4.9*s,z,1.74*s);street.block(x,z,.42,.42);street.fuel?.("pohon",x,z,.83,.83,6.1*s)}
  const lamp=new T.MeshBasicMaterial({color:0xffecd3})
  for(const x of [-26.4,-32.12]){
   const side=x> -30?19.08:16.42

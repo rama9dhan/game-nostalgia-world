@@ -10,7 +10,6 @@ import {
   Joystick,
   ToyBrick,
   Waves,
-  Wheat,
   Sprout,
 } from 'lucide'
 import { icon } from './menu.js'
@@ -29,7 +28,7 @@ const pins = {
   fair: [Tent, 'Pasar', 'Fair'],
   bridge: [Waves, 'Jembatan', 'Bridge'],
   garden: [Sprout, 'Kebun', 'Garden'],
-  rice: [Wheat, 'Tepi Sungai', 'Riverbank'],
+  rice: [Waves, 'Tepi Sungai', 'Riverbank'],
 }
 const X = (x) => (x + 23) * 10,
   Y = (z) => (z + 8) * 10

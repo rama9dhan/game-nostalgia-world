@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {doorPair} from './bajaj-doors.js'
 import { chassis } from './bicycle.js'
 import { group,pole } from './art.js'
 import { loadRaceModel,raceRig } from './pencil/race-model.js'
@@ -15,13 +16,14 @@ export function bajaj(parent,floorY,free){
  pole(fork,0x8895a2,[-.296,1.037,-.174],[.296,1.037,-.174],.023)
  const cab=chassis(parent,floorY,free,{frame,fork,rear,front,grips,pedals,R:.269,half:.786,motor:true})
  cab.id='bajaj';cab.seat.set(0,.766,.112)
+cab.doors=doorPair(frame);cab.open=0
  let rig
  loadRaceModel(true).then(asset=>{
   if(!asset)return
   rig=raceRig(asset,shell,shell,{},'')
   shell.traverse(o=>{o.layers.mask=parent.layers.mask;o.castShadow=o.receiveShadow=true})
   cab.hubs=rig.wheels;cab.loaded=true;cab.onModel?.(shell)
- })
+ }).catch(()=>{})
  cab.sync=()=>{
   if(!rig)return
   for(let i=0;i<rig.wheels.length;i++)rig.wheels[i].rotation.x=-cab.roll

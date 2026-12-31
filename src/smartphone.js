@@ -233,7 +233,8 @@ export function phone(canvas,exit,effect,lens,open){
    recordFrames=0;stopAfterFrame=false
    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
    rec.onstop=()=>{
-    const blob=new Blob(chunks,{type:rec.mimeType.split(';')[0]})
+  const mime=(rec.mimeType||type||'video/webm').split(';')[0]
+  const blob=new Blob(chunks,{type:mime})
     stopAfterFrame=false
     stream.getTracks().forEach(t=>t.stop());rec=null
     add(blob)

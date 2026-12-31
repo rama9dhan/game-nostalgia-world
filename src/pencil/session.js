@@ -1,3 +1,4 @@
+import {tr} from '../island-language.js'
 import {preloadPlayer} from '../playerAsset.js'
 import { loadRaceModel } from './race-model.js'
 
@@ -28,11 +29,11 @@ export function openPencil(opt, started, closed, tour) {
   }
   function message(msg) {
     root.innerHTML =
-      '<div style="text-align:center"><p></p><button style="min-height:48px">Back to World</button></div>'
+      '<div style="text-align:center"><p></p><button style="min-height:48px">'+tr('Kembali ke Dunia','Back to World')+'</button></div>'
     root.querySelector('p').textContent = msg
     root.querySelector('button').onclick = finish
   }
-  message(tour ? 'Bajaj • Jakarta 2005…' : 'Mini 4WD  •  Sketching the circuit…')
+  message(tour?'Bajaj • Jakarta 2005…':tr('Mini 4WD • Menggambar sirkuit…','Mini 4WD • Sketching the circuit…'))
   Promise.all([
     import('./game.js'),
     loadRaceModel(!!tour),
@@ -47,7 +48,7 @@ export function openPencil(opt, started, closed, tour) {
     .catch((e) => {
       if (!disposed) {
         console.error(e)
-        message('Could not open the circuit. Check WebGL 2 and reload.')
+    message(tr('Sirkuit gagal dibuka. Periksa WebGL 2 dan muat ulang.','Could not open the circuit. Check WebGL 2 and reload.'))
       }
     })
   return {

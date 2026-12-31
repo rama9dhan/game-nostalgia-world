@@ -33,7 +33,7 @@ export function horizon(){
    float radius=distance(v,sun);
    vec3 zenith=mix(vec3(.002,.091,.79),vec3(.106,.164,.385),uMix);
    vec3 band=mix(vec3(.029,.37,1.35),vec3(.843,.242,.168),uMix);
-   vec3 edge=mix(vec3(.68,1.12,1.41),vec3(1.22,.472,.189),uMix);
+ vec3 edge=mix(vec3(.438,.91,1.23),vec3(1.17,.443,.168),uMix);
    vec3 color=mix(mix(edge,band,smoothstep(0.,.167,h)),zenith,smoothstep(.032,.54,h));
    color+=vec3(1.2,.498,.095)*exp(-radius*4.35)*uMix;
    // Unwrap a CC0 equirectangular sky hemisphere. Separate the cloud
@@ -77,10 +77,14 @@ export function horizon(){
    float elevation=v.y+dip;
    float coastLight=1.-.57*uClouds.x;
   vec3 sea=mix(mix(vec3(.401,.768,.975),vec3(1.,.459,.211),uMix),vec3(.043,.103,.22),smoothstep(.22,1.,uNight))*.84*coastLight;
+ float heightMix=smoothstep(2.,39.,cameraPosition.y);
+ vec3 offshore=mix(mix(vec3(.008,.142,.344),vec3(.093,.188,.305),uMix),vec3(.005,.029,.09),moon)*coastLight;
+ sea=mix(sea*.905,offshore,heightMix);
+ color=mix(color,mix(vec3(.096,.48,.92),vec3(.91,.368,.216),uMix),heightMix*(1.-moon)*(1.-smoothstep(0.,.156,h))*.72);
    if(elevation<.14){
      float streak=noise(vec2(axis.x*73.+axis.y*98.+t*.08,elevation*1235.+t*.36));
      vec3 distant=sea*(1.+(.059*streak+.064*billow)*(1.-smoothstep(.0,.078,-elevation)));
-     color=mix(distant,color,smoothstep(-.002,.0011,elevation));
+  color=mix(distant,color,smoothstep(-.012,.008,elevation));
    }
    gl_FragColor=vec4(color,1.);
    #include <tonemapping_fragment>

@@ -9,7 +9,7 @@ export function centre(out,r){return out.set(0,barY,pad+r)}
 const {cos,sin,PI}=Math
 export function handGeometry(side,r,flat=false){
  const p=[],index=[],colors=[]
- const sides=12
+ const sides=14
  function loop(rows,point,flip=false){
   const base=p.length/3
   for(let i=0;i<rows;i++)for(let j=0;j<sides;j++){
@@ -66,6 +66,14 @@ export function handGeometry(side,r,flat=false){
     z=centreZ-Math.max(0,cos(t))*(r+depth)+(.022+(k===1?.003:k===3?-.004:0))*Math.max(0,(u-.50)*2)
    }
    const shade=.89+.116*out-.06*(1-u)-.092*Math.pow(cos(u*PI*2.9),12)-.048*Math.pow(cos(a),6)
+   if(r>.3){
+    const length=[.068,.076,.069,.059,.057][k],lift=r===.4
+    const baseY=thumb?.031:.061
+    const xx=base+side*(thumb?-.035*u:(k-1.5)*u*(lift?.003:.009))
+    const curl=lift?.026*u*u:.004*u*u
+    return [xx+cos(a)*width*f*(1-.16*u),baseY+u*length*(thumb?.72:1),
+     (thumb?.009+.02*u:curl-.002)+radial*out*f,shade,nail]
+   }
    return [lateral,y,z,shade,nail]
   },!thumb)
  }
@@ -97,7 +105,7 @@ export function fittedHands(mesh,skin){
     model.visible=!!r
     uniform.setComponent(j,+model.visible)
     if(!r)continue
-    const key=r*(j?-1:1)
+    const key=Math.round(r*10000)*(j?-1:1)
     if(!parts.has(key))parts.set(key,handGeometry(j?-1:1,Math.abs(r),r<0))
     model.geometry=parts.get(key)
     model.layers.mask=mesh.layers.mask

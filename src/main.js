@@ -191,7 +191,7 @@ function refresh() {
         'pause',
         '<div class="column">' +
           (world.onWheel||world.inWater?'':btn('avatar', 'wide')) +pills(opt)+
-          (world.onWheel||world.inWater?'':'<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>')+
+          (world.onWheel||world.inWater&&!world.airTravel?'':'<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>')+
           '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+words(opt,'wet')+'</span><i></i></button>'+
           btn('continue','wide gold')+'<div class="pausefoot">'+
           btn('quick') + btn('settings') + btn('title') +'</div>'+
@@ -462,7 +462,7 @@ app.onpointerover = app.onfocusin = (e) => {
 app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
-  if(b.dataset.torch&&!world.inWater&&!world.onWheel){world.fire.toggle();back();return}
+  if(b.dataset.torch&&(!world.inWater||world.airTravel)&&!world.onWheel){world.fire.toggle();back();return}
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
   for(const k of ['season','weather'])if(b.dataset[k]){
    opt[k]=b.dataset[k];save()
@@ -612,7 +612,7 @@ async function begin(k) {
     const drawBar=now=>{
      if(!box.isConnected)return
      const delta=Math.min(.09,(now-stamp)*.001);stamp=now
-     shown=Math.min(goal,shown+delta*Math.max(32,(goal-shown)*4))
+     shown=Math.min(goal,shown+delta*Math.max(76,(goal-shown)*8))
      if(goal===100&&shown>99.4)shown=100
      box.querySelector('.trail i').style.width=shown+'%'
      box.querySelector('small').textContent=Math.floor(shown)+'%'
@@ -643,9 +643,10 @@ async function begin(k) {
       setTime: sound.setTime, soundscape:sound.position,
       meow: sound.meow,
     })
+    progress(94)
+    await world.prime()
     progress(100)
     while(shown<100&&box.isConnected)await new Promise(requestAnimationFrame)
-    await new Promise(r=>setTimeout(r,150))
     if(screen()!=='loading')return
     active = true
     stack = ['world']

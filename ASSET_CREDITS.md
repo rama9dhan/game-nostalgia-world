@@ -1,5 +1,19 @@
 ## Game Nostalgia World V23
 
+## V25
+
+Enam model asli dibuat lewat Meshy AI untuk proyek ini. Material WebP dan geometri Meshopt diproses untuk runtime. ID hasil bertekstur berikut disertakan untuk pelacakan asal aset.
+
+- `turtle.glb` — `01a2cdd3-2817-76f2-b3ca-febd18a27f3f`
+- `ray.glb` — `01a2cdd3-dbbc-7172-a5c9-714a3d2f4053`
+- `crab.glb` — `01a2cdd3-d148-724f-aaff-f1c4ba8e3056`
+- `coconut.glb` — `01a2cdd4-47c0-7460-9eed-fa2bca2baadf`
+- `fanpalm.glb` — `01a2cdd4-5439-7198-96db-905a5134f13a`
+- `garden.glb` — `01a2cdd3-9e40-75ea-a8c8-adfbff352592`
+
+Model ikan badut dan rig avatar berasal dari paket V24 milik pengguna. V25 menambahkan detail material dan variasi pada rig yang sama.
+
+
 Karakter memakai kerangka serta animasi dari GLB V20 dan permukaan bertekstur dari V22. Tenda Pusat Hiburan, hiasan wahana, proyektor dan ikon vektor GNWMarks dibuat khusus untuk revisi ini. Tidak ada kredit Meshy yang digunakan untuk V23.
 
 ## Warisan V22

@@ -242,7 +242,7 @@ export function speedboat(opt,done){
   const b=e.target.closest('[data-key]')
   if(b){b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)}
  }
- panel.onlostpointercapture=panel.onpointerup=panel.onpointercancel=e=>keys.delete(e.target.dataset.key)
+ panel.onlostpointercapture=panel.onpointerup=panel.onpointercancel=e=>keys.delete(e.target.closest?.('[data-key]')?.dataset.key)
  panel.onclick=e=>{
   const b=e.target.closest('button')
   if(!b)return

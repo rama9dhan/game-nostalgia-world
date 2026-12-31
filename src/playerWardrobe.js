@@ -90,7 +90,11 @@ function tint(material, style) {
         if(h>1.025 && h<1.212 && restPoint.z>.065 && c.b>c.r*1.22 && c.g>c.r*1.28)c=vec3(.78,.367,.17);
         if (h > 1.255 && (c.g > c.r || c.b > 0.2)) c = vec3(0.024,0.012,0.006);
         if (isHair && skinArea<.11 && c.r < 0.16 && c.g < 0.085)
-          c = dyeCloth(c, hair, c.r / 0.024);
+   {
+     float strand=sin(445.*restPoint.x+98.*h+8.*sin(28.*restPoint.z+24.*h));
+     float sheen=smoothstep(1.19,1.35,h)*(.65+.35*strand);
+     c=dyeCloth(c,hair,c.r/.024)*(.98+.09*strand)+vec3(.014,.008,.004)*sheen;
+   }
         else if (c.r > 0.46 && c.g > c.b * 3.0 && c.g > 0.52 && h < 1.02 && w<.285)
           c = dyeCloth(c, trim, c.r);
         else if (c.r > 0.24 && c.r > c.g * 1.35 && c.b < c.r * 0.78)
@@ -108,12 +112,17 @@ function tint(material, style) {
             float profile=1.1972+.005*sin(3.14159*u)-.0081*u*u+.0015*emotion.y;
             float width=.0068*(1.-.78*smoothstep(.4,1.,u));
             float edge=length(vec2(max(0.,max(.029-w,w-.091)),h-profile));
-            float curve=1.-smoothstep(width-.0008,width+.00085,edge);
+            float curve=1.-smoothstep(width-.00053,width+.00064,edge);
             float zone=smoothstep(.019,.024,w)*(1.-smoothstep(.094,.103,w))
               *smoothstep(1.182,1.186,h)*(1.-smoothstep(1.207,1.211,h));
             vec3 skinBase=mix(flesh*.98,c,smoothstep(.28,.64,c.r));
             vec3 browColor=hair.r<0.?vec3(.030,.012,.005):hair*.78;
             c=mix(c,mix(skinBase,browColor,curve),zone);
+      c*=1.-.074*curve*sin(930.*w+525.*h);
+    }
+    if(h>1.041&&h<1.156&&skinArea>.38){
+      float blush=1.-smoothstep(0.,1.,length(vec2((w-.086)/.038,(h-1.099)/.026)));
+      c=mix(c,vec3(.94,.288,.184),blush*${style.gender?'.245':'.118'});
           }
           vec2 eye=vec2((w-.060)/.034,(h-1.151)/.026);
           // Upper lid travels farther. The two fronts meet on one curved lash line.
@@ -211,6 +220,11 @@ function accessories(model, style) {
   if (gender && !scarf && !hood) {
     for (const s of [-1, 1]) {
       bead(hair, .124 * s, 1.145, -.104, .046, .065, .062)
+      // Temple curls and tucked side bangs follow the existing head joint.
+      for(let i=0;i<4;i++){
+       const u=i*.009
+       cord([[s*(.078+u),1.263,.094],[s*(.119+u*.47),1.208,.076],[s*(.133+u*.38),1.153,.04],[s*(.131+u*.28),1.09-.006*i,.061]],hair,.009-i*.001)
+      }
       // Fan out the locks and taper each one toward its tip.
       for (let j = -2; j <= 2; j++) {
         const path = new T.CatmullRomCurve3([
@@ -230,7 +244,7 @@ function accessories(model, style) {
         lock.computeVertexNormals()
         shape(lock, new T.Color(hair).multiplyScalar(.98 + j * .09), 0, 0, 0)
       }
-      bead(rose, .145 * s, 1.111, -.104, .041, .019, .047)
+      bead(style.tint[1]||rose, .145 * s, 1.111, -.104, .041, .019, .047)
       bead(yellow, .16 * s, 1.111, -.061, .011, .011, .011)
     }
   }

@@ -97,7 +97,13 @@ export function contactFX(parent){
   stats.lanes=tires.count
   if(tires.count)alpha.needsUpdate=tires.instanceMatrix.needsUpdate=tires.instanceColor.needsUpdate=true
  }
- function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0,cats=[]){
+ function tick(t,x,y,z,yaw,opt,walking,wheels=false,speed=0,cats=[],airborne=false){
+ if(airborne){
+   prev=lastTire=null;dist=path.length=pool.length=tracks.length=0
+   marks.count=waves.count=drops.count=paws.count=tires.count=0
+   for(const cat of cats)last.delete(cat)
+   return
+ }
   if(wheels){x-=.39*Math.sin(yaw);z-=.39*Math.cos(yaw)}
   const snow=opt.season==='winter',wet=opt.wet||['rain','storm'].includes(opt.weather)
   const mode=snow?'snow':wet?'wet':'dry'
@@ -131,7 +137,7 @@ export function contactFX(parent){
    const s=old?-old.s:1
    last.set(cat,{x:p.x,z:p.z,s})
    const shore=beach(p.x,p.z),sand=shore<5.15&&p.y<.065
-   if(!old||dist>.81||cat.active||cat.from||!(sand||snow||wet||p.y<.055&&shore>5.15)||Math.hypot(p.x-x,p.z-z)>17)continue
+   if(!old||dist>.81||cat.perched||cat.active||cat.from||!(sand||snow||wet||p.y<.055&&shore>5.15)||Math.hypot(p.x-x,p.z-z)>17)continue
    const yaw=Math.atan2(dx,dz),u=p.x+.043*s*Math.cos(yaw),v=p.z-.043*s*Math.sin(yaw)
    const kind=snow?'snow':sand?'sand':wet?'mud':'soil'
    const lane=Math.min(Math.abs(Math.abs(u)-7),Math.abs(v-4.75-13*T.MathUtils.clamp(Math.round((v-4.75)/13),0,2)))
