@@ -1,3 +1,5 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {nursery} from './tropical.js'
 const scratchColor=new T.Color()
 import * as T from 'three'
@@ -307,6 +309,43 @@ export function makeReef(){
    const mesh=new T.InstancedMesh(shape(type),habitat(type,clock),type===5?135:type===6?3:type<6?14:380)
    mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);return mesh
  })
+ let retired=false
+ const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+ stats.detailed=0
+ function reefFish(name,index){
+  loader.load('/models/'+name+'.glb',asset=>{
+   const src=asset.scene.getObjectByProperty('isMesh',true),mesh=meshes[index],geo=src.geometry,mat=src.material
+   if(retired){mat.map?.dispose();geo.dispose();mat.dispose();return}
+   asset.scene.updateMatrixWorld(true)
+   geo.applyMatrix4(src.matrixWorld)
+   geo.computeBoundingBox()
+   const b=geo.boundingBox,c=b.getCenter(new T.Vector3()),s=1.12/(b.max.x-b.min.x)
+   geo.translate(-c.x,-c.y,-c.z);geo.scale(s,s,s)
+   mat.map.anisotropy=8;mat.side=T.DoubleSide;mat.roughness=.31;mat.metalness=.026
+   mat.customProgramCacheKey=()=>name+'-tide22'
+   mat.onBeforeCompile=shader=>{
+    shader.uniforms.clock22=clock
+    const header='uniform float clock22; varying vec3 ray22, scale22;\n'
+    shader.vertexShader=header+shader.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     float beat=clock22*9.1+instanceMatrix[3].z*.62+position.x*6.;
+     float tail=smoothstep(.016,.52,-position.x);
+     transformed.z+=(.009+.137*tail)*sin(beat);
+     transformed.y+=.023*sin(beat*1.33)*smoothstep(.081,.163,abs(position.z));
+     scale22=position;
+     ray22=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;`)
+    shader.fragmentShader=header+ripples+'\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+     float sun=caustic(ray22.xz+ray22.y*.18,clock22);
+     float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.7);
+     float glint=.5+.5*sin(scale22.x*139.+sin(scale22.y*173.));
+     outgoingLight+=diffuseColor.rgb*(.39+.41*sun+.075*glint)+vec3(.071,.13,.17)*rim;
+     #include <opaque_fragment>`)
+   }
+   mesh.geometry.dispose();mesh.material.dispose()
+   mesh.geometry=geo;mesh.material=mat;stats.detailed++
+  },undefined,err=>console.warn('Reef fish '+name,err))
+ }
+ reefFish('ocellaris',0);reefFish('tang',1)
  function put(type,x,y,z,size,yaw=0,tilt=0,col=0xffffff){
     const mesh=meshes[type]
     if(mesh.count>=mesh.instanceMatrix.count)return
@@ -512,5 +551,5 @@ export function makeReef(){
   }
   finally{if(hero.root.parent!==parent)parent.add(hero.root);cam.layers.mask=mask;renderer.setRenderTarget(null)}
  }
- return {draw,stats,dispose(){gardens.dispose();coast.dispose();granite.dispose()}}
+ return {draw,stats,dispose(){retired=true;for(const m of meshes){m.material.map?.dispose();m.material.dispose();m.geometry.dispose();m.dispose()}gardens.dispose();coast.dispose();granite.dispose()}}
 }

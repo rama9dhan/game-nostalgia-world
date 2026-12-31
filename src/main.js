@@ -161,7 +161,7 @@ function pills(opt){
 }
 function refresh() {
  language(opt.lang,opt.season)
- document.title=opt.lang==='en'?'Nostalgia Island · Game Nostalgia World':'Pulau Nostalgia · Game Nostalgia World'
+ document.title='Game Nostalgia World'
  updateQuick=null
  if(handset){handset.close();handset=null}
   sync()
@@ -688,6 +688,13 @@ addEventListener('popstate', () => {
   }
 })
 export const metrics = () => world?.report()
+
+// Enable offline start for installed copies without prefetching the world on every menu visit.
+if(import.meta.env.PROD && 'serviceWorker' in navigator){
+  const prepareOffline=()=>navigator.serviceWorker.register('/pencil-worker.js').catch(()=>{})
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)prepareOffline()
+  else addEventListener('appinstalled',prepareOffline,{once:true})
+}
 
 // Accessible Tab focus-trap for open dialog modals (World & Racing)
 document.addEventListener('keydown', (e) => {

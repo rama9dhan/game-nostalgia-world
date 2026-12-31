@@ -38,7 +38,8 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     hit = new T.Vector3()
   const ray = new T.Ray(origin, dir)
   const testDir=new T.Vector3(),probe=new T.Ray(origin,testDir)
-  const escapeDir=new T.Vector3()
+  const escapeDir=new T.Vector3(),escapeAngles=[0,.56,-.56,1.13,-1.13,1.77,-1.77,2.46,-2.46],escapeHeights=[.64,1.11,1.36]
+  const clampPitch=v=>opt.camera==='pov'?clamp(v,-1.47,1.47):clamp(v,-.76,1.42)
   let escaping=false
   function clearance(ray,reach){
     let dist=reach
@@ -145,7 +146,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
       spin=.55*spin-.45*clamp(dx*factor/sec,-4,4)
       lift=.55*lift+.45*clamp(dy*factor*.63/sec,-2.1,2.1)
       targetYaw = wrap(targetYaw - dx * factor)
-      targetPitch=clamp(targetPitch+dy*factor*.63,-1.9,1.9)
+      targetPitch=clampPitch(targetPitch+dy*factor*.63)
     }
   }
   hud.onlostpointercapture = hud.onpointercancel = hud.onpointerup = (e) => touches.delete(e.pointerId)
@@ -198,14 +199,13 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
         if(!touches.size){
           const decay=Math.exp(-dt*9.6)
           targetYaw=wrap(targetYaw+spin*(1-decay)/9.6)
-          targetPitch=clamp(targetPitch+lift*(1-decay)/9.6,-1.9,1.9)
+          targetPitch=clampPitch(targetPitch+lift*(1-decay)/9.6)
           spin*=decay;lift*=decay
         }else if(performance.now()-stamp>92)spin=lift=0
         const pov=opt.camera==='pov'
         const lag=1-Math.exp(-dt*(touches.size?33:20))
         az=wrap(az+wrap(targetYaw-az)*lag)
-        const limit=pov?1.47:targetPitch<0?.76:1.42
-        pitch=damp(pitch,limit*Math.tanh(targetPitch/limit),24,dt)
+        pitch=damp(pitch,clampPitch(targetPitch),24,dt)
         const cycling = hero.userData.riding
         range = ease(range, (cycling ? m[0]*.99 : m[0]) * zoom)
         tilt = ease(tilt, 1.51*Math.tanh((m[1]+pitch)/1.51))
@@ -240,18 +240,17 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
         // Prefer a raised view over a full-screen face next to a wall.
         if(safe<minimum-.12&&!pov){
           let best=-Infinity
-          for(const up of [.64,1.11,1.36])for(const turn of [0,.56,-.56,1.13,-1.13,1.77,-1.77,2.46,-2.46]){
+          if(!escaping)escapeDir.copy(dir)
+          for(const up of escapeHeights)for(const turn of escapeAngles){
             testDir.set(Math.sin(az+turn)*Math.cos(up),Math.sin(up),Math.cos(az+turn)*Math.cos(up))
             const r=clearance(probe,reach)
             const rank=Math.min(r,minimum+.8)-.46*Math.abs(turn)-.62*Math.abs(up-tilt)+(escaping?1.62*testDir.dot(escapeDir):0)
             if(rank>best){best=rank;dir.copy(testDir);safe=r}
           }
-          if(escaping){
-            testDir.copy(escapeDir).lerp(dir,1-Math.exp(-8*dt)).normalize()
-            const dist=clearance(probe.set(origin,testDir),reach)
-            if(dist>1.03){dir.copy(testDir);safe=dist}
-          }
-          escaping=true;escapeDir.copy(dir)
+          escapeDir.lerp(dir,1-Math.exp(-8*dt)).normalize()
+          dir.copy(escapeDir)
+          safe=clearance(ray,reach)
+          escaping=true
         }else if(escaping){
           escapeDir.lerp(dir,1-Math.exp(-9*dt)).normalize()
           if(escapeDir.dot(dir)>.998)escaping=false

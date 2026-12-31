@@ -303,10 +303,10 @@ export function batchScenery(parent) {
   parent.traverse(o=>{
     if(!o.isMesh || o.isInstancedMesh) return
     if(o.material===blob) blobs.push(o)
-    if(o.material!==base || !o.castShadow || !o.geometry.index) return
+    if((o.material!==base&&!o.material.defines?.TREE_ANCHOR) || !o.castShadow || !o.geometry.index) return
     o.geometry.computeBoundingSphere()
     const center=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)
-    const key=Math.floor((center.x+7)/14)+','+Math.floor((center.z+7)/14)
+    const key=o.material.uuid+':'+Math.floor((center.x+7)/14)+','+Math.floor((center.z+7)/14)
     if(!bins.has(key)) bins.set(key,[])
     bins.get(key).push(o)
   })
@@ -314,7 +314,7 @@ export function batchScenery(parent) {
     if(list.length<2) continue
     const geometries=list.map(o=>o.geometry.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld)))
     const combined=mergeGeometries(geometries)
-    const batch=new T.Mesh(combined,base)
+    const batch=new T.Mesh(combined,list[0].material)
     batch.castShadow=batch.receiveShadow=true
     parent.add(batch)
     for(const o of list) { o.removeFromParent(); o.geometry.dispose() }

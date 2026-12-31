@@ -70,7 +70,7 @@ export function horizon(){
    dark=mix(dark,vec3(.63,.796,1.)*(.25+(1.-shade)*(3.-craters)),lunar);
    dark=mix(dark,vec3(.083,.117,.233),.24*billow);
    color=mix(color,dark,moon);
-   color=mix(color,mix(vec3(.035,.051,.092),vec3(.27,.33,.40),smoothstep(.04,.98,w))*(1.-.41*h)*mix(1.,.15,moon),uClouds.x)+uClouds.z*.35;
+   color=mix(color,mix(vec3(.035,.051,.092),vec3(.27,.33,.40),smoothstep(.04,.98,w))*(1.-.41*h),uClouds.x*(1.-smoothstep(.24,.96,moon)))+uClouds.z*.35;
    // The visible horizon moves beyond the finite wave mesh at altitude.
    // Continue the ocean through to an unobstructed horizon.
    float dip=clamp(cameraPosition.y*.00056,0.,.029);

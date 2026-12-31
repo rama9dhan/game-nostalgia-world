@@ -42,7 +42,7 @@ server.on('error',err=>{
 })
 server.listen(port,'127.0.0.1',()=>{
   const url='http://127.0.0.1:'+port+'/'
-  console.log('Pulau Nostalgia  |  '+url+'\nTekan Ctrl+C untuk mengakhiri sesi.')
+  console.log('Game Nostalgia World  |  '+url+'\nTekan Ctrl+C untuk mengakhiri sesi.')
   if(process.platform==='win32' && process.argv.includes('--open')){
     spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true}).on('error',()=>console.log('Buka '+url))
   }

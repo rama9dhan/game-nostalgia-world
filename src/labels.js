@@ -79,7 +79,7 @@ export const labels = {
     'Game could not load',
   ],
   loading: ['Tunggu ya..', 'Please wait..'],
-  village: ['Pulau Nostalgia', 'Nostalgia Island'],
+  village: ['Kampung Melati', 'Melati Village'],
   start: [
     'Mulai dari gang warung? Posisi sebelumnya akan diganti.',
     'Start by the shop? This replaces your saved position.',

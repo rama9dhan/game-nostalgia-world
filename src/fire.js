@@ -80,22 +80,31 @@ function scorch(scene,actors){
    m.onBeforeCompile=function(s,r){
     prev.call(this,s,r)
     s.uniforms.coals={value:tex};s.uniforms.burn=active
-    s.vertexShader='varying vec3 sootPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    s.vertexShader='#ifdef TREE_ANCHOR\nattribute vec2 iceRoot; varying vec2 vIceRoot;\n#endif\nvarying vec3 sootPos;\n'+s.vertexShader.replace('#include <project_vertex>',`
      #include <project_vertex>
      vec4 sootPoint=vec4(transformed,1.);
      #ifdef USE_INSTANCING
       sootPoint=instanceMatrix*sootPoint;
      #endif
-     sootPos=(modelMatrix*sootPoint).xyz;`)
-    s.fragmentShader='varying vec3 sootPos;uniform sampler2D coals;uniform float burn;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     sootPos=(modelMatrix*sootPoint).xyz;
+     #ifdef TREE_ANCHOR
+      vIceRoot=iceRoot;
+     #endif`)
+    s.fragmentShader='#ifdef TREE_ANCHOR\nvarying vec2 vIceRoot;\n#endif\nvarying vec3 sootPos;uniform sampler2D coals;uniform float burn;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
      if(burn>0.){
       vec2 state21=texture2D(coals,(sootPos.xz+vec2(36.,16.))/80.).rg;
+      #ifdef TREE_ANCHOR
+       state21.g=smoothstep(.17,.61,texture2D(coals,(vIceRoot+vec2(36.,16.))/80.).g);
+      #else
+       float lace=sin(sootPos.x*9.2+sin(sootPos.z*6.1))*cos(sootPos.z*8.5+sin(sootPos.x*3.7));
+       state21.g=clamp(state21.g+lace*state21.g*(1.-state21.g)*.69,0.,1.);
+      #endif
       float ash=state21.r*step(.13,sootPos.y);
       if(state21.g>.01){
        float rim=pow(max(0.,1.-abs(dot(normalize(vViewPosition),normal))),2.);
        vec3 c=sootPos*vec3(5.13,4.82,6.11);
        float vein=1.-smoothstep(.01,.079,abs(sin(c.z+c.y*.84+sin(c.x))+sin(1.63*c.x+c.y*.4)));
-       outgoingLight=mix(outgoingLight,outgoingLight*.33+vec3(.069,.51,.94)*(.53+rim)+(.36*vein+.68*rim)*vec3(.63,.94,1.),state21.g);
+       outgoingLight=mix(outgoingLight,outgoingLight*.36+vec3(.12,.52,.87)*(.63+rim*.53)+(.41*vein+.62*rim)*vec3(.63,.94,1.),state21.g);
       }
       if(ash>.02){
        vec3 cell=sootPos*vec3(12.,17.,11.);
@@ -112,10 +121,19 @@ function scorch(scene,actors){
  }
  patch(scene)
  return {patch,mark(o,channel=0){
-  const w=o.w/2+.48,d=o.d/2+.48
-  for(let j=0;j<256;j++)for(let i=0;i<256;i++){
-   const dx=Math.abs(i*80/256-36-o.x),dz=Math.abs(j*80/256-16-o.z)
-   if(dx<w&&dz<d)map[4*(j*256+i)+channel]=255
+  const tree=o.name==='pohon',unit=80/256
+  const w=tree&&channel?3.45:o.w*.72+(channel?.96:.39)
+  const d=tree&&channel?3.45:o.d*.72+(channel?.96:.39)
+  const ox=o.x+36,oz=o.z+16
+  const left=Math.max(0,Math.floor((ox-w*1.4)/unit)),right=Math.min(255,Math.ceil((ox+w*1.4)/unit))
+  const low=Math.max(0,Math.floor((oz-d*1.4)/unit)),high=Math.min(255,Math.ceil((oz+d*1.4)/unit))
+  for(let j=low;j<=high;j++)for(let i=left;i<=right;i++){
+   const dx=((i+.5)*unit-ox)/w,dz=((j+.5)*unit-oz)/d
+   const angle=Math.atan2(dz,dx)
+   const jitter=1+.087*Math.sin(angle*5+ox)+.048*Math.sin(angle*9-oz)+.034*Math.sin((dx-dz)*12+oz)
+   const r=Math.hypot(dx,dz)/jitter,at=4*(j*256+i)+channel
+   const v=1-T.MathUtils.smoothstep(r,channel?.57:.76,1.11)
+   map[at]=Math.max(map[at],Math.round(v*255))
   }
   active.value=1;tex.needsUpdate=true
  },clear(){map.fill(0);tex.needsUpdate=true;active.value=0},dispose(){tex.dispose()}}
@@ -126,6 +144,41 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  const fx=new T.InstancedMesh(new T.PlaneGeometry(),mat,1024)
  fx.frustumCulled=false;fx.renderOrder=6;fx.visible=false;actors.add(fx)
  fx.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ // One reusable batch of faceted splinters and a pair of expanding shock rings.
+ const shards=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({
+  color:0xadf1ff,emissive:0x18608b,flatShading:true,roughness:.117,metalness:.27,transparent:true,opacity:.85,depthWrite:false
+ }),18)
+ const ripples=new T.InstancedMesh(new T.TorusGeometry(1,.018,6,44),new T.MeshBasicMaterial({
+  color:0xccfaff,transparent:true,blending:T.AdditiveBlending,depthWrite:false
+ }),2)
+ const particle=new T.Object3D(),ray=new T.Vector3(),up=new T.Vector3(0,1,0),ahead=new T.Vector3(0,0,1)
+ for(const batch of [shards,ripples]){
+  batch.frustumCulled=false;batch.visible=false;batch.renderOrder=7
+  batch.instanceMatrix.setUsage(T.DynamicDrawUsage);actors.add(batch)
+ }
+ function iceBurst(age){
+  const active=handLive&&mode==='ice'&&aim===mode&&age>=0&&age<.87
+  ripples.visible=shards.visible=active
+  if(!active)return
+  ray.subVectors(hit,tip).normalize()
+  particle.quaternion.setFromUnitVectors(ahead,ray)
+  for(let i=0;i<2;i++){
+   const u=Math.max(0,age-.103*i),r=.075+.24*Math.sin(Math.min(1,u*1.74)*Math.PI*.66)
+   particle.position.copy(tip).addScaledVector(ray,.064+u*(i?.55:1.12))
+   particle.scale.setScalar(r);particle.updateMatrix();ripples.setMatrixAt(i,particle.matrix)
+  }
+  ripples.material.opacity=.81*(1-T.MathUtils.smoothstep(age,.18,.61));ripples.instanceMatrix.needsUpdate=true
+  particle.quaternion.setFromUnitVectors(up,ray)
+  for(let i=0;i<18;i++){
+    const u=T.MathUtils.clamp((age-i*.014)*1.79,0,1),a=i*2.4+age*5.22,r=Math.sin(Math.PI*u)*(.104+.092*Math.sin(i*5.9))
+    const length=(.066+.062*Math.cos(i*8.3))*Math.sin(Math.PI*u)
+    particle.position.lerpVectors(tip,hit,u)
+    particle.position.x+=r*Math.cos(a);particle.position.y+=r*Math.sin(a)+.16*Math.sin(u*3.14);particle.position.z+=r*Math.cos(a*.83)
+    particle.scale.set(Math.max(.0001,.245*length),Math.max(.0001,length),Math.max(.0001,.22*length))
+    particle.updateMatrix();shards.setMatrixAt(i,particle.matrix)
+  }
+  shards.instanceMatrix.needsUpdate=true
+ }
  const lamps=[0,1].map(()=>{const l=new T.PointLight(0xff7126,0,8,1.65);scene.add(l);return l})
  const frozen=new Set(),shellGeo=new T.IcosahedronGeometry(1,1)
  const crystal=new T.MeshPhysicalMaterial({flatShading:true,color:0x82eaff,emissive:0x054867,roughness:.075,clearcoat:1,transparent:true,opacity:.43,depthWrite:false})
@@ -150,7 +203,15 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   if(o.shell){o.shell.removeFromParent();o.shell=null}
  }
  function freeze(o){
-  if(o===soil)o={...soil}
+  if(o===soil){
+   let count=0,oldest
+   for(const p of frozen)if(p.id==='soil'){
+    if(Math.hypot(p.x-soil.x,p.z-soil.z)<.86)return
+    oldest??=p;count++
+   }
+   if(count>=24)melt(oldest)
+   o={...soil}
+  }
   frozen.add(o);o.frozen=true
   if(o.rig){
    const box=new T.Box3().setFromObject(o.rig.root),s=o.shell=new T.Mesh(shellGeo,crystal)
@@ -170,9 +231,9 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  function reset(steam=false){
    if(!steam)thaw()
   dirty=true;vapor=steam?burning:[];until=now+2.6;burning.forEach(o=>{o.lit=false})
-  burning=[];waiting=[];on=false;source=null;repaint()
+  burning=[];waiting=[];if(!steam)on=false;selected=null;source=null;repaint()
   for(const o of animals())if(o.shelter){Object.assign(o,o.shelter.start);o.shelter=null;o.route=null}
-  lamps.forEach(l=>l.intensity=0);handLive=fx.visible=false
+  lamps.forEach(l=>l.intensity=0);if(!steam)handLive=fx.visible=false
  }
  function light(o){
   if(!o||o.lit||o.frozen||o.rig||!o.h)return
@@ -195,9 +256,9 @@ export function bonfire(scene,actors,hud,street,sites,animals){
     test(o,dist(o,x,z),o.frozen?-2:o.h>2?-.32:0)
    }
    if(mode==='ice')for(const o of animals()){
-    if(o.rig&&!o.active&&!o.frozen&&!o.from)test(o,Math.hypot(o.x-x,o.z-z),-1.44)
+    if(o.rig&&!o.active&&!o.frozen&&!o.from&&!o.air)test(o,Math.hypot(o.x-x,o.z-z),-1.44)
    }
-   if(mode==='flame')for(const o of frozen)test(o,Math.hypot(o.x-x,o.z-z),-2.1)
+   if(mode==='flame')for(const o of frozen)if(o.id!=='soil')test(o,Math.hypot(o.x-x,o.z-z),-2.1)
    soil.x=x+2.7*sx;soil.z=z+2.7*sz
    selected=best||soil
    proxy.x=selected.x;proxy.z=selected.z
@@ -208,6 +269,7 @@ export function bonfire(scene,actors,hud,street,sites,animals){
    const o=selected
    if(!o)return
    cast=now;aim=mode
+   if(o.rig&&o.air)return
    if(o.rig)o.rig.root.getWorldPosition(hit).y+=o.deer?.58:.19
    else hit.set(o.x,o.h?Math.min(1.35,o.h*.68):.052,o.z)
    if(mode==='water'||mode==='ice'){
@@ -225,10 +287,11 @@ export function bonfire(scene,actors,hud,street,sites,animals){
  function tick(t,player,held,weather,paused){
   const {root,joints}=player
   now=t;clock.value=t
-  if(burning.length&&['rain','storm'].includes(weather))reset(true)
+  if(burning.length&&(weather==='rain'||weather==='storm'))reset(true)
   if(t>until)vapor.length=0
   handLive=on&&held
-  if(handLive)joints.RightHand.bone.localToWorld(tip.set(0,.068,.007))
+  if(handLive)joints.RightHand.bone.localToWorld(tip.set(0,.081,.007))
+  iceBurst(t-cast)
   if(!paused){
    routes.step()
    if(routes.ready&&waiting.length){
@@ -237,7 +300,13 @@ export function bonfire(scene,actors,hud,street,sites,animals){
    }
   }
   if(burning.length){
-   for(const a of animals())if(a.model&&!a.frozen&&burning.some(o=>dist(o,a.x,a.z)<3.05))a.panic=1.45
+   for(const a of animals())if(a.model&&!a.frozen){
+    let nearest=3.95
+    for(const o of burning){
+     const d=dist(o,a.x,a.z)
+     if(d<nearest){nearest=d;a.panic=1.89;a.dangerX=o.x;a.dangerZ=o.z}
+    }
+   }
    if(scene.fog)scene.fog.color.lerp(orange,Math.min(.42,.13+.029*burning.length))
    if(!paused&&t>=next){
     next=t+4.6
@@ -297,7 +366,8 @@ export function bonfire(scene,actors,hud,street,sites,animals){
     }
    }
   }
-  for(const o of burning.length&&vapor.length?items.concat(vapor):items){
+  for(let k0=0;k0<burning.length+vapor.length;k0++){
+   const o=k0<burning.length?burning[k0]:vapor[k0-burning.length]
    if(count>=1024)break
    const a=Math.min(1,(t-o.start)*1.6+.25)
    const range=dist(o,x,z)
@@ -319,9 +389,12 @@ export function bonfire(scene,actors,hud,street,sites,animals){
   for(const o of frozen)if(o.parking===id||id==='coaster'&&o.name==='kereta'||id==='balloons'&&o.name==='balon'||id==='cups'&&o.name==='cangkir'||id==='wheel'&&o.name==='bianglala')return true
   return false
  }
- return {locked,bind:char.patch,select,shoot,caption,localize(say){buttons.forEach((b,i)=>b.textContent=say(types[i]))},changed(){const flag=dirty;dirty=false;return flag},toggle,reset,near,light,tick,get on(){return on},get source(){return source},
+ return {locked,bind:char.patch,select,shoot,caption,localize(say){buttons.forEach((b,i)=>{
+   const label=say(types[i]);b.setAttribute('aria-label',label)
+   b.innerHTML=symbol(types[i])+'<span>'+label.replace(/ (Pulau|island)$/i,'<span class="suffix"> $1</span>')+'</span>'
+  })},changed(){const flag=dirty;dirty=false;return flag},toggle,reset,near,light,tick,get on(){return on},get source(){return source},
   stats:()=>({on,clock:now,ready:routes.ready,mode,handLive,frozen:frozen.size,target:selected?.id,count:burning.length,steam:vapor.length,sites:sites.length,shelter:animals().filter(o=>o.shelter).length}),
-  dispose(){reset();shellGeo.dispose();crystal.dispose();char.dispose();mat.dispose();fx.geometry.dispose();fx.dispose();panel.remove()}}
+  dispose(){reset();shellGeo.dispose();crystal.dispose();char.dispose();mat.dispose();fx.geometry.dispose();fx.dispose();for(const b of [ripples,shards]){b.geometry.dispose();b.material.dispose();b.dispose();b.removeFromParent()}panel.remove()}}
 }
 export function flee(o,dt){
  const path=o.shelter.path

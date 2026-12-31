@@ -191,7 +191,7 @@ export function chassis(parent,floorY,free,{frame,fork,pedals,grips,rear,front,d
   },
   stats(){
    return {id:bike.id,rest:bike.rest,ground:bike.ground.y,speed:bike.speed,power:bike.powering,brake:bike.brake,steer:bike.steer,bank:bike.bank,lamp:pool.visible,
-    crank:bike.crankAngle,roll:bike.roll,travel:bike.travel,driven:bike.driven,radius:R,bells:bike.bells,
+    spin:bike.hubs?.map(w=>w.rotation.x),crank:bike.crankAngle,roll:bike.roll,travel:bike.travel,driven:bike.driven,radius:R,bells:bike.bells,
     error:[...bike.errors],seat:bike.seatError,height:frame.position.y,pitch:frame.rotation.x,
     wheels:[rear,front].map(w=>{center.setFromMatrixPosition(w.matrixWorld);return center.y-R-floorY(center.x,center.z)})}
   }

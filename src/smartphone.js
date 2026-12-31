@@ -112,7 +112,7 @@ export function phone(canvas,exit,effect,lens,open){
  el.innerHTML=`<div class="glass"><header><strong></strong><i></i><span>${glyph(Signal)} ${glyph(Wifi)} ${glyph(BatteryFull)}</span></header><main></main><button data-close aria-label="${tr('Tutup hape','Close phone')}">${glyph(X)}</button><button data-home aria-label="Beranda">${glyph(House)}</button></div>`
  document.body.append(el)
  const area=el.querySelector('main'),q=s=>area.querySelector(s)
- const caption=tr('Hari ini di Pulau Nostalgia','Today on Nostalgia Island')+'  #GameNostalgiaWorld'
+ const caption=tr('Hari ini di Kampung Melati','Today in Melati Village')+'  #GameNostalgiaWorld'
  let video=false,raf,url,rec,stream,start,files=[],i=0,closed=false,front=false,drag=null,joy=null
  const tick=()=>el.querySelector('header strong').textContent=lens.clock.replace('.',':')
  const clock=setInterval(tick,500);tick()
@@ -131,7 +131,7 @@ export function phone(canvas,exit,effect,lens,open){
  }
  function home(){
   reset();el.dataset.page='home'
-  area.innerHTML=`<div class="sunset"><div><small>${tr('PULAU NOSTALGIA','NOSTALGIA ISLAND')}</small><h1>${tr('Pulau Nostalgia','Nostalgia Island')}</h1><p>${glyph(Sun)} ${tr('Hari ini di kampung','Today in the village')}</p></div>
+  area.innerHTML=`<div class="sunset"><div><small>${'GAME NOSTALGIA WORLD'}</small><h1>${tr('Kampung Melati','Melati Village')}</h1><p>${glyph(Sun)} ${tr('Hari ini di kampung','Today in the village')}</p></div>
    <nav>${[[tr('Kamera','Camera'),'live',Camera,'#455265'],['Video','video',Video,'#ed7052'],[tr('Galeri','Gallery'),'library',Images,'#ac62b3'],[tr('Peta','Map'),'map',Map,'#07857c'],[tr('Pengaturan','Settings'),'settings',Settings,'#5476ab']].map(([name,key,g,color])=>`<button data-${key}><i style="background:${color}">${glyph(g)}</i>${name}</button>`).join('')}</nav></div>`
  }
  function live(){

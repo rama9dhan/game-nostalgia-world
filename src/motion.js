@@ -23,10 +23,13 @@ export function streets() {
       }
   }
   function free(x, z) {
-    return (
-      coastalEdge(x,z) &&
-      !cells.get(Math.floor(x) * 128 + Math.floor(z))?.some((r) => x > r.l && x < r.r && z > r.t && z < r.b)
-    )
+    if(!coastalEdge(x,z))return false
+    const bin=cells.get(Math.floor(x)*128+Math.floor(z))
+    if(bin)for(let i=0;i<bin.length;i++){
+     const r=bin[i]
+     if(x>r.l&&x<r.r&&z>r.t&&z<r.b)return false
+    }
+    return true
   }
   function route(x, z, to, clear=free) {
     const targetZ = to.z + (to.parking?0:approach(to))

@@ -39,6 +39,8 @@ await page.reload();await click('[data-act=continue]');await until(()=>window.wo
 await click('[data-action=phone]');await click('#phone [data-live]');await until(()=>worldStats.lensLive)
 if(!await page.evaluate(()=>worldStats.selfie))await click('[data-view]')
 await until(()=>worldStats.selfie);await wait(730);await snap('catself')
+await size(1065,590);await wait(680);await snap('selfwide')
+await size(390,844)
 await start(0,4.65,Math.PI,'spring',0,'en')
 await press('t');await until(()=>worldStats.flight?.y>5.7);await log('phone',true);await press('y');await until(()=>worldStats.pov&&!worldStats.body);await snap('pov')
 assert.deepEqual(errors,[])

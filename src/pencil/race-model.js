@@ -34,8 +34,7 @@ function splitParts(geometry, bajaj) {
   const groups = new Map()
   let nose
   for (const [root, { min, max }] of bounds) {
-    // Only the running gear touches the ground. Both wheels on an axle
-    // spin at the same rate so they share one pivot and draw call.
+    // Group the two rear hubs separately for the drivable three-wheeler.
     let name = 'body'
     if (min.y < 0.03 && max.y < 0.75) name = max.z < 0 ? 'front' : 'rear'
     else if (bajaj) {
@@ -56,8 +55,18 @@ function splitParts(geometry, bajaj) {
     const a = index[i], b = index[i+1], c = index[i+2]
     const group = find(a)
     const screen = group === nose && onScreen(a) && onScreen(b) && onScreen(c)
-    const part = screen ? parts.screen : groups.get(group)
+    let part = screen ? parts.screen : groups.get(group)
+    // The rear axle is one welded island. Split at its centre, keeping both
+    // hubs coaxial so the shared axle seam remains closed at every phase.
+    if(bajaj&&part===parts.rear&&pos.getX(a)+pos.getX(b)+pos.getX(c)>0){
+      if(!parts.rearRight)parts.rearRight={faces:[],box:parts.rear.box.clone()}
+      part=parts.rearRight
+    }
     part.faces.push(a,b,c)
+  }
+  if(parts.rearRight){
+    parts.rearRight.box.min.x=0
+    parts.rear.box.max.x=0
   }
   for (const part of Object.values(parts)) {
     const g = new BufferGeometry()
@@ -159,5 +168,7 @@ export function raceRig(model, root, body, uniforms, fragment) {
     pane.name = 'windscreen'
     body.add(pane)
   }
-  return { wheels: [front, rear], fork, bar }
+  const wheels=[front,rear]
+  if(parts.rearRight)wheels.push(pivot(parts.rearRight,root))
+  return {wheels,fork,bar}
 }

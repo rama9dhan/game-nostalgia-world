@@ -20,11 +20,11 @@ export function bajaj(parent,floorY,free){
   if(!asset)return
   rig=raceRig(asset,shell,shell,{},'')
   shell.traverse(o=>{o.layers.mask=parent.layers.mask;o.castShadow=o.receiveShadow=true})
-  cab.loaded=true;cab.onModel?.(shell)
+  cab.hubs=rig.wheels;cab.loaded=true;cab.onModel?.(shell)
  })
  cab.sync=()=>{
   if(!rig)return
-  rig.wheels[0].rotation.x=rig.wheels[1].rotation.x=-cab.roll
+  for(let i=0;i<rig.wheels.length;i++)rig.wheels[i].rotation.x=-cab.roll
   rig.fork.rotation.y=cab.steer
   if(rig.bar)rig.bar.rotation.y=cab.steer
  }

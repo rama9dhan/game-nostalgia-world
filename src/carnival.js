@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,ball,box,cyl,pole,bake,sign} from './art.js'
+import {group,ball,box,cyl,hoop,pole,bake,sign} from './art.js'
 const {sin,cos,PI}=Math,TAU=2*PI
 const red=0xd83d29,cream=0xffe5a4,gold=0xffb533,teal=0x138b88,ink=0x522634
 export const stations=[
@@ -8,8 +8,28 @@ export const stations=[
  {id:'cups',kind:'ride',title:['Naik Cangkir Putar','Ride Teacups'],x:-10.2,z:28.22}
 ]
 // Frames are in metres. Every car shares the same floor, cushion and grip sockets.
-function seat(parent,color){
+function seat(parent,color,tea=false){
  const car=group(parent),h=group(car)
+ if(tea){
+   const profile=[[.32,.014],[.399,.018],[.405,.087],[.51,.169],[.603,.342],[.647,.584],[.65,.662],[.615,.67],[.595,.61],[.551,.342],[.468,.211],[.28,.135]]
+   const bowl=new T.Mesh(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),36))
+   bowl.userData.tint=new T.Color(color);h.add(bowl)
+   cyl(h,ink,0,.138,0,.708,.078,1,30)
+   hoop(h,cream,0,.665,0,.635,.028);hoop(h,gold,0,.577,0,.642,.014)
+   hoop(h,gold,0,.104,0,.429,.019)
+   for(let i=0;i<18;i++){
+    const a=i*TAU/18
+    ball(h,cream,.632*sin(a),.466,.632*cos(a),.084,.094,.084,7)
+    const u=a+PI/18
+    ball(h,gold,.594*sin(u),.311,.594*cos(u),.043,.051,.043,7)
+   }
+   box(h,0x702f27,0,.375,-.249,.717,.121,.362,.05)
+   box(h,0xab3427,0,.583,-.43,.607,.495,.149,.068)
+   for(const s of [-1,1])pole(h,gold,[s*.482,.62,.344],[s*.472,.833,.118],.036)
+   pole(h,0x452239,[-.516,.833,.118],[.516,.833,.118],.045,1,20)
+   bake(h,false)
+   return car
+ }
  box(h,ink,0,.065,0,1.14,.135,1.2,.13)
  box(h,color,0,.21,0,1.133,.26,1.18,.11)
  box(h,cream,0,.317,0,1.141,.056,1.187,.1)
@@ -54,7 +74,17 @@ export function carnival(parent,block,obstacle,sound){
  arch.rotation.y=PI
  sign(arch,'BALON PELANGI',0,1.0,.093,2.69,.461,teal)
  box(base,gold,31.5,1,32.16,2.82,.554,.159)
- for(const side of [-1,1])cyl(base,red,31.5+side,0.48,32.16,.095,.91)
+ for(const side of [-1,1]){
+  cyl(base,red,31.5+side,0.48,32.16,.095,.91)
+  for(let j=0;j<4;j++)cyl(base,cream,31.5+side,.156*j+.147,32.16,.104,.052)
+  for(let i=0;i<7;i++)light(31.5+side*(.104+.196*i),1.294,32.121,.075,gold)
+ }
+ // Low lamps leave the approach and the line of sight to the balloons clear.
+ for(const s of [-1,1])for(let j=0;j<6;j++){
+   const u=31.5+s*(1.64+.224*j)
+   cyl(base,teal,u,.116,32.423,.128,.235,1,12)
+   light(u,.289,32.423,.14,j%2?gold:cream)
+ }
  // Closed centripetal spline, sampled uniformly by travelled distance.
  const curve=new T.CatmullRomCurve3([[31.5,.98,27.44],[36,1.18,27.37],[38.72,2.29,26.63],[39.27,4.13,24.44],[38.72,6.69,22.19],[36.8,7.71,21.15],[34.8,6.21,21.55],[32.7,2.12,23.36],[30.95,1.28,23.57],[29.44,3.59,22.16],[27.4,4.64,21.43],[26.48,3.75,23.52],[27.06,1.68,26.05],[28.65,1.06,27.23]].map(p=>new T.Vector3(...p)),true)
  curve.arcLengthDivisions=900
@@ -107,9 +137,9 @@ export function carnival(parent,block,obstacle,sound){
  }
  ball(canopy,gold,0,3.56,0,.26)
  bake(canopy,false)
- const cup=seat(teas,0xe16936)
+ const cup=seat(teas,0xe16936,true)
  cup.position.set(0,.373,.693)
- const cup2=seat(teas,teal)
+ const cup2=seat(teas,teal,true)
  cup2.position.set(0,.373,-.693);cup2.rotation.y=PI
  const balloons=[]
  for(let i=0;i<6;i++){

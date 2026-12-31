@@ -7,7 +7,8 @@ export function shores(x,z){
   39.95-z+.76*Math.sin(x*.36)+.4*Math.cos(x)]
 }
 export function beach(x,z){
- const [w,e,n,s]=shores(x,z),a=Math.min(w,e),b=Math.min(n,s)
+ const a=Math.min(x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z),43.88-x+.74*Math.sin(.44*z)+.23*Math.sin(z*1.48))
+ const b=Math.min(z+13.55+.61*Math.cos(.34*x)+.33*Math.sin(x*.91),39.95-z+.76*Math.sin(x*.36)+.4*Math.cos(x))
  return Math.min(a,b)-Math.max(0,8-Math.abs(a-b))**2/32
 }
 export const islandGLSL=`

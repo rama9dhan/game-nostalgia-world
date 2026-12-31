@@ -1,7 +1,11 @@
-## Pulau Nostalgia V21
+## Game Nostalgia World V22
+
+Dua ikan karang dibuat khusus lewat Meshy AI untuk proyek ini. Lihat MODEL-V22.md untuk nomor tugas. Material es, lampu plaza, geometri cangkir dan efek gerak sirip dibuat dalam kode. Situs Layar Tancep dimiliki pengelolanya dan dibuka hanya atas permintaan pemain.
+
+## Aset warisan V21
 
 - Karakter utama dari Meshy_AI_Boy_Polished_Biped_Rig_20261230_animate.glb milik pengguna. Rig dan animasi disesuaikan untuk proyek ini.
-- Rusa, bebek, terumbu dan kembang sepatu dibuat baru melalui Meshy untuk proyek ini. Nomor tugas dan informasi kompresi ada di MODEL-V21.md.
+- Rusa, bebek, terumbu dan kembang sepatu dibuat baru melalui Meshy untuk proyek ini. Nomor tugas dan informasi kompresi ada di MODEL-V22.md.
 - Layar Tancep menampilkan situs portofolio pengguna https://rama9dhan.vercel.app dengan pratinjau lokal layar.webp. Konten situs tetap milik pembuatnya.
 - Motif kemasan mainan, genteng, anyaman, fungsionalitas elemen dan pendar air dibuat untuk proyek ini di Three.js. Catatan lama di bawah mendokumentasikan sumber aset versi sebelumnya.
 

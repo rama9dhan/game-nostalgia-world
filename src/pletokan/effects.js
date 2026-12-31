@@ -109,7 +109,7 @@ export function effects(scene,glow){
   }}
  }
  let clock=0
- const d=new T.Object3D(),axis=new T.Vector3(0,0,1)
+ const offset22=new T.Vector3(),d=new T.Object3D(),axis=new T.Vector3(0,0,1)
  const pool=(geometry,n,opts={})=>{
   const m=new T.InstancedMesh(geometry,new T.MeshBasicMaterial(opts),n)
   m.frustumCulled=false;scene.add(m)
@@ -158,7 +158,7 @@ export function effects(scene,glow){
    for(let j=0;j<9;j++){
     const len=.4+(1+Math.sin(j*26.3+sim.time*19))*.9
     d.position.copy(a.p)
-    const off=new T.Vector3(.53*Math.sin(j*.698),.53*Math.cos(j*.698),-len*.5).applyQuaternion(d.quaternion)
+    const off=offset22.set(.53*Math.sin(j*.698),.53*Math.cos(j*.698),-len*.5).applyQuaternion(d.quaternion)
     d.position.add(off)
     d.scale.set(.015,.018,len);color.setHex(palette[j%4]);put(line)
    }

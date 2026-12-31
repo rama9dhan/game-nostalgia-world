@@ -152,7 +152,7 @@ export function createWorld(opt, callbacks) {
   const coastFrame=coast(scene,actors,street)
   const theater=cinema(scene,street,hud,()=>{
     controls.enable(true);rig.enable(true);hud.hidden=false;previous=null
-  })
+  },()=>{if(near?.id==='cinema')use(near)})
   street.fuel('kereta',32.84,24.25,14.68,8.41,9)
   street.fuel('balon',31.5,35.24,6.15,5.83,6)
   street.fuel('cangkir',-10.2,25.65,3.1,3,3.6)
@@ -322,12 +322,20 @@ export function createWorld(opt, callbacks) {
   }
   const walkable=(u,v)=>street.free(u,v)&&space(u,v,'')
   const route=dest=>street.route(x,z,dest,walkable)
+  const landingTarget=new T.Vector3(),scooterClear=freeFor('vespa')
   function beside(p){
     for(const r of [.64,.79,.88,1.06])for(const a of [1.57,-1.57,2.3,-2.3,0,3.14]){
       const x=p.x+r*Math.sin(p.yaw+a),z=p.z+r*Math.cos(p.yaw+a)
       if(walkable(x,z)&&street.free((p.x+x)/2,(p.z+z)/2))return {x,z,parking:true}
     }
     return null
+  }
+  let blockedTimer
+  function blockedRide(){
+    clearTimeout(blockedTimer)
+    const text=say('blocked')
+    hint.hidden=false;hint.textContent=text
+    blockedTimer=setTimeout(()=>{if(hint.textContent===text)hint.hidden=true},2400)
   }
   function requestRide(k){
     if(fire.locked(k)){hint.hidden=false;hint.textContent=say('thaw');return}
@@ -336,6 +344,7 @@ export function createWorld(opt, callbacks) {
     if(riding){
       if(riding==='vespa'&&k===riding){
         const p={x,z,yaw},spot=beside(p)
+        if(!spot){blockedRide();return}
         if(spot){
          stepOn={k,exit:true,p,spot,ox:x,oz:z,u:0,speed:bike.speed}
          path=[];velX=velZ=0
@@ -361,7 +370,7 @@ export function createWorld(opt, callbacks) {
     garage[k]={x,z,yaw}
     const spot=beside(garage[k])
     garage[k]=old
-    if(!spot){hint.textContent=say('blocked');hint.hidden=false;return false}
+    if(!spot){blockedRide();return false}
     mount(false);tricks.reset()
     x=spot.x;z=spot.z;stepHeight=null
     player.root.position.set(x,set.floorY(x,z),z)
@@ -462,7 +471,7 @@ export function createWorld(opt, callbacks) {
   studio.add(studioKey, studioRim, new T.HemisphereLight(0xf6f8fc, 0x9aa896, 1.05))
   const studioLens = new T.PerspectiveCamera(36, 1, 0.05, 20)
 
-  // Polaroid Photo Modal & Capture Engine (Pulau Nostalgia · Nostalgia — zero year stamp!)
+  // Polaroid Photo Modal & Capture Engine (Kampung Melati · Nostalgia — zero year stamp!)
   const polaroidModal = document.createElement('div')
   polaroidModal.id = 'polaroid-modal'
   polaroidModal.hidden = true
@@ -675,7 +684,7 @@ export function createWorld(opt, callbacks) {
     if(vertical.busy||sea.active)return false
     if(o.kind==='vehicle')return !gear.held&&!toys.held&&!flock.held
     if (toys.held?.type === 'seat' || (o.kind && toys.held)) return false
-    if(o.kind==='visit')return distance(o)<(o.id==='bedroom'?2.02:1.57) && (o.id!=='bedroom'||z<.21)
+    if(o.kind==='visit')return (o.id==='cinema'?Math.abs(x-12)<3.52&&z>29.66&&z<36.37:distance(o)<(o.id==='bedroom'?2.02:1.57)) && (o.id!=='bedroom'||z<.21)
     if(bike.mounted&&['cat','pet','wild'].includes(o.kind))return false
     if(o.unreachable || o.kind==='wild'&&distance(o)>1.22)return false
     if ((gear.held||flock.held) && o.kind) return false
@@ -806,7 +815,7 @@ export function createWorld(opt, callbacks) {
               : ''
       if (near && !near.kind && !near.name) action.setAttribute('aria-label', prompt.textContent)
       if(context){
-       action.innerHTML=symbol(near.id==='bajaj'?'vespa':near.id);action.setAttribute('aria-label',labelRide)
+       action.innerHTML=symbol(near.id);action.setAttribute('aria-label',labelRide)
        prompt.textContent=labelRide
       }
       if(near?.seat||near?.type==='seat'){action.innerHTML=symbol('sit');prompt.textContent=say('seat');action.setAttribute('aria-label',say('seat'))}
@@ -973,16 +982,25 @@ export function createWorld(opt, callbacks) {
       const s=stepOn,p=s.p
       if(s.exit){
         const u=s.u=Math.min(1,s.u+dt/.94),k=T.MathUtils.smoothstep(u,.35,.94)
-        bike.exit=u;bike.speed=s.speed*(1-T.MathUtils.smoothstep(u,0,.23))
+        bike.exit=u;bike.speed=s.speed*(1-T.MathUtils.smoothstep(u,0,.31))
+        bike.brake=u<.35
+        if(bike.speed>.001){
+          const dx=Math.sin(yaw)*bike.speed*dt,dz=Math.cos(yaw)*bike.speed*dt
+          if(scooterClear(x+dx,z+dz)&&scooterClear(x+dx+.58*Math.sin(yaw),z+dz+.58*Math.cos(yaw))&&walkable(s.spot.x+dx,s.spot.z+dz)){
+           x+=dx;z+=dz;s.spot.x+=dx;s.spot.z+=dz
+           bike.roll+=Math.hypot(dx,dz)/.243
+          }else s.speed=bike.speed=0
+        }
         bike.bank=-.092*T.MathUtils.smoothstep(u,.03,.34)
         bike.place(x,z,yaw,curNight)
         bike.landing=s.spot
         player.root.position.set(x,set.floorY(x,z),z)
         player.animate(t,dt,0,yaw,{cycle:bike})
-        fx+=.2*(x+k*(s.spot.x-x)-fx);fz+=.2*(z+k*(s.spot.z-z)-fz)
+        const settle=T.MathUtils.smoothstep(u,.72,1)
+        player.root.position.lerp(landingTarget.set(s.spot.x,set.floorY(s.spot.x,s.spot.z),s.spot.z),settle)
+        fx=T.MathUtils.damp(fx,x+k*(s.spot.x-x),14,dt);fz=T.MathUtils.damp(fz,z+k*(s.spot.z-z),14,dt)
         if(u>=1){
-          bike.exit=0;mount(false);x=s.spot.x;z=s.spot.z
-          player.root.position.set(x,set.floorY(x,z),z)
+          bike.exit=0;bike.brake=false;mount(false);x=s.spot.x;z=s.spot.z
           stepOn=null;stepHeight=null
         }
         return
@@ -1155,7 +1173,7 @@ export function createWorld(opt, callbacks) {
   }
   const lowShade=shadow(actors,0,0,1.11,.82)
   lowShade.material=lowShade.material.clone()
-  const target20=new T.Vector3(),dir20=new T.Vector3(),hit20=new T.Vector3()
+  const contactProbe=new T.Vector3(),target20=new T.Vector3(),dir20=new T.Vector3(),hit20=new T.Vector3()
   const ray20=new T.Ray(target20,dir20),catTarget={position:null,rotation:{y:0},userData:{}}
   const povKey=document.createElement('button')
   povKey.id='switchEye';povKey.className='round';hud.append(povKey)
@@ -1274,7 +1292,7 @@ export function createWorld(opt, callbacks) {
     gear.update(t, safe?catTarget:player.root, preview&&!lensLive?0:dt, !!preview || rig.clean || rig.filming,player.anchor)
     for (const animate of motion) animate(t, cam.position, quality === 'low')
     // The short memory has its own blocking. Never move the saved player for a cut.
-    player.root.visible = !pov&&!rig.filming&&(preview!=='phone'||selfie||!lensLive)
+    player.root.visible = !theater.active&&!pov&&!rig.filming&&(preview!=='phone'||selfie||!lensLive)
     memory.root.visible = rig.filming
     if (rig.filming) {
       const u = rig.phase
@@ -1301,7 +1319,7 @@ export function createWorld(opt, callbacks) {
     midway.update(rideDt,night,fire.locked)
     if(wheel.active)wheel.update(t,rideDt,player,night,preview==='phone'&&lensLive?{selfie,lensAngle,lensPitch,zoom:lens.zoom}:null)
     // Clear only vegetation between the current focus and the eye.
-    theater.tick(cam,dt,t,night,!preview&&!wheel.active&&!rig.filming&&!vertical.busy)
+    theater.tick(cam,dt,t,night,!preview&&!wheel.active&&!rig.filming&&!vertical.busy,near?.id==='cinema'&&!rig.clean)
     cam.updateMatrixWorld()
     sightline.value.copy(player.root.position)
     sightline.value.y+=.88
@@ -1344,7 +1362,7 @@ export function createWorld(opt, callbacks) {
     if(!vertical.busy)delete placeEl.dataset.travel
     else if(placeEl.dataset.travel!==opt.lang){
       placeEl.dataset.travel=opt.lang
-      placeEl.querySelector('span').textContent=vertical.dive?tr('Terumbu Karang','Coral Reef'):tr('Pulau Nostalgia','Nostalgia Island')
+      placeEl.querySelector('span').textContent=vertical.dive?tr('Terumbu Karang','Coral Reef'):tr('Kampung Melati','Melati Village')
       zone=undefined
     }
     hud.classList.toggle('vertical',vertical.busy)
@@ -1370,8 +1388,8 @@ export function createWorld(opt, callbacks) {
       window.worldStats = {
         body:player.root.visible,up20:cam.matrixWorld.elements[5],tilt20:cam.rotation.x,dpr:renderer.getPixelRatio(),zoom20:rig.range,
         garden:flowers.count,skyStats:climate.stats,pov,underwater:immersed,reef:immersed?reef.stats:null,diving:vertical.dive?.y,flight:vertical.flight?{y:vertical.flight.y,rpm:vertical.flight.rpm,roll:vertical.flight.bank}:null,eye:cam.position.toArray(),
-        gulls:actors.userData.gulls,signs:signStats(),dolphins:sea.dolphins(),wheel:wheel.stats(),plankton:sea.glows,cinema:theater.active,wildlife:flock.wild.length,fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
-        support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(new T.Vector3()).distanceTo(gear.held.rig.root.position)):null,
+        gulls:actors.userData.gulls,signs:signStats(),dolphins:sea.dolphins(),wheel:wheel.stats(),plankton:sea.glows,cinema:theater.active,wildlife:flock.wild.length,animals:flock.wild.map(o=>[o.id,o.x,o.z,o.root.position.y,o.panic,o.frozen,street.free(o.x,o.z)]),fire:fire.stats(),stroke:sea.stroke,effort:sea.effort,water:sea.riding?.id||(sea.active?'swim':''),vault:vault?.u,action:near?.id,visible:player.root.visible,weather:opt.weather,preview,selfie,lensLive,lensAngle,lensPitch, fauna:flock.animals.map(o=>[o.id,o.x,o.z,o.active,o.unreachable]),gait: player.root.userData.gait,
+        support: gear.held ? ['Left','Right'].map(side=>player.joints[side+'Hand'].bone.getWorldPosition(contactProbe).distanceTo(gear.held.rig.root.position)):null,
         season: curSeason,
         height:player.root.position.y,ground:set.floorY(x,z),board:tricks.skating,jump:false,seated:!!tricks.seated,door:crossing?.u,
         pickup:pickup||stepOn?.k,parking:remember(),skate:tricks.skating?{contact:tricks.board.contact,error:[...tricks.board.errors]}:null,
@@ -1665,7 +1683,7 @@ export function createWorld(opt, callbacks) {
       pause()
 
       markers.dispose()
-      theater.dispose();flowers.dispose();fire.dispose()
+      clearTimeout(blockedTimer);theater.dispose();flowers.dispose();fire.dispose()
       snow.dispose()
       gear.dispose()
       player.dispose?.()

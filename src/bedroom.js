@@ -232,7 +232,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  }
  mesh(leaf,new T.SphereGeometry(.069,14,9),0xf4c060,-1.018,1.043,.108)
  const magic=new T.Group();scene.add(magic)
- magic.position.set(-.635,0,-1.521)
+ magic.position.set(-.232,0,-1.521)
  for(const s of [-1,1])slab(magic,0x157974,s*.507,1.09,0,.097,2.18,.18)
  slab(magic,0x4ae2d2,0,2.174,0,1.133,.125,.18)
  slab(magic,0x28a49f,0,1.083,-.03,.974,2.08,.114)
@@ -257,7 +257,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
  }
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
- const targets={portal:[-.55,-.583],exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1,-.24],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
+ const targets={portal:[-.104,-.663],exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1.04,.162],pc:[1.05,-.1],comics:[2.12,-.56],fan:[-1,.95],poster:[-.88,.79]}
  const names={portal:opt.lang==='en'?'Magic Door':'Pintu Ajaib',exit:'Ke kampung',closet:'Ganti outfit',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
  function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){

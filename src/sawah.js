@@ -228,11 +228,11 @@ export function fields(scene, block, detail) {
     }
   }
 
-  for (const x of [26.28,29.91,33.54,37.17]) {
-    box(g, 0x6d5438, x, 0.09, 19.62, 3.58, 0.17, .79, 0.05)
-    block(x, 19.62, 3.58, .74)
+  for (const x of [26.98,30.27,33.56,36.85]) {
+    box(g, 0x6d5438, x, 0.09, 19.62, 3.19, 0.17, .79, 0.05)
+    block(x, 19.62, 3.19, .74)
     for (let i = 0; i < 10; i++) {
-      const z=19.62,a=x-1.51+i*.333
+      const z=19.62,a=x-1.351+i*.30
       plant(g,a,z,false,.13)
       cyl(g,wood,a,.449,z,.025,.721)
       for(let j=0;j<4;j++)

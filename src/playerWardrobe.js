@@ -361,7 +361,7 @@ export function dress(model, config) {
       u.y=T.MathUtils.damp(u.y,grin+.069*Math.sin(1.39*t)+.09*Math.sin(.69*t),5.6,dt)
       u.z=T.MathUtils.damp(u.z,Math.max(breath,((pace>3.2||state.selfie)?.38:.054)*(.5+.5*Math.sin(breathing))),8,dt)
     },
-    light(night) { material.emissiveIntensity = .025 + .145 * night },
+    light(night) { material.emissiveIntensity = .042 + .37 * night },
     dispose() {
       fitted.dispose()
       material.dispose()

@@ -53,7 +53,11 @@ function addWindSway(mat, amp = 0.09, freq = 1.35) {
         float opening=(1.-smoothstep(.93,1.57,ray))*(1.-smoothstep(.96,1.12,depth));
         cut=max(cut,opening);
       }
-      if(cut>.46)discard;`)
+      float flying=smoothstep(3.9,6.1,cameraPosition.y);
+      float aperture=(1.-smoothstep(.97,2.56,length(leafView.xy)))*(1.-smoothstep(2.35,4.93,-leafView.z));
+      cut=max(cut,aperture*flying);
+      float dith=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      if(cut>.001&&cut>mix(.46,.18+.72*dith,flying))discard;`)
     shader.vertexShader =
       'uniform vec4 rotorWind;uniform float uTime, uWind;\n' +
       shader.vertexShader.replace(
@@ -402,7 +406,7 @@ export function canopy(scene, dynamic = false) {
   }
   let meshRef = null
   let curSeason = null
-  const seeds = []
+  const seeds = [],origins=[]
   function applySeason(season = 'spring') {
     const mode = palettes[season] ? season : 'spring'
     if (curSeason === mode || !meshRef) return
@@ -427,15 +431,16 @@ export function canopy(scene, dynamic = false) {
     for (let i = 0; i < cards.length; i++) {
       const sd = seeds[i]
       const tier=T.MathUtils.clamp((cards[i].elements[13]-2.15)/2.8,0,1)
-      const index=mode==='fall'?((Math.floor(i/27)*5+Math.floor((i%27)/12))%pal.length):sd.pi%pal.length
-      col.setHex(pal[index]).multiplyScalar((multBase+sd.r*multSpan)*(dynamic?.70+.54*tier:1.03))
+      const index=mode==='fall'?((Math.floor(i/37)*5+Math.floor((i%37)/12))%pal.length):sd.pi%pal.length
+      col.setHex(pal[index]).multiplyScalar((multBase+sd.r*multSpan)*(dynamic?.90+.32*tier:1.03))
       if(mode==='spring')col.lerp(new T.Color(0xf461a6),(1-tier)*.35)
       meshRef.setColorAt(i, col)
     }
     if (meshRef.instanceColor) meshRef.instanceColor.needsUpdate = true
   }
   return {
-    add(x, y, z, w, h, angle, tilt) {
+    add(x, y, z, w, h, angle, tilt,tx=x,tz=z) {
+      if(dynamic)origins.push(tx,tz)
       const obj = new T.Object3D()
       obj.position.set(x, y, z)
       obj.rotation.set(tilt, angle, rnd() * 0.6 - 0.3, 'YXZ')
@@ -465,6 +470,10 @@ export function canopy(scene, dynamic = false) {
       crown.setIndex(idx)
       crown.computeVertexNormals()
       mat.map.wrapS=mat.map.wrapT=T.RepeatWrapping
+      if(dynamic){
+        mat.defines={...mat.defines,TREE_ANCHOR:1}
+        crown.setAttribute('iceRoot',new T.InstancedBufferAttribute(new Float32Array(origins),2))
+      }
       meshRef = new T.InstancedMesh(crown, mat, cards.length)
       cards.forEach((m, i) => {
         meshRef.setMatrixAt(i, m)
@@ -541,7 +550,7 @@ export function palm(scene, x, z, s) {
   g.add(mesh)
   const veins=bake(ribs)
   veins.material=leafMat
-  bake(g)
+  tagTree(mesh,x,z);tagTree(veins,x,z);tagTree(bake(g),x,z)
 }
 const leafMat = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
 addWindSway(leafMat, 0.075, 1.1)
@@ -569,11 +578,30 @@ function mango(scene, leaves, x, z, s) {
         2.44 * s,
         2.36 * s,
         -b + j * 0.81,
-        0.45 + rnd() * 0.82,
+        0.45 + rnd() * 0.82,x,z,
       )
     }
   }
-  bake(g)
+  // Lower overlapping sprays close the gap seen from under the canopy.
+  for(let i=0;i<10;i++){
+    const a=i*2.39996,r=(i<7?1.218:.51)*s
+    leaves.add(x+Math.cos(a)*r,(3.48+.29*Math.sin(a*3))*s,z+Math.sin(a)*r,1.84*s,1.45*s,-a,1.23,x,z)
+  }
+  tagTree(bake(g),x,z)
+}
+const rooted=new WeakMap()
+function tagTree(o,x,z){
+ const m=o.material
+ if(!rooted.has(m)){
+  const clone=m.clone()
+  clone.defines={...m.defines,TREE_ANCHOR:1}
+  clone.onBeforeCompile=m.onBeforeCompile;clone.customProgramCacheKey=m.customProgramCacheKey
+  rooted.set(m,clone)
+ }
+ o.material=rooted.get(m)
+ const roots=new Float32Array(o.geometry.attributes.position.count*2)
+ for(let i=0;i<roots.length;i+=2){roots[i]=x;roots[i+1]=z}
+ o.geometry.setAttribute('iceRoot',new T.BufferAttribute(roots,2))
 }
 export function garden(scene, block, hide, detail) {
   const leaves = canopy(scene, false)
@@ -604,14 +632,14 @@ export function garden(scene, block, hide, detail) {
     block(x, z, 0.38, 0.38,'pohon',4.25)
     hide({ position: { x, z } }, 0.23, 5)
   }
-  for(const [x,z,s] of [[-18,33.3,1.28],[-14,35.2,1.54],[-10,33,1.32],[-6,34.8,1.4],[-2,33.3,1.59],[2.85,35.5,1.12],[5.46,32.7,1.52],[18.5,34,1.39],[22,32.78,1.6],[25.5,35,1.24],[26.22,35.9,1.27],[36.66,35.68,1.24],[37,32.77,1.32],[40,35.1,1.49]]){
+  for(const [x,z,s] of [[-18,34.4,.94],[-15.56,36.2,.845],[-5.86,36.1,.87],[-2,34.9,.973],[3.05,35.5,1.01],[5.24,33.9,.986],[18.7,34,1.09],[21.83,33.09,1.15],[25.8,36.2,.82],[37.46,36.32,.865],[39.5,32.85,.96]] ){
     palm(palmsGroup,x,z,s)
     block(x,z,.48,.48,'pohon',5.65*s)
     hide({position:{x,z}},.28,5.66*s)
   }
   batchScenery(trunks)
   batchScenery(palmsGroup)
-  palmsGroup.traverse(o=>{if(o.material===leafMat)o.userData.snow=5})
+  palmsGroup.traverse(o=>{if(o.material?.defines?.TREE_ANCHOR)o.userData.snow=5})
   const g = group(scene)
   for (const z of [0, 13, 26]) {
     for (const x of [-14, 0, 14]) {
@@ -633,7 +661,7 @@ export function garden(scene, block, hide, detail) {
             6,
           ).rotation.z = rnd() * 0.1 - 0.05
           cyl(g, dark, a, 0.655, z + 2.57, 0.097, 0.034)
-          leaves.add(a, 0.28, z + 2.055, 0.69, 0.58, rnd() * 3, 0.22)
+          if(i%2===0)leaves.add(a,.184,z+1.962,.51,.335,rnd()*3,.17)
           if (i % 3 === 0){
             const bed=scene.userData.hibiscus??=[]
             bed.push([a,-.046,z+2.86,.816+.093*Math.cos(a*1.19),Math.sin(a*9+z)*1.146,
@@ -645,13 +673,14 @@ export function garden(scene, block, hide, detail) {
     }
     for (const x of [-19.6,-5.6,8.4,22.4,36.4]) {
       const poleZ=x=>z===26?32.15:z===13?(x>21?16.24:x< -19?16.9:15.12):x< -19?-3.51:2.12
+      if(z===26&&x>36)continue
       const b=poleZ(x)
       cyl(g, 0x544b43, x, 3, b, 0.147, 6, 0.76)
       box(g, dark, x, 5.64, b, 0.093, 0.097, 1.22)
       block(x, b, 0.17, 0.17)
       for (const d of [-0.47, 0.02, 0.47]) {
         cyl(g, inkColor, x, 5.8, b + d, 0.089, 0.23)
-        if(x>36)continue
+        if(x>36||z===26&&x>=22)continue
         const nextZ=poleZ(x+14)
         const pt = (u) => [x + 14 * u, 5.9 - Math.sin(u * pi) * (0.8 + 0.39 * d), b + d+(nextZ-b)*u]
         for (let j = 0; j < 10; j++) pole(g, inkColor, pt(j / 10), pt((j + 1) / 10), 0.017, 1, 4)
@@ -842,8 +871,9 @@ function seasonFloor(scene,trees){
   const palette=autumn?[0xff8f23,0xde3919,0xffb63b,0xa84325,0xcf3b12]:[0xffb4ce,0xffedf5,0xff97ad,0xffdbed]
   let count=0
   for(let i=0;i<amount;i++){
-    const [cx,cz]=trees[i%trees.length],a=random()*pi*2,r=.28+random()**1.35*5.68
+    const [cx,cz]=trees[i%trees.length],a=random()*pi*2,r=.27+random()**1.35*2.81
     const x=cx+r*Math.sin(a),z=cz+r*Math.cos(a)
+    if((cx>18&&cx<20&&cz<3&&z>2.27)||Math.abs(z-2.56)<.265||Math.abs(z-15.56)<.26)continue
     if(x< -20.6||z>32||z< -6||Math.abs(z-7.27)<1.24)continue
     const s=(autumn?.138:.077)*(.48+random())
     transform.position.set(x,.024+random()*.009,z)

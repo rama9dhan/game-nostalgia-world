@@ -1,4 +1,4 @@
-PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V21
+GAME NOSTALGIA WORLD    /    V22
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,7 +8,16 @@ PULAU NOSTALGIA    /    GAME NOSTALGIA WORLD    /    V21
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Yang baru di V21
+Coba di V22
+
+• Datangi Layar Tancep saat malam dan ketuk “Sentuh Layar untuk Menonton”.
+  Situs baru dimuat setelah kamu menekan tombol. Pilih pratinjau untuk
+  melihat gambar lokal tanpa internet.
+• Pakai Es di dekat sakura. Lihat kristal menyebar dari tanah sampai tajuk.
+• Menyelam di dekat terumbu untuk melihat ikan badut dan botana biru.
+• Coba Cangkir Putar dan lihat Balon Pelangi dari udara.
+
+Petunjuk bermain
 
 • Di Jeda, buka Kekuatan Elemen. Pilih Api, Air atau Es. Hadap ke sasaran
   dan tekan E atau tombol aksi. Api mencairkan es, air memadamkan api.
@@ -16,8 +25,6 @@ Yang baru di V21
   Pilih Simpan untuk kembali berinteraksi seperti biasa.
 • Cari Bajaj jingga dekat Toko Mainan. G untuk naik atau turun, K untuk
   klakson dan X untuk rem. Ikuti jejak bannya di pasir atau salju.
-• Buka Peta lalu pilih Layar Tancep. Gunakan tombol aksi di depan layar.
-  Tampilan situs interaktif perlu internet. Pratinjau tersedia offline.
 • Cari bebek di pesisir dekat gazebo dan rusa di rumput lapangan.
   Berenang setelah gelap untuk melihat jejak plankton bercahaya.
 • Masuk kamar Rumahku dan pilih Pintu Ajaib.

@@ -353,7 +353,7 @@ export function cradle(root,joints) {
         if(device.visible)target.set(s*.107,-.033,-.046)
         target.applyQuaternion(root.quaternion).add(anchor)
         if(state.catCam&&s>0)root.localToWorld(target.set(.178,shoulders.y-.252,.331))
-        if(state.selfie&&s<0)root.localToWorld(target.set(-.54,shoulders.y-.28,.245))
+        if(state.selfie&&s<0)root.localToWorld(target.set(-.178,shoulders.y-.418,-.053))
         else if(state.catCam&&s<0)root.localToWorld(target.set(-.161,.95,.309))
         if(state.drive){
           target.set(s*.219,.926,.316+s*.047*state.drive.turn)
@@ -364,7 +364,10 @@ export function cradle(root,joints) {
             .applyQuaternion(root.quaternion).add(state.pat)
         }
         pole.set(s*.51,-.86,-.64).applyQuaternion(root.quaternion)
-        if(state.torch)root.localToWorld(target.set(-.199,.998+.019*Math.sin(phase),.461))
+        if(state.torch){
+          root.localToWorld(target.set(-.211,.981+.016*Math.sin(phase),.367+.012*Math.cos(phase)))
+          pole.set(-.64,-.94,-.126).applyQuaternion(root.quaternion)
+        }
         if(device.visible&&(!state.catCam||s<0)){
           save(side.hand)
           device.localToWorld(side.pin.set(.075*s,0,0))
@@ -379,11 +382,11 @@ export function cradle(root,joints) {
         hand.parent.getWorldQuaternion(wristSpace).invert()
         fingers.set(-s*.094,.955,.282).normalize().applyQuaternion(hand.quaternion)
         palm.set(-s*.98,.074,.36)
-        if(state.selfie&&s<0)palm.set(-.24,-.67,.77)
+        if(state.selfie&&s<0)palm.set(-.036,-1,-.102)
         if(state.wild==='hen')palm.set(-s*.94,-.185,.62)
         if(device.visible)palm.set(-s*.64,.24,.68)
         if(state.catCam&&s>0)palm.set(-.93,.04,.32)
-        if(state.torch)palm.set(-.14,.11,.985)
+        if(state.torch)palm.set(-.085,.254,.949)
         if(state.drive||state.pat||state.wild==='bird')palm.set(.09,state.pat?-.39:.16,1)
         palm.normalize().applyQuaternion(root.quaternion).applyQuaternion(wristSpace)
         turn.setFromUnitVectors(fingers,palm).multiply(hand.quaternion)

@@ -5,7 +5,7 @@ import {model,motion,prepare} from './village.js'
 const {sin,cos,PI,hypot}=Math
 export function fauna(actors,street,floorY){
  let held=null,age=0
- const animals=[],wings=[],wild=wildlife(actors,floorY)
+ const releasePoint=new T.Vector3(),animals=[],wings=[],wild=wildlife(actors,floorY,street)
  prepare(['bird','Chicken','butterfly']).then(()=>{
   const spawn=(n,x,z,w)=>{
    const root=model(actors,n,x,0,z,w,n==='Chicken'?.35:null)
@@ -104,7 +104,7 @@ export function fauna(actors,street,floorY){
     }
     const height=o.bird?(o.homeChanged?0:.71)+Math.pow(sin(f*PI),.73)*(7.65+1.39*(i%3)):0
     if(o.start&&o.freeTime<.44){
-     root.position.lerpVectors(o.start,new T.Vector3(o.x,floorY(o.x,o.z),o.z),T.MathUtils.smoothstep(o.freeTime,0,.44))
+     root.position.lerpVectors(o.start,releasePoint.set(o.x,floorY(o.x,o.z),o.z),T.MathUtils.smoothstep(o.freeTime,0,.44))
      o.homeChanged=true
     }else root.position.set(o.x,height+floorY(o.x,o.z),o.z)
     const heading=air?atan(f):o.bird?-.62:cos(o.phase*1.05)>0?1.62:-1.62

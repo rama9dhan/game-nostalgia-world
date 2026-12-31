@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { activities } from '../src/registry.js'
 
-// Install only after the user opens the native race. Cache the village routes to both circuits.
+// Installed app and pencil race share one cache. Keep cinema media opt-in.
 // Legacy game frames keep their original request semantics.
 export function pencilOffline() {
   return {
@@ -10,10 +10,10 @@ export function pencilOffline() {
     apply: 'build',
     enforce: 'post',
     generateBundle(_, bundle) {
-      const files = [
-        '/',
+      const files = [...new Set([
+        '/', '/island.webmanifest', '/gnw-192.png', '/gnw-512.png',
         ...readdirSync('public')
-          .filter((n) => n.endsWith('.webp'))
+          .filter((n) => n.endsWith('.webp') && n!=='layar.webp')
           .map((n) => '/' + n),
         ...readdirSync('public/sprites', { recursive: true })
           .filter((n) => n.endsWith('.webp'))
@@ -23,7 +23,7 @@ export function pencilOffline() {
         '/pencil-kalam.woff',
         '/legacy/assets/fonts/zen-maru-gothic-900.woff2',
         ...activities.map((g) => g.img),
-      ]
+      ])]
       const hash = createHash('sha256')
       for (const f of files.slice(1)) hash.update(readFileSync('public' + f))
       for (const path of Object.keys(bundle).sort()) {

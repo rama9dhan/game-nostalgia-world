@@ -22,7 +22,7 @@ export function cabinet(id,done,rules,buttons){
    catch{temporary=true;return cached}
  }
  function overlay(body){
-  panel.innerHTML='<small>'+symbol(id)+' PULAU NOSTALGIA</small><h2>'+(state==='intro'?name:state==='pause'?'Jeda':won?'Selesai!':'Coba lagi')+'</h2><p>'+body+'</p><div><button data-out>Keluar</button><button data-start>'+symbol('play')+(state==='intro'?'Mulai':state==='pause'?'Lanjut':'Ulangi')+'</button></div>'
+  panel.innerHTML='<small>'+symbol(id)+' GAME NOSTALGIA WORLD</small><h2>'+(state==='intro'?name:state==='pause'?'Jeda':won?'Selesai!':'Coba lagi')+'</h2><p>'+body+'</p><div><button data-out>Keluar</button><button data-start>'+symbol('play')+(state==='intro'?'Mulai':state==='pause'?'Lanjut':'Ulangi')+'</button></div>'
   if(temporary){
     const note=document.createElement('small')
     note.setAttribute('role','status')

@@ -232,7 +232,12 @@ function gestures(model) {
           }
         }
       }
-      if(state.torch&&joints.RightShoulder)tilt('RightShoulder',-.075,.27,-.14)
+      if(state.torch&&joints.RightShoulder){
+        tilt('RightShoulder',-.024,.097,-.053)
+        tilt('LeftShoulder',.014,-.041,.035)
+        tilt('LeftArm',-.052+.014*Math.cos(life*2.1),.041,.056)
+        tilt('LeftForeArm',-.076,.017,.014)
+      }
       if(state.vault||state.plant){
         const f=state.air||0,b=state.press||0
         tilt('Spine',.26*b,0,0)
