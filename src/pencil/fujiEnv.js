@@ -327,6 +327,13 @@ export function createFujiEnv(scene, renderer, tour) {
     rim.position.set(-sunDirVec.x*60,22,-sunDirVec.z*60)
     rim.color.set(base.rimColor)
     rim.intensity = base.night > 0.5 ? 0.45 : base.rimIntensity
+    if(!tour){
+      hemi.color.lerp(new T.Color(0xb5ddff),.19*daylight)
+      hemi.intensity*=.93
+      sun.color.lerp(new T.Color(0xffdc99),.15*daylight)
+      rim.intensity*=1.17
+      scene.environmentIntensity=base.night>.5?.69:.93
+    }
   }
 
   setTheme({ id: 'nostalgia' })

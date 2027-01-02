@@ -144,7 +144,7 @@ export function mount(root, opt, exit, win, tour, model) {
       if (lv.num < CAMPAIGN.length && lv.num + 1 <= p.unlockedLevel) nextLevel = lv.num + 1
       if (pos === 1) win()
       p.coins = (p.coins || 0) + coins
-      p.bests[p.level] = [...p.bests[p.level], c.finish || r.time].sort((a, b) => a - b).slice(0, 5)
+      if (r.targetLaps===lv.laps) p.bests[r.level] = [...p.bests[r.level], c.finish || r.time].sort((a, b) => a - b).slice(0, 5)
     }
     r.summary = { stars, coins, bonus, nextLevel }
     r.mapIdx = currentMapIdx
@@ -311,6 +311,21 @@ export function mount(root, opt, exit, win, tour, model) {
   }
   pages.onchange = (e) => {
     const k = e.target.dataset.part
+    if(!tour && e.target.matches('[data-laps],[data-lap-choice]')){
+      const input=pages.querySelector('[data-laps]')
+      const which=pages.querySelector('[data-lap-choice]')
+      if(e.target===which){
+        if(which.value==='custom'){input.focus();input.select();return}
+        p.laps27=Number(which.value)
+      }else{
+        p.laps27=input.value===''?0:Math.max(1,Math.min(99,Math.round(input.valueAsNumber)||1))
+        which.value=[0,1,3,5,10].includes(p.laps27)?String(p.laps27):'custom'
+      }
+      save(p)
+      input.value=p.laps27||CAMPAIGN[p.campaignLevel-1].laps
+      pages.querySelector('.gn-info-top span').textContent=input.value+' Lap'
+      return
+    }
     if (tour && e.target.dataset.skin !== undefined) {
       tour.choose(e.target.value)
       scene.rebuild()
@@ -459,7 +474,7 @@ export function mount(root, opt, exit, win, tour, model) {
   window.addEventListener('resize', () => (dirty = true), { signal })
   if (stats)
     window.pencilStats = () => ({
-      state, mode, time: r.time, cars: r.cars, settings: p, samples,
+      state, mode, targetLaps:r.targetLaps, difficulty:r.level, time: r.time, cars: r.cars, settings: p, samples,
       draw: scene.info(), sound: sound.state(), controls: input.read(p),
     })
   set('menu')

@@ -61,11 +61,24 @@ export function circuit(scene, tour) {
     roughnessMap: roadTex.roughnessMap,
     bumpMap: roadTex.bumpMap,
     bumpScale: 0.055,
-    roughness: tour ? 0.78 : 0.82,
+    roughness: tour ? 0.78 : 0.77,
     metalness: 0.04,
     envMapIntensity: 0.78,
     side: T.DoubleSide,
   })
+  if(!tour){
+    roadTex.map.anisotropy=8
+    // Rubber in the wheel paths polishes the road. Keep kerbs and the shoulder matte.
+    asphaltMat.onBeforeCompile=s=>{
+      s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        float centre27=.5+.16*sin(vMapUv.y*.237)+.037*sin(vMapUv.y*.711);
+        float track27=abs(abs(vMapUv.x-centre27)-.047);
+        float wear27=(1.-smoothstep(.014,.046,track27))*(.63+.31*sin(vMapUv.y*.546));
+        diffuseColor.rgb*=1.-wear27*.21;
+      `).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=max(.33,roughnessFactor-.11*wear27);')
+    }
+  }
   const grassTex = createGrassPBR(tour)
   const grassMat = new T.MeshStandardMaterial({
     map: grassTex.map,

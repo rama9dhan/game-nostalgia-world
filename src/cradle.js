@@ -335,6 +335,7 @@ target.x-=above?.105:.02
   let loaded=false,energy=0,phase=0,delay=0
   return {
     anchor,
+    reset(){this.restore();tracking=false;device.visible=false;phone=energy=phase=delay=0;fitted.fill(0);contact.fill(null)},
     restore(){
       if (!loaded) return
       hips.position.copy(hipPos)

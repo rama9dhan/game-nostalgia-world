@@ -32,36 +32,6 @@ try {
   )
   await page.reload()
   await start('explore')
-  await click('[data-action=pause]')
-  await act('avatar')
-  await snap('boy')
-  for (const [k, v] of Object.entries({
-    gender: '1',
-    suit: '2',
-    hair: '2',
-    skin: '1',
-    glasses: '1',
-    bag: '1',
-    hat: '2',
-  }))
-    await page.selectOption('[data-dress=' + k + ']', v)
-  await page.locator('[data-tint="0"]').evaluate((b) => {
-    b.value = '#3f728e'
-    b.dispatchEvent(new Event('change', { bubbles: true }))
-  })
-  await snap('avatar')
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForTimeout(450)
-  await snap('avatar-phone')
-  await page.setViewportSize({ width: 814, height: 548 })
-  await page.locator('#spin').evaluate((el) => {
-    el.value = -64
-    el.dispatchEvent(new Event('input', { bubbles: true }))
-  })
-  await snap('avatar-turned')
-  await act('close')
-  await act('continue')
-  ok('All seven avatar choices and turntable')
   await gear('cat')
   await page.waitForFunction(() => worldStats.gear.cat.active)
   await page.waitForFunction(() => worldStats.frames.length >= 10)
@@ -82,12 +52,7 @@ try {
   await start('continue')
   const s = await state()
   assert(s.gear.cat.active && s.gear.bike.active)
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage['gnw:world:1']).options.avatar.hat), 2)
-  assert.equal(
-    await page.evaluate(() => JSON.parse(localStorage['gnw:world:1']).options.avatar.tint[0]),
-    0x3f728e,
-  )
-  ok('Carry cat, mount bike, ride and continue with saved gear and outfit')
+  ok('Carry cat, mount bike, ride and continue with saved gear')
   await click('[data-drop=bike]')
   await page.waitForFunction(() => !worldStats.gear.bike.active)
   await page.keyboard.press('KeyF')

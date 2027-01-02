@@ -2,7 +2,7 @@
 
 ## Cara mencoba
 
-Lihat [README](README.md) untuk perintah mulai dan kontrol. Pilih Jelajahi Dunia untuk melihat gang dan warung. Buka Jeda → Ubah avatar untuk mengganti gaya dan warna. Tombol peta menampilkan tempat bermain, lokasi kucing dan sepeda. Pilih ikon kamera atau tekan C untuk memainkan film pendek. Tersedia mode tanpa HUD untuk perekam layar.
+Lihat [README](README.md) untuk perintah mulai dan kontrol. Pilih Jelajahi Dunia untuk melihat gang dan warung. Buka Jeda → Pengaturan → Atur kontrol untuk menggeser posisi analog dan tombol. Tombol peta menampilkan tempat bermain, lokasi kucing dan sepeda. Pilih ikon kamera atau tekan C untuk memainkan film pendek. Tersedia mode tanpa HUD untuk perekam layar.
 
 ## Audit sebelum perubahan
 
@@ -53,7 +53,7 @@ Pengujian menggunakan build Vite di localhost, Playwright dan Chromium headless 
 - tests/checks.mjs menguji analog, sentuh bersamaan, pembatalan input, keyboard, rotasi, pemulihan save, retry, pencarian, bahasa dan reset. tests/walk.mjs menguji percakapan Dika, jalan relatif kamera dan pemulihan posisi terhalang. [Kontrol](evidence/checks.json) · [Gerak](evidence/walk.json)
 - tests/lens.mjs menguji empat jarak, orbit, zoom, pembatas kamera, skip dan selesainya film dengan simulasi waktu. tests/presentation.mjs menguji panel, perubahan sensitivitas, penyimpanan kamera, mode bersih, orbit, reset dan skip di browser. [Hasil](evidence/presentation.json)
 - tests/latency.mjs mengukur waktu klik sampai indikator loading hilang, dengan enam pembukaan Congklak, Gelang Air dan Lempar Gelang di server lokal. Median sampel [awal](evidence/lobby-before.json) 516,5 ms dan [sesudah optimasi](evidence/lobby-optimized.json) 420,5 ms. Klik pertama 1592 ms dan 879 ms. Ini sampel lokal dengan cache dan prefetch, bukan jaminan waktu melalui jaringan seluler.
-- tests/adventure.mjs menguji editor, membawa kucing, mengayuh, memuat ulang save dan melepaskan keduanya. tests/fitting.mjs memeriksa tampilan avatar portrait dan landscape. [Hasil](evidence/adventure.json)
+- tests/home27.mjs menguji kamar, pintu dan pengaturan analog. tests/bay27.mjs memeriksa terjun dari pantai dan dermaga.
 - tests/poses.mjs mengambil [18 sampel gerak](evidence/poses.jpg) dan [tampak model](evidence/surya.jpg) langsung dari modul karakter dengan pencahayaan studio. tests/remaster.mjs mengambil gambar layar game saat berjalan.
 
 ## Tampilan dan batas

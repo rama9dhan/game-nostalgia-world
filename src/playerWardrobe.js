@@ -179,10 +179,10 @@ function tint(material, style) {
         #endif`)
       .replace('#include <opaque_fragment>', `
         float contour=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
-        vec3 outline=vec3(.056,.045,.033);
+    vec3 outline=vec3(.061,.051,.046);
         #if NUM_DIR_LIGHTS > 0
           float graze=smoothstep(-.17,.72,dot(normal,directionalLights[0].direction));
-          outline+=min(vec3(1.9),directionalLights[0].color)*.133*graze;
+          outline+=min(vec3(1.9),directionalLights[0].color)*.173*graze;
         #endif
         outgoingLight+=outline*contour*smoothstep(.24,1.19,restPoint.y);
         #include <opaque_fragment>

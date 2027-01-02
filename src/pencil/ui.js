@@ -57,6 +57,17 @@ function hubHeader(p) {
   return title + wallet + tabBar
 }
 
+function raceSetup(p,sel){
+  if(p.tour)return ''
+  const n=p.laps27||sel.laps
+  return `<div class="race27"><label>${L(p,'Lawan AI','Rival AI')}
+    <select data-part="ai27">${levels.map((d,i)=>`<option value="${i}" ${i===p.ai27?'selected':''}>${d}</option>`).join('')}</select></label>
+    <label>${L(p,'Jumlah lap','Custom laps')}<input data-laps type="number" inputmode="numeric" min="1" max="99" step="1" value="${n}"></label>
+    <label>${L(p,'Preset','Preset')}<select data-lap-choice>
+      <option value="0" ${p.laps27?'':'selected'}>${L(p,'Otomatis','Auto')}</option>
+      ${[1,3,5,10].map(n=>`<option value="${n}" ${p.laps27===n?'selected':''}>${n} lap</option>`).join('')}
+      <option value="custom" ${p.laps27&&![1,3,5,10].includes(p.laps27)?'selected':''}>${L(p,'Kustom','Custom')}</option></select></label></div>`
+}
 function levelsTab(p) {
   const sel = CAMPAIGN[clamp((p.campaignLevel || 1) - 1, 0, CAMPAIGN.length - 1)]
   const chNames = [L(p, 'Bab 1 · Pemula', 'Ch.1 · Rookie'), L(p, 'Bab 2 · Jagoan', 'Ch.2 · Pro'), L(p, 'Bab 3 · Juara', 'Ch.3 · Champ')]
@@ -70,11 +81,12 @@ function levelsTab(p) {
     </button>`
   }).join('')
   return `<div class="gn-info-box">
-      <div class="gn-info-top"><b>Level ${sel.num} · ${chNames[sel.chapter]}</b><span>${sel.laps} Lap</span></div>
+      <div class="gn-info-top"><b>Level ${sel.num} · ${chNames[sel.chapter]}</b><span>${(!p.tour && p.laps27)||sel.laps} Lap</span></div>
       <div class="gn-info-map">${symbol('map')} ${mapName(p, sel.mapIdx)} <small>(${mapTag(p, sel.mapIdx)})</small></div>
       <div class="gn-info-rew">${L(p, 'Hadiah', 'Reward')}: ${symbol('coin')} +${sel.reward} · ${symbol('star')} 1–3</div>
     </div>
     <div class="gn-lvl-grid">${grid}</div>
+    ${raceSetup(p,sel)}
     ${button('play:campaign', L(p, `MAIN LEVEL ${sel.num}`, `PLAY LEVEL ${sel.num}`), 'primary')}`
 }
 
@@ -83,8 +95,8 @@ function endlessTab(p) {
   const mapBtns = MAPS.map((_, i) =>
     `<button class="gn-map-chip ${mIdx === i ? 'sel' : ''}" data-do="emap:${i}">${i + 1}. ${mapName(p, i)}</button>`
   ).join('')
-  const diffBtns = levels.map((v, i) =>
-    `<button data-do="level${i}" aria-pressed="${p.level === i}">${L(p, ['Mudah', 'Sedang', 'Sulit'][i], v)}</button>`
+  const diffBtns = levels.slice(0,p.tour ? 3 : 4).map((v, i) =>
+    `<button data-do="level${i}" aria-pressed="${p.level === i}">${L(p, ['Mudah', 'Sedang', 'Sulit','Ekstra Sulit'][i], v)}</button>`
   ).join('')
   return `<div class="gn-info-box">
       <div class="gn-info-top"><b>∞ ${L(p, 'Mode Endless', 'Endless Mode')}</b><span>${L(p, 'Rekor', 'Best')}: ${p.endlessBestLaps || 0} Lap</span></div>

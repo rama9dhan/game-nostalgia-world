@@ -366,17 +366,8 @@ article {
     left: max(16px, env(safe-area-inset-left));
   }
 }
-.av-btns {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.av-btns button:not(.gold) {
-  background: rgba(110, 74, 46, 0.18);
-  color: #4a2e1a;
-  border: 1.5px solid #9c744c;
-  box-shadow: none;
-}
+
+
 @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 1/1) {
   .stack {
     display: flex;
@@ -511,141 +502,38 @@ article.quick {
 #place::after {
   border-color: #64332433;
 }
-.fitting {
-  background: none;
-  backdrop-filter: none;
-  place-items: center end;
-}
-article.avatar {
-  width: min(45%, 390px);
-}
-.avatar header {
-  margin-bottom: 6px;
-}
-.avatar label {
-  margin-top: 5px;
-}
-.avatar select,
-.avatar input {
-  font-size: 14px;
-  width: 57%;
-  max-width: 57%;
-}
-.avatar select {
-  padding: 5px;
-  border-radius: 6px;
-}
+
+
+
+
+
+
 @media (orientation: portrait) {
-  .fitting {
-    place-items: end center;
-  }
-  article.avatar {
-    width: min(100%, 440px);
-    max-height: 48dvh;
-    padding: 10px 14px 16px;
-  }
-  .avatar header {
-    position: sticky;
-    top: -10px;
-    padding: 6px 0;
-    background: var(--paper);
-    z-index: 1;
-  }
+
+
+
 }
 @media (max-height: 528px) {
-  .avatar h2,
-  .avatar label {
-    font-size: 14px;
-  }
-  .avatar header {
-    position: sticky;
-    top: -18px;
-    background: var(--paper);
-    padding-bottom: 7px;
-    z-index: 2;
-  }
+
+
 }
-.avatar .dye {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  width: 57%;
-}
-.dye input[type='color'] {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-}
+
+
 @media (orientation: portrait) {
-  .avatar select {
-    font-size: 16px;
-  }
-  .avatar header {
-    background: #fbf6eb;
-  }
+
+
 }
 
-#dressing-room {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  pointer-events: none;
-}
-.fitting {
-  background: transparent;
-}
 
-/* Free 360-degree avatar orbit & clean responsive wardrobe layout */
-.fitting {
-  cursor: grab;
-}
-.fitting.dragging {
-  cursor: grabbing;
-}
-.fitting article.avatar {
-  cursor: default;
-  color-scheme: light;
-  background: var(--paper);
-  color: var(--ink);
-  max-height: min(86dvh, 660px);
-}
-.avatar label {
-  margin-top: 6px;
-  font-size: 14px;
-}
-.avatar select {
-  min-height: 36px;
-  height: 36px;
-  background: #fffdf5;
-  color: #342921;
-  border: 1.5px solid #b68857;
-  border-radius: 9px;
-  padding: 0 8px;
-}
-.avatar .dye {
-  gap: 8px;
-}
-.avatar .dye input[type='color'] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 32px;
-  min-height: 32px;
-  border-radius: 8px;
-  border: 1.5px solid #8a6c4b;
-  overflow: hidden;
-  background: transparent;
-}
-.avatar .dye input[type='color']::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.avatar .dye input[type='color']::-webkit-color-swatch {
-  border: none;
-  border-radius: 6px;
-}
+
+
+
+
+
+
+
+
+
 .orbit-hint {
   position: fixed;
   left: max(22px, env(safe-area-inset-left));
@@ -660,11 +548,7 @@ article.avatar {
   backdrop-filter: blur(8px);
 }
 @media (orientation: portrait) {
-  .fitting article.avatar {
-    width: min(100%, 460px);
-    max-height: 43dvh;
-    padding: 10px 14px 14px;
-  }
+
   .orbit-hint {
     left: 50%;
     top: auto;
@@ -815,25 +699,8 @@ article.avatar {
   pointer-events: auto;
 }
 
-.av-tools {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-.av-tools button {
-  flex: 1;
-  padding: 7px 10px;
-  font-size: 13px;
-  font-weight: 800;
-  border-radius: 8px;
-  background: #f5ebd4;
-  color: #38241c;
-  border: 1.5px solid #865b3a;
-  cursor: pointer;
-}
-.av-tools button:hover {
-  background: #ffefc8;
-}
+
+
 .quick-progress {
   display: inline-block;
   margin-bottom: 8px;

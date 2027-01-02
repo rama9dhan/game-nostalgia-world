@@ -16,19 +16,28 @@ const grid = [
 export function race(p) {
   const isEndless = p.mode === 'endless'
   const camp = CAMPAIGN[clamp((p.campaignLevel || 1) - 1, 0, CAMPAIGN.length - 1)]
+  const level = isEndless ? p.level : p.tour ? camp.diff : p.ai27 ?? camp.diff
   return {
     mode: p.mode || 'campaign',
     campaignLevel: camp.num,
-    level: isEndless ? p.level : camp.diff,
-    targetLaps: isEndless ? Infinity : camp.laps,
+    level,
+    targetLaps: isEndless ? Infinity : (!p.tour && p.laps27) || camp.laps,
     time: -3,
     events: [],
     cars: grid.map(([s, d], i) => {
       const setup = i ? { ...stock, shell: (p.shell + i) % 3 } : p
+      const tune=stats(setup)
+      if(i && !p.tour){
+        tune.force *= [.78,.96,1.09,1.23][level]
+        tune.top *= [.84,.96,1.05,1.14][level]
+        tune.grip *= [.88,.99,1.1,1.22][level]
+        tune.turn *= [.91,1,1.08,1.16][level]
+        tune.brake *= [.91,1,1.1,1.23][level]
+      }
       return {
         i,
         setup,
-        tune: stats(setup),
+        tune,
         s,
         d,
         v: 0,
@@ -68,11 +77,11 @@ export function pilot(r, c, level = r.level) {
     if (Math.abs(k) > peak) peak = Math.abs(k)
     if (m < 45) bend += k / 4
   }
-  const mistake = Math.sin(c.s * 0.021 + c.i * 4 + r.time * 0.36) > [0.86, 0.956, 0.991][level]
+  const mistake = Math.sin(c.s * 0.021 + c.i * 4 + r.time * 0.36) > [0.86, 0.956, 0.991, 1][level]
   const avoid = c.i === 1 ? -1 : 1
   let target = clamp(bend * 320, -4, 4) + Math.sin(c.s * 0.007 + c.i * 2) * 1.7 + (mistake ? avoid * 3 : 0)
   let speed =
-    Math.min([58, 72, 88][level], Math.sqrt([19, 25, 32][level] / (0.0007 + peak))) * (mistake ? 0.81 : 1)
+    Math.min([58, 72, 88, 102][level], Math.sqrt([19, 25, 32, 39][level] / (0.0007 + peak))) * (mistake ? 0.81 : 1)
   for (const b of r.cars) {
     if (c === b || b.finish) continue
     const dist = gap(b.s, c.s)
@@ -85,12 +94,12 @@ export function pilot(r, c, level = r.level) {
   }
   const drift = (node(c.s).k * c.v * c.v * 0.235) / c.tune.grip
   const steer = clamp(((clamp(target, -6.6, 6.6) - c.d) * 2.2 + drift - c.side * 0.25) / 13, -1, 1)
-  const ready = r.time > [0.23, 0.16, 0.1][level] + c.i * 0.016
+  const ready = r.time > [0.23, 0.16, 0.1, 0.045][level] + c.i * 0.016
   return {
     throttle: ready && c.v < speed,
     brake: c.v > speed + 3,
     steer,
-    boost: level > 0 && peak < 0.003 && c.v > 49 && Math.abs(c.d) < 5,
+    boost: level > 0 && peak < (level===3?.0042:.003) && c.v > (level===3?38:49) && Math.abs(c.d) < 5,
   }
 }
 function drive(r, c, k) {
@@ -110,11 +119,11 @@ function drive(r, c, k) {
     if (c.i === 0) r.events.push({ type: 'boost' })
   }
   c.boost = Math.max(0, c.boost - dt)
-  if (!c.boost && !off && c.v > 10) c.charge = Math.min(1, c.charge + dt / 10)
+  if (!c.boost && !off && c.v > 10) c.charge = Math.min(1, c.charge + dt / t.nitroCharge)
   const drag = off ? (gravel ? 0.78 : 0.45) : 0
   let acc =
     throttle * t.force +
-    (c.boost ? 15 : 0) -
+    (c.boost ? t.nitroPower : 0) -
     (t.force * c.v * Math.abs(c.v)) / (t.top * t.top) -
     c.v * drag -
     9.81 * n.f.y

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync, existsSync} from 'node:fs'
 const files = readdirSync('public/models',{recursive:true}).filter(s=>s.endsWith('.glb'))
-assert.equal(files.length,54)
+assert.equal(files.length,53)
 for(const name of ['arcadeseat','bloom','sunflowers','tembikar','turtle','ray','crab','fanpalm','coconut','garden','sapu','telepon','idol','regal','butterfly','chromis']){
  const data=readFileSync('public/models/'+name+'.glb')
  assert.equal(data.toString('ascii',0,4),'glTF')

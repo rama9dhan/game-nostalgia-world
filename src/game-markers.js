@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { createElement, Gamepad2 } from 'lucide'
 import { approach } from './spots.js'
+import {relief27} from './island.js'
 import './game-markers.css'
 
 // All rings share one draw, including during software WebGL's cached scene pass.
@@ -55,7 +56,7 @@ export function gameMarkers(parent, camera, prompt, games) {
   const rings = new T.InstancedMesh(plane, material, games.length)
   rings.name = 'Game spots'
   const matrix = new T.Matrix4()
-  games.forEach((o, i) => rings.setMatrixAt(i, matrix.makeTranslation(o.x, 0.055, o.z + approach(o))))
+  games.forEach((o, i) => rings.setMatrixAt(i, matrix.makeTranslation(o.x, 0.055+relief27(o.x,o.z+approach(o)), o.z + approach(o))))
   rings.renderOrder = 2
   parent.add(rings)
 
@@ -84,8 +85,8 @@ export function gameMarkers(parent, camera, prompt, games) {
       prompt.classList.toggle('game-spot', index >= 0)
       camera.updateMatrixWorld()
       const height = near.kind === 'cat' || near.kind === 'pet' ? .92 : near.zone === 'fair' && !near.native ? 2.97 : 1.98
-      anchor.set(near.x, height + Math.sin(clock * 2.6) * 0.038, near.z).project(camera)
-      head.set(x, 1.74, z).project(camera)
+      anchor.set(near.x, height + relief27(near.x,near.z)+ Math.sin(clock * 2.6) * 0.038, near.z).project(camera)
+      head.set(x, 1.74+relief27(x,z), z).project(camera)
       const margin = prompt.offsetWidth * 0.5 + 8
       const px = clamp((anchor.x + 1) * innerWidth * 0.5, margin, innerWidth - margin)
       let py = (1 - anchor.y) * innerHeight * 0.5 - 9

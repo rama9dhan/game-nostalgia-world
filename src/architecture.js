@@ -215,7 +215,25 @@ export function schoolRoof(scene,props){
  box(props,0xcfac89,-12.64,.422,7.933,6.21,.092,.962)
  box(props,0xc39e76,-15.33,.422,9.972,.974,.092,3.37)
  box(props,plank,-17.496,2.605,11.795,3.596,.199,.09)
- 
+  // The perimeter on the east side of the school has two vacant bays.
+  // Match the dark green rail, cream plinth and existing end posts.
+  for(const [lo,hi] of [[8.52,9.61],[10.77,11.96]]){
+    const mid=(lo+hi)*.5,x=-8.586
+    box(props,0xc39e76,x,.213,mid,.116,.436,hi-lo,.015)
+    for(const y of [.462,1.056])box(props,0x25493b,x,y,mid,.042,.038,hi-lo)
+    for(let j=1;j<10;j++){
+      const z=lo+(hi-lo)*j/10
+      box(props,0x25493b,x,.78,z,.036,.738,.035,.006)
+    }
+  }
+  // Hinged gates close the entrance below the school sign.
+  for(const side of [-1,1]){
+    const x=-11.36+side*.394
+    for(const y of [.213,.943,1.146])box(props,green,x,y,11.964,.789,.049,.054,.005)
+    for(let j=-3;j<=3;j++)box(props,0x25493b,x+.112*j,.689,11.964,.035,1.09,.034,.005)
+    box(props,green,x-side*.364,.68,11.964,.054,1.09,.065,.006)
+    box(props,0xdba450,x-side*.303,.78,12.013,.027,.171,.033,.01)
+  }
 }
 export function toyShop(scene,props,street){
  const shelf=group(props,14,0,11.476)

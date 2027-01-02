@@ -43,7 +43,57 @@ function deck(){
 }
 const pier=(x,z,r=0)=>x< -25.27+r&&x> -34-r&&abs(z-17.75)<1.52+r
 const waterY=(x,z,t)=>-.108+swell(x,z,t,.068)+.022*sin(2.35*x-t*1.36+.32*sin(z*.61))
+// A short ballistic crown and travelling wave fronts, shared by all water entries.
+function descent(parent){
+  const group=new T.Group(),tmp=new T.Object3D()
+  const beads=new T.InstancedMesh(new T.SphereGeometry(1,7,5),new T.MeshStandardMaterial({
+    color:0xaff8ff,emissive:0x457e8b,roughness:.13,transparent:true,opacity:.88,depthWrite:false
+  }),78)
+  beads.frustumCulled=false
+  const rings=[]
+  for(let i=0;i<3;i++){
+    const m=new T.Mesh(new T.RingGeometry(.954,1,72),new T.MeshBasicMaterial({color:0xc7feff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}))
+    m.rotation.x=-PI*.5
+    group.add(m);rings.push(m)
+  }
+  group.add(beads);group.visible=false;parent.add(group)
+  let start=-8
+  return {
+    land(t,x,z){start=t;group.position.set(x,waterY(x,z,t),z);group.visible=true},
+    step(t){
+      if(!group.visible)return
+      const d=t-start
+      if(d>=1.74){group.visible=false;return}
+      group.position.y=waterY(group.position.x,group.position.z,t)+.023
+      beads.visible=d<.94
+      if(beads.visible){
+        let n=0
+        for(let i=0;i<78;i++){
+          const a=i*2.39996,v=2.34+2.25*sin(23.32*i)**2,tau=d-i%6*.016
+          if(tau<0)continue
+          const y=tau*(v-5.2*tau)
+          if(y<0)continue
+          const r=.19+tau*(.8+1.4*cos(i*17.4)**2),size=(.017+.033*sin(i*7)**2)*(1-.6*tau)
+          tmp.position.set(r*sin(a),y,r*cos(a));tmp.scale.set(size,size*(1.2+.37*abs(v-10.4*tau)),size)
+          tmp.rotation.set(.45*cos(a),0,-.45*sin(a))
+          tmp.updateMatrix();beads.setMatrixAt(n++,tmp.matrix)
+        }
+        beads.count=n;beads.instanceMatrix.needsUpdate=true
+      }
+      for(let i=0;i<3;i++){
+        const q=(d-.156*i)/1.42,m=rings[i]
+        m.visible=q>=0&&q<1
+        if(m.visible){
+          const r=.27+q*(3.55-q)
+          m.scale.set(r,r*.973,1)
+          m.material.opacity=.68*(1-q)**2
+        }
+      }
+    }
+  }
+}
 export function shoreline(parent){
+  const entry=descent(parent)
  const pulse=wake(parent,waterY)
  const pod=dolphins(parent,waterY)
  const boat=jet(parent,0x098c98),surf=deck()
@@ -146,6 +196,22 @@ export function shoreline(parent){
    Object.assign(r,{x,z,yaw,lean:T.MathUtils.clamp(-da*.22,-.2,.2)})
    return [x,z,yaw]
   },
+    splash:entry.land,
+    leap(x,z,yaw,probe=false){
+      const dock=pier(x,z),d=beach(x,z)
+      if(!dock && (d<-.018||d>2.7))return false
+      // Follow the outward shore normal. At the pier choose a free side away from hulls.
+      const nx=beach(x-.1,z)-beach(x+.1,z),nz=beach(x,z-.1)-beach(x,z+.1)
+      const angle=dock?(x< -32.1||x> -27.78?-PI*.5:cos(yaw)>0?0:PI):Math.atan2(nx,nz)
+      for(let i=0;i<5;i++){
+        const a=angle+(i===0?0:i===1?.4:i===2?-.4:i===3?PI:-PI*.5)
+        const distance=dock?Math.max(3.63,1.92+d):d+3.24
+        const x1=x+distance*sin(a),z1=z+distance*cos(a)
+        if(!this.open(x1,z1)||this.depthAt(x1,z1)<.96||!this.clear((x+x1)/2,(z+z1)/2))continue
+        return probe||{x,z,x1,z1,yaw:a,u:0,sea:true}
+      }
+      return false
+    },
   depthAt(x,z){return pier(x,z)?0:T.MathUtils.smoothstep(-beach(x,z),.022,1.39)},
   animate(x,z,yaw,t,dt,speed,state,player){
    const r=this.riding,d=this.depth=this.depthAt(x,z)
@@ -184,6 +250,7 @@ export function shoreline(parent){
   },
   dolphins:pod.stats,pulse,
   draw(t,dt,cam,x,z,sound,fly){
+      entry.step(t)
    pod.update(t,cam,x,z,sound)
    for(const o of spots){
     const {x,z,model}=o

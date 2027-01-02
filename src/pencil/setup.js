@@ -1,7 +1,7 @@
 import {records} from '../storage.js'
 import { MAPS } from './track.js'
 
-export const levels = ['Easy', 'Medium', 'Hard']
+export const levels = ['Easy', 'Medium', 'Hard', 'Extra Hard']
 export const names = ['Kilat Biru', 'Bayu Hijau', 'Garuda Merah']
 export const paints = ['#f4f7fc', '#2378f7', '#ec2b35']
 
@@ -32,7 +32,7 @@ export const CAMPAIGN = Array.from({ length: 15 }, (_, idx) => {
   return { num, chapter, mapIdx, laps, diff, aiBoost, reward }
 })
 
-// Full 25 Original Mini 4WD Racing Machine Roster
+// Mini 4WD racing machines
 // Each machine carries recognizable color-blocking, silhouette archetype, stat tuning & signature Boost VFX!
 export const MINI_SKINS = [
   {
@@ -210,6 +210,13 @@ export const MINI_SKINS = [
     statMod: { top: 5, force: 3, grip: 0.14, turn: 0.13, nitroCharge: -1.2, nitroPower: 3.2 },
     boostFx: { family: 'sonic', primary: '#24f27a', secondary: '#6ef2ff', ring: '#b0ffd1', label: 'Green Aurora Blast' },
   },
+  {
+    id:'merapi27', nameId:'Merapi RS', nameEn:'Merapi RS', series:'Nusantara',
+    shell:0, paint:0, rim:0, archetype:'sprint', cost:0,
+    hex:'#ee3521',body:'#bf190f',accent:'#ffba38',trim:'#111429',wheel:'#eac476',canopy:'#22283f',
+    statMod:{top:3,force:1,turn:.04,grip:.03,nitroPower:1},
+    boostFx:{ family:'magnum',primary:'#ff4816',secondary:'#ffc021',ring:'#fff4b1',label:'Lahar Merapi' }
+  },
 ]
 
 const LEGACY_SKIN_MAP = {
@@ -289,6 +296,7 @@ export function load(quality = 'mid', minimal = false, storage = key) {
   const defaults = {
     ...stock,
     level: 0,
+    ai27: 1, laps27: 0,
     auto: 0,
     sensitivity: 1,
     mute: 0,
@@ -303,14 +311,14 @@ export function load(quality = 'mid', minimal = false, storage = key) {
     endlessMap: 0,
     endlessBestLaps: 0,
     dailyDone: '',
-    ownedSkins: ['magnum_saber', 'sonic_saber', 'dash_1_emperor', 'oranye-klasik'],
-    equippedSkin: '',
+    ownedSkins: ['merapi27', 'magnum_saber', 'sonic_saber', 'dash_1_emperor', 'oranye-klasik'],
+    equippedSkin: storage === key ? 'merapi27' : '',
     upEngine: 0,
     upGrip: 0,
     upNitro: 0,
     hubTab: 'levels',
   }
-  const counts = { level: 3, sensitivity: 3, quality: 3, endlessMap: MAPS.length, upEngine: 4, upGrip: 4, upNitro: 4 }
+  const counts = { level: storage===key?4:3, ai27:4, laps27:100, sensitivity: 3, quality: 3, endlessMap: MAPS.length, upEngine: 4, upGrip: 4, upNitro: 4 }
   let data = {}
   try {
     data = JSON.parse(records.getItem(storage)) || {}

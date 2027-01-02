@@ -25,7 +25,7 @@ export const zones = [
     'Nostalgia Elementary',
     -14,
     13,
-    { sos: [-3, 0], tutup: [0, 0], ulartangga: [3, 0] },
+    { sos: [-3, 0], tutup: [0, 0], ulartangga: [5.18, .28] },
   ],
   ['toys', 'Toko Mainan', 'Toy Store', 14, 13, { air:[-1.28,2.45],gimbot:[1.28,2.45],beyblade: [-2, 0], gearclash: [2, 0] }],
   [

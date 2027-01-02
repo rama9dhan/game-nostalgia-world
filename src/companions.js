@@ -102,6 +102,7 @@ export function companions(parent, street, onMeow, floorY) {
       if (o.active) held = o
       else resettle(o,o.x,o.z)
       o.route=null;o.failedUntil=0
+   o.testX=o.x;o.testZ=o.z;o.checkAge=o.hop=0;o.turn=1
       o.from = null
       o.pause = use ? .6 : 0
       o.love = 0
@@ -171,8 +172,18 @@ export function companions(parent, street, onMeow, floorY) {
     const rate = Math.min(pace, d / dt)
     const u = o.x + dx/d*rate*dt, v = o.z + dz/d*rate*dt
     const a=o.x, b=o.z
-    if (clear(o,u,b)) o.x=u
-    if (clear(o,o.x,v)) o.z=v
+  if(clear(o,u,v)){o.x=u;o.z=v}
+  else{
+    let moved=false
+    const len=Math.min(rate*dt,.33),preferred=o.turn||1
+    for(let j=0;j<6;j++){
+      const sign=j%2?-preferred:preferred,angle=sign*(j<2?.610865:j<4?1.22173:1.72788)
+      const rx=(dx*cos(angle)-dz*sin(angle))/d,rz=(dz*cos(angle)+dx*sin(angle))/d
+      if(!clear(o,a+rx*len,b+rz*len)||!street.free(a+rx*(len+.1),b+rz*(len+.1)))continue
+      o.x=a+rx*len;o.z=b+rz*len;o.turn=sign;moved=true;break
+    }
+    if(!moved){if(clear(o,u,b))o.x=u;if(clear(o,o.x,v))o.z=v}
+  }
     if (hypot(a-o.x,b-o.z)<.0001) return 0
     o.yaw = atan2(o.x-a,o.z-b)
     return rate
@@ -230,6 +241,27 @@ export function companions(parent, street, onMeow, floorY) {
           o.route=null
         }
         else if (o===cat) {
+    o.checkAge=(o.checkAge||0)+dt
+    if(o.checkAge>=2||dist<8){
+      if(o.checkAge>=2&&dist>8&&!o.from&&hypot(o.x-o.testX,o.z-o.testZ)<.25){
+        o.failedUntil=0;o.route=plan(o,x,z,t)
+        if(!o.route?.length||o.recovering){
+          const angle=atan2(z-o.z,x-o.x)
+          let escaped=false
+          for(let j=0;j<17&&!escaped;j++){
+            const turn=angle+Math.ceil(j*.5)*(j%2?-1:1)*.36
+            const u=o.x+1.07*cos(turn),v=o.z+1.07*sin(turn)
+            if(clear(o,u,v)&&street.free((o.x+u)*.5,(o.z+v)*.5)){
+              o.hop=.38;o.hx=o.x-u;o.hz=o.z-v;o.x=u;o.z=v;escaped=true
+            }
+          }
+          if(!escaped)place(o,x,z,yaw,1.54)
+          o.route=null;o.stuck=0
+        }
+        o.recovering=true
+      }else o.recovering=false
+      o.testX=o.x;o.testZ=o.z;o.checkAge=0
+    }
           if (!o.from && !street.free(o.x,o.z)) {
             place(o,x,z,yaw,1.04)
           } else if((dist>4.2||o.route?.length||o.stuck>.21)&&!o.from){
@@ -258,6 +290,7 @@ export function companions(parent, street, onMeow, floorY) {
         const ground=floorY(o.x,o.z)
         const adjusted=Math.abs(ground-root.position.y)>.09||o.from?ground:T.MathUtils.damp(root.position.y,ground,39,dt)
         root.position.set(o.x,Math.max(ground,adjusted),o.z)
+    if(o.hop>0){o.hop=Math.max(0,o.hop-dt);const u=o.hop/.38;root.position.x+=o.hx*u;root.position.z+=o.hz*u;root.position.y+=.245*sin(pi*u)}
       }
       if (!o.wasNear && dist<1.25 && !o.active) {
         o.wasNear=true; o.love=1.4

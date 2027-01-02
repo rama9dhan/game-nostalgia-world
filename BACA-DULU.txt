@@ -1,4 +1,4 @@
-GAME NOSTALGIA WORLD    /    V26
+GAME NOSTALGIA WORLD    /    V27
 
 1. Ekstrak semua berkas ZIP ke satu folder.
 2. Di Windows, klik dua kali MULAI.cmd dan biarkan jendela server terbuka.
@@ -8,16 +8,16 @@ GAME NOSTALGIA WORLD    /    V26
 4. Pilih Main Langsung → Pletokan Clash, atau jelajahi kampung.
 5. Tekan Ctrl+C di jendela server saat selesai.
 
-Coba di V26
+Coba di V27
 
-- Dekati kepiting yang berjalan di pasir pantai. Tekan E untuk mengangkat,
-  lalu tekan F untuk melepasnya saat berada di atas pasir. Di HP, gunakan
-  tombol aksi dan Turunkan.
-- Lihat rangkaian lima gerbong Kereta Langit di Pasar Malam. Coba kamera POV.
-- Pintu Ajaib berwarna hijau dengan bintang kuning ada di sebelah pintu
-  keluar kamar. Seret layar untuk melihat lemari dan poster.
-- Susuri tepi kanal dekat jembatan dan mampir ke halaman Pos Ronda.
-  Coba menyelam di pantai barat untuk melihat terumbu dari jauh.
+- Main Langsung → Mini 4WD. Pilih tingkat lawan dan jumlah lap 1–99.
+  Jika kamu memakai save lama, buka Toko dan pilih Merapi RS secara gratis.
+- Dekati bibir pantai atau ujung dermaga Teluk Nostalgia dengan tangan kosong.
+  Tekan J atau ketuk Nyebur. Di air yang cukup dalam, tekan T untuk menyelam.
+  Tekan T lagi untuk kembali ke permukaan.
+- Buka Pengaturan → Atur kontrol. Geser analog atau ikon, lalu pilih Simpan.
+  Atur posisi secara terpisah untuk layar tegak dan mendatar.
+- Masuk ke Rumahku untuk melihat kamar baru dan Pintu Ajaib polos.
 
 Kontrol lainnya
 
@@ -95,7 +95,7 @@ Wisata pulau
 • Dekati Vespa di Rumahku lalu ketuk Naik Vespa, atau tekan V.
   Gunakan WASD atau analog untuk mengemudi, K untuk klakson, X untuk rem.
 • Di Hape, pilih satu dari lima filter di dekat pengatur zoom. Di kamar,
-  ketuk poster untuk mengganti fotonya atau buka lemari untuk ganti penampilan.
+  ketuk poster untuk mengganti fotonya.
 • Kucing meninggalkan jejak di pasir, salju dan tanah basah.
   Tekan E untuk aksi utama dan ketuk tombol kecil di sampingnya untuk aksi kedua.
 
@@ -164,7 +164,7 @@ Keliling kampung
 • Masuk kamar dari pintu Rumahku. Di NostalgiaNet, buka Catatan untuk
   menulis rencana sendiri, atau Galeri untuk melihat foto.
 
-• Dekati lemari untuk berganti pakaian, atau poster untuk memasang foto.
+• Dekati poster untuk memasang foto.
   Foto pribadi disimpan setempat dan bisa dihapus dengan Foto awal.
 • Gunakan Buka Tautan di komputer untuk situs HTTP atau HTTPS.
   Beberapa situs hanya mendukung tab baru. Situs internet memerlukan koneksi.

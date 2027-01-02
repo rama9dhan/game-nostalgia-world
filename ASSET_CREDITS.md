@@ -1,4 +1,17 @@
-# Game Nostalgia World V26
+# Game Nostalgia World V27
+
+## V27
+
+Enam model dibuat dengan Meshy AI untuk game ini dan dioptimalkan untuk WebGL. Biaya pembuatan enam model adalah 120 kredit Meshy.
+
+- `Bed_Single.glb` memakai hasil Meshy `01a2d3b4-4f47-7252-b74b-6c5c3f636053`.
+- `Bookshelf.glb` memakai hasil Meshy `01a2d3b4-8c9d-77a3-a42a-86d9d07d0470`.
+- `furniture-kit__desk.glb` memakai hasil Meshy `01a2d3b4-82e0-771b-a138-ff2deeaf5475`.
+- `furniture-kit__computerScreen.glb` memakai hasil Meshy `01a2d3b4-5a21-702f-9592-9082b47f2189`.
+- `Light_Desk.glb` memakai hasil Meshy `01a2d3b4-660c-7606-b2af-4e32e4e0f2c8`.
+- `mini27.glb` memakai hasil Meshy `01a2d3b4-706b-7059-877d-b0e14273a19e`.
+
+Gambar menu dan referensi desain berasal dari paket V27 milik pengguna. Motif Gasing dan Kelereng memakai atlas dari game yang disertakan. Empat tautan referensi Meshy untuk tanaman tidak memberikan berkas model yang dapat diimpor. Batang kelapa dan palem V26 diberi warna baru. Bunga dari koleksi V26 digunakan kembali di sepanjang jalan dan kanal. Efek air, pantulan cahaya dan material tambahan dibuat untuk versi ini.
 
 ## V26
 

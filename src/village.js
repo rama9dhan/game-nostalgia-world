@@ -73,6 +73,6 @@ export function disposeScene(scene){
  scene.traverse(m=>{
   if(!m.isMesh&&!m.isPoints&&!m.isLine)return
   m.geometry.dispose()
-  for(const mat of [m.material].flat()){mat.map?.dispose();mat.dispose()}
+  for(const mat of [m.material].flat()){mat.map?.dispose();mat.normalMap?.dispose();mat.roughnessMap?.dispose();if(mat.metalnessMap!==mat.roughnessMap)mat.metalnessMap?.dispose();mat.dispose()}
  })
 }

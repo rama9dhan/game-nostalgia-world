@@ -95,6 +95,7 @@ function gestures(model) {
   return {
     joints,
     greet() { if (hello > .8) hello = 0 },
+    reset(){hello=2;hold=sit=gaze=sway=look=spring=lastPace=0},
     restore() {
       // The mixer may reuse unchanged channels, so clear each additive gesture.
       for (const j of edited) j.bone.quaternion.copy(j.saved)
@@ -104,7 +105,7 @@ function gestures(model) {
       hello += dt
       life+=dt
       const pace=state.speed||0
-      const resting=!state.cycle&&!state.sit&&!state.skate&&!state.water&&!state.vault&&!state.grip&&!state.phone
+      const resting=!state.cycle&&!state.sit&&!state.skate&&!state.water&&!state.plunge&&!state.vault&&!state.grip&&!state.phone
       const beat=Math.sin(life*2.27+.21*Math.sin(.73*life))
       const shift=Math.sin(1.36*life)*Math.cos(.55*life)
       sway=damp(sway,resting?(1-smoothstep(pace,.22,2))*(1-(state.torch||0)):0,6,dt)
@@ -237,7 +238,13 @@ function gestures(model) {
         tilt('RightShoulder',-.024*w,.097*w,-.053*w)
         tilt('Spine2',0,.055*w,-.016*w)
       }
-      if(state.vault||state.plant){
+    if(state.plunge){
+      tilt('Spine',.22*state.air,0,0)
+      tilt('Head',-.17*state.air,0,0)
+      tilt('LeftUpLeg',-.24*state.air,0,0)
+      tilt('RightLeg',.35*state.air,0,0)
+    }
+      if(state.vault||state.plant||state.plunge){
         const f=state.air||0,b=state.press||0
         tilt('Spine',.26*b,0,0)
         tilt('Head',-.10*b,0,0)
@@ -291,6 +298,7 @@ export function playerActor(parent, config) {
     joints: pose.joints,view:costume.view,
     anchor: support.anchor,
     greet: pose.greet,
+    resetPose(){support.reset();pose.restore();pose.reset();root.userData.handContact?.fill(null)},
     animate(_t, dt, speed, yaw, state = {}) {
       if(root.userData.swept&&!state.flight?.broom||root.userData.riding&&!state.cycle||root.userData.inBoat&&!state.hull||root.userData.board&&!state.skate)root.rotation.set(0,yaw,0,'YXZ')
       root.userData.inBoat=!!state.hull

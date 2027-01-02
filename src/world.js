@@ -1,3 +1,5 @@
+import {contour} from './contour27.js'
+import {relief27} from './island.js'
 import {warmScene} from './renderer.js'
 import {coastLife} from './littoral.js'
 import {yard} from './yard.js'
@@ -65,7 +67,7 @@ import { mini, games, zones } from './registry.js'
 import { gameMarkers } from './game-markers.js'
 import { reach, canPlayAt } from './spots.js'
 import { icon, menu } from './menu.js'
-import { exprNames } from './wardrobe.js'
+import {bindControls} from './controls27.js'
 export function createWorld(opt, callbacks) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(47, 1, 0.052, 450)
@@ -97,12 +99,14 @@ export function createWorld(opt, callbacks) {
     icon('pause') +
     '</button></div><div id="stick"><i></i></div><button id="action" class="round">' +
     icon('play') +
-    '</button><button id="prompt"></button><button id="hint"></button>'
+    '</button><button id="leap27" type="button" hidden>'+symbol('jump')+'<span></span></button><button id="prompt"></button><button id="hint"></button>'
   document.body.prepend(canvas, hud)
+  const unbindControls=bindControls(hud)
   const $ = (s) => hud.querySelector(s),
     placeEl = $('#place'),
     prompt = $('#prompt'),
     action = $('#action'),
+    leapButton = $('#leap27'),
     hint = $('#hint')
   placeEl.style.pointerEvents = 'auto'
   placeEl.style.cursor = 'pointer'
@@ -167,7 +171,9 @@ export function createWorld(opt, callbacks) {
   const motion = details(scene, street.block)
   motion.push(fields(scene, street.block, detail))
   const set = assemble(scene,street,obstacle)
-
+  contour(scene)
+  for(const box of solids)box.max.y+=relief27((box.min.x+box.max.x)*.5,(box.min.z+box.max.z)*.5)
+  for(const ball of crowns)ball.center.y+=relief27(ball.center.x,ball.center.z)
   const actors = new T.Group()
   scene.add(actors)
   const extras=yard(actors,block,obstacle,set.floorY,callbacks.effect,street.free)
@@ -501,16 +507,6 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
   function handsFree(){return !vertical.busy&&!wheel.active&&!sea.active&&!bike.mounted&&!tricks.skating&&!tricks.seated&&!gear.held&&!gear.busy&&!gear.petting&&!toys.held&&!flock.held&&!preview&&!stepOn&&!vault&&!crossing&&!theater.active}
   function torchReady(){return fire.on&&(handsFree()||!!vertical.flight&&!preview&&!wheel.active&&!crossing)}
   const pass = createPass(renderer, scene, cam, actors, () => quality)
-  // Reusable studio scene for 360-degree Wardrobe preview (avoids per-drag GPU allocations)
-  const studio = new T.Scene()
-  studio.background = new T.Color(0x3a4f46)
-  const studioKey = new T.DirectionalLight(0xfff4e4, 1.55)
-  studioKey.position.set(3, 5, 4)
-  const studioRim = new T.DirectionalLight(0xffe8bd, 0.55)
-  studioRim.position.set(-3, 3.2, -3.5)
-  studio.add(studioKey, studioRim, new T.HemisphereLight(0xf6f8fc, 0x9aa896, 1.05))
-  const studioLens = new T.PerspectiveCamera(36, 1, 0.05, 20)
-
   // Polaroid Photo Modal & Capture Engine (Kampung Melati · Nostalgia — zero year stamp!)
   const polaroidModal = document.createElement('div')
   polaroidModal.id = 'polaroid-modal'
@@ -787,9 +783,10 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
   }
   function jump(){
     if(sea.active||vault||crossing||stepOn||tricks.seated||bike.mounted||gear.held||gear.busy||toys.held||flock.held)return
-    const rail=!tricks.skating&&railJump(x,z,street.free)
+    const rail=!tricks.skating&&(sea.leap(x,z,yaw)||railJump(x,z,street.free))
     if(!rail)return
     vault=rail;path=[];pickup=selected=null;velX=velZ=0
+    if(rail.sea){rail.fromY=player.root.position.y;sea.lastLand={x,z,yaw};primeReef()}
   }
   function use(o) {
     if(!running||vault||crossing||stepOn||theater.active)return
@@ -837,7 +834,6 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
     if(tricks.skating||tricks.seated)tricks.reset()
     if (o.kind === 'pet') return pet(o)
     if (o.kind) return toggle(o)
-    player.greet()
     path = []
     hint.hidden = true
     callbacks.use(o)
@@ -985,6 +981,7 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
     if(b?.dataset.action==='phone'&&(flock.held||toys.held)){
      hint.hidden=false;hint.textContent=tr('Lepaskan dulu sebelum memakai hape ×','Put it down before using the phone ×');return
     }
+    if(b===leapButton && handsFree())return jump()
     if (b === hint) hint.hidden = true
     else if (b === action || b === prompt) {
       if(near?.kind==='fuel'&&e.detail>0)return
@@ -1020,6 +1017,21 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
     if(wheel.active)return
     if(vault){
       const v=vault,ss=T.MathUtils.smoothstep
+      if(v.sea){
+        const u=v.u=Math.min(1,v.u+dt/1.14),k=Math.max(0,(u-.164)/.836)
+        const pop=Math.sin(Math.PI*ss(u,0,.199)),arc=4*k*(1-k)
+        x=T.MathUtils.lerp(v.x,v.x1,k);z=T.MathUtils.lerp(v.z,v.z1,k)
+        yaw+=Math.atan2(Math.sin(v.yaw-yaw),Math.cos(v.yaw-yaw))*(1-Math.exp(-21*dt))
+        player.root.position.set(x,v.fromY*(1-k)-1.04*k*k+1.58*arc-.098*pop,z)
+        player.contact.visible=k<.037
+        player.animate(t,dt,0,yaw,{plunge:true,press:pop,air:arc,night:curNight})
+        fx=T.MathUtils.damp(fx,x,18,dt);fz=T.MathUtils.damp(fz,z,18,dt)
+        if(k>.872&&!v.hit){
+          sea.splash(t,x,z);callbacks.effect?.('splash');sea.lastSplash=t;v.hit=true
+        }
+        if(u===1){vault=null;stepHeight=null;sea.depth=sea.depthAt(x,z);action.dataset.ride='change'}
+        return
+      }
       const u=v.u=Math.min(1,v.u+dt/1.07)
       const k=ss(u,.272,.76)
       const rise=ss(u,.244,.512),fall=ss(u,.51,.897)
@@ -1038,9 +1050,9 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
       const c=crossing
       if(c.exit){
        c.u=Math.min(1,c.u+dt*.85)
-       const k=T.MathUtils.smoothstep(c.u,0,.86)
+        const k=T.MathUtils.smoothstep(c.u,.06,.87)
        x=0;z=-2.54+k*1.93;yaw=0
-       set.doorway(1-T.MathUtils.smoothstep(c.u,.26,.94))
+        set.doorway(1-T.MathUtils.smoothstep(c.u,.65,1))
        player.root.position.set(x,set.floorY(x,z),z)
        player.animate(t,dt,c.u>.86?0:1.58,0,{night:curNight})
        stepHeight=player.root.position.y;fx=x;fz=z
@@ -1048,12 +1060,12 @@ cycles.bajaj.open=cycles.bajaj.doors(0,0);cycles.bajaj.exit=0
        return
       }
       c.u=Math.min(1,c.u+dt*.81)
-      const phase=T.MathUtils.smoothstep(c.u,0,.63)
-      x=c.x*(1-phase);z=T.MathUtils.lerp(c.z,-1.94,phase)-.66*T.MathUtils.smoothstep(c.u,.69,1)
+      const phase=T.MathUtils.smoothstep(c.u,0,.53)
+      x=c.x*(1-phase);z=T.MathUtils.lerp(c.z,-1.46,phase)-1.14*T.MathUtils.smoothstep(c.u,.59,1)
       yaw=Math.PI
-      set.doorway(T.MathUtils.smoothstep(c.u,.18,.56))
+      set.doorway(T.MathUtils.smoothstep(c.u,.055,.49))
       player.root.position.set(x,set.floorY(x,z),z)
-      player.animate(t,dt,1.34,yaw,{night:curNight,item:c.u>.46&&c.u<.77})
+      player.animate(t,dt,c.u>.51&&c.u<.59?0:1.34,yaw,{night:curNight})
       fx=x;fz=z
       if(c.u===1){
         crossing=null;x=0;z=-1.74
@@ -1497,6 +1509,7 @@ shoreLife.tick(t,preview?0:dt,x,z,player.anchor,yaw)
     hud.classList.toggle('entering',!!crossing)
     const aerial=!!vertical.flight&&torchReady()
     hud.classList.toggle('airCast',aerial)
+    if(vertical.busy)leapButton.hidden=true
     if(vertical.busy){
       near=aerial?fire.near(x,z,yaw):null
       action.hidden=!aerial
@@ -1507,10 +1520,22 @@ shoreLife.tick(t,preview?0:dt,x,z,player.anchor,yaw)
       }else if(!aerial) previous=null
     }else{
       focus()
+    const atWater=handsFree()&&sea.leap(x,z,yaw,true)
+    leapButton.hidden=!atWater||!near||rig.clean||rig.filming
+    if(!leapButton.hidden&&leapButton.dataset.lang!==opt.lang){
+      leapButton.dataset.lang=opt.lang
+      leapButton.lastElementChild.textContent=tr('Nyebur','Jump in')
+    }
       if(!near&&!gear.held&&!flock.held&&!toys.held){
-        const canVault=!sea.active&&!bike.mounted&&!tricks.skating&&!vault&&railJump(x,z,street.free,true)
+      const leap=atWater
+        const canVault=!sea.active&&!bike.mounted&&!tricks.skating&&!vault&&(leap||railJump(x,z,street.free,true))
         action.hidden=!canVault
-        if(canVault)action.setAttribute('aria-label',tr('Lompati pagar','Vault fence'))
+      if(canVault){
+        const caption=leap?tr('Lompat ke laut','Jump into sea'):tr('Lompati pagar','Vault fence')
+        if(action.getAttribute('aria-label')!==caption||action.dataset.label!==caption){
+          action.setAttribute('aria-label',caption);action.dataset.label=caption;action.classList.add('longLabel')
+        }
+      }
       }
     }
     if(!vertical.busy)delete placeEl.dataset.travel
@@ -1540,6 +1565,7 @@ shoreLife.tick(t,preview?0:dt,x,z,player.anchor,yaw)
     if(lensLive)lens.capture?.()
     if (location.search.includes('stats'))
       window.worldStats = {
+      plunging:!!vault?.sea,
         body:player.root.visible,up20:cam.matrixWorld.elements[5],tilt20:cam.rotation.x,dpr:renderer.getPixelRatio(),zoom20:rig.range,
 cabDoor:cycles.bajaj.open,
       warmed:primed,
@@ -1611,6 +1637,7 @@ crabs:shoreLife.crabs.map(c=>[c.id,c.x,c.z,c.active,c.dropping]),shoreLife:shore
   }
   function pause() {
     clearAim()
+    flock.returnCrab()
     extras.cancelCall();diveWaiting=false;cancelBoarding()
     theater.close();theater.hide()
     vertical.clear()
@@ -1668,7 +1695,7 @@ crabs:shoreLife.crabs.map(c=>[c.id,c.x,c.z,c.active,c.dropping]),shoreLife:shore
     resume,
     refreshView(){resize(true);renderer.shadowMap.needsUpdate=true},
     preview(kind){
-      extras.cancelCall();diveWaiting=false;cancelBoarding()
+      flock.returnCrab();extras.cancelCall();diveWaiting=false;cancelBoarding()
       if(!running)resume()
       if(kind==='portal'||kind==='phone'&&preview!=='phone'&&!vertical.busy&&!wheel.active&&!sea.active&&!bike.mounted&&!tricks.skating){
         pickup=null;path=[];velX=velZ=0
@@ -1685,68 +1712,14 @@ crabs:shoreLife.crabs.map(c=>[c.id,c.x,c.z,c.active,c.dropping]),shoreLife:shore
     gear: gear.items,
     get hasCat(){return !!gear.held},
     props: toys.items,
-    portrait(angle = 0, pitch = 0, zoom = 1) {
-      // Reuse persistent studio scene & camera (zero per-drag GPU leaks on mobile Safari)
-      studioLens.aspect = innerWidth / Math.max(1, innerHeight)
-      const isPortrait = innerHeight > innerWidth
-      const baseD = (isPortrait ? 4.6 : 2.81) / T.MathUtils.clamp(zoom || 1, 0.76, 1.28)
-      const pRad = T.MathUtils.degToRad(T.MathUtils.clamp(pitch || 0, -24, 28))
-      const targetY = 0.7
-      studioLens.position.set(0, targetY + 0.36 + Math.sin(pRad) * baseD * 0.68, Math.cos(pRad) * baseD)
-      studioLens.lookAt(0, targetY, 0)
-      studioLens.setViewOffset(
-        innerWidth,
-        innerHeight,
-        isPortrait ? 0 : innerWidth * 0.205,
-        isPortrait ? innerHeight * 0.23 : 0,
-        innerWidth,
-        innerHeight,
-      )
-      studioLens.updateProjectionMatrix()
-      const model = memory.root
-      studio.add(model)
-      model.traverse((o) => o.layers.set(0))
-      model.visible = true
-      model.position.set(0, 0, 0)
-      model.rotation.y = (angle * Math.PI) / 180
-      const mood = exprNames[0] || 'happy'
-      memory.animate(1, 0.6, 0, model.rotation.y, { mood, lookAt: 0, camAz: 0 })
-      memory.animate(1.01, 0.6, 0, model.rotation.y, { mood, lookAt: 0, camAz: 0 })
-      renderer.render(studio, studioLens)
-      // Keep the preview separate from the scrolling form on composited mobile
-      // canvases. Copy once per change, never allocate a second WebGL context.
-      let frame = document.getElementById('dressing-room')
-      if (!frame) {
-        frame = document.createElement('canvas')
-        frame.id = 'dressing-room'
-        document.getElementById('app').prepend(frame)
+    resetPose(){
+      heroPoseTimer=0;heroPoseSprite.visible=false
+      clearAim()
+      if(!bike.mounted&&!wheel.active&&!vertical.busy&&!sea.active){
+        tricks.reset()
+        player.resetPose()
+        player.animate(t,.22,0,yaw,{night:curNight})
       }
-      frame.width = canvas.width
-      frame.height = canvas.height
-      frame.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0)
-      canvas.hidden = true
-      actors.add(model)
-      model.traverse((o) => (o.layers.mask = actors.layers.mask))
-      model.visible = false
-    },
-    prepareAvatar(){
-      if(vertical.busy||wheel.active||sea.active||crossing||vault||stepOn)return false
-      return dismount()
-    },
-    customize(config) {
-      mount(false)
-      for (const o of [player, memory]) {
-        o.dispose?.()
-        o.root.removeFromParent()
-      }
-      player = playerActor(actors, config)
-      player.root.position.set(x,set.floorY(x,z),z)
-      stepHeight=null
-      player.root.rotation.y = yaw
-      player.root.add(heroPoseSprite)
-      memory = playerActor(actors, config)
-      memory.root.visible = false
-      for (const o of [player, memory]) o.root.traverse((m) => (m.layers.mask = actors.layers.mask))
     },
     position: pos,
     trace: route,
@@ -1847,7 +1820,7 @@ crabs:shoreLife.crabs.map(c=>[c.id,c.x,c.z,c.active,c.dropping]),shoreLife:shore
         if (!dest.native && !dest.menu && !dest.kind)
           yaw = player.root.rotation.y =
             dest.id === 'bridge' ? 0.065 : dest.id === 'garden' ? 0 : dest.id === 'rice' ? -2.16 : 1.81
-        rig.align(dest.id==='speedboat'?yaw-.6:dest === mini ? yaw + .41 : yaw)
+        rig.align(dest.id==='speedboat'?yaw-.6:dest.id==='kelereng'?yaw+.235:dest.id==='gasing'?yaw-.216:dest === mini ? yaw + .41 : yaw)
         path = []
       }
       return true
@@ -1863,6 +1836,7 @@ crabs:shoreLife.crabs.map(c=>[c.id,c.x,c.z,c.active,c.dropping]),shoreLife:shore
     dispose() {
       pause()
       aimEvents.abort()
+      unbindControls()
 
       markers.dispose()
       clearTimeout(blockedTimer);theater.dispose();flowers.dispose();fire.dispose();extras.dispose()

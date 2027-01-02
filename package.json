@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "node tools/check.mjs && vite build",
     "preview": "vite preview",
-    "test": "node tests/flows.mjs"
+    "test": "node tests/flows.mjs",
+    "check:v27": "node tools/check.mjs && node tools/visual-check.mjs && node tools/audit22.mjs && node tools/audit24.mjs && node tools/audit26.mjs && node tools/audit27.mjs",
+    "test:v27": "node tests/title27.mjs && node tests/mini27.mjs && node tests/home27.mjs && node tests/room16.mjs && node tests/room26.mjs && node tests/bay27.mjs && node tests/night27.mjs && node tests/regression27.mjs && node tests/flows.mjs kelereng gasing ulartangga"
   },
   "keywords": [],
   "author": "",

@@ -88,12 +88,18 @@ function sandCrab(parent,x,z,yaw,size,floorY,id,free){
    transformed.z+=.055*smoothstep(.03,.36,position.y)*sin(pulse25*3.6+position.x*7.);
   `)
  }
- const dx=cos(yaw),dz=-sin(yaw)
+ const startYaw=yaw
+ let dx=cos(yaw),dz=-sin(yaw)
+ function tangent(u,v){
+  const gx=beach(u+.18,v)-beach(u-.18,v),gz=beach(u,v+.18)-beach(u,v-.18)
+  if(Math.hypot(gx,gz)>.001)yaw=Math.atan2(gx,gz)
+  dx=cos(yaw);dz=-sin(yaw);crab.yaw=yaw
+ }
  let along=0,age=0,wait=0
  const spawnX=x,spawnZ=z,origin=new T.Vector3()
  const crab={id:'crab'+id,kind:'wild',crab:true,title:['Angkat kepiting','Hold crab'],x,z,yaw,rig:{root:p},active:false,dropping:false,
   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="6" ry="4"/><path d="M10 9V7m4 2V7M6 12C1 12 1 7 2 5l2 2 2-3q2 4-1 6m13 2c5 0 5-5 4-7l-2 2-2-3q-2 4 1 6M6 14l-3 1-1 2m6-1-3 2v2m13-6 3 1 1 2m-6-1 3 2v2"/></svg>',
-  reset(){x=spawnX;z=spawnZ;along=age=0;crab.x=x;crab.z=z;crab.active=crab.dropping=false;p.position.set(x,floorY(x,z)+.006,z);p.rotation.set(0,yaw,0)},
+  reset(){x=spawnX;z=spawnZ;yaw=startYaw;tangent(x,z);along=age=wait=0;crab.px=undefined;crab.x=x;crab.z=z;crab.active=crab.dropping=false;p.position.set(x,floorY(x,z)+.006,z);p.rotation.set(0,yaw,0)},
   lift(){age=0;crab.active=true;origin.copy(p.position)},
   release(hx,hz,face){
     for(let i=0;i<14;i++){
@@ -101,7 +107,7 @@ function sandCrab(parent,x,z,yaw,size,floorY,id,free){
       const u=hx+.68*sin(a),v=hz+.68*cos(a),sand=beach(u,v)
       if(sand<.26||sand>3.64||!free(u,v))continue
       age=along=0;origin.copy(p.position);crab.active=false;crab.dropping=true
-      x=crab.x=u;z=crab.z=v;return true
+      x=crab.x=u;z=crab.z=v;tangent(u,v);crab.px=undefined;return true
     }
     return false
   },
@@ -125,7 +131,8 @@ function sandCrab(parent,x,z,yaw,size,floorY,id,free){
   const target=.79*sin(t*1.31+spawnX)*cos(.38*t+spawnZ)
   let delta=T.MathUtils.clamp(target-along,-dt*.65,dt*.65)*ss(dist,.6,1.22)
   const u=x+dx*(along+delta),v=z+dz*(along+delta)
-  if(wait||beach(u,v)<.22||beach(u,v)>3.76||!free(u,v))delta=0
+  if(wait)delta=0
+   else if(beach(u,v)<.22||beach(u,v)>3.76||!free(u,v)){x=crab.x;z=crab.z;along=delta=0;tangent(x,z);wait=.34}
   along+=delta
   step.value+=delta*2*PI/(size*.412)
   pulse.value=t

@@ -916,7 +916,7 @@ export function evening(scene, renderer) {
 
       scene.background.copy(curBg)
       scene.fog.color.copy(curFog)
-    scene.fog.density=curFogD*(1-.946*T.MathUtils.smoothstep(cam.position.y,18,67))
+    scene.fog.density=curFogD*(1-.946*T.MathUtils.smoothstep(cam.position.y,18,67))*(q===0?1.084:q===2?.954:1)
       hemi.color.copy(curHemiSky)
       hemi.groundColor.copy(curHemiGnd)
     hemi.intensity=curHemiI*(.955+.154*k)
@@ -929,8 +929,8 @@ export function evening(scene, renderer) {
       const haze=Math.pow(Math.max(0,forward.dot(keyAxis)),3)
       const day=1-T.MathUtils.smoothstep(k,.22,1)
       // Cool the open shade, keeping a warm mist only when looking into the light.
-    hemi.color.lerp(blueShade,(.37+.097*curMix)*day)
-    sun.color.lerp(honey,(.075+.154*curMix)*day)
+    hemi.color.lerp(blueShade,(.445+.11*curMix)*day)
+    sun.color.lerp(honey,(.104+.184*curMix)*day)
     hemi.groundColor.lerp(honey,.118*day).lerp(moonShade,.28*k)
       scene.fog.color.lerp(blueShade,.19*day*(1-haze)).lerp(honey,.4*haze*day*curMix)
       scene.fog.density*=1+.362*haze*day

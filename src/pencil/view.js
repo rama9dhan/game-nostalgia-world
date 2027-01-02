@@ -456,15 +456,19 @@ export function view(root, p, signal, onLost, model) {
       if (fwd.lengthSq() > 1e-6) fwd.normalize()
       else fwd.set(0, 0, -1)
 
-      const dist = tour ? (portrait ? 9.8 : 8.2) : portrait ? 8.8 : 7.1
-      const camH = tour ? (portrait ? 4.45 : 3.9) : portrait ? 3.55 : 2.85
+      const dist = tour ? (portrait ? 9.8 : 8.2) : (portrait ? 8.9 : 7.15) + (p.motion?0:speed*.65)
+      const camH = tour ? (portrait ? 4.45 : 3.9) : (portrait ? 3.65 : 2.95) + (p.motion?0:speed*.34)
       eye.copy(carPos).addScaledVector(fwd, -dist)
       eye.y = carPos.y + camH
 
       look.copy(carPos).addScaledVector(fwd, portrait ? 10.5 : 12.0)
       look.y = carPos.y + (tour ? 1.55 : 0.85)
+      if(!tour && !p.motion){
+        at(s+10+speed*6,d*.72,1,a)
+        look.lerp(a,.44*speed)
+      }
 
-      targetFov = (portrait ? 66 : 52) + (!p.motion && c.boost > 0 ? 3.5 : 0)
+      targetFov = (portrait ? 66 : 52) + (!p.motion && c.boost > 0 ? 3.5 : 0) + (!p.motion&&!tour?speed*4:0)
       if (portrait) camera.setViewOffset(w, h, 0, h * 0.045, w, h)
     } else {
       const onboard = mode === 1
@@ -491,6 +495,7 @@ export function view(root, p, signal, onLost, model) {
     prev = key
     if(tour&&!menu&&!p.motion&&c.hit>.001){camera.position.y+=.66*Math.sin(timer*113)*c.hit;camera.position.x+=.79*Math.cos(timer*94)*c.hit*(c.impact||1)}
     camera.lookAt(smoothLook)
+    if(!menu && !tour && !mode && !p.motion)camera.rotateZ(clamp(node(s).k*c.v*c.v*.00115,-.038,.038))
     if (Math.abs(camera.fov - smoothFov) > 0.015 || snap) {
       camera.fov = smoothFov
       camera.updateProjectionMatrix()

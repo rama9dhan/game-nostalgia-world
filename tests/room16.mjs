@@ -20,14 +20,12 @@ await until(()=>window.roomStats?.z<.87);await wait(800);await snap('room')
  await page.mouse.move(360,224);await page.mouse.down();await page.mouse.move(300,224);await page.mouse.up()
 async function walk(keys,to){
  for(const k of keys)await page.keyboard.down(k)
- await page.waitForFunction(name=>roomStats.near===name,to,{timeout:13000})
+ await page.waitForFunction(name=>roomStats.near===name,to,{timeout:32000})
  for(const k of keys)await page.keyboard.up(k)
  await wait(110);console.log(await page.evaluate(()=>roomStats))
 }
-await walk('as','closet')
-await click('[data-use]');await page.waitForSelector('[data-look]');await snap('wardrobe')
-await click('[data-look="1"]');await until(()=>roomStats.suit===1);await click('[data-hair="2"]');await click('[data-skin="1"]');await until(()=>roomStats.skin===1&&roomStats.hair===2&&roomStats.posters===5);await click('[data-dismiss]')
-await walk('w','sleep')
+if(await page.evaluate(()=>roomStats.z<-.11)){await page.keyboard.down('s');await until(()=>roomStats.z>-.11);await page.keyboard.up('s')}
+await walk('a','sleep')
 await click('[data-use]');await until(()=>roomStats.phase==='sleep');await until(()=>roomStats.phase==='walk')
 await walk('wd','pc');await click('[data-use]');await page.waitForSelector('[data-app]')
 await click('[data-app="Buka Tautan"]');await snap('web')

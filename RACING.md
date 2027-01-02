@@ -1,6 +1,6 @@
-# Mini 4WD — Pencil Racing
+# Mini 4WD
 
-Buka Main Langsung, atau pilih Mini 4WD di bagian Toko Mainan pada Peta dan datangi bengkel di tepi sawah. Tekan E. Pilih Blazing Arrow, Sonic Wave atau Thunder Fang, pilih tingkat kesulitan dan tekan Start Race. Di Garage, geser mobil ke samping atau atas dan bawah, lalu gunakan Zoom. Pengaturan langsung tersimpan. Reset setup mengembalikan komponen standar.
+Buka Main Langsung dan pilih Mini 4WD. Merapi RS tersedia gratis di Toko. Pilih lawan Easy, Medium, Hard atau Extra Hard, ketik jumlah lap dari 1 sampai 99 dan pilih Main Level. Otomatis mengembalikan jumlah lap bawaan lintasan. Mode Endless berjalan tanpa batas lap.
 
 ## Kontrol kedua sirkuit
 
@@ -17,7 +17,7 @@ Buka Main Langsung, atau pilih Mini 4WD di bagian Toko Mainan pada Peta dan data
 | Ulangi | R, lalu konfirmasi | Menu jeda | Gunakan menu layar |
 | Suara | M | Mute / Bisu | Gunakan menu layar |
 
-Tombol 1, 2, 3 memilih tingkat kesulitan di menu. Pengaturan gas otomatis, sensitivitas, kualitas, gerak ringan, dan pedal tersedia lewat How to Play atau jeda. Kontrol layar muncul otomatis pada layar sentuh. Di desktop pilih Pedals → Show bila diperlukan. Gamepad melayani balapan dan konfirmasi dasar. Gunakan sentuhan atau mouse untuk pilihan terperinci di garasi.
+Pengaturan gas otomatis, sensitivitas, kualitas, gerak ringan, dan pedal tersedia lewat How to Play atau jeda. Kontrol layar muncul otomatis pada layar sentuh. Di desktop pilih Pedals → Show bila diperlukan. Gamepad melayani balapan dan konfirmasi dasar. Gunakan sentuhan atau mouse untuk pilihan terperinci di garasi.
 
 ## Cara kerja
 
@@ -32,6 +32,6 @@ Kecepatan merupakan skala fantasi arkade dalam km/jam. Rasio gigi tetap selama b
 - `src/registry.js`, `menu.js`, `map.js`, `world.js`, `main.js` dan `src/pencil/hobby.js` menghubungkan meja, daftar, rute, interaksi, dan penyimpanan dunia.
 - `src/pencil/session.js` mengisolasi fokus dan kembali ke layar asal. `game.js` dimuat sesuai kebutuhan, mengatur satu loop dan membersihkan sumber daya. Sistem balapan memakai penjaga sesi yang sama dengan peluncur lama.
 - `track.js`, `race.js` dan `setup.js` menangani jalur, fisika, AI, konfigurasi dan skor. `car.js`, `art.js`, `circuit.js`, `boulevard.js`, `paper.js` dan `view.js` membuat geometri, kamera dan shader. `audio.js`, `input.js`, `ui.js` dan `pencil.css` menangani suara, masukan dan layar permainan.
-- `gnw:mini4wd:1` memuat komponen terpilih, preferensi dan lima waktu terbaik per kesulitan. Bila penyimpanan diblokir, permainan masih dapat berlangsung dalam sesi ini. Reset dunia juga menghapus catatan balapan.
+- `gnw:mini4wd:2` memuat komponen terpilih, preferensi dan lima waktu terbaik per kesulitan. Bila penyimpanan diblokir, permainan masih dapat berlangsung dalam sesi ini. Reset dunia juga menghapus catatan balapan.
 - `tools/pencil-sw.mjs` dan `vite.config.mjs` menghasilkan service worker produksi dengan versi berdasarkan aset build. Muat satu balapan saat daring dan tunggu pemasangan cache selesai. Gunakan HTTPS atau localhost dan buka dari root situs. Cache meliputi halaman utama, aset kampung dan dua sirkuit. Game iframe lama tetap memakai mekanisme pemuatan semula. Kunjungan pertama, penyimpanan yang dihapus dan server pengembangan membutuhkan akses ke server.
 - Instalasi dan build ada di [README](README.md). Lihat [QA dan batasan](BAJAJ_QA.md).

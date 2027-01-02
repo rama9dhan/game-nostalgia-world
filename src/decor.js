@@ -119,6 +119,19 @@ export function decor(scene){
  }
  canvas.onlostpointercapture=()=>drag=null
  const origin=new T.Vector3()
+ const panels=[]
+ function panel(root,limit,side){
+   const items=[]
+   root.traverse(o=>{if(!o.isMesh)return
+     const m=o.material=o.material.clone();m.transparent=true;items.push([m,m.opacity])
+   })
+   panels.push({root,items,limit,side})
+ }
+ for(const o of scene.children)if(o.isMesh&&o.position.y>.14){
+   if(o.position.z< -2.09)panel(o,-.21,false)
+   else if(o.position.x< -2.89)panel(o,-.22,true)
+ }
+ panel(fan,-.22,true);panel(dresser,-.42,true)
  return {frames,fan:true,get angle(){return angle},get stick(){return joystick},update(cam,dt,hero,phase){
   spin=T.MathUtils.damp(spin,this.fan?9:0,2.8,dt);rotor.rotation.z+=dt*spin
   pad.hidden=phase!=='walk'
@@ -127,11 +140,10 @@ export function decor(scene){
     origin.set(hero.x*.112+.29*(1-T.MathUtils.smoothstep(cam.aspect,.55,1.25)),1.11,hero.z*.12)
   cam.position.set(origin.x+dst*x*Math.cos(pitch),origin.y+dst*Math.sin(pitch),origin.z+dst*z*Math.cos(pitch))
   cam.lookAt(origin)
-  for(const o of scene.children)if(o!==hero&&o.isMesh){
-   if(o.position.y>.14&&o.position.z< -2.09)o.visible=z>-.21
-   if(o.position.x< -2.89&&o.position.y>.14)o.visible=x>-.22
-  }
-  fan.visible=x>-.22
-  dresser.visible=x>-.42
+   for(const f of panels){
+     const k=T.MathUtils.smoothstep(f.side?x:z,f.limit-.14,f.limit+.14)
+     f.root.visible=k>.002
+     for(const p of f.items){p[0].opacity=p[1]*k;p[0].depthWrite=k>.97}
+   }
  }}
 }

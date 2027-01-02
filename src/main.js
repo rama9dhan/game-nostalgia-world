@@ -19,7 +19,9 @@ import './nostalgia.css'
 import './album.css'
 import './portal.css'
 import { menu } from './menu.js'
-import { wardrobe, appearance, outfits, randomAppearance } from './wardrobe.js'
+import {appearance} from './wardrobe.js'
+import {editControls} from './controls27.js'
+import './v27.css'
 import { launch, leave, playing as legacyPlaying, warm } from './launcher.js'
 import { mapPanel, selectPin } from './map.js'
 import { audio } from './audio.js'
@@ -97,14 +99,7 @@ const sound = audio(opt)
 let instant = false
 let stack = ['title'],
   world,
-  active = false,
-  avatarYaw = 0,
-  avatarPitch = 0,
-  avatarZoom = 1,
-  draggingAvatar = false,
-  dragX = 0,
-  dragY = 0,
-  avatarBackup = null
+  active = false
 let remembered = opt.master || 0.75
 const app = document.getElementById('app'),
   screen = () => stack.at(-1)
@@ -124,7 +119,7 @@ function showStorageNotice() {
   setTimeout(() => note.remove(), 4800)
 }
 const save = () => {
-  if (resetting||stale||screen()==='avatar'||screen()==='loading') return
+  if (resetting||stale||screen()==='loading') return
   if (active) data.position = world.position()
   try {
     if(localStorage.getItem(key)!==snapshot){conflict();return false}
@@ -136,12 +131,6 @@ const save = () => {
   } catch {
     showStorageNotice()
   }
-}
-const renderAvatar = () => {
-  if (screen() !== 'avatar' || !world) return
-  const spin = document.querySelector('#spin')
-  if (spin) spin.value = String(Math.round(avatarYaw))
-  world.portrait(avatarYaw, avatarPitch, avatarZoom)
 }
 function sync() {
   const go = active && !document.hidden && !playing() && screen() === 'world'
@@ -172,9 +161,6 @@ function refresh() {
     case 'map':
       html += panel('map', mapPanel(world, instant, t))
       break
-    case 'avatar':
-      html += wardrobe(t, opt.avatar)
-      break
     case 'settings':
       html += settings()
       break
@@ -190,7 +176,7 @@ function refresh() {
       html += panel(
         'pause',
         '<div class="column">' +
-          (world.onWheel||world.inWater?'':btn('avatar', 'wide')) +pills(opt)+
+        pills(opt)+
           (world.onWheel||world.inWater&&!world.airTravel?'':'<button class="wide torchMode" data-torch="toggle">'+words(opt,world.fire.on?'off':'torch')+'</button>')+
           '<button class="wetChoice" data-wet aria-pressed="'+opt.wet+'"><span>'+words(opt,'wet')+'</span><i></i></button>'+
           btn('continue','wide gold')+'<div class="pausefoot">'+
@@ -211,7 +197,6 @@ function refresh() {
   }
   app.classList.toggle('lookAtWorld',active&&screen()==='settings')
   app.innerHTML = html
-  if (screen() === 'avatar') renderAvatar()
   if (screen() === 'quick') {
     warm()
     const qEl = document.querySelector('#query')
@@ -251,19 +236,6 @@ function refresh() {
 }
 function open(k) {
   if (k) {
-    if (k === 'avatar') {
-      if(!world?.prepareAvatar())return
-      avatarBackup = { ...opt.avatar, tint: [...opt.avatar.tint] }
-      avatarYaw = 0
-      avatarPitch = 0
-      avatarZoom = 1
-      Promise.resolve().then(() => {
-        if (screen() === 'avatar' && world) {
-          world.customize(opt.avatar)
-          renderAvatar()
-        }
-      })
-    }
     stack.push(k)
     refresh()
   }
@@ -275,9 +247,6 @@ function back() {
   if (screen() === 'world') {
     if (world.escape()) return
     return open('pause')
-  }
-  if(screen()==='avatar'&&avatarBackup){
-    opt.avatar=avatarBackup;avatarBackup=null;world.customize(opt.avatar)
   }
   if (stack.length > 1) stack.pop()
   refresh()
@@ -306,6 +275,7 @@ async function startGame(id) {
     const onDone = (won) => {
       if (won && !data.won.includes(id)) data.won.push(id)
       ride = null
+    world?.resetPose()
       save()
       sync()
       updateQuick?.()
@@ -338,7 +308,7 @@ async function startGame(id) {
           if (!data.won.includes(id)) data.won.push(id)
           save()
         }
-        updateQuick?.();irisWipe(sync)
+      world?.resetPose();updateQuick?.();irisWipe(sync)
       },
       (gid) => {
         data.recent = [gid, ...data.recent.filter((g) => g !== gid)].slice(0, activities.length)
@@ -348,42 +318,6 @@ async function startGame(id) {
   })
 }
 app.onchange = (e) => {
-  if (e.target.dataset.dress || e.target.dataset.tint !== undefined) {
-    const { dress, tint } = e.target.dataset
-    if (tint !== undefined) opt.avatar.tint[Number(tint)] = parseInt(e.target.value.slice(1), 16)
-    else opt.avatar[dress] = Number(e.target.value)
-    if (dress === 'suit') {
-      opt.avatar.tint = [...outfits[opt.avatar.suit]]
-      app
-        .querySelectorAll('[data-tint]')
-        .forEach((el, i) => (el.value = '#' + opt.avatar.tint[i].toString(16).padStart(6, '0')))
-    }
-    // Keep mutually-exclusive headwear/hood/gender options coherent so every click visibly updates the avatar
-    if (dress === 'gender' && opt.avatar.gender === 0 && opt.avatar.hat >= 4) {
-      opt.avatar.hat = 0
-      const el = app.querySelector('[data-dress="hat"]')
-      if (el) el.value = '0'
-    } else if (dress === 'hat' && opt.avatar.hat > 0) {
-      if (opt.avatar.hood === 1) {
-        opt.avatar.hood = 0
-        const el = app.querySelector('[data-dress="hood"]')
-        if (el) el.value = '0'
-      }
-      if (opt.avatar.hat >= 4 && opt.avatar.hat <= 6 && opt.avatar.gender === 0) {
-        opt.avatar.gender = 1
-        const el = app.querySelector('[data-dress="gender"]')
-        if (el) el.value = '1'
-      }
-    } else if (dress === 'hood' && opt.avatar.hood === 1 && opt.avatar.hat > 0) {
-      opt.avatar.hat = 0
-      const el = app.querySelector('[data-dress="hat"]')
-      if (el) el.value = '0'
-    }
-    world.customize(opt.avatar)
-    renderAvatar()
-    save()
-    return
-  }
   const k = e.target.dataset.opt
   if (!k || !(k in defaults)) return
   opt[k] = typeof opt[k] === 'string' ? e.target.value : Number(e.target.value)
@@ -392,68 +326,9 @@ app.onchange = (e) => {
   save()
   if (k === 'lang') refresh()
 }
-addEventListener('resize', () => {
-  if (screen() === 'avatar')
-    requestAnimationFrame(() => {
-      if (screen() === 'avatar') renderAvatar()
-    })
-})
-app.oninput = (e) => {
-  if (e.target.id === 'spin') {
-    avatarYaw = Number(e.target.value)
-    world.portrait(avatarYaw, avatarPitch, avatarZoom)
-  }
-}
-// Free 360-degree drag-to-rotate + vertical tilt + wheel zoom on avatar preview
 app.addEventListener('pointerdown', (e) => {
   const id = e.target.closest('[data-game]')?.dataset.game
   if(id&&!activities.find(a=>a.id===id)?.native) warm(id)
-  if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
-    draggingAvatar = true
-    dragX = e.clientX
-    dragY = e.clientY
-    const fit = app.querySelector('.fitting')
-    fit?.classList.add('dragging')
-    try {
-      e.target.setPointerCapture?.(e.pointerId)
-    } catch {}
-  }
-})
-addEventListener('pointermove', (e) => {
-  if (!draggingAvatar || screen() !== 'avatar') return
-  const dx = e.clientX - dragX
-  const dy = e.clientY - dragY
-  dragX = e.clientX
-  dragY = e.clientY
-  avatarYaw = ((((avatarYaw + dx * 0.72 + 180) % 360) + 360) % 360) - 180
-  avatarPitch = Math.max(-24, Math.min(28, avatarPitch + dy * 0.25))
-  renderAvatar()
-})
-const stopAvatarDrag = () => {
-  if (!draggingAvatar) return
-  draggingAvatar = false
-  app.querySelector('.fitting')?.classList.remove('dragging')
-}
-addEventListener('pointerup', stopAvatarDrag)
-addEventListener('pointercancel', stopAvatarDrag)
-app.addEventListener(
-  'wheel',
-  (e) => {
-    if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
-      e.preventDefault()
-      avatarZoom = Math.max(0.76, Math.min(1.26, avatarZoom - e.deltaY * 0.0008))
-      renderAvatar()
-    }
-  },
-  { passive: false },
-)
-app.addEventListener('dblclick', (e) => {
-  if (screen() === 'avatar' && !e.target.closest('article.avatar')) {
-    avatarYaw = 0
-    avatarPitch = 0
-    avatarZoom = 1
-    renderAvatar()
-  }
 })
 app.onpointerover = app.onfocusin = (e) => {
   const id = e.target.closest('[data-game]')?.dataset.game
@@ -462,6 +337,7 @@ app.onpointerover = app.onfocusin = (e) => {
 app.onclick = (e) => {
   const b = e.target.closest('button')
   if (!b || playing()) return
+  if(b.hasAttribute('data-layout'))return editControls(opt.lang,b)
   if(b.dataset.torch&&(!world.inWater||world.airTravel)&&!world.onWheel){world.fire.toggle();back();return}
   if (screen() === 'title' && !history.state?.world) history.pushState({ world: true }, '')
   for(const k of ['season','weather'])if(b.dataset[k]){
@@ -506,30 +382,8 @@ app.onclick = (e) => {
         : document.documentElement.requestFullscreen()
       ).catch(() => {})
       break
-    case 'random-avatar':
-      opt.avatar = randomAppearance()
-      world?.customize(opt.avatar)
-      save()
-      refresh()
-      break
-    case 'reset-avatar':
-      opt.avatar = appearance({})
-      world?.customize(opt.avatar)
-      save()
-      refresh()
-      break
-    case 'cancel-avatar':
-      if (avatarBackup && world) {
-        opt.avatar = { ...avatarBackup, tint: [...avatarBackup.tint] }
-        world.customize(opt.avatar)
-        save()
-      }
-      avatarBackup = null
-      back()
-      break
     case 'close':
     case 'cancel':
-      if(k==='close'&&screen()==='avatar'){avatarBackup=null;back();save();break}
       back()
       break
     case 'yes':
@@ -584,6 +438,7 @@ async function special(id){
   const side=['ketapel','pletokan'].includes(id)
   const mod=await (id==='pletokan'?import('./pletokan/session.js'):side?import('./expansion.js'):id==='speedboat'?import('./adventures/speedboat/session.js'):import('./bedroom.js'))
   const done=won=>{
+  if(active)world.resetPose()
    if(id==='bedroom'&&active)world.leaveRoom()
    ride=null
    if(won==="portal"){save();open("portal");return}
@@ -591,7 +446,7 @@ async function special(id){
    save();sync();updateQuick?.()
   }
   const sceneOpt={...opt,timeOfDay:active?world.period():opt.timeOfDay,fromQuick:screen()==='quick'}
-  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done,config=>{opt.avatar=appearance(config);world?.customize(opt.avatar);save()})
+  ride=side?await mod.start(id,sceneOpt,done):id==='speedboat'?mod.speedboat(sceneOpt,done):await mod.bedroom(data,save,done)
   if(side||id==='speedboat'){data.recent=[id,...data.recent.filter(g=>g!==id)].slice(0,activities.length);save()}
  }catch(e){failed=()=>special(id);open('error')}
  finally{
@@ -615,7 +470,7 @@ async function begin(k) {
      shown=Math.min(goal,shown+delta*Math.max(76,(goal-shown)*8))
      if(goal===100&&shown>99.4)shown=100
      box.querySelector('.trail i').style.width=shown+'%'
-     box.querySelector('small').textContent=Math.floor(shown)+'%'
+    box.querySelector('.trail').setAttribute('aria-valuenow',Math.floor(shown))
      if(shown<100)requestAnimationFrame(drawBar)
     }
     requestAnimationFrame(drawBar)
@@ -662,6 +517,7 @@ async function begin(k) {
   }
 }
 addEventListener('keydown', (e) => {
+  if(document.querySelector('dialog.layoutEditor'))return
   if (e.key === 'Escape' && !e.repeat) {
     e.preventDefault()
     back()

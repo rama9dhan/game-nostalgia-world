@@ -77,8 +77,9 @@ export function yard(parent,block,obstacle,floorY,effect,free){
     o.layers.mask=parent.layers.mask
     if(!o.isMesh)return
     o.castShadow=!o.material.transparent;o.receiveShadow=true
+   if(path==='telepon'&&o.name!=='Wire'&&o.name!=='Receiver')o.userData.snow=3
     if(o.material.map)o.material.map.anisotropy=8
-    if(o.name==='Hood'){o.material.depthWrite=false;o.material.side=T.DoubleSide;o.renderOrder=2}
+   if(o.name==='Hood'){o.material.depthWrite=false;o.material.side=T.DoubleSide;o.renderOrder=2;o.userData.snow=3}
    if(path==='sapu'){
     o.material.customProgramCacheKey=()=> 'flex25'
     o.material.onBeforeCompile=s=>{

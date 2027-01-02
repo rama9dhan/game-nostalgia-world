@@ -1,3 +1,4 @@
+import * as T from 'three'
 import {badge,finishToys} from './craft.js'
 import {
   group,
@@ -31,6 +32,53 @@ import {
 import { plant } from './land.js'
 import { games } from './registry.js'
 const colors = [red, teal, yellow, blue, 0xf98746]
+
+// Reproject the same painted WebP sprites that the arcade uses onto real glass
+// and turned wood. Each family needs only one texture and one draw call.
+function toySet(g,marbles,slots){
+  const map=new T.TextureLoader().load(marbles?'/legacy/assets/klr/marbles.webp':'/legacy/assets/gs/gs_skins.webp')
+  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  const material=new T.MeshPhysicalMaterial({map,roughness:marbles?.095:.33,metalness:marbles?.03:.07,
+    clearcoat:marbles?1:.58,clearcoatRoughness:.1,envMapIntensity:1.12})
+  const model=marbles?new T.SphereGeometry(1,26,18):new T.LatheGeometry([
+    [0,.047],[.069,.094],[.124,.179],[.159,.246],[.176,.309],[.175,.351],
+    [.147,.397],[.098,.424],[.041,.437],[.042,.473],[.064,.482],[.06,.527],[0,.533]
+  ].map(([r,y])=>new T.Vector2(r,y)),36)
+  // Use a single atlas offset per instance with the UVs mirrored around each toy.
+  const offsets=[]
+  const uv=model.attributes.uv,p=model.attributes.position
+  for(let i=0;i<uv.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    if(marbles)uv.setXY(i,.093*x,.192*y)
+    else{
+      const angle=Math.atan2(z,x)
+      uv.setXY(i,.05*Math.sin(angle),.777*(y-.289))
+    }
+  }
+  material.onBeforeCompile=s=>{
+    s.vertexShader='attribute vec2 cell27;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv+=cell27;')
+    if(marbles)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+      float gleam=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+      outgoingLight+=vec3(.22,.39,.48)*gleam+diffuseColor.rgb*.094;
+      #include <opaque_fragment>`)
+  }
+  material.customProgramCacheKey=()=>marbles?'glass27':'wood27'
+  const toys=new T.InstancedMesh(model,material,slots.length)
+  const m=new T.Object3D()
+  slots.forEach(([x,z,,,tilt],i)=>{
+    const r=marbles?(i===9?.129:.096):1
+    m.position.set(x,marbles?r+.012:.013,z)
+    m.scale.setScalar(r);m.rotation.set(0,0,marbles?i*1.97:tilt)
+    m.updateMatrix();toys.setMatrixAt(i,m.matrix)
+    if(marbles)offsets.push((i%4+.5)/4,i%8<4?.765:.262)
+    else{
+      offsets.push(([3,1,4][i]+.5)/6,.519)
+      cyl(g,0xbfcbd8,x,.055,z,.029,.11,.44,12)
+    }
+  })
+  model.setAttribute('cell27',new T.InstancedBufferAttribute(new Float32Array(offsets),2))
+  toys.castShadow=toys.receiveShadow=true;g.add(toys)
+}
 function stand(g, x, y, z, w, d) {
   for(let j=-2;j<=2;j++) box(g,j%2?wood:0x9e5736,x,y,z+j*d/5,w,.11,d/5-.004,.046).userData.tile=1
   for(const i of [-1,1]){
@@ -151,23 +199,11 @@ function spot(scene, { id, x, z, title }, block) {
       // Authentic Kelereng arena: crisp white chalk ring + inner target circle + glossy swirled glass marbles + shooter gundu + tin can!
       hoop(g, white, 0, 0.024, 0, 1.22, 0.042)
       hoop(g, 0xfff0c8, 0, 0.022, 0, 0.48, 0.022)
-      const marbleColors = [0x1e88e5, 0xe53935, 0x43a047, 0xfbc02d, 0x00acc1, 0x8e24aa, 0xf4511e, 0x26a69a, 0x3949ab]
       const marbleSpots = [
         [0, 0], [0.22, 0.12], [-0.22, 0.1], [0.14, -0.22], [-0.18, -0.2],
         [0.42, -0.04], [-0.4, 0.24], [0.06, 0.36], [-0.08, -0.42],
       ]
-      for (let i = 0; i < marbleSpots.length; i++) {
-        const [mx, mz] = marbleSpots[i]
-        const mc = marbleColors[i % marbleColors.length]
-        // Glossy glass marble + inner cat's-eye swirl + crisp top specular dot
-        ball(g, mc, mx, 0.095, mz, 0.185, 0.185, 0.185, 12)
-        ball(g, 0xffffff, mx + 0.025, 0.11, mz - 0.015, 0.11, 0.055, 0.09, 8)
-        ball(g, white, mx - 0.036, 0.165, mz + 0.036, 0.048, 0.048, 0.048, 8)
-      }
-      // Larger prized shooter marble ("gundu") poised at front edge of chalk circle
-      ball(g, 0x00bcd4, 0.0, 0.12, 1.04, 0.24, 0.24, 0.24, 14)
-      ball(g, 0xffe082, 0.02, 0.13, 1.03, 0.14, 0.07, 0.12, 8)
-      ball(g, white, -0.05, 0.21, 1.09, 0.058, 0.058, 0.058, 8)
+    toySet(g,true,[...marbleSpots,[0,1.04]])
       // Vintage tin jar holding spare marbles beside the ring
       cyl(g, red, -1.06, 0.16, 0.72, 0.26, 0.32, 1, 12)
       cyl(g, yellow, -1.06, 0.16, 0.72, 0.27, 0.11, 1, 12)
@@ -181,22 +217,7 @@ function spot(scene, { id, x, z, title }, block) {
         [0.04, -0.18, blue, white, -0.1],
         [0.5, 0.22, teal, 0xffc857, 0.2],
       ]
-      for (const [gx, gz, colA, colB, tilt] of gasingSpots) {
-        const top = group(g, gx, 0.02, gz)
-        top.rotation.z = tilt
-        // Steel spinning pin (paku gasing)
-        cyl(top, 0xcfd8dc, 0, 0.055, 0, 0.045, 0.11, 0.2, 10)
-        // Lower tapered hardwood body
-        cyl(top, wood, 0, 0.18, 0, 0.26, 0.16, 0.42, 14)
-        // Wide painted belly with decorative racing stripe
-        cyl(top, colA, 0, 0.31, 0, 0.34, 0.12, 1.05, 14)
-        cyl(top, colB, 0, 0.31, 0, 0.352, 0.036, 1.02, 14)
-        // Upper shoulder taper
-        cyl(top, light, 0, 0.41, 0, 0.28, 0.09, 0.55, 14)
-        // Top knob/stem (kepala gasing)
-        cyl(top, dark, 0, 0.5, 0, 0.09, 0.11, 1.15, 12)
-        ball(top, colA, 0, 0.56, 0, 0.095, 0.06, 0.095, 10)
-      }
+    toySet(g,false,gasingSpots)
       // Coiled hemp launching string (tali gasing) beside the circle
       hoop(g, 0xd9be8c, 0.92, 0.035, 0.72, 0.21, 0.026)
       hoop(g, 0xc7a872, 0.92, 0.06, 0.72, 0.15, 0.022)

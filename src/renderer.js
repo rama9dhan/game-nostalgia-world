@@ -19,10 +19,17 @@ export async function warmScene(renderer,scene,cam,pass,report){
      if(m.uniforms)for(const u of Object.values(m.uniforms))add(u.value)
    }
  })
+  // Decode streamed HTML images in small groups while the loading UI is live.
+  const decode=[]
+  for(const tex of upload)if(tex.image?.decode){
+    decode.push(tex.image.decode().catch(()=>{}))
+    if(decode.length===10){await Promise.all(decode);decode.length=0;await frame()}
+  }
+  if(decode.length)await Promise.all(decode)
  let i=0,stamp=performance.now()
  for(const tex of upload){
    renderer.initTexture(tex);i++
-   if(i%14===0||performance.now()-stamp>7){report(90+4*i/upload.size);await frame();stamp=performance.now()}
+   if(i%12===0||performance.now()-stamp>6){report(90+4*i/upload.size);await frame();stamp=performance.now()}
  }
  const compile=async (root,view)=>{
    if(renderer.compileAsync){
@@ -119,6 +126,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
       uniforms: {
         tDiffuse: { value: target.texture },
         radiant:{value:bloomTarget.texture},hour:{value:new T.Vector2()},
+      solar:{value:new T.Vector3()},
         sceneDepth:{value:target.depthTexture},clipRange:{value:new T.Vector2(cam.near,cam.far)},
         uTexel: { value: new T.Vector2(1 / 1280, 1 / 720) },
         uStrength: { value: 1.0 },
@@ -133,6 +141,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
       fragmentShader: `varying vec2 vUv;
         uniform sampler2D tDiffuse,sceneDepth,radiant;
         uniform vec2 hour;
+    uniform vec3 solar;
         uniform vec2 clipRange;
         float eyeDepth(vec2 p){
           float z=texture2D(sceneDepth,p).r;
@@ -183,7 +192,7 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
             vec3 outer=textureLod(radiant,vUv,2.3).rgb;
             vec3 veil=mix(inner,outer,.42);
             if(uStrength>.9)veil=mix(veil,textureLod(radiant,vUv,3.95).rgb,.17);
-            col+=veil*vec3(1.04,1.,.955)*(.081+.091*sunset+.184*night);
+      col+=veil*mix(vec3(1.04,1.,.955),vec3(1.19,.94,.71),night)*(.081+.093*sunset+.204*night);
           }
 
           // Paired depth taps reject planar slopes and distant silhouettes.
@@ -198,9 +207,12 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
               float concavity=max(0.,l+r-.002*depth);
               ao+=smoothstep(.003,.13,concavity)*(1.-smoothstep(.18,.45,max(abs(l),abs(r))));
             }
-            col*=1.-.079*ao*(1.-smoothstep(19.,34.,depth));
+      col*=1.-vec3(.139,.155,.164)*min(ao,2.7)*(1.-smoothstep(19.,34.,depth));
           }
-          float lightness=dot(col,vec3(.2126,.7152,.0722));
+    float air=smoothstep(28.,94.,depth)*(1.-smoothstep(.89,.999,depth/clipRange.y));
+    col=mix(col,mix(vec3(dot(col,vec3(.23,.67,.1))),vec3(.52,.76,.87),.22),air*.19*(1.-night*.69));
+    col+=vec3(.159,.073,.019)*sunset*solar.z*exp(-3.9*length((vUv-solar.xy)*vec2(uTexel.y/uTexel.x,1.)));
+    float lightness=dot(col,vec3(.2126,.7152,.0722));
           float key=smoothstep(.045,.76,lightness);
           vec3 shade=mix(vec3(.968,1.006,1.068),vec3(.94,1.012,1.089),night);
           col*=mix(shade,vec3(1.047,1.009,.965),key);
@@ -323,6 +335,11 @@ export function createPass(renderer, scene, cam, actors, getQuality = () => 'mid
 
         const night=T.MathUtils.smoothstep(scene.userData.night||0,.22,1)
         postMat.uniforms.hour.value.set(night,scene.userData.dusk||0)
+    const solar=postMat.uniforms.solar.value
+    if(scene.userData.keyAxis){
+      solar.copy(scene.userData.keyAxis).multiplyScalar(50).add(cam.position).project(cam)
+      solar.set(.5+.5*solar.x,.5+.5*solar.y,solar.z<1?1:0)
+    }
         if(postMat.uniforms.uStrength.value>.7){
           bloomTarget.setSize(Math.max(1,Math.ceil(w/4)),Math.max(1,Math.ceil(h/4)))
           bright.uniforms.pixel.value.set(1/w,1/h)

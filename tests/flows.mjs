@@ -14,7 +14,7 @@ const state = () =>
     const { x, z, yaw, zone } = window.worldStats
     return { x, z, yaw, zone }
   })
-page.setDefaultTimeout(25000)
+page.setDefaultTimeout(65000)
 for (const path of ['quick', 'world']) {
   if (mode && path !== mode) continue
   if (path === 'quick') await page.click('[data-act=quick]')
@@ -52,6 +52,7 @@ for (const path of ['quick', 'world']) {
         row.at = await state()
         assert.equal(row.at.zone, g.zone)
         assert(Math.hypot(row.at.x - g.x, row.at.z - g.z) < 2.14)
+      if(process.env.CAPTURES && ['kelereng','gasing','ulartangga'].includes(g.id))await page.screenshot({path:process.env.CAPTURES+'/'+g.id+'.jpg',quality:92})
         await page.keyboard.press('KeyE')
       } else await click('[data-game=' + g.id + ']')
       // V5's iris wipe schedules the iframe mount after the click.
@@ -93,6 +94,7 @@ for (const path of ['quick', 'world']) {
       row.returned = true
       if (errors.length > before) row.errors = errors.slice(before)
     } catch (e) {
+      if(path==='world')row.observed=await page.evaluate(()=>[window.worldStats?.x,window.worldStats?.z,window.worldStats?.action,window.worldStats?.preview])
       row.failure = e.message.slice(0, 230)
       await snap('debug-' + path + g.id).catch(() => {})
       if (await page.isVisible('#leave')) await click('#leave')

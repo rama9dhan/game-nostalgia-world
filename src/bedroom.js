@@ -1,15 +1,14 @@
 import {skyPaper,playroom} from './room26.js'
 import {tr} from './island-language.js'
 import {records} from './storage.js'
-import {outfits,appearance,complexions,hairColors} from './wardrobe.js'
-import {createElement,Bed,Monitor,DoorOpen,Shirt,BookOpen,Fan,Image as Photo,Footprints} from 'lucide'
+import {createElement,Bed,Monitor,DoorOpen,BookOpen,Fan,Image as Photo,Footprints} from 'lucide'
 import {decor} from './decor.js'
 import {album,links} from './personal.js'
 import * as T from 'three'
 import {prepare,interior,model,slab,mesh,tex,disposeScene} from './village.js'
 import {playerActor} from './player.js'
 import {gallery} from './smartphone.js'
-export async function bedroom(data,save,done,wear=()=>{}){
+export async function bedroom(data,save,done){
  await prepare(interior)
  const opt=data.options
  const el=document.createElement('section')
@@ -29,7 +28,9 @@ export async function bedroom(data,save,done,wear=()=>{}){
  warm.position.set(-1.54,2.54,-2.05);warm.target.position.set(.2,0,.74)
  warm.castShadow=true;warm.shadow.mapSize.set(1024,1024);warm.shadow.normalBias=.01
  scene.add(warm,warm.target)
- lamp.position.set(.66,1.32,-1.2)
+ const crt=new T.PointLight(0x83ddff,1.1,1.9),bounce=new T.PointLight(0xffb36b,1,3)
+ crt.position.set(1.08,1.16,-1.38);bounce.position.set(.54,.53,1.05)
+ scene.add(crt,bounce);lamp.position.set(.44,1.19,-1.61)
  scene.add(sun,lamp,hemi)
  function light(){
   const night=opt.timeOfDay==='night',gold=opt.timeOfDay==='evening'
@@ -50,6 +51,7 @@ export async function bedroom(data,save,done,wear=()=>{}){
   hemi.intensity=night?.56:1.52;sun.intensity=night?.36:gold?1.25:1.68
   sun.color.setHex(night?0x7ba9ff:gold?0xffa05c:0xffe1a6)
   lamp.intensity=night?4.8:1.28;warm.intensity=night?1.6:gold?10.4:7.1
+  crt.intensity=night?1.36:.16;bounce.intensity=night?1.82:.22
  }
  light()
  const tile=tex((c,w,h)=>{
@@ -74,7 +76,7 @@ const paper=skyPaper()
  slab(scene,paper,-3,1.67,0,.14,3.36,4.8)
  for(const x of [-2.92,0,2.93])slab(scene,dark,x,1.7,-2.22,.17,3.45,.2)
  slab(scene,dark,0,3.31,-2.18,6.15,.22,.26)
- const view=new T.TextureLoader().load('/hills-day.webp')
+ const view=await new T.TextureLoader().loadAsync('/hills-day.webp').catch(()=>new T.Texture())
  view.colorSpace=T.SRGBColorSpace;view.repeat.set(.38,.65)
  const windowMat=new T.MeshBasicMaterial({map:view,color:opt.timeOfDay==='night'?0x587cab:0xffe0a4})
  for(let i=0;i<10;i++){
@@ -101,18 +103,7 @@ const paper=skyPaper()
  for(const x of [-2.5,-1.5,-.5])slab(scene,dark,x,2.03,-2.18,.078,1.78,.08)
  for(const y of [1.17,2.05,2.87])slab(scene,wood,-1.5,y,-2.14,2.18,.086,.14)
  for(const x of [-2.73,-.26])for(let j=0;j<11;j++)slab(scene,wood,x,1.31+j*.14,-2.12,.38,.13,.065).rotation.x=-.25
- model(scene,'Bed_Single',-1.97,0,-.19,1.4,.88,2.52)
- for(const z of [-1.41,1.03]){
-  const high=z<0?1.19:.78
-  for(const x of [-2.64,-1.3]){
-   slab(scene,wood,x,high/2,z,.113,high,.113)
-   mesh(scene,new T.SphereGeometry(.081,16,12),wood,x,high,z)
-  }
-  slab(scene,wood,-1.97,high-.158,z,1.36,.27,.107)
-  slab(scene,dark,-1.97,.336,z,1.38,.129,.122)
- }
- slab(scene,0xfff3d7,-1.97,.52,-.19,1.316,.18,2.28,.086)
- slab(scene,0xffe6c9,-1.97,.66,-.96,.88,.14,.42,.066)
+ model(scene,'Bed_Single',-1.97,0,-.19,1.4,1.18,2.52)
  const quilt=new T.MeshStandardMaterial({map:tex((c,w,h)=>{
   for(let j=0;j<10;j++)for(let i=0;i<8;i++){
    const x=i*64,y=j*64
@@ -121,10 +112,11 @@ const paper=skyPaper()
    c.fillStyle='#fff7df26';for(let k=0;k<64;k+=3)c.fillRect(x+k,y,1,64)
   }
  },512,640)})
- const duvet=mesh(scene,new T.BoxGeometry(1.35,.058,1.56,38,1,32),quilt,-1.97,.641,.19)
+ const duvet=mesh(scene,new T.BoxGeometry(1.35,.058,1.56,38,1,32),quilt,-1.97,.663,.19)
  const surface=duvet.geometry.attributes.position
  const flat=surface.array.slice()
  function tuck(f){
+  duvet.visible=f>.018
   // The sides stay sewn to the mattress while the centre rises to cover the sleeper.
   for(let i=0;i<surface.count;i++){
    const x=flat[3*i],z=flat[3*i+2]
@@ -157,16 +149,13 @@ const paper=skyPaper()
  const motes=new T.Points(dust,new T.PointsMaterial({size:.011,color:0xffe991,transparent:true,opacity:.63,depthWrite:false}))
  beams.add(motes)
  model(scene,'furniture-kit__desk',1.05,0,-1.66,1.92,.78,.84)
- model(scene,'furniture-kit__computerScreen',1.08,.785,-1.84,.63,.45,.24)
- slab(scene,0xe4d4ad,1.08,1.08,-1.98,.596,.42,.425,.061)
- slab(scene,0xd2c09e,1.08,.812,-1.68,.42,.065,.31,.022)
+ model(scene,'furniture-kit__computerScreen',1.08,.785,-1.801,.758,.586,.592)
  slab(scene,0xe8dcbd,.415,.368,-1.59,.343,.71,.673,.031)
  for(let i=0;i<2;i++)slab(scene,0x73654e,.415,.59-.09*i,-1.243,.296,.037,.024)
  for(let i=0;i<9;i++)slab(scene,dark,.299+i*.03,.136,-1.24,.008,.093,.008,.001)
  mesh(scene,new T.SphereGeometry(.018,9,8),0x65e59b,.439,.281,-1.219)
  slab(scene,0x2c5770,1.636,.808,-1.367,.3,.013,.243)
  slab(scene,cream,1.652,.836,-1.38,.081,.061,.131,.038)
- slab(scene,wood,1.06,.766,-1.695,2.02,.084,.875)
  slab(scene,wood,1.28,1.788,-2.073,2.01,.067,.385)
  for(let i=0;i<4;i++){
   const rig=new T.Group();scene.add(rig);rig.position.set(.526+i*.466,1.871,-2.045);rig.rotation.y=-.7
@@ -178,13 +167,12 @@ const paper=skyPaper()
    mesh(rig,new T.CylinderGeometry(.03,.03,.048,12),0xffdf90,side*.086,0,z).rotation.z=Math.PI/2
   }
  }
- slab(scene,0xede7cb,1.08,1.081,-1.71,.72,.506,.382)
  const screen=new T.MeshBasicMaterial({map:tex((c,w,h)=>{
   const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#194772');g.addColorStop(1,'#40b9a8');c.fillStyle=g;c.fillRect(0,0,w,h)
   c.fillStyle='white';c.font='bold 58px Arial';c.fillText('NostalgiaNet',127,154)
   for(let i=0;i<4;i++)c.fillRect(20,20+i*54,36,32)
  })})
- mesh(scene,new T.PlaneGeometry(.624,.394),screen,1.08,1.08,-1.51)
+ mesh(scene,new T.PlaneGeometry(.508,.344),screen,1.016,1.114,-1.497)
  for(const x of [.625,1.54]){
   slab(scene,0x473533,x,.96,-1.62,.145,.35,.177)
   mesh(scene,new T.CircleGeometry(.05,14),0xeeda9c,x,.948,-1.526)
@@ -194,17 +182,17 @@ const paper=skyPaper()
  model(scene,'Light_Desk',.28,.78,-1.72,.34,.51,.4)
 model(scene,'arcadeseat',1.05,0,-.69,.686,1.244,.664,Math.PI)
  model(scene,'Bookshelf',2.5,0,-1.87,.86,1.98,.52)
- for(const y of [.17,.62,1.05,1.46])for(let j=0;j<7;j++)
-  slab(scene,[0xa23523,0xffdc85,0x296f6c,0x33457a][j%4],2.19+.102*j,y+.155,-1.664,.094,.27+.081*Math.sin(j),.24)
  for(const x of [2.25,2.53,2.78]){
   slab(scene,dark,x,2,-1.83,.142,.046,.14)
   mesh(scene,new T.CylinderGeometry(.111,.027,.247,12),0xefad2b,x,2.143,-1.83)
  }
  const sideWall=new T.Group(),frontWall=new T.Group(),doorway=new T.Group(),leaf=new T.Group()
  scene.add(sideWall,frontWall,doorway)
- slab(sideWall,paper,3,1.67,-.82,.13,3.34,3.16)
- slab(sideWall,0x71bcdd,3,1.67,2.17,.13,3.34,.46)
- slab(sideWall,0x71bcdd,3,2.82,1.35,.13,1.05,1.24)
+ // Project wallpaper in wall coordinates so panels share one star grid.
+ for(const [z,y,h,d] of [[-.82,1.67,3.34,3.16],[2.17,1.67,3.34,.46],[1.35,2.825,1.03,1.24]]){
+   const wall=slab(sideWall,paper,3,y,z,.13,h,d),a=wall.geometry.attributes
+   for(let i=0;i<a.position.count;i++)a.uv.setXY(i,(z+a.position.getZ(i)+2.4)/4.8,(y+a.position.getY(i))/3.34)
+ }
  slab(frontWall,paper,0,1.68,2.43,6,3.36,.11)
 for(let i=0;i<5;i++){
  const a=new T.Group();frontWall.add(a)
@@ -230,13 +218,22 @@ for(let i=0;i<5;i++){
  mesh(leaf,new T.SphereGeometry(.069,14,9),0xf4c060,-1.018,1.043,.108)
  const magic=new T.Group();scene.add(magic)
 magic.position.set(2.815,0,-.018);magic.rotation.y=-Math.PI/2
-playroom(scene,magic)
+ playroom(scene)
  for(const s of [-1,1])slab(magic,0x157974,s*.507,1.09,0,.097,2.18,.18)
  slab(magic,0x4ae2d2,0,2.174,0,1.133,.125,.18)
  slab(magic,0x28a49f,0,1.083,-.03,.974,2.08,.114)
- for(const h of [.545,1.564])slab(magic,0x258587,0,h,.037,.829,.89,.02)
  mesh(magic,new T.SphereGeometry(.064,20,12),0xffbc49,.35,1.011,.124)
  const room=decor(scene)
+ const fades=[]
+ function curtain(root,edge,side){
+   const items=[]
+   root.traverse(o=>{if(!o.isMesh)return
+     const m=o.material=o.material.clone()
+     m.transparent=true;items.push([m,m.opacity])
+   })
+   fades.push({root,edge,side,items})
+ }
+ curtain(frontWall,0,0);curtain(sideWall,0,1);curtain(doorway,.08,1);curtain(magic,.08,1)
  let chosen=0,notice=0
  const photos=album(room.frames,r.domElement,cam,i=>{
   if(phase==='walk'){chosen=i;near='poster';use()}
@@ -254,8 +251,8 @@ playroom(scene,magic)
  }
  const controller=new AbortController(),on=(key,f)=>addEventListener(key,f,{signal:controller.signal})
  on('resize',resize);resize()
- const targets={portal:[2.227,.135],exit:[2.39,1.34],closet:[-1,1.72],sleep:[-1.04,.162],pc:[1.05,-.1],comics:[1.878,-.573],fan:[-1,.95],poster:[-.88,.79]}
- const names={portal:opt.lang==='en'?'Magic Door':'Pintu Ajaib',exit:'Ke kampung',closet:'Ganti outfit',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
+ const targets={portal:[2.227,.135],exit:[2.39,1.34],sleep:[-1.04,.162],pc:[1.05,-.1],comics:[1.878,-.573],fan:[-1,.95],poster:[-.88,.79]}
+ const names={portal:opt.lang==='en'?'Magic Door':'Pintu Ajaib',exit:'Ke kampung',sleep:'Tidur & Simpan',pc:'Buka komputer',fan:'Ubah kipas',comics:'Baca komik',poster:'Ganti poster'}
  function say(msg){q('header strong').textContent=msg;notice=4}
  function toolbar(){
   q('header strong').textContent='Rumahku　•　Hari '+data.day
@@ -274,15 +271,6 @@ playroom(scene,magic)
    panel.id='readable'
    if(near==='poster') photos.edit(panel,chosen)
    else panel.innerHTML='<small>KOMIK KAMPUNG · EDISI 03</small><h2>Si Oren ikut lomba</h2><p>Bel berbunyi. Bima mengayuh sekuat tenaga, tetapi si oren sudah duduk di garis finis. Rupanya ada jalan pintas di bawah pagar!</p>'+'<button data-dismiss>Tutup</button>'
-   el.append(panel);return
-  }
-  if(near==='closet'){
-   phase='inspect';ctl.hidden=true
-   const panel=document.createElement('aside')
-   panel.id='readable'
-   const tones=(colors,key,title,selected)=>'<div class="tones">'+title+colors.map((c,i)=>'<button aria-label="'+title+' '+(i+1)+'" data-'+key+'="'+i+'" aria-pressed="'+(selected===i)+'" style="background:#'+c.toString(16).padStart(6,'0')+'"></button>').join('')+'</div>'
-   const labels=['Nostalgia','Merah putih','Rimba','Langit','Jeruk','Mawar']
-   panel.innerHTML='<h2>Lemari pakaian</h2><div class="looks">'+outfits.map((colors,i)=>'<button data-look="'+i+'" aria-pressed="'+(opt.avatar.suit===i)+'"><i style="background:linear-gradient(145deg,'+colors.map(v=>'#'+v.toString(16).padStart(6,'0')).join(',')+')">'+createElement(Shirt).outerHTML+'</i>'+labels[i]+'</button>').join('')+'</div>'+tones(hairColors,'hair','Rambut',opt.avatar.hairColor)+tones(complexions,'skin','Kulit',opt.avatar.skin)+'<button data-dismiss>Selesai</button>'
    el.append(panel);return
   }
   phase=near;ctl.hidden=true
@@ -342,7 +330,7 @@ if(dest){
    if(d>.06){
     const rate=Math.min(dt*2,d)/d
     const u=T.MathUtils.clamp(pos.x+x*rate,-1.05,2.61),v=T.MathUtils.clamp(pos.z+z*rate,-.71,2.07)
-    const free=(x,z)=>!(x>2.422&&z<.747)&&!(x>2.025&&z<-.343)&&!(Math.abs(x-1.05)<.51&&z<-.17)&&!(x>1.67&&x<2.19&&z<-.67)
+    const free=(x,z)=>!(x<-.245&&z>1.792)&&!(x>2.422&&z<.747)&&!(x>2.025&&z<-.343)&&!(Math.abs(x-1.05)<.51&&z<-.17)&&!(x>1.67&&x<2.19&&z<-.67)
     if(free(u,pos.z))pos.x=u
     if(free(pos.x,v))pos.z=v
    }
@@ -351,18 +339,18 @@ if(dest){
    const action=q('[data-use]')
    if(action.dataset.target!==(near||'walk')){
     action.dataset.target=near||'walk'
-    action.innerHTML=createElement(({portal:DoorOpen,exit:DoorOpen,closet:Shirt,sleep:Bed,pc:Monitor,comics:BookOpen,fan:Fan,poster:Photo})[near]||Footprints).outerHTML
+    action.innerHTML=createElement(({portal:DoorOpen,exit:DoorOpen,sleep:Bed,pc:Monitor,comics:BookOpen,fan:Fan,poster:Photo})[near]||Footprints).outerHTML
     action.setAttribute('aria-label',names[near]||'Dekati perabot')
     ctl.firstChild.textContent=names[near]||''
     action.disabled=!near
    }
     if(dest&&d<.08){use();if(closed)return}
   }else if(phase==='exit'){
-   const k=T.MathUtils.smoothstep(time,.18,1.12)
-   leaf.rotation.y=1.42*T.MathUtils.smoothstep(time,0,.66)
-   pos.set(2.37+k*.55,0,1.34)
-   hero.animate(t,dt,time<.27?0:1.28,Math.PI/2)
-   q('.curtain').style.opacity=T.MathUtils.smoothstep(time,.58,.96)
+   const k=T.MathUtils.smoothstep(time,.6,1.19)
+   leaf.rotation.y=-1.55*T.MathUtils.smoothstep(time,0,.55)
+   pos.set(2.37+k*.69,0,1.34)
+   hero.animate(t,dt,time<.6?0:1.28,Math.PI/2)
+   q('.curtain').style.opacity=T.MathUtils.smoothstep(time,.83,1.16)
    if(time>1.31){finish();return}
   }else if(phase==='pc'){
    pos.set(1.05,-.117,-.605);hero.animate(t,dt,0,Math.PI,{sit:true,item:true})
@@ -386,11 +374,12 @@ if(dest){
   beams.visible=opt.timeOfDay!=='night';motes.position.y=.051*Math.sin(performance.now()*.00082)
   room.update(cam,dt,pos,phase)
   const side=Math.sin(room.angle),front=Math.cos(room.angle)
-  sideWall.visible=side<.01
-  doorway.visible=side<.72||phase==='exit'
-magic.visible=side<.72
-  frontWall.visible=front<.03
-  if(location.search.includes('stats'))window.roomStats={chair:'arcadeseat',portal:targets.portal,posters:room.frames.length,hair:opt.avatar.hairColor,skin:opt.avatar.skin,near,suit:opt.avatar.suit,phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
+  for(const group of fades){
+    const k=group.root===doorway&&phase==='exit'?1:1-T.MathUtils.smoothstep(group.side?side:front,group.edge-.18,group.edge+.15)
+    group.root.visible=k>.002
+    for(const pair of group.items){pair[0].opacity=pair[1]*k;pair[0].depthWrite=k>.97}
+  }
+  if(location.search.includes('stats'))window.roomStats={chair:'arcadeseat',portal:targets.portal,posters:room.frames.length,near,phase,day:data.day,x:pos.x,z:pos.z,fan:room.fan,angle:room.angle}
   halo.visible=patch.visible=opt.timeOfDay!=='night';r.render(scene,cam);raf=requestAnimationFrame(loop)
  }
  function finish(result=false){
@@ -409,20 +398,15 @@ magic.visible=side<.72
   const d=b.dataset
   if('exit'in d||'dismiss'in d)return back()
   if('return'in d)return stand()
-  if('look'in d||'hair'in d||'skin'in d){
-   const i=Number(d.look)
-   opt.avatar=appearance({...opt.avatar,...('hair'in d?{hairColor:+d.hair}:'skin'in d?{skin:+d.skin}:{suit:i,tint:[...outfits[i]]})})
-   const where=pos.clone(),a=hero.root.rotation.y
-   hero.dispose();hero.root.removeFromParent()
-   hero=playerActor(scene,opt.avatar);hero.contact.visible=false;hero.root.rotation.y=a
-   pos=hero.root.position;pos.copy(where)
-   save();wear(opt.avatar);b.parentNode.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b));return
-  }
   if(d.app)return desktop(d.app)
   if(d.walk==='poster'){near='poster';return use()}
   if(d.walk)dest=d.walk
   if('use'in d)use()
  }
+ room.update(cam,0,pos,phase)
+ if(r.compileAsync)await r.compileAsync(scene,cam).catch(()=>r.compile(scene,cam))
+ else r.compile(scene,cam)
+ r.render(scene,cam);prev=performance.now()
  raf=requestAnimationFrame(loop)
  return {finish,back}
 }

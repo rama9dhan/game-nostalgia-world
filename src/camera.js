@@ -37,11 +37,9 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
   const clampPitch=v=>opt.camera==='pov'?clamp(v,-1.47,1.47):clamp(v,-.76,1.42)
   function clearance(ray,reach){
     let dist=reach
-    for(const b of solids)if(!b.containsPoint(origin)&&ray.intersectBox(b,hit))dist=Math.min(dist,hit.distanceTo(origin)-.25)
-    const crowns=solids.crowns
-    if(crowns)for(let i=0;i<crowns.length;i++){
-      const c=crowns[i]
-      if(!c.containsPoint(origin)&&ray.intersectSphere(c,hit))dist=Math.min(dist,origin.distanceTo(hit)-.14)
+    for(const b of solids){
+      if(b.max.y<1.58||b.min.y>.56||Math.min(b.max.x-b.min.x,b.max.z-b.min.z)<.44||b.containsPoint(origin))continue
+      if(ray.intersectBox(b,hit))dist=Math.min(dist,hit.distanceTo(origin)-.17)
     }
     return dist
   }
@@ -193,7 +191,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     range=ease(range,Math.max(minRange,(cycling?m[0]*.99:m[0])*zoom))
     // Raise a wide establishing shot above the treeline. Manual pitch still
     // reaches both limits. The zoom never writes back to the orbit angles.
-    const wideLift =1.09*T.MathUtils.smoothstep(zoom,1.22,3.98)*Math.max(0,1+Math.min(0,pitch)/.76)
+      const wideLift=.29*T.MathUtils.smoothstep(zoom,1.56,4.4)
     tilt = ease(tilt, 1.51*Math.tanh((m[1]+pitch+wideLift)/1.51))
     height=ease(height,cycling?.76:nearShot?m[2]+.104*(1-T.MathUtils.smoothstep(range,1.2,3.6)):m[2])
         fov = ease(fov,m[3])
@@ -205,7 +203,7 @@ export function cameraRig(cam, hud, opt, solids, save, onPhoto = () => {},floorY
     const clear=clearance(ray,reach)
     // A low planter or narrow post cannot force the lens through the hair.
     const safe=clear<minRange?Math.min(reach,minRange):clear
-    arm=dt<=.001?safe:Math.max(minRange,damp(arm,safe,safe>arm?7:19,dt))
+    arm=dt<=.001?safe:Math.max(minRange,damp(arm,safe,safe>arm?4.4:16,dt))
         cam.position.copy(origin).addScaledVector(dir, arm)
         cam.position.y=Math.max(.28,.28+floorY(cam.position.x,cam.position.z),cam.position.y)
         cam.lookAt(origin)

@@ -6,6 +6,7 @@ import {bilingual,lettering} from './island-language.js'
 import {cabin} from './wheel-ride.js'
 import {samplePorch} from './walkable.js'
 import {terrainY} from './shore.js'
+import {relief27} from './island.js'
 import {slab,mesh,tex} from './village.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -137,14 +138,34 @@ export function assemble(scene, street, obstacle, templates = assets) {
     g.position.set(x,0,z)
     g.rotation.y=angle
     g.scale.set(sx,sy,sz)
-    if ([2,3,6,9,10,11,12].includes(id)) {
+    if ([1,2,3,6,9,10,11,12].includes(id)) {
       g.traverse(o => {
         if(!o.isMesh) return
         const m=o.material=o.material.clone()
+        if(id===1||id===2){
+          // Evaluate the pane mask in model metres, before island placement.
+          const pos=o.geometry.attributes.position,light=new Float32Array(pos.count),v=new T.Vector3()
+          for(let j=0;j<pos.count;j++){
+            v.fromBufferAttribute(pos,j).applyMatrix4(o.matrixWorld)
+            const dx=id===1?Math.abs(Math.abs(v.x)-1.765):Math.abs(v.x)
+            light[j]=id===1?(dx<.76&&v.y>.85&&v.y<2.23&&v.z>1.08&&v.z<1.58?1:0):
+              dx<2.6&&v.y>1.12&&v.y<2.41&&v.z>1.34?1:0
+          }
+          o.geometry.setAttribute('pane27',new T.BufferAttribute(light,1))
+          m.onBeforeCompile=shader=>{
+            shader.vertexShader='attribute float pane27;varying float windowLight27;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwindowLight27=pane27;')
+            shader.fragmentShader='varying float windowLight27;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+              #include <emissivemap_fragment>
+              float glass=smoothstep(.42,.87,windowLight27);
+              totalEmissiveRadiance+=emissive*glass*vec3(1.,.79,.58)*${id===1?'5.13':'1.28'};
+            `)
+          }
+          m.customProgramCacheKey=()=>'porch-glow-'+id
+        }
         m.emissiveMap=m.map
         m.emissive.setHex(0xffb666)
         m.emissiveIntensity=0
-        lit.push([m,id===11 || id===12 ? .62 : id===10 || id===9 ? .46 : .12])
+        lit.push([m,id===11 || id===12 ? .62 : id===10 || id===9 ? .46 : id===1?.165:.12])
       })
     }
     if ([1,2,3,4,5,6,11,12].includes(id)) {
@@ -336,7 +357,8 @@ export function assemble(scene, street, obstacle, templates = assets) {
     jamb.rotation.y=-1.48*u
   }
   doorway(0)
-  function floorY(x,z) {
+  function floorY(x,z){return surfaceY(x,z)+relief27(x,z)}
+  function surfaceY(x,z) {
     if(x< -20.1||x>37||z< -7||z>33)return terrainY(x,z)
     if(Math.abs(x)<.95 && z<-.66 && z>-2.95){
      return .118*T.MathUtils.smoothstep(-z,.695,.861)+.17*T.MathUtils.smoothstep(-z,.932,1.108)

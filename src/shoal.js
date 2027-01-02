@@ -14,7 +14,7 @@ export function seabed(x,z){
  return wave
 }
 const absEdge=(p,r)=>Math.abs(p)-r
-const row=[[-3.4,1.69,4.78],[0,1.5,4.18],[3.41,1.637,2.55]]
+const row=[[-3.4,1.637,2.55],[0,1.5,4.18],[3.41,1.69,4.78]]
 export function rock(x,z,y,gap=0){
  if(x< -33.65+gap&&x> -38.55-gap)for(const [s,r,h] of row){
   const dx=x+36.5,dz=z-4.5+s,a=-.07*s
@@ -61,13 +61,13 @@ export function inlet(scene,material,blooms=[]){
     blooms.push([x,seabed(x,z)-.042,z,.758+.077*cos(s*2+side),yaw+.52*side,
       side===1?0xffedac:s===0?0xabfcff:0xffcaee,'homes'])
    }
-   const pathStart=s<0?1.91:s>0?1.786:1.438
+   const pathStart=s>0?1.91:s<0?1.786:1.438
    for(let i=0;i<6;i++){
     const dist=pathStart+i*.481
     let x=s+sin(g.rotation.y)*dist,z=cos(g.rotation.y)*dist,Y=seabed(-36.5+z,4.5-x)+8.66
     ball(base,i%2?0xf6ca85:0xffe3a7,x,.004+Y,z,.765-.057*i,.118,.405,15)
    }
-   if(s<0)pineapple(g)
+   if(s>0)pineapple(g)
    else if(!s)idol(g)
    else dome(g)
    for(let j=0;j<5;j++){

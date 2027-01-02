@@ -40,7 +40,7 @@ export function loadCats() {
           float sun=max(0.,dot(faceN,key));
           float edge=1.-clamp(abs(faceN.z),0.,1.);
           furLight=mix(vec3(.44,.395,.365),vec3(.94,.98,1.015),sky);
-          furLight+=vec3(.41,.336,.266)*sun+.052*edge*edge;
+          furLight+=vec3(.41,.336,.266)*sun+vec3(.18,.151,.107)*edge*edge*(.55+sun+.44*sky);
           furLight*=mix(vec3(1.),vec3(.49,.46,.50),dusk);
         `)
         s.fragmentShader='varying vec3 furLight;\n'+s.fragmentShader.replace('#include <map_fragment>',`

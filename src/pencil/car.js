@@ -85,6 +85,52 @@ function buildSmoothLoft(sections, material, decalMode = 0, baseColor = '#ffffff
   return new T.Mesh(geo, material)
 }
 
+// Meshy fuselage points along +X. Align its ground plane to the physical axles.
+function merapiRig(model,root,body,setup) {
+  const wrap = new T.Group(), obj=model.modern.clone(true)
+  wrap.add(obj)
+  if(setup.paint||setup.decal)obj.traverse(m=>{
+    if(!m.isMesh)return
+    const mat=m.material=m.material.clone()
+    const color=['#d51412','#12ca9b','#ab35f5','#ef7b14'][setup.paint]||'#d51412'
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.team27={value:new T.Color(color)}
+      shader.fragmentShader='uniform vec3 team27;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        vec3 base=diffuseColor.rgb;
+        float enamel=smoothstep(.065,.29,base.r-max(base.b,base.g));
+        vec3 lacquer=team27*max(.08,base.r)*1.38;
+        diffuseColor.rgb=mix(base,lacquer,enamel*${setup.paint?'1.':'0.'});
+        ${setup.decal===2?'diffuseColor.rgb=mix(diffuseColor.rgb,lacquer,smoothstep(.49,.86,min(base.b,base.g)));':setup.decal===1?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.99,.57,.094),smoothstep(.49,.86,min(base.b,base.g)));':''}`)
+    }
+    mat.customProgramCacheKey=()=>'merapi-'+setup.paint+'-'+setup.decal
+  })
+  obj.rotation.y+=Math.PI/2
+  const box=new T.Box3().setFromObject(wrap,true), size=box.getSize(new T.Vector3())
+  const center=box.getCenter(new T.Vector3())
+  obj.position.sub(center.setY(box.min.y))
+  wrap.scale.set(2.26/size.x,1.32/size.y,3.76/size.z)
+  wrap.position.y=.014
+  body.add(wrap)
+  const wheels=[]
+  for(const sign of [-1,1]) for(const z of [-1.16,1.40]){
+    const hub=batch(root,{roughness:.39,metalness:.46})
+    const rim=['#eeb74d','#f4f6ff','#df4031'][setup.rim]||'#efb95a'
+    const disc=(col,r,w,dx)=>hub.cyl(col,sign*dx,0,0,r,w,0,Math.PI/2,28)
+    disc('#191a20',.411,.31,0)
+    disc(rim,.325,.025,.159)
+    disc('#33303a',.264,.028,.166)
+    for(let i=0;i<6;i++){
+      const t=Math.PI*i/3
+      hub.box(rim,.186*sign,.15*Math.cos(t),.15*Math.sin(t),.034,.27,.048,t)
+    }
+    disc('#eee5cf',.088,.048,.20)
+    const wheel=hub.end()
+    wheel.position.set(sign*.988,.411,z)
+    wheels.push(wheel)
+  }
+  return {wheels}
+}
 export function buildCar(setup, model) {
   const root = new T.Group(),
     body = new T.Group()
@@ -116,7 +162,7 @@ export function buildCar(setup, model) {
       framePaint: { value: new T.Color(base) },
       decalStyle: { value: setup.decal || 0 },
     }
-    const rig = raceRig(model, root, body, uniforms, miniLivery)
+    const rig = model.modern && skin.id==="merapi27" ? merapiRig(model,root,body,setup) : raceRig(model, root, body, uniforms, miniLivery)
     const details = batch(body, { roughness: 0.35, metalness: 0.32 })
     const motor = ['#596272', '#eb3823', '#31afed'][setup.motor]
     details.cyl(motor, 0, 0.635, 1.34, 0.102, 0.11, Math.PI / 2)

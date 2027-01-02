@@ -1,0 +1,42 @@
+#app .settings .layout27{width:100%;padding:10px;margin:8px 0;border-radius:13px;background:#146c64;color:#fff8da;font-weight:900;box-shadow:0 3px #114f49}
+dialog.layoutEditor[open]{margin:0;inset:0;width:100%;max-width:none;height:100%;max-height:none;border:0;padding:0;background:linear-gradient(#123936dc,#0d3937ed),url('/nostalgia-cozy3d.webp') center 53%/cover;color:#fff8df;font:900 15px Nunito,sans-serif;touch-action:none;overflow:hidden}
+.layoutEditor section{position:absolute;inset:0;background:radial-gradient(#fafff724 1px,transparent 1.4px) 0 0/24px 24px}
+.layoutEditor :is(header,footer){position:absolute;inset:calc(env(safe-area-inset-top) + 9px) 16px auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:5}
+.layoutEditor strong{font:clamp(15px,3.6vw,21px) 'Titan One',sans-serif}
+.layoutEditor output{position:absolute;top:auto;bottom:68px;width:100%;text-align:center;transform:translateY(-50%);font-size:clamp(11px,2.8vw,15px);pointer-events:none;color:#fff6de;background:#173936bb;padding:5px 0}
+.layoutEditor footer{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));gap:10px;justify-content:center}
+.layoutEditor button{padding:0;border:2px solid #f5dca5;box-shadow:0 3px 0 #102c2b85;display:flex;align-items:center;justify-content:center;font:inherit;pointer-events:auto;border-radius:24px;background:#ffeebf;color:#193c39;width:38px;height:38px}
+.layoutEditor button[data-handle]{position:absolute;transform:translate(-50%,-50%);width:clamp(35px,10.9vmin,56px);height:clamp(35px,10.9vmin,56px);border-radius:50%;touch-action:none;cursor:grab;background:#104f4ee8;color:#ffefcd}
+.layoutEditor button:is([data-handle=action],[data-handle=stick]){background:#de8f39;color:#fff;width:clamp(43px,13vmin,74px);height:clamp(43px,13vmin,74px)}
+.layoutEditor button[data-handle]:is(:active,:focus-visible){z-index:4;background:#fff4cb;color:#144c42;outline:4px solid #fdc05688}
+.layoutEditor footer button{width:auto;padding:0 14px;gap:8px}
+.layoutEditor footer button[data-save]{background:#ffc35f}
+.layoutEditor svg{width:21px;height:21px}
+@media(max-height:490px){.layoutEditor output{top:26px;bottom:auto;width:52%;left:28%}.layoutEditor footer button{height:34px}.layoutEditor header{top:5px}.layoutEditor footer{bottom:5px}}
+
+#leap27:not([hidden]){position:absolute;right:calc(124px + env(safe-area-inset-right));bottom:calc(32px + env(safe-area-inset-bottom));display:grid;place-items:center;gap:2px;min-width:60px;height:60px;border-radius:50%;border:2px solid #ffedc9;background:#156c78;color:#fff4ce;box-shadow:0 3px 0 #10373e,0 4px 12px #14253355;font:850 12px Nunito,sans-serif;pointer-events:auto;touch-action:manipulation;padding:7px}
+#leap27 svg{width:21px;height:21px}
+
+@media (min-aspect-ratio: 101/100){
+ .cover{background-position:center 77%}
+ .cover .stack{left:18.5%;width:min(32.5vw,58dvh);font-size:min(1.54vw,2.66dvh)}
+}
+@media (min-aspect-ratio:2/1){
+ .cover{background-position:center 75%}
+}
+@media (max-aspect-ratio: 3/4){
+ .cover{background-color:#78452d;background-size:100% 82%,max(100%,61.5dvh) auto;background-position:center top;background-image:linear-gradient(0deg,#78452d 0%,#78452d00 16%),url('/nostalgia-cozy3d.webp')}
+ .cover .stack{font-size:min(4.5vw,2dvh);height:calc(96dvh - max(4dvh,env(safe-area-inset-top)) - env(safe-area-inset-bottom))}
+ .cover .stack nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(88vw,400px)}
+ .cover .stack nav button{width:100%;min-width:0;min-height:44px;justify-content:center;font-size:max(12px,.82em);padding-inline:.34em;white-space:normal}
+ .cover .stack nav button:first-child:last-child,.cover .stack nav button:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(min-aspect-ratio: 61/100) and (max-aspect-ratio:3/4){
+ .cover{background-size:100% 100%,cover;background-image:linear-gradient(0deg,#513421 0%,#63391b88 12%,transparent 29%),url('/nostalgia-cozy3d.webp');background-position:center 62%}
+}
+@media(min-aspect-ratio: 3/4) and (max-aspect-ratio:1/1){
+ .cover .stack nav{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:min(84vw,466px)}
+ .cover .stack nav button{width:100%;min-height:46px;font-size:.8em}
+ .cover .stack nav button:last-child:nth-child(odd){grid-column:1/-1}
+}
+

@@ -5,6 +5,8 @@ export function approach(o) {
   if(o.kind==='ride')return .58
   if (o.kind) return 1
   if(o.id==='pletokan')return 1.88
+  if(o.id==='kelereng')return 1.97
+  if(o.id==='gasing')return 1.83
   if (o.id === 'layangan') return 1.04
   return 1.36
 }

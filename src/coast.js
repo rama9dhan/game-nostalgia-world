@@ -31,7 +31,7 @@ export function coast(scene,actors,street,crown){
  [-20,-10,.92],[-9,-9.7,.79],[1,-10,1.13],[11,-9,.83],[18,-10,1],[28,-9,.73],[35,-10,.91],[39,.5,.94],[40,10,1.04],[39,22,.92],[40,27,.8],[39,35,.85],[26,36,.76],[20.76,37.33,.79],[7.35,36,1.04],[-10,36,.84],[-19.4,36,.93]]
  palms(scene,trees)
  for(const [x,z,s] of trees){crown?.(x,4.9*s,z,1.74*s);street.block(x,z,.42,.42);street.fuel?.("pohon",x,z,.83,.83,6.1*s)}
- const lamp=new T.MeshBasicMaterial({color:0xffecd3})
+ const lamp=new T.MeshStandardMaterial({color:0xffedce,emissive:0xff9944,emissiveIntensity:0})
  for(const x of [-26.4,-32.12]){
   const side=x> -30?19.08:16.42
   cyl(shore,0x613827,x,1.22,side,.103,2.45)
@@ -43,6 +43,7 @@ export function coast(scene,actors,street,crown){
  sign(board,'TELUK NOSTALGIA',0,0,0,2.17,.38,0x0a6469)
  bake(shore)
  return (t,period,x,z,cloud,weather)=>{
+  lamp.emissiveIntensity=4.7*T.MathUtils.smoothstep(scene.userData.night??0,.25,.78)
   birds(t,x,z);flags.forEach(fn=>fn(t,weather))
   animate(t,period,.068,cloud,scene.userData)
   

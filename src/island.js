@@ -1,24 +1,34 @@
 // Signed distance in metres from the tide mark, shared by terrain, feet,
 // hull shading, the foam fringe, and directional surf.
-export function shores(x,z){
- return [x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z),
-  43.88-x+.74*Math.sin(.44*z)+.23*Math.sin(z*1.48),
-  z+13.55+.61*Math.cos(.34*x)+.33*Math.sin(x*.91),
-  39.95-z+.76*Math.sin(x*.36)+.4*Math.cos(x)]
-}
+// Corner smoothing plus four asymmetric shelves. Keep the jetty landing clear.
+function bay(d,w){const u=Math.max(0,1-d*d/(w*w));return u*u}
+function west(x,z){return x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z)+2.7*bay(z-27,5.5)+1.85*bay(z+4,5.9)-.74*bay(z-10,3.6)}
+function east(x,z){return 43.88-x+.74*Math.sin(.44*z)+.23*Math.sin(z*1.48)+3.25*bay(z-6,7.7)-1.1*bay(z-15,5)+1.62*bay(z-29,4.4)}
+function north(x,z){return z+13.55+.61*Math.cos(.34*x)+.33*Math.sin(x*.91)+3.5*bay(x+10,9)+1.62*bay(x-16,6.8)-1.27*bay(x-6,6)}
+function south(x,z){return 39.95-z+.76*Math.sin(x*.36)+.4*Math.cos(x)+2.75*bay(x+12,6.3)-.88*bay(x-4,4.8)+3.82*bay(x-24,8.8)}
+export function shores(x,z){return [west(x,z),east(x,z),north(x,z),south(x,z)]}
 export function beach(x,z){
- const a=Math.min(x+26.61-.39*Math.sin(.48*z)-.17*Math.cos(1.38*z),43.88-x+.74*Math.sin(.44*z)+.23*Math.sin(z*1.48))
- const b=Math.min(z+13.55+.61*Math.cos(.34*x)+.33*Math.sin(x*.91),39.95-z+.76*Math.sin(x*.36)+.4*Math.cos(x))
- return Math.min(a,b)-Math.max(0,8-Math.abs(a-b))**2/32
+ const a=Math.min(west(x,z),east(x,z)),b=Math.min(north(x,z),south(x,z))
+ const r=13.7-3*ramp((x-14)/15)*ramp((z-15)/8)
+ return Math.min(a,b)-Math.max(0,r-Math.abs(a-b))**2/(4*r)
+}
+function ramp(k){return k<=0?0:k>=1?1:k*k*(3-2*k)}
+export function relief27(x,z){
+ const west=ramp((x+24.8)/4.4),east=ramp((20.7-x)/4)
+ const hill=ramp((z-2.96)/4.3)*ramp((21.2-z)/4.6)
+ return west*east*(hill*.43+.11*bay(x+1,5.6)*bay(z-11,5.3))
+       +.195*bay(x-10,16)*bay(z+8.5,3.5)+.17*bay(x+1,17)*bay(z-22.9,2.45)
 }
 export const islandGLSL=`
+float cape27(float d,float w){float q=max(0.,1.-d*d/(w*w));return q*q;}
 float beach(vec2 p){
- float a=min(p.x+26.61-.39*sin(.48*p.y)-.17*cos(1.38*p.y),
-  43.88-p.x+.74*sin(.44*p.y)+.23*sin(p.y*1.48));
- float b=min(p.y+13.55+.61*cos(.34*p.x)+.33*sin(p.x*.91),
-  39.95-p.y+.76*sin(p.x*.36)+.4*cos(p.x));
- float f=max(0.,8.-abs(a-b));
- return min(a,b)-f*f/32.;
+ float a=min(p.x+26.61-.39*sin(.48*p.y)-.17*cos(1.38*p.y)+2.7*cape27(p.y-27.,5.5)+1.85*cape27(p.y+4.,5.9)-.74*cape27(p.y-10.,3.6),
+ 43.88-p.x+.74*sin(.44*p.y)+.23*sin(p.y*1.48)+3.25*cape27(p.y-6.,7.7)-1.1*cape27(p.y-15.,5.)+1.62*cape27(p.y-29.,4.4));
+ float b=min(p.y+13.55+.61*cos(.34*p.x)+.33*sin(p.x*.91)+3.5*cape27(p.x+10.,9.)+1.62*cape27(p.x-16.,6.8)-1.27*cape27(p.x-6.,6.),
+ 39.95-p.y+.76*sin(p.x*.36)+.4*cos(p.x)+2.75*cape27(p.x+12.,6.3)-.88*cape27(p.x-4.,4.8)+3.82*cape27(p.x-24.,8.8));
+ float r=13.7-3.*smoothstep(14.,29.,p.x)*smoothstep(15.,23.,p.y);
+ float f=max(0.,r-abs(a-b));
+ return min(a,b)-f*f/(4.*r);
 }
 // Shared run-up on water and sand, positive towards the open sea.
 float wash25(vec2 q,float d,float t){

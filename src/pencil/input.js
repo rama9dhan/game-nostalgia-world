@@ -46,7 +46,7 @@ export function controls(root, signal, action, unlock) {
     enter: 'accept',
   }
   on(window, 'keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === 'SELECT') return
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches?.('input,select,textarea')) return
     const k = e.key.toLowerCase()
     if ((k === 'enter' || k === ' ') && e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible'))
       return

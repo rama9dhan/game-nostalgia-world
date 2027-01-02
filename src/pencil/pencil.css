@@ -903,3 +903,14 @@
 #pencil .pages.touch .kbd-hints {
   display: none;
 }
+
+.race27{display:grid;grid-template-columns:minmax(104px,1.35fr) minmax(64px,.9fr) auto;align-items:end;gap:7px;margin:10px 0}
+.race27 label{display:grid;gap:4px;font-weight:800;font-size:12px;text-align:left}
+.race27 select,.race27 input,.race27 button{font-family:inherit;font-size:13px;font-weight:800;color:#192c4a;background:#fffaf0;box-sizing:border-box;min-width:0;width:100%;border:2px solid #1b3354;padding:5px 6px;height:36px;border-radius:9px}
+.race27 button[aria-pressed=true]{background:#ffd463;color:#1b3354}
+
+#pencil .race27 select,#pencil .race27 input,#pencil .race27 button{width:100%;max-width:none;min-width:0;height:37px;min-height:0;padding:4px 6px;text-align:center;font-size:13px;letter-spacing:0;line-height:1.15}
+#pencil .race27{grid-template-columns:minmax(99px,1.35fr) minmax(62px,.87fr) minmax(66px,.9fr)}
+#pencil .race27 label{display:grid;grid-template-columns:minmax(0,1fr);font-size:12px;gap:4px;white-space:nowrap;min-width:0;text-align:left}
+#pencil .race27 button[aria-pressed=true]{background:#ffe196}
+@media(max-width:355px){#pencil .race27{grid-template-columns:1fr 1fr}#pencil .race27 button{grid-column:1/-1}}

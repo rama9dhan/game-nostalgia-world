@@ -2,12 +2,8 @@
 body #postcard.lagoon{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#fff5ce88,transparent 70%),linear-gradient(170deg,#ffce8b,#ffedc7 28%,#81dacc 72%,#23bcae);backdrop-filter:none}
 body #postcard.lagoon article{background:none;rotate:none;box-shadow:none;border:none;padding:0;width:min(83vw,410px);overflow:visible;text-align:center;transform:none}
 body #postcard.lagoon h2{color:#1b635b;letter-spacing:.01em;font:900 clamp(19px,3.8vw,26px)/1.4 Nunito,sans-serif;text-shadow:0 2px 0 #fff9de}
-body #postcard.lagoon small{font-size:.85em;color:#195b53;display:inline-block;min-width:56px}
-body #postcard.lagoon .trail{width:95%;height:24px;overflow:hidden;border:4px solid #fffbe7;background:#19555636;box-shadow:0 4px 9px #00584930,inset 0 3px 4px #07412b39;margin:15px auto 22px;border-radius:24px}
-body #postcard.lagoon .trail i{background:linear-gradient(#fff7,transparent 54%),linear-gradient(93deg,#0acabb,#47e4bb,#ffce57);box-shadow:inset 0 -2px 2px #20856940;min-width:3%;border-radius:18px;height:100%;display:block}
-body #postcard.lagoon .ginger{width:min(124px,23vh);height:min(106px,19.6vh);display:block;margin:auto;filter:drop-shadow(0 9px 8px #23684e30);animation:peek25 2.1s ease-in-out infinite}
-@keyframes peek25{0%,100%{transform:translateY(4px) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
-@media(prefers-reduced-motion:reduce){body #postcard.lagoon .ginger{animation:none}}
+body #postcard.lagoon .trail{width:min(260px,68vw);height:10px;overflow:hidden;border:2px solid #fffce6;border-radius:12px;background:#28665c36;box-shadow:0 2px 5px #23564922;margin:14px auto}
+body #postcard.lagoon .trail i{display:block;height:100%;border-radius:12px;background:linear-gradient(92deg,#167275,#64c19f,#ffc460);width:0}
 .bound{transform-origin:58px 34px;animation:bound .53s infinite}
 .stride{transform-origin:72px 39px;animation:stride .53s infinite}
 .stride.hind{transform-origin:46px 40px;animation-direction:reverse}

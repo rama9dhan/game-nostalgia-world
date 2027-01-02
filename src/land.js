@@ -3,7 +3,9 @@ import {grove,toneAt,autumnTones} from './grove25.js'
 import {blade,veins,mapleEdge} from './maple.js'
 import {layers} from './surfaces.js'
 import {blossoms} from './blossoms.js'
-import {beach,islandGLSL} from './island.js'
+import {beach,islandGLSL,relief27} from './island.js'
+import {activities,tokoSpots} from './registry.js'
+import {approach} from './spots.js'
 import * as T from 'three'
 import {
   paint,
@@ -70,6 +72,12 @@ function addWindSway(mat, amp = 0.09, freq = 1.35) {
           transformed.z += cos(uTime * ${(freq * 0.78).toFixed(2)} + phase * 1.3) * ${(amp * 0.55).toFixed(3)} * h * uWind;
         }`,
       )
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    #if NUM_DIR_LIGHTS > 0
+      float through27=pow(max(0.,dot(-normalize(vViewPosition),directionalLights[0].direction)),3.);
+      outgoingLight+=diffuseColor.rgb*directionalLights[0].color*through27*.21;
+    #endif
+    #include <opaque_fragment>`)
   }
 }
 
@@ -187,6 +195,7 @@ export function terrain(scene,contact) {
       float landFade=smoothstep(-.6,1.5,beach(shore));
       float earthy=mix(.24,.76,pathMask)*landFade;
       diffuseColor.rgb*=mix(vec3(1.),clamp(.46+vec3(2.65,3.78,4.18)*dirtSample,.59,1.54),earthy);
+float paving27=0.,tile27=0.;vec2 edge27=vec2(0.);
       if(shore.x>-19.4&&shore.x<39.8&&shore.y>24.2&&shore.y<32.55){
         vec2 b=(shore-vec2(-19.9,24.2))/vec2(.482,.239);
         b.x+=.5*mod(floor(b.y),2.);
@@ -199,6 +208,8 @@ export function terrain(scene,contact) {
         float apron=min(min(shore.x+19.4,39.8-shore.x),min(shore.y-24.2,32.55-shore.y));
         float bond=smoothstep(.035,1.14,apron+.44*(fine.g-.5)+.28*sin(shore.x*2.13+shore.y));
         diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.121,.068,.041),brick,smoothstep(.039-aa,.057+aa,edge)),bond);
+paving27=bond;tile27=r;
+edge27=(1.-smoothstep(vec2(.02),vec2(.084),uvEdge))*sign(.5-f)*bond;
       }
       float bay=beach(shore);
       float sand=1.-smoothstep(3.1,6.52,bay+.37*sin(shore.y*.9)+.48*(fine.r-.42));
@@ -217,11 +228,11 @@ export function terrain(scene,contact) {
       )
       .replace('#include <roughnessmap_fragment>',`
         #include <roughnessmap_fragment>
-        roughnessFactor=mix(roughnessFactor,.22+.69*dirtArm.g,earthy);roughnessFactor=mix(roughnessFactor,.245+.13*fine.r,wetSand);`)
+        roughnessFactor=mix(roughnessFactor,.22+.69*dirtArm.g,earthy);roughnessFactor=mix(roughnessFactor,.68+.23*grain,sand);roughnessFactor=mix(roughnessFactor,.144+.139*fine.r,wetSand);roughnessFactor=mix(roughnessFactor,.4+.18*tile27+.19*fine.g,paving27);`)
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec2 slope=texture2D(relief,dirtUv).xy*2.-1.;
-        normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,-slope.y)*(.15+earthy*.55));`)
+        normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,-slope.y)*(.15+earthy*.55+sand*.16+.14*grain)+mat3(viewMatrix)*vec3(-edge27.x,0.,-edge27.y)*.205);`)
       .replace('#include <aomap_fragment>',`
         #include <aomap_fragment>
         float aoMask=texture2D(contact,vec2(shore.x+42.,61.-shore.y)/96.).r;
@@ -233,7 +244,7 @@ export function terrain(scene,contact) {
   for(let i=0;i<v.count;i++){
     const x=v.getX(i)+12,z=13-v.getY(i)
     const q=beach(x,z)
-    v.setZ(i,-.232*(1-T.MathUtils.smoothstep(q,-.92,1.03))-.61*(1-T.MathUtils.smoothstep(q,-2.81,-.26)))
+    v.setZ(i,relief27(x,z)-.232*(1-T.MathUtils.smoothstep(q,-.92,1.03))-.61*(1-T.MathUtils.smoothstep(q,-2.81,-.26)))
   }
   ground.computeVertexNormals()
   const m = new T.Mesh(ground, material)
@@ -743,85 +754,19 @@ function lushUndergrowth(scene) {
     (z > 5.8 && z < 26.5 && (Math.abs(x - 24.5) < 1.35 || Math.abs(x - 34.5) < 1.35)) ||
     (z > 5.5 && z < 8.9 && [25, 35].some((bx) => Math.abs(x - bx) < 1.55))
 
-  const fernSpots = []
-  // Tidy emerald ferns lining horizontal & vertical road curbs only
-  for (const laneZ of [4.75, 17.75, 30.75]) {
-    for (let x = -20.5; x < 36.5; x += 2.35) {
-      for (const side of [-1, 1]) {
-        const fx = x + rnd() * 0.7
-        const fz = laneZ + side * (1.50 + rnd() * 0.14)
-        if (inRiver(fx, fz) || onCrossRoad(fx, fz)) continue
-        if (laneZ === 4.75 && side === 1 && fx > 8.4) continue // north bank has its own neat border
-        fernSpots.push([fx, fz, 0.56 + rnd() * 0.34, rnd() * 6.28])
-      }
-    }
+ const avoid=[...activities,...tokoSpots]
+ function canPlant(x,z){
+  if(inRiver(x,z)||x> -19.8&&x<20.25&&z>23.8&&z<32.35)return false
+  for(const o of avoid){
+    if(Math.hypot(x-o.x,z-o.z-approach(o))<1.16||Math.hypot(x-o.x,z-o.z)<1.44)return false
   }
-  for (const laneX of [-7, 7]) {
-    for (let z = -5.5; z < 32.5; z += 2.5) {
-      if ([4.75, 17.75, 30.75].some((lz) => Math.abs(z - lz) < 1.85)) continue
-      for (const side of [-1, 1]) {
-        const fx = laneX + side * (1.48 + rnd() * 0.14)
-        const fz = z + rnd() * 0.6
-        if (inRiver(fx, fz)) continue
-        fernSpots.push([fx, fz, 0.54 + rnd() * 0.32, rnd() * 6.28])
-      }
-    }
-  }
-  const paved=(x,z)=>x>=-19.8&&x<20.25&&z>23.8&&z<32.35
-  const outside=list=>{for(let i=list.length-1;i>=0;i--)if(paved(...list[i])||list[i][0]<-20.12||list[i][0]>25&&list[i][1]>28.3)list.splice(i,1)}
-  outside(fernSpots)
-// Local bounds keep off-camera gardens out of both the colour and shadow passes.
-  const plots=new Map()
-  for(const shrub of fernSpots){
-    const key=64*Math.floor(shrub[0]/12)+Math.floor(shrub[1]/10)
-    if(!plots.has(key))plots.set(key,[])
-    shrub.push(.82+rnd()*.34)
-    plots.get(key).push(shrub)
-  }
-  const o = new T.Object3D()
-  for(const plot of plots.values()){
-  const ferns = new T.InstancedMesh(fGeo, fMat, plot.length)
-  plot.forEach(([x, z, sc, ry, tone], i) => {
-    o.position.set(x, 0.01, z)
-    o.rotation.set(0, ry, 0)
-   o.scale.setScalar(.66*sc)
-    o.updateMatrix()
-    ferns.setMatrixAt(i, o.matrix)
-    ferns.setColorAt(i, new T.Color().setScalar(tone))
-  })
-  ferns.receiveShadow = true
-  ferns.userData.snow = 4
-  ferns.computeBoundingSphere()
-  ferns.boundingSphere.radius+=.13
-  scene.add(ferns)
-  }
-
-  const dSpots = []
-  // Crisp, manicured wildflower borders strictly hugging road curbs (never in river or yards!)
-  for (const laneZ of [4.75, 17.75, 30.75]) {
-    for (let x = -20.5; x < 36.8; x += 1.05) {
-      for (const side of [-1, 1]) {
-        const dx = x + rnd() * 0.55
-        const dz = laneZ + side * (1.42 + rnd() * 0.18)
-        if (inRiver(dx, dz) || onCrossRoad(dx, dz)) continue
-        if (laneZ === 4.75 && side === 1 && dx > 8.4) continue
-        if (rnd() < 0.78) dSpots.push([dx, dz, 0.68 + rnd() * 0.48, rnd() * pi])
-      }
-    }
-  }
-  for (const laneX of [-7, 7]) {
-    for (let z = -5.8; z < 32.5; z += 1.15) {
-      if ([4.75, 17.75, 30.75].some((lz) => Math.abs(z - lz) < 1.75)) continue
-      for (const side of [-1, 1]) {
-        const dx = laneX + side * (1.42 + rnd() * 0.16)
-        const dz = z + rnd() * 0.5
-        if (inRiver(dx, dz)) continue
-        if (rnd() < 0.74) dSpots.push([dx, dz, 0.66 + rnd() * 0.44, rnd() * pi])
-      }
-    }
-  }
-  outside(dSpots)
-  blossoms(scene,dSpots,addWindSway)
+  if(z<3.62&&[0,-14,14,24,34].some(c=>Math.abs(c-x)<1.81))return false
+  if(z>11&&z<17&&[14,-11.5].some(c=>Math.abs(c-x)<1.75))return false
+  if(z>4.95&&z<9.55&&(Math.abs(x-25)<1.43||Math.abs(x-35)<1.43))return false
+  if(Math.hypot(x+11.89,z-3.12)<1.06||Math.hypot(x-2.54,z-1.12)<1.2)return false
+  return !(scene.userData.hibiscus||[]).some(a=>Math.abs(x-a[0])<.46&&Math.abs(z-a[2])<.51)
+ }
+ if(scene.userData.hibiscus)scene.userData.hibiscus=scene.userData.hibiscus.filter(([x,,z])=>!avoid.some(o=>Math.hypot(x-o.x,z-o.z-approach(o))<1.14))
 
   function nurseryRow(name,spots,sway){
     const src=shoalModel(name),geo=src.geometry,mat=src.material
@@ -830,9 +775,16 @@ function lushUndergrowth(scene) {
     geo.translate(-c.x,-b.min.y,-c.z);geo.scale(k,k,k)
     mat.map.anisotropy=8;mat.roughness=.79
     if(sway)addWindSway(mat,sway,name==='sunflowers'?1.81:1.33)
-    const rows=new T.InstancedMesh(geo,mat,spots.length)
+    const bins=new Map()
+    for(const row of spots){
+      const id=Math.floor(row[0]/10)*100+Math.floor(row[1]/10)
+      if(!bins.has(id))bins.set(id,[])
+      bins.get(id).push(row)
+    }
+    for(const patch of bins.values()){
+    const rows=new T.InstancedMesh(geo,mat,patch.length)
     const transform=new T.Object3D()
-    spots.forEach(([x,z,size,yaw,y=.011],i)=>{
+    patch.forEach(([x,z,size,yaw,y=.011],i)=>{
       transform.position.set(x,y,z);transform.rotation.y=yaw;transform.scale.setScalar(size)
       transform.updateMatrix();rows.setMatrixAt(i,transform.matrix)
       rows.setColorAt(i,new T.Color([0xffffff,0xffedd7,0xfcffdf][i%3]))
@@ -840,22 +792,27 @@ function lushUndergrowth(scene) {
     rows.name=name;rows.userData.snow=2;rows.receiveShadow=true
     rows.computeBoundingSphere();rows.boundingSphere.radius+=.11
     scene.add(rows)
-  }
-  const hibiscus=[],gold=[]
-  for(let i=0;i<26;i++){
-    const x=19.72+i*.708
-    if(Math.abs(x-25)<1.36||Math.abs(x-35)<1.36)continue
-    const row=i%2===0?-1:1
-    hibiscus.push([x,7.24+row*1.27,.54+.16*Math.cos(i*4),i*2.4])
-    gold.push([x+.16,7.24-row*1.29,.78+.18*Math.sin(i*3.9),i*1.86])
-  }
-  for(let i=0;i<12;i++){
-    const x=-17.2+i*3.12
-    if(Math.abs(Math.abs(x)-7)>1.7){
-     gold.push([x,16.14,.76+.12*Math.sin(i),i*.8])
-     hibiscus.push([x,3.07,.66,i*1.06])
     }
   }
+  const hibiscus=[],gold=[]
+ let count=0
+ function line(x,z,u,v,step=.55){
+   const n=Math.ceil(Math.hypot(u-x,v-z)/step)
+   for(let j=0;j<=n;j++){
+     const a=x+(u-x)*j/n+.061*Math.sin(j*6.3+x),b=z+(v-z)*j/n+.062*Math.cos(j*4+z)
+     if(!canPlant(a,b)||[4.75,17.75,30.75].some(t=>Math.abs(t-b)<1.24)||Math.abs(Math.abs(a)-7)<1.31)continue
+     const yellow=(count++%7)<2||j%9===7
+     ;(yellow?gold:hibiscus).push([a,b,(yellow?.786:.532)+.123*Math.sin(count*1.67),count*2.397])
+   }
+ }
+ for(const z of [3.12,6.35,16.17,19.31,29.14,32.33])line(-20.25,z,z===6.35?18:36.7,z,.619)
+ for(const x of [-8.61,-5.43,5.43,8.61])line(x,-5.94,x,23.6,.63)
+ for(const x of [-4.44,4.32,9.35,18.62,20.08,28.12,30.22])line(x,-6.3,x,2.38,.476)
+ for(const z of [5.94,8.56])line(19.61,z,37.6,z,.397)
+ for(const z of [2.18,15.14])for(const x of [-14,0,14]){
+   if(!x&&z>3)continue
+   for(const dx of [-3.93,3.93])line(x+dx-1.08,z,x+dx+1.08,z,.46)
+ }
   nurseryRow('bloom',hibiscus,.016)
   nurseryRow('sunflowers',gold,.029)
   nurseryRow('tembikar',[[-2.78,-1.4,.94,.21,.234],[2.71,-1.4,1.06,-.22,.234],

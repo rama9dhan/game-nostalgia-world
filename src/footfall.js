@@ -1,3 +1,4 @@
+import {relief27} from './island.js'
 import * as T from 'three'
 import {beach} from './island.js'
 
@@ -51,7 +52,7 @@ export function contactFX(parent){
  const waves=make(new T.RingGeometry(.925,1,26).rotateX(-Math.PI/2),16,{color:0xb1edff,opacity:.56})
  const drops=make(new T.IcosahedronGeometry(.016,0),112,{color:0xffffff,opacity:.86})
  const pool=[],stats={crab:0,sand:0,tire:0,lanes:0,paw:0,catWater:0,spray:0,snow:0,mud:0,water:0,soil:0}
- const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x8fa8c2),mud:new T.Color(0x4f301c),soil:new T.Color(0x864323),water:new T.Color(0xb1e6ff)}
+ const pigment={sand:new T.Color(0xb78053),snow:new T.Color(0x8fa8c2),mud:new T.Color(0x4f301c),soil:new T.Color(0x955d36),water:new T.Color(0xb1e6ff)}
  let prev=null,dist=0,step=1
  function put(m,sx,sy,sz){
   d.scale.set(sx,sy,sz);d.updateMatrix();m.setMatrixAt(m.count++,d.matrix)
@@ -129,9 +130,9 @@ export function contactFX(parent){
    const road=lane<1.41&&px> -21&&px<37&&pz<32&&pz> -6
    const pier=px< -25.3&&px> -34&&Math.abs(pz-17.75)<1.56
    const tide=beach(px,pz)<.61&&!pier
-   const hard=pier||y>.05||px>-19.4&&px<19.8&&pz>24.2&&pz<31.92
+   const hard=pier||y>.05+relief27(px,pz)||px>-19.4&&px<19.8&&pz>24.2&&pz<31.92
    const poolLevel=.64*noise(px*.87,pz*.87)+.24*noise(px*3.4,pz*3.4)+.12*noise(px*15,pz*15)
-   const kind=tide?'water':snow&&!wheels?'snow':!wheels&&beach(px,pz)<5.15&&!pier?'sand':wet&&road&&poolLevel>.33&&!pier?'water':hard||road?null:wet&&!wheels?'mud':speed>2.2?'soil':null
+   const kind=tide?'water':snow&&!wheels?'snow':!wheels&&beach(px,pz)<5.15&&!pier?'sand':wet&&road&&poolLevel>.33&&!pier?'water':hard||wheels?null:wet?'mud':'soil'
    if(kind){
     pool.push({x:px,z:pz,y:y+(snow?.046:.024),yaw:Math.PI+yaw+.075*step,t,kind,wheels})
     if(pool.length>64)pool.shift()
@@ -188,6 +189,12 @@ export function contactFX(parent){
   for(const f of pool){
    const a=t-f.t
    d.rotation.set(0,f.yaw,0)
+   if(!f.cat&&f.kind!=='water'&&marks.count<64){
+     const alpha=1-T.MathUtils.smoothstep(a,f.kind==='soil'?1.9:3.4,f.kind==='soil'?6.7:8.9)
+     d.position.set(f.x,f.y,f.z)
+     marks.setColorAt(marks.count,pigment[f.kind]);fades.setX(marks.count,alpha*(f.kind==='soil'?.82:1))
+     put(marks,1,1,1)
+   }
    if(f.cat||f.kind==='water'||f.kind==='soil'){
     if(a>.62||waves.count>=16)continue
     const r=.056+a*.55
@@ -198,12 +205,6 @@ export function contactFX(parent){
      drops.setColorAt(drops.count,pigment[f.kind])
      d.position.set(f.x+a*.7*Math.cos(b)+trail*Math.sin(f.yaw),f.y+(2+j*.19)*a*s,f.z+a*.75*Math.sin(b)+trail*Math.cos(f.yaw));put(drops,s,s*1.7,s)
     }
-   }else{
-    const s=1-T.MathUtils.smoothstep(a,3.4,8.9)
-    d.position.set(f.x,f.y,f.z)
-    marks.setColorAt(marks.count,pigment[f.kind])
-    fades.setX(marks.count,s)
-    put(marks,1,1,1)
    }
   }
   if(marks.count)fades.needsUpdate=true

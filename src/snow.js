@@ -75,7 +75,29 @@ function snowCover(scene,amount,texture) {
   return ()=>patched.forEach(undo=>undo())
 }
 
+function crystals(){
+ const a=document.createElement('canvas');a.width=384;a.height=64
+ const ctx=a.getContext('2d')
+ ctx.strokeStyle=ctx.fillStyle='white';ctx.lineCap='round'
+ for(let i=0;i<6;i++){
+   ctx.save();ctx.translate(i*64+32,32);ctx.lineWidth=2.65+i%3*.57
+   ctx.beginPath()
+   for(let arm=0;arm<6;arm++){
+     ctx.moveTo(0,1);ctx.lineTo(0,-27)
+     for(let j=0;j<2+i%2;j++)for(const s of [-1,1]){
+       const y=9+j*6
+       ctx.moveTo(0,-y);ctx.lineTo(s*(9-1.15*j),-y-4-(i%3)*1.4)
+     }
+     if(i>2){ctx.moveTo(0,-26);ctx.arc(0,-26,2.52,0,Math.PI*2)}
+     if(i%2===0){ctx.moveTo(0,-10);ctx.lineTo(8.66,-5)}
+     ctx.rotate(Math.PI/3)
+   }
+   ctx.stroke();ctx.restore()
+ }
+ return new T.CanvasTexture(a)
+}
 export function snowfall(scene,actors,lights) {
+ const atlas=crystals()
   const texture=driftMap(), amount={value:0}
   const undo=snowCover(scene,amount,texture),late=[]
   const time={value:0}, ratio={value:1}
@@ -88,14 +110,16 @@ export function snowfall(scene,actors,lights) {
     for(let j=0;j<data.length;j++)data[j]=Math.random()
     geom.setAttribute('position',new T.BufferAttribute(data,3))
     const mat=new T.ShaderMaterial({
-      uniforms:{clock:time,dpr:ratio,lamps,large:{value:i}},
+      uniforms:{crystals:{value:atlas},clock:time,dpr:ratio,lamps,large:{value:i}},
       transparent:true,depthWrite:false,depthTest:true,
       vertexShader:`
         uniform float clock,dpr,large;
         uniform vec4 lamps[4];
         varying vec4 flake;
+       varying vec2 spin;
         void main(){
           float seed=position.y*92.+position.x*371.;
+        spin=vec2(seed+clock*(position.z-.35)*1.66,floor(position.x*5.999));
           float speed=.55+.36*position.z-.17*large;
           float wave=clock*.73+seed;
           vec3 span=vec3(19.-large*6.,11.,19.-large*6.);
@@ -113,14 +137,18 @@ export function snowfall(scene,actors,lights) {
           float fade=smoothstep(.42,1.65,z)*(1.-smoothstep(.32,.50,length(p.xz-center.xz)/span.x))*smoothstep(0.,.24,p.y);
           flake=vec4(mix(vec3(1.22,1.42,1.7),vec3(3.3,1.83,.58),heat)*pulse,fade*(.58+.39*position.x)*pulse);
           gl_Position=projectionMatrix*mv;
-          gl_PointSize=clamp((11.+large*14.)/max(1.,z),1.55,6.+large*6.)*dpr;
+        gl_PointSize=clamp((26.+large*40.)/max(1.,z),3.+large*4.,10.+large*10.)*dpr;
         }`,
       fragmentShader:`
         varying vec4 flake;
+      uniform sampler2D crystals;varying vec2 spin;
         void main(){
           vec2 p=gl_PointCoord*2.-1.;
-          float r=dot(p,p);
-          gl_FragColor=vec4(flake.rgb,flake.a*(1.-smoothstep(.05,.99,r)));
+       float c=cos(spin.x),s=sin(spin.x);
+       p=mat2(c,-s,s,c)*p*.49+.5;
+       if(min(p.x,p.y)<0.||max(p.x,p.y)>1.)discard;
+       float a=texture2D(crystals,vec2((spin.y+p.x)/6.,p.y)).a;
+       gl_FragColor=vec4(flake.rgb,flake.a*min(1.,a*1.6));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -151,6 +179,6 @@ export function snowfall(scene,actors,lights) {
       lights.forEach(({light},i)=>lamps.value[i].set(...light.position.toArray(),Math.min(1,light.intensity*.18)))
     },
     count:()=>layers.map(o=>o.visible?o.geometry.drawRange.count:0),
-    dispose(){for(const restore of late)restore();undo();texture.dispose();for(const o of layers){o.geometry.dispose();o.material.dispose()}},
+    dispose(){for(const restore of late)restore();undo();atlas.dispose();texture.dispose();for(const o of layers){o.geometry.dispose();o.material.dispose()}},
   }
 }

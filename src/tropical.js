@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {relief27} from './island.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
@@ -64,7 +65,7 @@ export function nursery(scene, name, rows, bind){
    const part=new T.InstancedMesh(geo,mat,group.length)
    part.name=name
    group.forEach(([x,y,z,size,angle,hue],i)=>{
-    item.position.set(x,y,z)
+    item.position.set(x,y+(sea?0:relief27(x,z)),z)
     item.scale.set(size,size*(1+.083*Math.sin(x*31+z)),size)
     item.rotation.y=angle
     item.updateMatrix()

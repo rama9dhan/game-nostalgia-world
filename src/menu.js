@@ -2,7 +2,6 @@ import {symbol} from './vectors.js'
 import {
   createElement,
   Cat,
-  Shirt,
   Compass,
   Camera, Smartphone,
 
@@ -32,7 +31,6 @@ import { labels } from './labels.js'
 export const icons = {
   cat: Cat,
   pet: Cat,
-  avatar: Shirt,
   explore: Compass,
   camera: Camera,
 
@@ -85,6 +83,7 @@ export function menu(opt) {
             'quality',
             ['low', 'mid', 'high'].map((v) => [v, v]),
           ) +
+      '<button type="button" class="layout27" data-layout>'+t(['Atur Tata Letak Kontrol','Custom HUD'])+'</button>'+
           select(
             'timeOfDay',
             ['auto', 'morning', 'noon', 'evening', 'night'].map((v) => [v, v]),

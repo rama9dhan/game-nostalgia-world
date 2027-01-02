@@ -85,7 +85,10 @@ export async function loadRaceModel(bajaj) {
   const file = bajaj ? '07_bajaj_express' : '08_mini4wd_hero_car'
   try {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    const { scene } = await loader.loadAsync('/models/' + file + '.glb')
+    const [{scene}, merapi] = await Promise.all([
+      loader.loadAsync('/models/' + file + '.glb'),
+      bajaj ? null : loader.loadAsync('/models/mini27.glb').catch(()=>null)
+    ])
     scene.updateMatrixWorld()
     const bounds = new Box3().setFromObject(scene, true)
     const center = bounds.getCenter(new Vector3())
@@ -110,7 +113,7 @@ export async function loadRaceModel(bajaj) {
     material.map.anisotropy = 4
     const parts = splitParts(geometry, bajaj)
     if (!parts.front || !parts.rear) throw new Error('Wheel geometry missing')
-    return { parts, material, name: file }
+    return { modern:merapi?.scene, parts, material, name: file }
   } catch (err) {
     // Use the original race rigs when opening an older offline cache.
     console.warn('Could not load ' + file, err)

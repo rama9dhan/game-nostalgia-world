@@ -179,7 +179,6 @@ article button:not(.round),
   border-radius: 9px;
 }
 article select,
-.avatar select,
 .quick input:not([type='checkbox']) {
   background: #fffefa;
   border: 1.5px solid #865b3a;

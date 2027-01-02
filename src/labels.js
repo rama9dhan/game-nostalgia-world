@@ -4,7 +4,6 @@ export const labels = {
   winter: ['Salju · Kampung Bersalju', 'Winter · Snowy Village'],
   cat: ['Gendong kucing', 'Pick up cat'],
   catOff: ['Turunkan kucing', 'Put cat down'],
-  avatar: ['Ubah avatar', 'Edit avatar'],
   camera: ['Kamera', 'Camera'],
   third: ['Third Person', 'Third Person'],
   follow: ['Close Follow', 'Close Follow'],

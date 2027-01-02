@@ -42,10 +42,15 @@ export function horizon(){
    float az=atan(axis.y,axis.x)*.15915494+.61+t*.00067;
    float elev=asin(clamp(h,0.,1.))*.63661977;
    vec2 uv=vec2(az,clamp(elev*.98+.012,.004,.997));
-   vec3 photo=textureGrad(cloudMap,uv,vec2(fract(dFdx(az)+.5)-.5,dFdx(uv.y)),vec2(fract(dFdy(az)+.5)-.5,dFdy(uv.y))).rgb;
+    // Sample the interior of a tile and cross-fade two matching azimuths.
+    float u=fract(az);
+    float blend=smoothstep(.78,1.,u);
+    vec2 gx=vec2((fract(dFdx(az)+.5)-.5)*.78,dFdx(uv.y)),gy=vec2((fract(dFdy(az)+.5)-.5)*.78,dFdy(uv.y));
+    vec2 ua=vec2(.195+.78*u,uv.y),ub=ua-vec2(.78,0.);
+    vec3 photo=mix(textureGrad(cloudMap,ua,gx,gy),textureGrad(cloudMap,ub,gx,gy),blend).rgb;
    float w=dot(photo,vec3(.25,.60,.15));
    // Soft chroma, sharp luminance. This avoids magnifying 4:2:0 blocks.
-   vec3 low=textureLod(cloudMap,uv,2.15).rgb;
+    vec3 low=mix(textureGrad(cloudMap,ua,gx*3.7,gy*3.7),textureGrad(cloudMap,ub,gx*3.7,gy*3.7),blend).rgb;
    float d=mix(low.b-low.r,photo.b-photo.r,.16);
    float billow=(1.-smoothstep(.047,.248,d))*smoothstep(.40,.89,w+.104);
    billow*=smoothstep(.001,.065,h)*(1.-smoothstep(.18,.72,uNight));

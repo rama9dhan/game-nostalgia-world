@@ -149,10 +149,17 @@ const ray=stingray(scene,false)
  const veil=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
    uniforms:windowUniforms,depthTest:false,depthWrite:false,transparent:true,
    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`uniform sampler2D above;uniform vec2 viewport;uniform float blend;
+   fragmentShader:`uniform sampler2D above;uniform vec2 viewport;uniform float blend; uniform float clock;
     void main(){
       vec2 uv=gl_FragCoord.xy/viewport;
-      gl_FragColor=vec4(texture2D(above,uv).rgb,blend);
+        // Move the meniscus down/up the frame as the lens crosses the surface.
+        float edge=1.-blend;
+        float wav=.014*sin(uv.x*16.+clock*3.)+.005*sin(uv.x*43.-clock*4.);
+        float band=uv.y-(edge*1.33-.165+wav);
+        float rim=exp(-abs(band)*97.)*sin(blend*3.14159);
+        vec2 disp=vec2(sin(clock*2.7+uv.y*49.),cos(clock*3.+uv.x*32.))*(.004*sin(blend*3.14159)+rim*.017);
+        vec3 surface=texture2D(above,clamp(uv+disp,.001,.999)).rgb;
+        gl_FragColor=vec4(surface+vec3(.25,.65,.74)*rim,mix(blend,smoothstep(-.14,.14,band),.81));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`
@@ -238,18 +245,21 @@ ${index===0?'outgoingLight+=vec3(.22,.068,.007)*smoothstep(.1,.44,diffuseColor.r
  ctx.fillStyle='#fff';ctx.fillRect(0,0,768,768)
  ctx.scale(768/156,768/150);ctx.translate(78,75)
  const palette=[0xff4946,0xff84a8,0xae70ec,0xffd04c,0xf06933,0xffcb97]
- for(let x=-64;x<75;x+=2.8)for(let z=-51;z<73;z+=2.8){
+ for(let x=-64;x<75;x+=4.85)for(let z=-51;z<73;z+=4.85){
    const X=x+rand()*2.5,Z=z+rand()*2.5
    const b=beach(X,Z)
    if(b>-4.35||b< -33||Math.abs(X+36.5)<4.8&&Math.abs(Z-4.5)<5.75)continue
-   const y=seabed(X,Z),k=.71+1.47*rand(),col=palette[Math.floor(rand()*palette.length)]
-   const cluster=[[15,X,y-.16,Z,k,rand()*tau,0]]
-   for(let j=0;j<10;j++){
-     const u=rand()*tau,r=rand()*1.27
-     const a=X+r*cos(u),c=Z+r*sin(u),type=[8,9,10,7,13,11,12,13,14,8][j]
-     const h=seabed(a,c)+Math.max(0,.37*k-r*.55)
-     cluster.push([type,a,h,c,(.61+rand()*.77)*Math.min(1.32,k),u,0,[7,8,10,14].includes(type)?(j===9?palette[j%5]:col):0xffffff])
-   }
+    const y=seabed(X,Z),k=.87+.84*rand(),col=palette[Math.floor(rand()*palette.length)]
+    // Leave the sand channels open. One dominant coral, then a fan, grasses or a starfish.
+    const cluster=[]
+    const turn=rand()*tau
+    blooms.push([X,y-.078,Z,1.21*k,turn,[0xffe8cf,0xffbfd4,0xb5ecff,0xffdf96][beds.length%4],Math.floor(X/9)*100+Math.floor(Z/9)])
+    for(let j=0;j<4;j++){
+      const u=turn+j*1.81,r=k*(.46+j*.172)
+      const a=X+r*cos(u),c=Z+r*sin(u),type=[10,13,13,11][j]
+      const h=seabed(a,c)-.04
+      cluster.push([type,a,h,c,(j===0?.87:j===3?.72:.49)*k,u,0,j===0?col:0xffffff])
+    }
    const shade=ctx.createRadialGradient(X,Z,0,X,Z,1.28+k*.61)
    shade.addColorStop(0,'rgba(15,57,75,.82)')
    shade.addColorStop(.51,'rgba(45,80,94,.39)')
@@ -329,7 +339,7 @@ for(const cluster of nearby){
  const shafts=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
    transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
    vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
-   fragmentShader:`varying vec2 q;void main(){float a=pow(sin(q.x*3.14159),3.)*smoothstep(.06,.92,q.y);gl_FragColor=vec4(.59,.91,1.,a*.152);}`
+   fragmentShader:`varying vec2 q;void main(){float a=pow(sin(q.x*3.14159),3.)*smoothstep(.06,.92,q.y);gl_FragColor=vec4(.59,.91,1.,a*.187);}`
  }),27)
  shafts.frustumCulled=false;scene.add(shafts)
 let homeX,homeZ,previous=-20
@@ -354,10 +364,8 @@ scene.fog.density=.088-.026*T.MathUtils.smoothstep(depth,.14,5.2)+.009*night
   populate(x,z,quality)
   roof.position.set(x,.042,z)
   specks.position.set(x,.19*sin(t),z)
-      if(homeX===undefined){
-   homeX=x;homeZ=z
-   for(const p of trail)p.set(x,2,z)
-  }
+      if(homeX===undefined){homeX=x;homeZ=z}
+      if(t-previous>1)for(const p of trail)p.set(x,2,z)
   shadows.count=0
   for(let type=0;type<=6;type++){
     const m=meshes[type];m.count=0
